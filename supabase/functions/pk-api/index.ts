@@ -171,7 +171,7 @@ async function status(url: URL, db: Db, userId: string) {
     completed_at: done ? epoch(o.completed_at) : null,
   };
   if (st === "Failed") out.error = o.status === "cancelled" ? "Cancelled." : (o.error_reason || "The check could not be completed.");
-  if (done && o.purged_at) out.message = "Reports are deleted 48 hours after delivery.";
+  if (done && o.purged_at) out.message = "The reports were deleted (by /v1/scan/delete, or automatically 48 hours after delivery).";
   return json(out);
 }
 
@@ -186,7 +186,7 @@ async function download(url: URL, db: Db, userId: string) {
     .eq("user_id", userId).eq("display_id", fileId).maybeSingle();
   if (!o) return fail(404, "File not found.");
   if (o.status !== "completed") return fail(409, "The report is not ready yet.");
-  if (o.purged_at) return fail(410, "Reports are deleted 48 hours after delivery.");
+  if (o.purged_at) return fail(410, "The reports were deleted (by /v1/scan/delete, or automatically 48 hours after delivery).");
   const link = String((hl ? o.ai_highlights_url : type === "ai" ? o.ai_report_url : o.report_url) || "");
   if (!link) return fail(404, hl ? "There is no AI highlights report for this file." : type === "ai" ? "There is no AI report for this file." : "The report is not available.");
   const m = link.match(/\/storage\/(.+)$/);
@@ -246,7 +246,9 @@ async function removeFile(req: Request, url: URL, db: Db, userId: string) {
     } catch (e) { console.error("pk-api: provider delete failed", String(e)); }
   }
   return json({ success: true, file_id: o.display_id, filename: o.file_name, status: "Deleted",
-    message: "File and generated reports permanently deleted from server storage.", deleted_at: Math.floor(Date.now() / 1000) });
+    message: "File and generated reports permanently deleted from server storage.",
+    // Asking again returns the time it was first deleted, not a new one.
+    deleted_at: o.purged_at ? Math.floor(new Date(o.purged_at).getTime() / 1000) : Math.floor(Date.now() / 1000) });
 }
 
 Deno.serve(async (req) => {
