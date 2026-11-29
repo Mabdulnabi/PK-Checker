@@ -982,8 +982,8 @@ function renderLandingPlans(){
     const daysTxt = landingLifetime ? (ar ? 'صلاحية مدى الحياة' : 'Lifetime validity')
       : days ? (ar ? `صالحة ${arDays(days)}` : `${days} ${days === 1 ? 'Day' : 'Days'}`) : (ar ? 'بدون مدة' : 'No expiry');
     const feats = ar
-      ? [`<b>${n}</b> ${n === 1 ? 'تقرير رسمي كامل' : 'تقارير رسمية كاملة'}`, 'ملف PDF رسمي من Turnitin', 'تقرير اقتباس + ذكاء اصطناعي', 'ملفك مش بيتحفظ في أي مستودع', 'النتيجة خلال دقائق', 'استبعاد المراجع والاقتباسات حسب اختيارك']
-      : [`<b>${n}</b> Full Official ${n === 1 ? 'Report' : 'Reports'}`, 'Official Turnitin PDF', 'Plag + AI Report', '100% Non-Repository Safe', 'Results within minutes', 'Exclude references and quotes as you choose'];
+      ? ['<b>تقرير اقتباس + ذكاء اصطناعي</b>', 'ملف PDF رسمي من Turnitin', 'ملفك مش بيتحفظ في أي مستودع', 'النتيجة خلال دقائق', 'استبعاد المراجع والاقتباسات حسب اختيارك']
+      : ['<b>Plag + AI Report</b>', 'Official Turnitin PDF', '100% Non-Repository Safe', 'Results within minutes', 'Exclude references and quotes as you choose'];
     const isValue = i === valueIdx && i !== popIdx;
     return `<div class="plan-card${i === popIdx ? ' featured' : ''}${isValue ? ' best-value' : ''}" data-aos="fade-up" data-aos-delay="${i * 90}">
       ${i === popIdx ? `<span class="plan-pop">${ar ? 'الأكثر طلبًا' : 'Most popular'}</span>` : ''}
