@@ -1007,13 +1007,37 @@
   .sid-chip.sid-violet, .sidebar-item.on .sid-chip.sid-violet{ color:#9333ea !important; }
   .sidebar-item.on .sid-violet{ background:#9333ea29; }
   .sidebar-item[data-tab="dev-api"]{ --tab-color:#9333ea; }
+  /* "Active" badge on the Developer API tab once the customer has an API key */
+  .sidebar-item > span.nav-active-badge{ margin-inline-start:auto; flex:none; font-family:'Plus Jakarta Sans','Cairo',sans-serif; font-size:9.5px !important; font-weight:900; letter-spacing:.04em; line-height:1.5; padding:1px 7px; border-radius:6px; background:#05966920; color:#047857 !important; border:1px solid #05966955; overflow:visible; }
+  .sidebar.collapsed .sidebar-item > span.nav-active-badge{ display:none !important; }
+  /* room for the full name next to the badge */
+  .sidebar-nav > .sidebar-item[data-tab="dev-api"]{ gap:12px; padding-inline-end:8px; }
+  .sidebar-nav > .sidebar-item[data-tab="dev-api"] > span:not(.nav-active-badge){ font-size:13.5px; }
+  .sidebar-item > span.nav-active-badge{ font-size:8.5px !important; padding:1px 5px; margin-inline-start:2px; }
   .mob-nav-item[data-tab="dev-api"]{ --tc:#9333ea; }
   .dvx{--dx-ink:#0f172a;--dx-text:#334155;--dx-muted:#64748b;--dx-faint:#94a3b8;--dx-line:#e2e8f0;--dx-soft:#f8fafc;--dx-blue:#2563eb;--dx-blue-d:#1d4ed8;--dx-blue-w:#eff6ff;--dx-green:#059669;--dx-green-w:#ecfdf5;--dx-violet:#9333ea;
     font-family:'Plus Jakarta Sans','Inter','Manrope',system-ui,sans-serif;color:var(--dx-text);direction:ltr;text-align:left;line-height:1.55;font-size:13px;max-width:1120px;margin:0 auto;}
   .dvx *{box-sizing:border-box;}
   .dvx code{font-family:'IBM Plex Mono',ui-monospace,monospace;font-size:.92em;color:#0f172a;}
   .dvx a{color:var(--dx-blue-d);font-weight:700;text-decoration:none;}
+  .dx-layout{display:grid;grid-template-columns:minmax(0,1fr) 210px;gap:26px;align-items:start;}
   .dx-main{display:flex;flex-direction:column;gap:18px;min-width:0;}
+  .dvx .dx-sec, .dvx .dx-panel{scroll-margin-top:84px;}
+  /* contents list ("On this page") */
+  .dx-toc{position:sticky;top:76px;align-self:start;max-height:calc(100vh - 96px);overflow:auto;padding:6px 0 12px;}
+  .dx-toc-t{font-size:10.5px;font-weight:900;letter-spacing:.12em;color:var(--dx-faint);text-transform:uppercase;margin:0 0 10px 2px;}
+  .dx-toc ul{list-style:none;margin:0;padding:0;border-left:1px solid var(--dx-line);}
+  .dx-toc li a{display:block;padding:5px 0 5px 14px;margin-left:-1px;border-left:2px solid transparent;font-size:12.5px;font-weight:500;color:var(--dx-muted);transition:color .15s,border-color .15s;}
+  .dx-toc li.sub a{padding-left:26px;font-size:12px;}
+  .dx-toc li a:hover{color:var(--dx-ink);}
+  .dx-toc li a.on{color:var(--dx-ink);font-weight:800;border-left-color:var(--dx-ink);}
+  .dx-agent.dx-agent-side{width:100%;margin-top:16px;padding:9px 12px;}
+  .dx-agent.dx-agent-top{display:none;}
+  @media (max-width:1180px){
+    .dx-layout{grid-template-columns:minmax(0,1fr);}
+    .dx-toc{display:none;}
+    .dx-agent.dx-agent-top{display:inline-flex;}
+  }
   .dx-card{background:#fff;border:1px solid var(--dx-line);border-radius:18px;padding:22px 24px;box-shadow:0 1px 2px rgba(15,23,42,.04);}
   .dx-p{margin:0;color:var(--dx-text);font-size:13px;}
   /* header */
@@ -2479,7 +2503,7 @@ if (new URLSearchParams(location.search).has('preview')) {
         <div class="sid-chip sid-violet">
           <svg data-icon-key="tab_dev_api" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="24" height="24"><path d="M8 9l-4 3 4 3M16 9l4 3-4 3M13.5 6l-3 12"/></svg>
         </div>
-        <span>Developer API</span>
+        <span>Developer API</span><span class="nav-active-badge" id="devApiActiveBadge" style="display:none;">Active</span>
       </div>
       <div class="navtab sidebar-item" data-tab="support">
         <div class="sid-chip sid-orange">
@@ -3684,6 +3708,7 @@ if (new URLSearchParams(location.search).has('preview')) {
     <!-- Developer API: key, webhook and docs in three tabs (testing accounts only for now) -->
     <div class="tabpane" id="pane-dev-api" style="display:none;">
       <div class="dvx" id="dvxRoot" style="display:none;">
+      <div class="dx-layout">
       <div class="dx-main">
 
         <!-- Header -->
@@ -3697,7 +3722,7 @@ if (new URLSearchParams(location.search).has('preview')) {
             <div class="dx-base">Base URL:
               <span class="v"><span id="dvx-baseUrl">https://www.pkchecker.com/v1</span><button type="button" class="dx-icobtn" title="Copy Base URL" onclick="dvxCopy(document.getElementById('dvx-baseUrl').textContent, this)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="14" height="14"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15H4a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v1"/></svg></button></span>
             </div>
-            <button type="button" class="dx-agent" onclick="dvxCopyForAgent(this)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="8" y="8" width="13" height="13" rx="2"/><path d="M4 16V5a1 1 0 0 1 1-1h11"/></svg><span>Copy for your AI agent</span></button>
+            <button type="button" class="dx-agent dx-agent-top" onclick="dvxCopyForAgent(this)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="8" y="8" width="13" height="13" rx="2"/><path d="M4 16V5a1 1 0 0 1 1-1h11"/></svg><span>Copy for your AI agent</span></button>
           </div>
           <div class="dx-stat">
             <div><span class="up">Status:</span><span class="dx-live"><i></i>Active</span></div>
@@ -3707,7 +3732,7 @@ if (new URLSearchParams(location.search).has('preview')) {
         </div>
 
         <!-- Key + webhook -->
-        <div id="devApiCard" class="dx-card dx-keys-card"></div>
+        <div id="devApiCard" class="dx-card dx-keys-card dx-sec"></div>
 
         <!-- Tabs -->
         <div class="dx-tabs" id="dx-tabs" role="tablist">
@@ -3850,14 +3875,14 @@ if (new URLSearchParams(location.search).has('preview')) {
           </div>
 
           <!-- Purge -->
-          <div class="dx-note">
+          <div class="dx-note dx-sec" id="dx-purge">
             <div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5M12 7v5l3 2"/></svg></div>
             <div><h4>Automated 48-Hour Storage Purge <small>ACTIVE</small></h4>
               <p>To safeguard student research privacy and prevent disk accumulation, PK Checker automatically deletes all completed API files and their PDF reports <b>48 hours after delivery</b>. If your portal allows end-users to delete files earlier, your backend can call <code>POST /v1/scan/delete</code> to trigger an instant deletion from our storage immediately.</p></div>
           </div>
 
           <!-- Webhook -->
-          <div class="dx-hookcard">
+          <div class="dx-hookcard dx-sec" id="dx-webhook">
             <h4><svg viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round"><path d="M4 10a7.3 7.3 0 0 1 10 10"/><path d="M4 4a14 14 0 0 1 16 16"/><circle cx="5" cy="19" r="1.5"/></svg>Webhook Realtime Delivery</h4>
             <p class="dx-p">When Turnitin completes scanning your document, PK Checker delivers an HTTP <code>POST</code> payload with header <code>X-PKChecker-Event: scan.completed</code> (or <code>scan.failed</code>) to your configured Webhook URL:</p>
 <pre class="dx-pre json">{
@@ -3876,7 +3901,7 @@ if (new URLSearchParams(location.search).has('preview')) {
 
         <!-- TAB 2: Code Examples -->
         <div class="dx-panel" id="dx-tab-code">
-          <div class="dx-card" style="display:flex;flex-direction:column;gap:14px;">
+          <div class="dx-card dx-sec" id="dx-snippets" style="display:flex;flex-direction:column;gap:14px;">
             <div class="dx-secthead">
               <h3><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="color:#2563eb"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M2 20h20M9 9l-2 2 2 2M15 9l2 2-2 2"/></svg>Integration Snippets</h3>
               <div class="dx-langs" id="dx-langs"><button type="button" class="on" data-code="curl">cURL</button><button type="button" data-code="py">Python</button><button type="button" data-code="php">PHP</button><button type="button" data-code="node">Node.js</button></div>
@@ -4075,7 +4100,7 @@ scanDocument();</pre>
 
         <!-- TAB 3: Live Console -->
         <div class="dx-panel" id="dx-tab-console">
-          <div class="dx-card" style="display:flex;flex-direction:column;gap:14px;">
+          <div class="dx-card dx-sec" id="dx-console" style="display:flex;flex-direction:column;gap:14px;">
             <div class="dx-secthead"><h3><span style="color:var(--dx-green);display:inline-flex"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m4 17 6-5-6-5M12 19h8"/></svg></span>Interactive Handshake Tester</h3></div>
             <p class="dx-p">Test your connection and API key credentials in real-time directly from this console.</p>
             <div class="dx-console-bar">
@@ -4087,7 +4112,7 @@ scanDocument();</pre>
               <pre class="dx-pre" id="dx-consoleOut">// Click "Send Test Request" above to test API handshake.</pre>
             </div>
           </div>
-          <div class="dx-card" style="display:flex;flex-direction:column;gap:14px;">
+          <div class="dx-card dx-sec" id="dx-codes" style="display:flex;flex-direction:column;gap:14px;">
             <div class="dx-secthead"><h3><span style="color:#f59e0b;display:inline-flex"><svg viewBox="0 0 24 24" fill="currentColor"><circle cx="12" cy="12" r="10"/><path d="M12 7v6M12 16.5v.5" stroke="#fff" stroke-width="2.2" stroke-linecap="round"/></svg></span>HTTP Response Status Codes</h3></div>
             <div class="dx-table-wrap"><table class="dx-table">
               <thead><tr><th>Code</th><th>Status</th><th>Meaning</th></tr></thead>
@@ -4108,7 +4133,7 @@ scanDocument();</pre>
         </div>
 
         <!-- Support -->
-        <div class="dx-support">
+        <div class="dx-support dx-sec" id="dx-support">
           <div style="position:relative;z-index:1;">
             <span class="dx-pill"><i style="background:#60a5fa"></i>Dedicated Developer Support</span>
             <h3>If you face any issue, contact us and we will help!</h3>
@@ -4116,6 +4141,28 @@ scanDocument();</pre>
           </div>
           <button type="button" class="dx-btn go" onclick="goTab('support')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z"/></svg>Chat with us</button>
         </div>
+      </div>
+
+      <!-- Contents list: follows the scroll; a click opens the right tab first -->
+      <aside class="dx-toc" id="dx-toc">
+        <div class="dx-toc-t">On this page</div>
+        <ul>
+          <li><a href="#devApiCard" data-tab="">API key &amp; webhook</a></li>
+          <li><a href="#dx-tab-docs" data-tab="docs">Endpoints &amp; Docs</a></li>
+          <li class="sub"><a href="#dx-ep-submit" data-tab="docs">Submit a file</a></li>
+          <li class="sub"><a href="#dx-ep-status" data-tab="docs">Check status</a></li>
+          <li class="sub"><a href="#dx-ep-download" data-tab="docs">Download a report</a></li>
+          <li class="sub"><a href="#dx-ep-balance" data-tab="docs">Get your balance</a></li>
+          <li class="sub"><a href="#dx-ep-delete" data-tab="docs">Delete a file</a></li>
+          <li class="sub"><a href="#dx-purge" data-tab="docs">Storage purge</a></li>
+          <li class="sub"><a href="#dx-webhook" data-tab="docs">Webhook delivery</a></li>
+          <li><a href="#dx-snippets" data-tab="code">Code examples</a></li>
+          <li><a href="#dx-console" data-tab="console">Live console</a></li>
+          <li class="sub"><a href="#dx-codes" data-tab="console">HTTP status codes</a></li>
+          <li><a href="#dx-support" data-tab="">Support</a></li>
+        </ul>
+        <button type="button" class="dx-agent dx-agent-side" onclick="dvxCopyForAgent(this)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="8" y="8" width="13" height="13" rx="2"/><path d="M4 16V5a1 1 0 0 1 1-1h11"/></svg><span>Copy for your AI agent</span></button>
+      </aside>
       </div>
       </div>
     </div>
@@ -13196,6 +13243,7 @@ function dvxCodeId(){ const on = document.querySelector('#dx-langs button.on'); 
 function dvxTab(name){
   document.querySelectorAll('#dx-tabs button').forEach(b => b.classList.toggle('on', b.dataset.tab === name));
   document.querySelectorAll('#dvxRoot .dx-panel').forEach(p => p.classList.toggle('on', p.id === 'dx-tab-' + name));
+  if (window.dvxSpy) requestAnimationFrame(() => window.dvxSpy());
 }
 
 // The account's API key: fetched in full only when needed (eye, copy, console), then kept for the page.
@@ -13359,6 +13407,42 @@ function dvxCopyForAgent(btn){ dvxCopy(dvxAgentText(), btn); }
 (function wireDvx(){
   const root = document.getElementById('dvxRoot');
   if (!root) return;
+  // Contents list: a click opens the item's tab, then scrolls to it; the current section is highlighted.
+  const links = [...root.querySelectorAll('#dx-toc a')];
+  let lock = 0;
+  const setActive = a => links.forEach(x => x.classList.toggle('on', x === a));
+  links.forEach(a => a.addEventListener('click', e => {
+    e.preventDefault();
+    if (a.dataset.tab) dvxTab(a.dataset.tab);
+    const t = document.getElementById(a.getAttribute('href').slice(1));
+    if (t) t.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    setActive(a); lock = Date.now();
+  }));
+  function scroller(){
+    for (let el = root.parentElement; el; el = el.parentElement) {
+      const o = getComputedStyle(el).overflowY;
+      if ((o === 'auto' || o === 'scroll') && el.scrollHeight > el.clientHeight) return el;
+    }
+    return document.scrollingElement;
+  }
+  function spy(){
+    if (Date.now() - lock < 800) return;
+    if (document.getElementById('pane-dev-api')?.style.display !== 'block') return;
+    // Only the sections that are on screen now (the open tab, the key card, support)
+    const visible = links.filter(a => { const t = document.getElementById(a.getAttribute('href').slice(1)); return t && t.offsetParent !== null; });
+    if (!visible.length) return;
+    let cur = visible[0];
+    for (const a of visible) { const t = document.getElementById(a.getAttribute('href').slice(1)); if (t.getBoundingClientRect().top - 130 <= 0) cur = a; }
+    const sc = scroller();
+    if (sc.scrollHeight > sc.clientHeight + 4 && Math.ceil(sc.scrollTop + sc.clientHeight) >= sc.scrollHeight - 2) cur = visible[visible.length - 1];
+    setActive(cur);
+  }
+  let raf = 0;
+  const onScroll = () => { if (!raf) raf = requestAnimationFrame(() => { raf = 0; spy(); }); };
+  window.addEventListener('scroll', onScroll, { passive: true });
+  document.addEventListener('scroll', onScroll, { passive: true, capture: true });
+  window.addEventListener('resize', onScroll);
+  window.dvxSpy = spy;
   root.querySelectorAll('#dx-tabs button').forEach(b => b.addEventListener('click', () => dvxTab(b.dataset.tab)));
   root.querySelectorAll('#dx-langs button').forEach(b => b.addEventListener('click', () => {
     root.querySelectorAll('#dx-langs button').forEach(x => x.classList.toggle('on', x === b));
@@ -13374,7 +13458,8 @@ async function renderDevApi(keepShown){
     const n = (slotsByType.plag_ai || 0) + (slotsByType.plag_only || 0);
     cr.textContent = `${n} ${n === 1 ? 'Scan' : 'Scans'}`;
   }
-  if (!PK_TESTER) { card.innerHTML = ''; return; }
+  const navBadge = document.getElementById('devApiActiveBadge');
+  if (!PK_TESTER) { card.innerHTML = ''; if (navBadge) navBadge.style.display = 'none'; return; }
   const [{ data: keys }, { data: hook }, { data: stats }] = await Promise.all([
     supabaseClient.from('api_keys').select('id, key_prefix, created_at, key_enc').eq('user_id', PROKEYS_USER_ID).is('revoked_at', null).order('created_at', { ascending: false }).limit(1),
     supabaseClient.from('api_webhooks').select('webhook_url').eq('user_id', PROKEYS_USER_ID).maybeSingle(),
@@ -13382,6 +13467,7 @@ async function renderDevApi(keepShown){
   ]);
   const key = (keys || [])[0];
   _dxHasKey = !!(key && key.key_enc);
+  if (navBadge) navBadge.style.display = key ? '' : 'none';
   if (!keepShown) { _dxKeyShown = false; }
   const KEY_SVG = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="7.5" cy="15.5" r="4.5"/><path d="m10.7 12.3 9.8-9.8M17 6l3 3M15 8l2 2"/></svg>';
   const REGEN_SVG = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-3-6.7L21 8"/><path d="M21 3v5h-5"/></svg>';
