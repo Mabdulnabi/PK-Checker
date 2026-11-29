@@ -353,6 +353,11 @@
   html[dir="rtl"] table.tbl tbody tr.row-run{background:linear-gradient(270deg,rgba(37,99,235,.08) 0%,transparent 45%);}
   html[dir="rtl"] table.tbl tbody tr.row-bad{background:linear-gradient(270deg,rgba(225,29,72,.09) 0%,transparent 45%);}
   html[dir="rtl"] table.tbl tbody tr.row-warn{background:linear-gradient(270deg,rgba(232,162,11,.1) 0%,transparent 45%);}
+  /* Orders that came in through the Developer API: gold tint on top of the status edge, plus an API tag */
+  table.tbl tbody tr.row-api, html[dir="rtl"] table.tbl tbody tr.row-api{background:linear-gradient(90deg,rgba(217,148,1,.17) 0%,rgba(217,148,1,.06) 100%) !important;}
+  table.tbl tbody tr.row-api:hover{background:rgba(217,148,1,.22) !important;}
+  html[data-theme="dark"] table.tbl tbody tr.row-api{background:linear-gradient(90deg,rgba(217,148,1,.2) 0%,rgba(217,148,1,.07) 100%) !important;}
+  .api-row-tag{display:inline-block;margin-inline-start:4px;padding:0 6px;border-radius:5px;background:#d99401;color:#fff !important;font:800 9.5px/1.6 'Plus Jakarta Sans',system-ui,sans-serif;letter-spacing:.05em;vertical-align:1px;}
   .kpi-row-wide{grid-template-columns:repeat(2,minmax(0,1fr));}
   .kpi-period .lbl{margin-bottom:6px;}
   .kpi-periods{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;}
@@ -4632,8 +4637,9 @@ function buildAdminOrderRow(o){
   const rowCls = o.status === 'completed' ? 'row-ok'
     : ['error','rejected','failed_invalid'].includes(o.status) ? 'row-bad'
     : ['run','processing','pending','checking','uploading','floating','queued'].includes(o.status) ? 'row-run' : '';
-  return `<tr class="${rowCls}">
-    <td class="mono oc-order" style="font-size:11px;">${escapeHtml(o.display_id || o.id.slice(0,8))} ${cpBtn(o.display_id || o.id.slice(0,8))}${o.external_order_id ? `<div class="ts-id" title="${currentLang === 'ar' ? 'رقم الملف عند TurniScan' : 'TurniScan file id'}"><span>TS</span> <b>${escapeHtml(o.external_order_id)}</b>${cpBtn(o.external_order_id)}</div>` : ''}</td>
+  const apiTag = o.source === 'api' ? `<span class="api-row-tag" title="${currentLang === 'ar' ? 'طلب عن طريق الـ API' : 'Sent through the Developer API'}">API</span>` : '';
+  return `<tr class="${rowCls}${o.source === 'api' ? ' row-api' : ''}">
+    <td class="mono oc-order" style="font-size:11px;">${escapeHtml(o.display_id || o.id.slice(0,8))}${apiTag} ${cpBtn(o.display_id || o.id.slice(0,8))}${o.external_order_id ? `<div class="ts-id" title="${currentLang === 'ar' ? 'رقم الملف عند TurniScan' : 'TurniScan file id'}"><span>TS</span> <b>${escapeHtml(o.external_order_id)}</b>${cpBtn(o.external_order_id)}</div>` : ''}</td>
     <td class="u-cell oc-user">${userCell}</td>
     <td class="file-col oc-file">${fileCell}<br>${checkTypeBadge(o.check_type)}${filterBadges(o)}</td>
     <td class="oc-sim" data-l="${escapeHtml(t('th_sim'))}" style="white-space:nowrap;padding:6px 8px;">${reportButton(o, 'sim')}</td>
@@ -4859,9 +4865,9 @@ function renderManualQueue(){
         </div>`;
     }
 
-    return `<tr class="row-run">
+    return `<tr class="row-run${o.source === 'api' ? ' row-api' : ''}">
       <td>📄</td>
-      <td class="mono" style="font-size:11px;">${escapeHtml(o.display_id || o.id.slice(0,8))}</td>
+      <td class="mono" style="font-size:11px;">${escapeHtml(o.display_id || o.id.slice(0,8))}${o.source === 'api' ? '<span class="api-row-tag">API</span>' : ''}</td>
       <td class="u-cell">${userCell}</td>
       <td class="file-col">${escapeHtml(o.file_name || '—')}<br>${checkTypeBadge(o.check_type)}${filterBadges(o)}</td>
       <td style="font-size:11px;color:var(--muted);">${formatDate(o.submitted_at)}</td>
