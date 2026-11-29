@@ -18,6 +18,15 @@
 <script src="https://cdn.jsdelivr.net/npm/photoswipe@5/dist/umd/photoswipe-lightbox.umd.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/legacy/build/pdf.min.js"></script>
 <style>
+  /* ── Lumen toggle: the new theme opens as a circle from the button (View Transitions) ── */
+  ::view-transition-old(root){ animation:none; mix-blend-mode:normal; }
+  ::view-transition-new(root){ animation:pk-theme-open 240ms cubic-bezier(.52,.33,.46,.25); mix-blend-mode:normal; }
+  @keyframes pk-theme-open{
+    from{ clip-path:circle(0px at var(--tx, 50%) var(--ty, 0px)); }
+    to{ clip-path:circle(var(--tr, 150vmax) at var(--tx, 50%) var(--ty, 0px)); }
+  }
+  @media (prefers-reduced-motion: reduce){ ::view-transition-new(root){ animation:none; } }
+
   :root{
     --navy:#1B2556; --navy-soft:#2A3A78; --ink:#16213D; --ink-soft:#3D4A6B;
     --blue:#0E7AFE; --blue-deep:#0B5FC9; --blue-wash:#E2EFFF;
@@ -10381,12 +10390,29 @@ function qaSendBroadcast(){
 /* ================================================================
    FEATURE 10: DARK MODE
    ================================================================ */
+// Lumen toggle: the page is redrawn in the other theme and revealed as a circle that opens at the
+// button and reaches the farthest corner (falls back to an instant switch where unsupported).
+function pkThemeReveal(btn, apply){
+  const root = document.documentElement;
+  const reduce = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if (!document.startViewTransition || reduce || !btn) { apply(); return; }
+  const b = btn.getBoundingClientRect();
+  const x = b.left + b.width / 2, y = b.top + b.height / 2;
+  root.style.setProperty('--tx', x + 'px');
+  root.style.setProperty('--ty', y + 'px');
+  root.style.setProperty('--tr', Math.hypot(Math.max(x, innerWidth - x), Math.max(y, innerHeight - y)) + 'px');
+  document.startViewTransition(() => apply());
+}
 function toggleDarkMode(){
   const isDark = document.documentElement.getAttribute('data-theme')==='dark';
   const newTheme = isDark?'light':'dark';
-  document.documentElement.setAttribute('data-theme', newTheme);
-  document.getElementById('darkToggleBtn').textContent = t(isDark ? 'dark_mode_btn' : 'light_mode_btn');
   localStorage.setItem('adminTheme', newTheme);
+  const item = document.getElementById('darkToggleBtn')?.closest('.admin-menu-item');
+  const from = (item && item.getBoundingClientRect().width) ? item : document.getElementById('topAdminAvatar');
+  pkThemeReveal(from, () => {
+    document.documentElement.setAttribute('data-theme', newTheme);
+    document.getElementById('darkToggleBtn').textContent = t(isDark ? 'dark_mode_btn' : 'light_mode_btn');
+  });
 }
 
 // Load saved theme
