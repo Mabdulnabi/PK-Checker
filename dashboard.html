@@ -3863,6 +3863,7 @@ if (new URLSearchParams(location.search).has('preview')) {
                   <tr><td class="f">webhook_url</td><td class="t">URL</td><td class="opt">No</td><td>Optional per-request webhook endpoint (https). Overrides the account webhook for this file.</td></tr>
                 </tbody>
               </table></div>
+              <div class="dx-hlbox"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4M12 8h.01"/></svg><b>When the AI report is produced:</b> Turnitin AI detection runs only on documents in <b>English, Spanish, Japanese or Arabic</b>, with at least <b>300 words</b> of prose and no more than <b>30,000 words</b>. Otherwise the similarity report is still delivered, but <code>ai_score</code> and <code>ai_download_url</code> are <code>null</code> (split longer documents by chapter to get an AI report). <code>ai_score</code> is also <code>null</code> when Turnitin prints <code>*%</code> (an AI score of 20% or less). The AI Highlights report is only issued for low AI scores, so <code>ai_highlights_url</code> is often <code>null</code>.</div>
               <div class="dx-code">
                 <div class="dx-code-h"><span>Response JSON (HTTP 200):</span><button type="button" class="dx-copy" onclick="dvxCopySnippet('dx-r-submit', this)">Copy</button></div>
 <pre class="dx-pre json" id="dx-r-submit">{
@@ -13483,7 +13484,7 @@ Use this to integrate PK Checker (official Turnitin similarity + AI detection re
 ## Endpoints
 ### POST /scan/submit  (multipart/form-data)
 Fields:
-- file (File, required unless \`text\` is sent): PDF, DOCX, DOC, TXT, ODT; max 50 MB; similarity up to 50,000 words, AI detection up to 30,000 words (longer files get the similarity report only)
+- file (File, required unless \`text\` is sent): PDF, DOCX, DOC, TXT, ODT; max 50 MB; similarity up to 50,000 words, AI detection up to 30,000 words (longer files get the similarity report only). The AI report also needs English, Spanish, Japanese or Arabic text with at least 300 words; otherwise only the similarity report is delivered
 - text (string, optional): raw text instead of a file, min 40 words
 - service_type (optional): "Both" (default, similarity + AI) | "Turnitin AI" (same as Both) | "Turnitin Plagiarism" (similarity only)
 - exclude_quotes, exclude_biblio (alias exclude_bibliography), exclude_citations, exclude_small_matches: "0" | "1" (default 0)
