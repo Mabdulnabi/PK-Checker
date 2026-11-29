@@ -4,6 +4,7 @@
 //   GET  /v1/scan/status      state, scores and download links            (free)
 //   GET  /v1/scan/download    the PDF report (report_type=plagiarism|ai|highlights)  (free)
 //   GET  /v1/account/balance  checks available                            (free)
+//   POST /v1/scan/delete      remove a file and its reports now (also DELETE) (free)
 // Served at https://www.pkchecker.com/v1/... (Vercel rewrite) and at
 // https://<project>.supabase.co/functions/v1/pk-api/v1/....
 // Auth: "Authorization: Bearer pk_live_..." (a key the customer creates on the site; only its hash is
@@ -14,6 +15,9 @@ import { createClient } from "jsr:@supabase/supabase-js@2";
 
 const SUPABASE_URL = Deno.env.get("SUPABASE_URL")!;
 const SERVICE_KEY = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
+const TURNISCAN_API_KEY = Deno.env.get("TURNISCAN_API_KEY") ?? "";
+const TURNISCAN_BASE = "https://turniscan.com/v1";
+const FINAL = ["completed", "error", "rejected", "failed_invalid", "cancelled"];
 const PUBLIC_BASE = "https://www.pkchecker.com/v1";
 const MAX_BYTES = 50 * 1024 * 1024;
 const FORMATS = ["pdf", "docx", "doc", "txt", "odt"];
@@ -21,7 +25,7 @@ const FORMATS = ["pdf", "docx", "doc", "txt", "odt"];
 const CORS = {
   "Access-Control-Allow-Origin": "*",
   "Access-Control-Allow-Headers": "authorization, content-type",
-  "Access-Control-Allow-Methods": "GET, POST, OPTIONS",
+  "Access-Control-Allow-Methods": "GET, POST, DELETE, OPTIONS",
 };
 const json = (body: unknown, status = 200) =>
   new Response(JSON.stringify(body), { status, headers: { ...CORS, "Content-Type": "application/json" } });
@@ -29,6 +33,18 @@ const fail = (status: number, error: string, extra: Record<string, unknown> = {}
 
 const isOn = (v: FormDataEntryValue | null) => v != null && ["1", "true", "yes", "on"].includes(String(v).toLowerCase());
 const epoch = (t: string | null) => (t ? Math.floor(new Date(t).getTime() / 1000) : null);
+
+// A webhook address we are willing to call: https, a host name (no IP literal, no local names).
+function safeHookUrl(u: unknown): string | null {
+  try {
+    const raw = String(u || "");
+    const x = new URL(raw);
+    const h = x.hostname.toLowerCase();
+    if (x.protocol !== "https:" || !h.includes(".") || h === "localhost" || /^[0-9.]+$/.test(h) || h.includes(":")
+      || h.endsWith(".local") || h.endsWith(".internal") || h.endsWith(".localhost") || raw.length > 500) return null;
+    return x.toString();
+  } catch { return null; }
+}
 
 // deno-lint-ignore no-explicit-any
 type Db = any;
@@ -74,6 +90,9 @@ async function submit(req: Request, db: Db, userId: string, keyId: string) {
   if (smallOn && !(thrRaw >= 8 && thrRaw <= 250)) return fail(400, "small_match_threshold must be between 8 and 250.");
   const threshold = smallOn ? Math.round(thrRaw) : null;
   const customId = fd.get("custom_id") ? String(fd.get("custom_id")).slice(0, 100) : null;
+  const hookRaw = String(fd.get("webhook_url") || "").trim();
+  const webhookUrl = hookRaw ? safeHookUrl(hookRaw) : null;
+  if (hookRaw && !webhookUrl) return fail(400, "webhook_url must be a public https:// address.");
 
   // No check left of the needed type: refused before any order is made.
   const bal = await balanceOf(db, userId);
@@ -89,6 +108,7 @@ async function submit(req: Request, db: Db, userId: string, keyId: string) {
     exclude_small_matches_word_limit: threshold,
     source: "api", api_key_id: keyId, custom_id: customId,
     ai_highlights: checkType !== "sim_only" && isOn(fd.get("ai_highlights")),
+    webhook_url: webhookUrl,
   }).select("id, display_id").single();
   if (insErr || !order) { console.error("pk-api: order insert failed", insErr?.message); return fail(500, "Could not create the order."); }
 
@@ -178,6 +198,57 @@ async function download(url: URL, db: Db, userId: string) {
   return new Response(blob, { headers: { ...CORS, "Content-Type": "application/pdf", "Content-Disposition": `attachment; filename="${name}"` } });
 }
 
+// ── POST|DELETE /v1/scan/delete  (file_id in the query, a form, or JSON) ──
+// Removes the file's reports from our storage now (as the 48-hour clean-up would) and the copy at TurniScan.
+async function removeFile(req: Request, url: URL, db: Db, userId: string) {
+  let fileId = url.searchParams.get("file_id");
+  if (!fileId) {
+    try {
+      const ct = req.headers.get("content-type") || "";
+      if (ct.includes("json")) fileId = String((await req.json())?.file_id || "");
+      else if (ct.includes("form")) fileId = String((await req.formData()).get("file_id") || "");
+    } catch { /* no body */ }
+  }
+  if (!fileId) return fail(400, "Missing required parameter: file_id");
+  const { data: o } = await db.from("orders")
+    .select("id, display_id, file_name, status, purged_at, external_order_id, provider_deleted_at, source_file_path")
+    .eq("user_id", userId).eq("display_id", fileId).maybeSingle();
+  if (!o) return fail(404, "File not found.");
+  if (!FINAL.includes(o.status)) return fail(409, "The file is still being checked. Delete it once it is completed or failed.");
+  if (!o.purged_at) {
+    if (o.source_file_path) {
+      await db.storage.from("order-source-files").remove([o.source_file_path]);
+      await db.from("orders").update({ source_file_path: null }).eq("id", o.id);
+    }
+    const paths: string[] = [];
+    for (const folder of ["sim-reports", "ai-reports", "ai-highlights", ""]) {
+      const dir = folder ? `${folder}/${o.id}` : o.id;
+      const { data } = await db.storage.from("order-reports").list(dir, { limit: 100 });
+      for (const f of data ?? []) if (f.name && f.id) paths.push(`${dir}/${f.name}`);
+    }
+    if (paths.length) {
+      const { error } = await db.storage.from("order-reports").remove(paths);
+      if (error) { console.error("pk-api: delete failed", o.id, error.message); return fail(500, "The file could not be deleted. Please try again."); }
+    }
+    const { error: markErr } = await db.rpc("mark_order_purged", { p_order_id: o.id });
+    if (markErr) { console.error("pk-api: mark purged failed", markErr.message); return fail(500, "The file could not be deleted. Please try again."); }
+  }
+  if (o.external_order_id && !o.provider_deleted_at && TURNISCAN_API_KEY) {
+    try {
+      const res = await fetch(`${TURNISCAN_BASE}/scan/delete`, {
+        method: "POST", headers: { Authorization: `Bearer ${TURNISCAN_API_KEY}` },
+        body: new URLSearchParams({ file_id: o.external_order_id }), signal: AbortSignal.timeout(15000),
+      });
+      await res.text();
+      if (res.ok || res.status === 404 || res.status === 410) {
+        await db.from("orders").update({ provider_deleted_at: new Date().toISOString() }).eq("id", o.id);
+      }
+    } catch (e) { console.error("pk-api: provider delete failed", String(e)); }
+  }
+  return json({ success: true, file_id: o.display_id, filename: o.file_name, status: "Deleted",
+    message: "File and generated reports permanently deleted from server storage.", deleted_at: Math.floor(Date.now() / 1000) });
+}
+
 Deno.serve(async (req) => {
   if (req.method === "OPTIONS") return new Response("ok", { headers: CORS });
   try {
@@ -200,6 +271,7 @@ Deno.serve(async (req) => {
     if (path === "/v1/scan/submit" && req.method === "POST") return await submit(req, db, userId, keyId);
     if (path === "/v1/scan/status" && req.method === "GET") return await status(url, db, userId);
     if (path === "/v1/scan/download" && req.method === "GET") return await download(url, db, userId);
+    if (path === "/v1/scan/delete" && (req.method === "POST" || req.method === "DELETE")) return await removeFile(req, url, db, userId);
     return fail(404, "Unknown endpoint.");
   } catch (e) {
     console.error("pk-api error", e);

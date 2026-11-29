@@ -102,6 +102,64 @@ async function deleteAtProvider(fileId: string): Promise<boolean> {
   }
 }
 
+// ---- Developer API: the customer's own webhook (files sent through pk-api) ----
+// Called once per file, when its result is final. The address is the one sent with the file, or the
+// one saved on the account. Only public https host names are called.
+function safeHookUrl(u: unknown): string | null {
+  try {
+    const raw = String(u || "");
+    const x = new URL(raw);
+    const h = x.hostname.toLowerCase();
+    if (x.protocol !== "https:" || !h.includes(".") || h === "localhost" || /^[0-9.]+$/.test(h) || h.includes(":")
+      || h.endsWith(".local") || h.endsWith(".internal") || h.endsWith(".localhost") || raw.length > 500) return null;
+    return x.toString();
+  } catch { return null; }
+}
+
+// deno-lint-ignore no-explicit-any
+async function deliverCustomerWebhook(supabase: any, orderId: string) {
+  try {
+    const { data: o } = await supabase.from("orders")
+      .select("id, user_id, display_id, custom_id, status, source, webhook_url, webhook_sent_at, similarity_score, ai_score, word_count, report_url, ai_report_url, ai_highlights_url, error_reason")
+      .eq("id", orderId).maybeSingle();
+    if (!o || o.source !== "api" || o.webhook_sent_at) return;
+    let url = o.webhook_url as string | null;
+    if (!url) {
+      const { data: w } = await supabase.from("api_webhooks").select("webhook_url").eq("user_id", o.user_id).maybeSingle();
+      url = w?.webhook_url ?? null;
+    }
+    const target = safeHookUrl(url);
+    if (!target) return;
+    const done = o.status === "completed";
+    const base = "https://www.pkchecker.com/v1";
+    const fid = encodeURIComponent(o.display_id);
+    const event = done ? "scan.completed" : "scan.failed";
+    const payload: Record<string, unknown> = {
+      event, file_id: o.display_id, custom_id: o.custom_id, status: done ? "Completed" : "Failed",
+      similarity_score: o.similarity_score != null ? Number(o.similarity_score) : null,
+      ai_score: o.ai_score != null ? Number(o.ai_score) : null,
+      word_count: o.word_count ?? null,
+      download_url: done && o.report_url ? `${base}/scan/download?file_id=${fid}` : null,
+      ai_download_url: done && o.ai_report_url ? `${base}/scan/download?file_id=${fid}&report_type=ai` : null,
+      ai_highlights_url: done && o.ai_highlights_url ? `${base}/scan/download?file_id=${fid}&report_type=highlights` : null,
+      sent_at: Math.floor(Date.now() / 1000),
+    };
+    if (!done) payload.error = o.error_reason || "The check could not be completed.";
+    let code = 0;
+    try {
+      const res = await fetch(target, {
+        method: "POST", redirect: "manual",
+        headers: { "Content-Type": "application/json", "X-PKChecker-Event": event, "User-Agent": "PKChecker-Webhook/1.0" },
+        body: JSON.stringify(payload), signal: AbortSignal.timeout(10000),
+      });
+      code = res.status;
+      await res.body?.cancel();
+    } catch (e) { console.error("customer webhook failed", orderId, String(e)); }
+    await supabase.from("orders").update({ webhook_sent_at: new Date().toISOString(), webhook_status: code }).eq("id", orderId);
+    console.log("customer webhook", orderId, event, code);
+  } catch (e) { console.error("customer webhook error", orderId, String(e)); }
+}
+
 // Fixed file name, and never overwrite: a stored report is kept as it is.
 async function storeFixed(
   supabase: ReturnType<typeof createClient>,
@@ -357,6 +415,7 @@ Deno.serve(async (req: Request) => {
     return new Response("Internal Server Error", { status: 500 });
   }
   console.log("webhook: order", customId, "->", internalStatus);
+  if (internalStatus === "completed" || internalStatus === "error") await deliverCustomerWebhook(supabase, customId);
   if (internalStatus === "completed" || internalStatus === "error") {
     const { data: last } = await supabase.from("api_credit_log").select("api_after")
       .order("created_at", { ascending: false }).limit(1).maybeSingle();
