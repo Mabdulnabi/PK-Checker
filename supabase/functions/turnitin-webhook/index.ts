@@ -116,18 +116,25 @@ function safeHookUrl(u: unknown): string | null {
   } catch { return null; }
 }
 
+// X-PKChecker-Signature: t=<unix time>,v1=<hex HMAC-SHA256 of "<t>.<raw body>" with the account's signing secret>
+async function signBody(secret: string, ts: number, body: string): Promise<string> {
+  const key = await crypto.subtle.importKey("raw", new TextEncoder().encode(secret), { name: "HMAC", hash: "SHA-256" }, false, ["sign"]);
+  const mac = await crypto.subtle.sign("HMAC", key, new TextEncoder().encode(`${ts}.${body}`));
+  return [...new Uint8Array(mac)].map((b) => b.toString(16).padStart(2, "0")).join("");
+}
+
+// Sends the result once; a delivery without a 2xx answer is sent again by the 15-minute job (4 tries in all).
 // deno-lint-ignore no-explicit-any
 async function deliverCustomerWebhook(supabase: any, orderId: string) {
   try {
     const { data: o } = await supabase.from("orders")
-      .select("id, user_id, display_id, custom_id, status, source, webhook_url, webhook_sent_at, similarity_score, ai_score, word_count, report_url, ai_report_url, ai_highlights_url, error_reason")
+      .select("id, user_id, display_id, custom_id, status, source, webhook_url, webhook_sent_at, webhook_status, webhook_attempts, similarity_score, ai_score, word_count, report_url, ai_report_url, ai_highlights_url, error_reason")
       .eq("id", orderId).maybeSingle();
-    if (!o || o.source !== "api" || o.webhook_sent_at) return;
-    let url = o.webhook_url as string | null;
-    if (!url) {
-      const { data: w } = await supabase.from("api_webhooks").select("webhook_url").eq("user_id", o.user_id).maybeSingle();
-      url = w?.webhook_url ?? null;
-    }
+    if (!o || o.source !== "api") return;
+    if (o.webhook_status != null && o.webhook_status >= 200 && o.webhook_status < 300) return;   // already delivered
+    if (Number(o.webhook_attempts || 0) >= 4) return;
+    const { data: w } = await supabase.from("api_webhooks").select("webhook_url, signing_secret").eq("user_id", o.user_id).maybeSingle();
+    const url = (o.webhook_url as string | null) || w?.webhook_url || null;
     const target = safeHookUrl(url);
     if (!target) return;
     const done = o.status === "completed";
@@ -145,18 +152,24 @@ async function deliverCustomerWebhook(supabase: any, orderId: string) {
       sent_at: Math.floor(Date.now() / 1000),
     };
     if (!done) payload.error = o.error_reason || "The check could not be completed.";
+    const attempt = Number(o.webhook_attempts || 0) + 1;
+    const body = JSON.stringify(payload);
+    const headers: Record<string, string> = {
+      "Content-Type": "application/json", "X-PKChecker-Event": event, "X-PKChecker-Delivery": `${o.display_id}-${attempt}`,
+      "User-Agent": "PKChecker-Webhook/1.0",
+    };
+    if (w?.signing_secret) {
+      const ts = Math.floor(Date.now() / 1000);
+      headers["X-PKChecker-Signature"] = `t=${ts},v1=${await signBody(w.signing_secret, ts, body)}`;
+    }
     let code = 0;
     try {
-      const res = await fetch(target, {
-        method: "POST", redirect: "manual",
-        headers: { "Content-Type": "application/json", "X-PKChecker-Event": event, "User-Agent": "PKChecker-Webhook/1.0" },
-        body: JSON.stringify(payload), signal: AbortSignal.timeout(10000),
-      });
+      const res = await fetch(target, { method: "POST", redirect: "manual", headers, body, signal: AbortSignal.timeout(10000) });
       code = res.status;
       await res.body?.cancel();
     } catch (e) { console.error("customer webhook failed", orderId, String(e)); }
-    await supabase.from("orders").update({ webhook_sent_at: new Date().toISOString(), webhook_status: code }).eq("id", orderId);
-    console.log("customer webhook", orderId, event, code);
+    await supabase.from("orders").update({ webhook_sent_at: new Date().toISOString(), webhook_status: code, webhook_attempts: attempt }).eq("id", orderId);
+    console.log("customer webhook", orderId, event, code, "try", attempt);
   } catch (e) { console.error("customer webhook error", orderId, String(e)); }
 }
 
@@ -305,7 +318,10 @@ Deno.serve(async (req: Request) => {
         deleted++;
       }
     }
-    return new Response(JSON.stringify({ success: true, checked: (due ?? []).length, stored, deleted }), { headers: { "Content-Type": "application/json" } });
+    // Customer webhooks that did not get a 2xx answer yet: tried again.
+    const { data: retry } = await supabase.rpc("orders_webhook_retry");
+    for (const r of (retry ?? []) as { id: string }[]) await deliverCustomerWebhook(supabase, r.id);
+    return new Response(JSON.stringify({ success: true, checked: (due ?? []).length, stored, deleted, webhook_retries: (retry ?? []).length }), { headers: { "Content-Type": "application/json" } });
   }
 
   const fileId   = typeof payload.file_id === "string" ? payload.file_id : undefined;

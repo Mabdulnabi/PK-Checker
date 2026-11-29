@@ -36,23 +36,25 @@ Deno.serve(async (req) => {
     if (!allowed) return json({ success: false, error: "The Developer API is not available for this account." }, 403);
 
     const body = await req.json().catch(() => ({}));
+    const { data: w } = await db.from("api_webhooks").select("webhook_url, signing_secret").eq("user_id", user.id).maybeSingle();
     let url = String(body?.url || "").trim();
-    if (!url) {
-      const { data: w } = await db.from("api_webhooks").select("webhook_url").eq("user_id", user.id).maybeSingle();
-      url = w?.webhook_url || "";
-    }
+    if (!url) url = w?.webhook_url || "";
     if (!url) return json({ success: false, error: "Enter a webhook URL first." }, 400);
     const target = safeHookUrl(url);
     if (!target) return json({ success: false, error: "The webhook URL must be a public https:// address." }, 400);
 
     const t0 = Date.now();
+    const ts = Math.floor(Date.now() / 1000);
+    const payload = JSON.stringify({ event: "ping", message: "PK Checker webhook test", sent_at: ts });
+    const headers: Record<string, string> = { "Content-Type": "application/json", "X-PKChecker-Event": "ping", "User-Agent": "PKChecker-Webhook/1.0" };
+    if (w?.signing_secret) {
+      // Signed exactly like real deliveries, so the customer can test the verification too.
+      const key = await crypto.subtle.importKey("raw", new TextEncoder().encode(w.signing_secret), { name: "HMAC", hash: "SHA-256" }, false, ["sign"]);
+      const mac = await crypto.subtle.sign("HMAC", key, new TextEncoder().encode(`${ts}.${payload}`));
+      headers["X-PKChecker-Signature"] = `t=${ts},v1=${[...new Uint8Array(mac)].map((b) => b.toString(16).padStart(2, "0")).join("")}`;
+    }
     try {
-      const res = await fetch(target, {
-        method: "POST", redirect: "manual",
-        headers: { "Content-Type": "application/json", "X-PKChecker-Event": "ping", "User-Agent": "PKChecker-Webhook/1.0" },
-        body: JSON.stringify({ event: "ping", message: "PK Checker webhook test", sent_at: Math.floor(Date.now() / 1000) }),
-        signal: AbortSignal.timeout(10000),
-      });
+      const res = await fetch(target, { method: "POST", redirect: "manual", headers, body: payload, signal: AbortSignal.timeout(10000) });
       await res.body?.cancel();
       return json({ success: res.ok, status: res.status, ms: Date.now() - t0 });
     } catch (e) {
