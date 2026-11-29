@@ -982,6 +982,8 @@
   .mf-badge{display:inline-flex;align-items:center;margin-top:6px;font-size:11px;font-weight:700;padding:3px 10px;border-radius:8px;background:var(--blue-wash);color:var(--blue-deep);border:1px solid #BFD7FF;font-family:'Cairo',sans-serif;}
   .mf-order{font-family:'Cairo',sans-serif;font-size:12px;font-weight:800;color:var(--navy);direction:ltr;text-align:start;white-space:nowrap;}
   .mf-order small{display:block;font-size:10.5px;font-weight:700;color:var(--muted);}
+  .mf-api-badge{display:inline-block;margin-inline-start:6px;padding:0 6px;border-radius:6px;font-size:9.5px;font-weight:900;letter-spacing:.05em;line-height:1.6;background:#9333ea1a;color:#7e22ce;border:1px solid #9333ea40;vertical-align:1px;}
+  .mf-order small.mf-cid{font-family:'IBM Plex Mono',monospace;font-weight:600;max-width:150px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;margin-top:2px;}
   .mf-time{font-size:12.5px;color:var(--navy);}
   .mf-time small{color:var(--muted);}
   .mf-status{display:inline-flex;align-items:center;gap:5px;margin-top:6px;font-size:11.5px;font-weight:700;padding:3px 10px;border-radius:20px;font-family:'Cairo',sans-serif;}
@@ -1095,6 +1097,9 @@
   .dx-hook input{flex:1;min-width:220px;max-width:430px;height:36px;border:1px solid #cbd5e1;border-radius:11px;padding:0 12px;font:500 12.5px inherit;font-family:inherit;color:var(--dx-ink);background:#fff;}
   .dx-hook .dx-btn{height:36px;padding:0 14px;}
   .dx-hookmsg{margin-top:6px;font-size:11.5px;min-height:16px;}
+  .dx-secret{position:relative;flex:1;min-width:220px;max-width:430px;}
+  .dx-secret input{width:100%;max-width:none;padding-right:38px;font-family:'IBM Plex Mono',monospace;font-size:12px;background:var(--dx-soft);}
+  .dx-secret .dx-icobtn{position:absolute;right:8px;top:50%;transform:translateY(-50%);}
   .dx-calls{display:flex;gap:16px;font-size:12px;color:var(--dx-muted);font-weight:600;padding-bottom:6px;}
   .dx-calls b{color:var(--dx-ink);font-weight:900;}
   .dx-calls b.g{color:var(--dx-green);}
@@ -3896,6 +3901,27 @@ if (new URLSearchParams(location.search).has('preview')) {
   "ai_download_url": "https://www.pkchecker.com/v1/scan/download?file_id=PK1-261124-21&amp;report_type=ai",
   "ai_highlights_url": null
 }</pre>
+            <div class="dx-lbl" style="margin-top:4px;">Verify the signature</div>
+            <p class="dx-p">Every delivery is signed with your account's <b>signing secret</b> (shown under the Webhook URL above). The header <code>X-PKChecker-Signature: t=1727443320,v1=5f2b…</code> holds the time and an HMAC-SHA256 (hex) of <code>t + "." + raw request body</code>. Compute it with your secret, compare, and reject deliveries older than 5 minutes.</p>
+<pre class="dx-pre">// Node.js (Express): keep the raw body for the signature
+import crypto from "node:crypto";
+app.post("/api/pkchecker-webhook", express.raw({ type: "application/json" }), (req, res) =&gt; {
+  const [t, v1] = String(req.get("X-PKChecker-Signature") || "").split(",").map((p) =&gt; p.split("=")[1]);
+  const expected = crypto.createHmac("sha256", process.env.PKCHECKER_WEBHOOK_SECRET)
+    .update(`${t}.${req.body}`).digest("hex");
+  const fresh = Math.abs(Date.now() / 1000 - Number(t)) &lt; 300;
+  if (!v1 || !fresh || !crypto.timingSafeEqual(Buffer.from(v1), Buffer.from(expected))) return res.sendStatus(400);
+  const event = JSON.parse(req.body);   // event.event, event.file_id, event.custom_id ...
+  res.sendStatus(200);
+});</pre>
+<pre class="dx-pre">&lt;?php // PHP
+$raw = file_get_contents('php://input');
+parse_str(str_replace(',', '&amp;', $_SERVER['HTTP_X_PKCHECKER_SIGNATURE'] ?? ''), $sig);
+$expected = hash_hmac('sha256', ($sig['t'] ?? '') . '.' . $raw, getenv('PKCHECKER_WEBHOOK_SECRET'));
+if (!hash_equals($expected, $sig['v1'] ?? '') || abs(time() - (int)($sig['t'] ?? 0)) &gt; 300) { http_response_code(400); exit; }
+$event = json_decode($raw, true);
+http_response_code(200);</pre>
+            <p class="dx-p" style="font-size:12px;color:var(--dx-muted);"><b>Retries:</b> answer with any <code>2xx</code> status within 10 seconds. Otherwise the same delivery is sent again every 15 minutes, up to 4 tries in total (header <code>X-PKChecker-Delivery</code> holds the file id and the try number). Use <code>file_id</code> to ignore a delivery you already handled.</p>
           </div>
         </div>
 
@@ -4857,7 +4883,7 @@ const I18N = {
     api_active:"نشط", api_inactive:"متوقف", api_maintenance:"صيانة", expiry_days_left:"باقي {d} يوم", sf_no_expiry:"بدون انتهاء", sf_no_slots_short:"لا توجد فحوصات",
     mf_title:"ملفاتي", mf_col_doc:"الملف", mf_col_order:"رقم الطلب", mf_col_time:"تاريخ الإرسال / التسليم", mf_col_ai:"كشف الذكاء الاصطناعي", mf_col_sim:"التشابه", mf_col_action:"إجراء",
     mf_empty:"لسه مفيش ملفات. ابعت ملف عشان تشوف النتايج هنا.", mf_checking:"جاري الفحص", mf_uploading:"جاري الرفع", mf_delivered:"تم التسليم في", mf_delivered_plain:"تم التسليم",
-    mf_failed:"فشل الفحص", mf_not_included:"غير مضمّن", mf_result_unavailable:"النتيجة غير متاحة", mf_download:"تحميل",
+    mf_failed:"فشل الفحص", mf_not_included:"غير مضمّن", mf_result_unavailable:"النتيجة غير متاحة", mf_download:"تحميل", mf_api_tip:"ملف مُرسل من موقعك عن طريق Developer API، وتحته الـ custom_id الخاص بك",
     mf_delete:"حذف الملف", mf_confirm_title:"حذف الملف؟", mf_confirm_body:"هيتمسح الملف {f} والتقارير بتاعته نهائياً. متأكد؟",
     mf_delete_yes:"حذف", mf_delete_no:"إلغاء", mf_err_delete:"تعذر حذف الملف، حاول تاني.",
     mf_retention_note:"حمّل ملفاتك واحفظها، بتتمسح تلقائياً بعد 48 ساعة من انتهاء الفحص.",
@@ -5066,7 +5092,7 @@ const I18N = {
     api_active:"Active", api_inactive:"Inactive", api_maintenance:"Maintenance", expiry_days_left:"{d} days left", sf_no_expiry:"No expiry", sf_no_slots_short:"No slots",
     mf_title:"My Files", mf_col_doc:"Document", mf_col_order:"Order #", mf_col_time:"Submitted / Delivery time", mf_col_ai:"AI detection", mf_col_sim:"Similarity", mf_col_action:"Action",
     mf_empty:"No files yet. Submit a file to see your results here.", mf_checking:"Checking", mf_uploading:"Uploading", mf_delivered:"Delivered in", mf_delivered_plain:"Delivered",
-    mf_failed:"Failed", mf_not_included:"Not included", mf_result_unavailable:"Result unavailable", mf_download:"Download",
+    mf_failed:"Failed", mf_not_included:"Not included", mf_result_unavailable:"Result unavailable", mf_download:"Download", mf_api_tip:"Sent from your site through the Developer API; your custom_id is shown under it",
     mf_delete:"Delete file", mf_confirm_title:"Delete this file?", mf_confirm_body:"File {f} and its reports will be permanently deleted. Are you sure?",
     mf_delete_yes:"Delete", mf_delete_no:"Cancel", mf_err_delete:"Could not delete the file, please try again.",
     mf_retention_note:"Please download and save your checked files. They are automatically deleted 48 hours after the check finishes.",
@@ -12896,7 +12922,7 @@ function renderMyFiles(){
           <span class="mf-badge">${escapeHtml(mfBadge(f))}</span>
         </div>
       </div>
-      <div class="mf-cell mf-order">${escapeHtml(f.display_id || '')}</div>
+      <div class="mf-cell mf-order">${escapeHtml(f.display_id || '')}${f.source === 'api' ? `<span class="mf-api-badge" title="${escapeHtml(t('mf_api_tip'))}">API</span>${f.custom_id ? `<small class="mf-cid" title="custom_id">${escapeHtml(String(f.custom_id))}</small>` : ''}` : ''}</div>
       <div class="mf-cell mf-time">
         <div>${escapeHtml(mfDate(f.submitted_at))} <small>${escapeHtml(mfTime(f.submitted_at))}</small></div>
         ${mfStatusCell(f)}
@@ -13285,6 +13311,29 @@ async function dvxRegenerate(){
   _dxKey = data && data.key; _dxKeyShown = true;
   await renderDevApi(true);
 }
+// Webhook signing secret: fetched (and made, the first time) only when shown or copied.
+let _dxSecret = null;
+async function dvxGetSecret(roll){
+  if (_dxSecret && !roll) return _dxSecret;
+  const { data, error } = await supabaseClient.rpc('api_webhook_secret', { p_roll: !!roll });
+  if (error) { console.error('api_webhook_secret', error); return null; }
+  _dxSecret = data || null;
+  return _dxSecret;
+}
+async function dvxToggleSecret(btn){
+  const inp = document.getElementById('dx-secretInput');
+  if (inp.type === 'text') { inp.type = 'password'; inp.value = '•'.repeat(40); btn.innerHTML = DX_ICON_EYE; return; }
+  const v = await dvxGetSecret(); if (!v) return;
+  inp.type = 'text'; inp.value = v; btn.innerHTML = DX_ICON_EYE_OFF;
+}
+async function dvxCopySecret(btn){ const v = await dvxGetSecret(); if (v) dvxCopy(v, btn); }
+async function dvxRollSecret(){
+  const ok = await appConfirm('Replace the webhook signing secret? Deliveries are signed with the new secret right away, so update your server too.',
+    { confirmLabel: 'Replace', cancelLabel: 'Back', danger: true });
+  if (!ok) return;
+  const v = await dvxGetSecret(true); if (!v) return;
+  const inp = document.getElementById('dx-secretInput'); inp.type = 'text'; inp.value = v;
+}
 async function dvxSaveWebhook(btn){
   const inp = document.getElementById('dx-hookInput'), msg = document.getElementById('dx-hookMsg');
   const url = (inp.value || '').trim();
@@ -13382,7 +13431,8 @@ Deletes the file and all its reports now. {"success": true, "file_id": "...", "f
 ## Webhook
 When a file finishes, an HTTP POST (JSON) is sent to the webhook URL (the one sent with the file, or the account one set on the Developer API page), header X-PKChecker-Event: scan.completed or scan.failed:
 {"event": "scan.completed", "file_id": "...", "custom_id": "...", "status": "Completed", "similarity_score": 14, "ai_score": 2, "word_count": 4850, "download_url": "...", "ai_download_url": "...", "ai_highlights_url": null, "sent_at": 1727443320}
-scan.failed carries "status": "Failed" and "error". The webhook is sent once; answer 2xx quickly. Always confirm with GET /scan/status before trusting it.
+scan.failed carries "status": "Failed" and "error". Answer 2xx within 10 s; otherwise it is sent again every 15 minutes (4 tries in all, header X-PKChecker-Delivery = "<file_id>-<try>"), so handle duplicates by file_id.
+Verify every delivery: header X-PKChecker-Signature: t=<unix>,v1=<hex>; v1 must equal HMAC-SHA256(key = webhook signing secret from the Developer API page, message = t + "." + raw body), compared in constant time, and t within 5 minutes. Store the secret in PKCHECKER_WEBHOOK_SECRET.
 
 ## HTTP codes
 200 OK | 400 bad/missing parameters | 401 missing or invalid key | 402 no credits left | 404 not found | 409 report not ready / still checking | 410 report deleted | 422 file not accepted by the check service (no credit used) | 429 rate limit or same file just failed (retry after 60 s) | 503 check service temporarily unavailable (no credit used; retry later)
@@ -13400,7 +13450,7 @@ curl -o similarity.pdf "${B}/scan/download?file_id=PK1-261124-21" -H "Authorizat
 curl -o ai.pdf "${B}/scan/download?file_id=PK1-261124-21&report_type=ai" -H "Authorization: Bearer $PKCHECKER_API_KEY"
 curl -X POST "${B}/scan/delete" -H "Authorization: Bearer $PKCHECKER_API_KEY" -d "file_id=PK1-261124-21"
 
-Please set this up in my project: a small API client module, the submit -> webhook/poll -> download -> delete flow, a webhook endpoint, error handling for the codes above, and config via the PKCHECKER_API_KEY environment variable.
+Please set this up in my project: a small API client module, the submit -> webhook/poll -> download -> delete flow, a webhook endpoint, error handling for the codes above, a webhook endpoint that verifies the signature, and config via the PKCHECKER_API_KEY and PKCHECKER_WEBHOOK_SECRET environment variables.
 `;
 }
 function dvxCopyForAgent(btn){ dvxCopy(dvxAgentText(), btn); }
@@ -13501,6 +13551,13 @@ async function renderDevApi(keepShown){
           <button type="button" class="dx-btn ghost" onclick="dvxTestWebhook(this)">Test Ping</button>
         </div>
         <div class="dx-hookmsg" id="dx-hookMsg"></div>
+        <label for="dx-secretInput" style="margin-top:8px;">Webhook Signing Secret:</label>
+        <div class="row">
+          <div class="dx-secret"><input id="dx-secretInput" type="password" readonly value="${'•'.repeat(40)}">
+            <button type="button" class="dx-icobtn" title="Show secret" onclick="dvxToggleSecret(this)">${DX_ICON_EYE}</button></div>
+          <button type="button" class="dx-btn ghost" onclick="dvxCopySecret(this)">${DX_ICON_COPY}<span>Copy</span></button>
+          <button type="button" class="dx-btn ghost" onclick="dvxRollSecret()" title="Replace the secret (your server must use the new one)">Roll</button>
+        </div>
       </div>
       <div class="dx-calls"><div>Total Calls: <b>${fmt(stats && stats.total)}</b></div><div>Today: <b class="g">${fmt(stats && stats.today)}</b></div></div>
     </div>`;

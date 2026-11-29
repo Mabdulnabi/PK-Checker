@@ -1141,6 +1141,7 @@
         <div class="side-item" data-tab="accounts" onclick="switchTab('accounts')"><span class="ic" data-icon-key="admin_nav_accounts">👤</span><span data-i18n="nav_accounts">إدارة الحسابات</span></div>
         <div class="side-item" data-tab="store" onclick="switchTab('store')"><span class="ic" data-icon-key="admin_nav_store">🛍️</span><span data-i18n="nav_store">المتجر</span></div>
         <div class="side-item" data-tab="reviews" onclick="switchTab('reviews')"><span class="ic" data-icon-key="admin_nav_reviews">⭐</span><span data-i18n="nav_reviews">التقييمات</span></div>
+        <div class="side-item" data-tab="devapi" onclick="switchTab('devapi')"><span class="ic" data-icon-key="admin_nav_devapi"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 9l-4 3 4 3M16 9l4 3-4 3M13.5 6l-3 12"/></svg></span><span data-i18n="nav_devapi">Developer API</span></div>
         <div class="side-item" data-tab="heatmap" onclick="switchTab('heatmap')"><span class="ic" data-icon-key="admin_nav_heatmap"><svg viewBox="0 0 16 16" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M8 14.25c2.9 0 4.75-1.95 4.75-4.6 0-2.4-1.6-3.6-2.35-5.65-.25 1.6-1.15 2.5-2 2.75C8.6 4.6 7.6 2.6 5.9 1.75c.2 2.2-2.65 3.85-2.65 7.6 0 2.95 1.85 4.9 4.75 4.9z"/><path d="M8 14.25c-1.2 0-2-.9-2-2.05 0-1.4 1.25-2 1.5-3.2.75.55 2.5 1.6 2.5 3.2 0 1.15-.8 2.05-2 2.05z"/></svg></span><span data-i18n="nav_heatmap">خريطة الحرارة</span></div>
         <div class="side-item" data-tab="slots" onclick="switchTab('slots')"><span class="ic" data-icon-key="admin_nav_checks">🎫</span><span data-i18n="nav_slots">الباقات</span></div>
         <div class="side-item" data-tab="broadcast" onclick="switchTab('broadcast')"><span class="ic" data-icon-key="admin_nav_broadcast">📢</span><span data-i18n="nav_broadcast">رسائل جماعية</span></div>
@@ -1811,6 +1812,29 @@
       </div>
 
       <!-- HEATMAP: where customers click and what they spend time on -->
+      <!-- Developer API: who uses the API, their usage, webhooks that failed -->
+      <div class="tabpane" id="tab-devapi">
+        <style>
+          #tab-devapi .da-kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px;margin-bottom:16px;}
+          #tab-devapi .da-kpi{background:var(--paper);border:1px solid var(--paper-line);border-radius:14px;padding:14px 16px;border-inline-start:4px solid var(--k,#9333ea);}
+          #tab-devapi .da-kpi small{display:block;font-size:12px;color:var(--muted);font-weight:700;}
+          #tab-devapi .da-kpi b{font-size:22px;color:var(--ink);}
+          #tab-devapi .da-key{font-family:'IBM Plex Mono',monospace;font-size:11.5px;direction:ltr;unicode-bidi:isolate;}
+          #tab-devapi .da-url{font-family:'IBM Plex Mono',monospace;font-size:11px;direction:ltr;unicode-bidi:isolate;max-width:260px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;display:inline-block;vertical-align:middle;}
+          #tab-devapi .da-pill{display:inline-block;padding:1px 8px;border-radius:999px;font-size:11px;font-weight:800;}
+          #tab-devapi .da-pill.ok{background:#05966918;color:#047857;border:1px solid #05966940;}
+          #tab-devapi .da-pill.off{background:#94a3b81f;color:#475569;border:1px solid #94a3b855;}
+          #tab-devapi .da-pill.bad{background:#e11d4815;color:#be123c;border:1px solid #e11d4840;}
+          #tab-devapi .da-btn{padding:5px 10px;border-radius:9px;border:1px solid #F5C2CB;background:var(--paper);color:var(--danger,#e11d48);font:inherit;font-size:12px;font-weight:800;cursor:pointer;}
+          #tab-devapi .da-empty{text-align:center;color:var(--muted);padding:20px;font-weight:700;}
+        </style>
+        <div class="da-kpis" id="daKpis"></div>
+        <div class="section-title"><span data-i18n="da_accounts_title">حسابات الـ API</span></div>
+        <div class="panel"><div style="overflow-x:auto;"><table class="tbl" id="daAccounts"></table></div></div>
+        <div class="section-title"><span data-i18n="da_failed_title">Webhooks فشلت (آخر 7 أيام)</span></div>
+        <div class="panel"><div style="overflow-x:auto;"><table class="tbl" id="daFailed"></table></div></div>
+      </div>
+
       <div class="tabpane" id="tab-heatmap">
         <div class="main-head">
           <div><h1 data-i18n="nav_heatmap">خريطة الحرارة</h1><div class="sub" data-i18n="hm_sub">اهتمامات العملاء: الأماكن اللي بيزوروها أكتر والأزرار اللي بيضغطوا عليها</div></div>
@@ -2829,6 +2853,7 @@ const TAB_PERMISSION_MAP = {
   activity:'view_activity_log', payments:'manage_credits', slots:'manage_credits', accounts:'manage_users',
   chat:'manage_chat', tickets:'manage_tickets', store:'manage_store', reviews:'manage_ui_design', heatmap:'manage_ui_design',
   backup:'manage_backup',
+  devapi:'manage_users',
 };
 function applyPermissionGating(){
   if (currentAdmin?.isSuperAdmin) return; // sees everything, no gating needed
@@ -3933,6 +3958,7 @@ function switchTab(tab){
   if (tab === 'slots') initSlotsTab();
   if (tab === 'store') initStoreTab();
   if (tab === 'reviews') loadReviewsTab();
+  if (tab === 'devapi') loadDevApiTab();
   if (tab === 'heatmap' && typeof loadHeatmap === 'function') loadHeatmap();
   if (tab === 'broadcast') initBroadcastTab();
   if (tab === 'activity') initActivityTab();
@@ -5829,6 +5855,7 @@ const UI_ICON_MAP=[
   {key:'admin_nav_backup',imgSize:'18px',label_ar:'أيقونة "النسخ الاحتياطي"',label_en:'"Backup" nav icon',context_ar:'القائمة الجانبية للأدمن',context_en:'Admin sidebar',defaultSvg:'<span style="font-size:18px;">💾</span>',section:'admin_nav',section_ar:'أيقونات القائمة الجانبية (لوحة الأدمن)',section_en:'Admin sidebar icons'},
   {key:'admin_nav_store',imgSize:'18px',label_ar:'أيقونة "المتجر"',label_en:'"Store" nav icon',context_ar:'القائمة الجانبية للأدمن — تاب المتجر',context_en:'Admin sidebar — Store tab',defaultSvg:'<span style="font-size:18px;">🛍️</span>',section:'admin_nav',section_ar:'أيقونات القائمة الجانبية (لوحة الأدمن)',section_en:'Admin sidebar icons'},
   {key:'admin_nav_reviews',imgSize:'18px',label_ar:'أيقونة "التقييمات"',label_en:'"Reviews" nav icon',context_ar:'القائمة الجانبية للأدمن — تاب التقييمات',context_en:'Admin sidebar — Reviews tab',defaultSvg:'<span style="font-size:18px;">⭐</span>',section:'admin_nav',section_ar:'أيقونات القائمة الجانبية (لوحة الأدمن)',section_en:'Admin sidebar icons'},
+  {key:'admin_nav_devapi',imgSize:'18px',label_ar:'أيقونة "Developer API"',label_en:'"Developer API" nav icon',context_ar:'القائمة الجانبية للأدمن — تاب Developer API',context_en:'Admin sidebar — Developer API tab',defaultSvg:'<svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 9l-4 3 4 3M16 9l4 3-4 3M13.5 6l-3 12"/></svg>',section:'admin_nav',section_ar:'أيقونات القائمة الجانبية (لوحة الأدمن)',section_en:'Admin sidebar icons'},
   {key:'admin_nav_chat',imgSize:'18px',label_ar:'أيقونة "الشات المباشر"',label_en:'"Live chat" nav icon',context_ar:'القائمة الجانبية للأدمن',context_en:'Admin sidebar',defaultSvg:'<span style="font-size:18px;">💬</span>',section:'admin_nav',section_ar:'أيقونات القائمة الجانبية (لوحة الأدمن)',section_en:'Admin sidebar icons'},
   {key:'admin_nav_tickets',imgSize:'18px',label_ar:'أيقونة "تذاكر الدعم"',label_en:'"Tickets" nav icon',context_ar:'القائمة الجانبية للأدمن',context_en:'Admin sidebar',defaultSvg:'<span style="font-size:18px;">🎫</span>',section:'admin_nav',section_ar:'أيقونات القائمة الجانبية (لوحة الأدمن)',section_en:'Admin sidebar icons'},
   {key:'doc',imgSize:'20px',label_ar:'أيقونة الملف',label_en:'File / Document',context_ar:'صفوف الطلبات والرفع',context_en:'Order rows & upload area',defaultSvg:'<svg viewBox="0 0 24 24" style="width:20px;height:20px;stroke:currentColor;fill:none;stroke-width:2;"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/></svg>',section:'generic',section_ar:'أيقونات عامة (مستخدمة في أكثر من مكان)',section_en:'Generic icons (reused across pages)'},
@@ -8236,6 +8263,55 @@ function rvStars(n){
   n = Math.max(0, Math.min(5, Math.round(Number(n) || 0)));
   return '★'.repeat(n) + `<i>${'★'.repeat(5 - n)}</i>`;
 }
+/* ---------------- DEVELOPER API ---------------- */
+async function loadDevApiTab(){
+  const ar = currentLang === 'ar';
+  const kp = document.getElementById('daKpis'), acc = document.getElementById('daAccounts'), fl = document.getElementById('daFailed');
+  if (!kp) return;
+  const [{ data: rows, error }, { data: failed }] = await Promise.all([
+    supabaseClient.rpc('admin_api_overview'), supabaseClient.rpc('admin_api_failed_webhooks'),
+  ]);
+  if (error) { acc.innerHTML = `<tr><td class="da-empty">${ar ? 'تعذّر التحميل' : 'Could not load'}</td></tr>`; return; }
+  const list = rows || [], bad = failed || [];
+  const n = v => Number(v || 0).toLocaleString('en-US');
+  const sum = k => list.reduce((a, r) => a + Number(r[k] || 0), 0);
+  const kpi = (label, value, color) => `<div class="da-kpi" style="--k:${color}"><small>${label}</small><b>${value}</b></div>`;
+  kp.innerHTML = kpi(ar ? 'حسابات بمفتاح نشط' : 'Accounts with an active key', n(list.filter(r => r.key_id).length), '#9333ea')
+    + kpi(ar ? 'طلبات النهارده' : 'Calls today', n(sum('today_calls')), '#059669')
+    + kpi(ar ? 'إجمالي الطلبات' : 'Total calls', n(sum('total_calls')), '#2563eb')
+    + kpi(ar ? 'ملفات API (30 يوم)' : 'API files (30 days)', n(sum('files_30d')), '#0891b2')
+    + kpi(ar ? 'Webhooks فشلت (7 أيام)' : 'Failed webhooks (7 days)', n(bad.length), bad.length ? '#e11d48' : '#94a3b8');
+  const head = ar ? ['العميل', 'المفتاح', 'آخر استخدام', 'النهارده / الإجمالي', 'ملفات 30 يوم', 'Webhook', ''] : ['Customer', 'Key', 'Last used', 'Today / Total', 'Files (30d)', 'Webhook', ''];
+  acc.innerHTML = `<thead><tr>${head.map(h => `<th>${h}</th>`).join('')}</tr></thead><tbody>${list.length ? list.map(r => `<tr>
+      <td><b>PK${escapeHtml(String(r.pk_number ?? '—'))}</b> · ${escapeHtml(r.full_name || '')}<div style="font-size:11px;color:var(--muted);direction:ltr;unicode-bidi:isolate;">${escapeHtml(r.email || '')}</div>${r.allowed ? '' : `<span class="da-pill off">${ar ? 'الـ API مقفول للحساب' : 'API not allowed'}</span>`}</td>
+      <td>${r.key_id ? `<span class="da-key">${escapeHtml(r.key_prefix)}…</span><div style="font-size:11px;color:var(--muted);">${escapeHtml(fmtDate(r.key_created))}</div>` : `<span class="da-pill off">${ar ? 'لا يوجد مفتاح' : 'No key'}</span>`}</td>
+      <td>${r.last_used ? escapeHtml(fmtDateTime(r.last_used)) : '—'}</td>
+      <td><b>${n(r.today_calls)}</b> / ${n(r.total_calls)}</td>
+      <td>${n(r.files_30d)}</td>
+      <td>${r.webhook_url ? `<span class="da-url" title="${escapeHtml(r.webhook_url)}">${escapeHtml(r.webhook_url)}</span>` : '—'}${Number(r.failed_webhooks_7d) ? ` <span class="da-pill bad">${n(r.failed_webhooks_7d)} ${ar ? 'فشل' : 'failed'}</span>` : ''}</td>
+      <td>${r.key_id ? `<button type="button" class="da-btn" onclick="daRevokeKey('${r.key_id}')">${ar ? 'إيقاف المفتاح' : 'Revoke key'}</button>` : ''}</td>
+    </tr>`).join('') : `<tr><td colspan="7" class="da-empty">${ar ? 'مفيش عملاء عملوا مفتاح API لسه' : 'No customer has created an API key yet'}</td></tr>`}</tbody>`;
+  const fhead = ar ? ['الطلب', 'العميل', 'الحالة', 'رد السيرفر', 'المحاولات', 'آخر محاولة', 'العنوان'] : ['Order', 'Customer', 'Status', 'Server answer', 'Tries', 'Last try', 'URL'];
+  fl.innerHTML = `<thead><tr>${fhead.map(h => `<th>${h}</th>`).join('')}</tr></thead><tbody>${bad.length ? bad.map(r => `<tr>
+      <td><b>${escapeHtml(r.display_id)}</b>${r.custom_id ? `<div class="da-key" style="color:var(--muted);">${escapeHtml(r.custom_id)}</div>` : ''}</td>
+      <td>PK${escapeHtml(String(r.pk_number ?? '—'))} · ${escapeHtml(r.full_name || '')}</td>
+      <td>${escapeHtml(r.status)}</td>
+      <td><span class="da-pill bad">${r.webhook_status ? 'HTTP ' + escapeHtml(String(r.webhook_status)) : (ar ? 'لا رد' : 'No answer')}</span></td>
+      <td>${n(r.webhook_attempts)} / 4</td>
+      <td>${escapeHtml(fmtDateTime(r.webhook_sent_at))}</td>
+      <td><span class="da-url" title="${escapeHtml(r.url || '')}">${escapeHtml(r.url || '—')}</span></td>
+    </tr>`).join('') : `<tr><td colspan="7" class="da-empty">${ar ? 'مفيش webhooks فشلت' : 'No failed webhooks'}</td></tr>`}</tbody>`;
+}
+async function daRevokeKey(id){
+  const ar = currentLang === 'ar';
+  const ok = await adminConfirm(ar ? 'إيقاف مفتاح الـ API ده؟ أي موقع بيستخدمه هيتوقف فورًا، والعميل يقدر يعمل مفتاح جديد.' : 'Revoke this API key? Any site using it stops at once; the customer can create a new one.',
+    { danger: true, confirmLabel: ar ? 'إيقاف' : 'Revoke' });
+  if (!ok) return;
+  const { error } = await supabaseClient.rpc('revoke_api_key', { p_id: id });
+  if (error) { alert(ar ? 'تعذّر إيقاف المفتاح' : 'The key could not be revoked'); return; }
+  loadDevApiTab();
+}
+
 async function loadReviewsTab(){
   const list = document.getElementById('rvList');
   list.innerHTML = '<div class="rv-empty">جاري التحميل...</div>';
@@ -10538,12 +10614,12 @@ registerAdminSW().then(refreshPushMenu);
    ================================================================ */
 Object.assign(I18N.ar, {
   refresh_now: 'تحديث الآن', ov_visitors: 'الزيارات', act_toasts_lbl: 'تنبيهات النشاط',
-  nav_store: 'المتجر', nav_reviews: 'التقييمات', nav_customer_site: 'واجهة العميل', nav_customer_site_title: 'فتح واجهة العميل في تاب جديد',
+  nav_store: 'المتجر', nav_reviews: 'التقييمات', nav_devapi: 'Developer API', da_accounts_title: 'حسابات الـ API', da_failed_title: 'Webhooks فشلت (آخر 7 أيام)', nav_customer_site: 'واجهة العميل', nav_customer_site_title: 'فتح واجهة العميل في تاب جديد',
   chat_float_sub: 'رسايل العملاء', chat_float_full: 'فتح صفحة الشات', chat_float_close: 'إغلاق',
 });
 Object.assign(I18N.en, {
   refresh_now: 'Refresh now', ov_visitors: 'Visits', act_toasts_lbl: 'Activity alerts',
-  nav_store: 'Store', nav_reviews: 'Reviews', nav_customer_site: 'Customer site', nav_customer_site_title: 'Open the customer site in a new tab',
+  nav_store: 'Store', nav_reviews: 'Reviews', nav_devapi: 'Developer API', da_accounts_title: 'API accounts', da_failed_title: 'Failed webhooks (last 7 days)', nav_customer_site: 'Customer site', nav_customer_site_title: 'Open the customer site in a new tab',
   chat_float_sub: 'Customer messages', chat_float_full: 'Open the chat page', chat_float_close: 'Close',
 });
 const admAr = () => currentLang === 'ar';
