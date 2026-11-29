@@ -77,6 +77,10 @@
   ::view-transition-old(root){ z-index:1; }
   html.pk-vt-rev::view-transition-new(root){ z-index:1; animation:none; }
   html.pk-vt-rev::view-transition-old(root){ z-index:2; will-change:clip-path; animation:pk-theme-close 650ms cubic-bezier(.65,0,.35,1) both; }
+  /* While the circle runs, nothing else on the page moves: no colour fades and no looping animations,
+     so the browser only has to draw the circle each frame (this is what made it stutter). */
+  html.pk-vt *, html.pk-vt *::before, html.pk-vt *::after{ transition:none !important; }
+  html.pk-vt *:not(#darkModeBtn):not(#darkModeBtn *), html.pk-vt *::before, html.pk-vt *::after{ animation-play-state:paused !important; }
   @keyframes pk-theme-open{
     from{ clip-path:circle(0px at var(--tx, 50%) var(--ty, 0px)); }
     to{ clip-path:circle(var(--tr, 150vmax) at var(--tx, 50%) var(--ty, 0px)); }
@@ -14348,8 +14352,9 @@ function pkThemeReveal(btn, apply){
   // Going back to light: run the circle the other way (the dark page closes into the button).
   const rev = root.getAttribute('data-theme') === 'dark';
   root.classList.toggle('pk-vt-rev', rev);
+  root.classList.add('pk-vt');
   const vt = document.startViewTransition(() => apply());
-  vt.finished.finally(() => root.classList.remove('pk-vt-rev'));
+  vt.finished.finally(() => root.classList.remove('pk-vt-rev', 'pk-vt'));
 }
 darkModeBtn.addEventListener('click', ()=>{
   isDarkMode = !isDarkMode;
