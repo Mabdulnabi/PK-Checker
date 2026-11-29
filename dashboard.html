@@ -1009,42 +1009,35 @@
   .sidebar-item[data-tab="dev-api"]{ --tab-color:#9333ea; }
   .mob-nav-item[data-tab="dev-api"]{ --tc:#9333ea; }
   .dvx{--dx-ink:#0f172a;--dx-text:#334155;--dx-muted:#64748b;--dx-faint:#94a3b8;--dx-line:#e2e8f0;--dx-soft:#f8fafc;--dx-blue:#2563eb;--dx-blue-d:#1d4ed8;--dx-blue-w:#eff6ff;--dx-green:#059669;--dx-green-w:#ecfdf5;--dx-violet:#9333ea;
-    font-family:'Inter','Manrope',system-ui,sans-serif;color:var(--dx-text);direction:ltr;text-align:left;line-height:1.55;font-size:13px;}
+    font-family:'Plus Jakarta Sans','Inter','Manrope',system-ui,sans-serif;color:var(--dx-text);direction:ltr;text-align:left;line-height:1.55;font-size:13px;max-width:1120px;margin:0 auto;}
   .dvx *{box-sizing:border-box;}
-  .dvx code{font-family:'IBM Plex Mono',ui-monospace,monospace;font-size:.92em;background:#f1f5f9;border:1px solid #e2e8f0;border-radius:6px;padding:1px 5px;color:#0f172a;}
-  .dvx pre code,.dvx .dx-term code{background:none;border:0;padding:0;color:inherit;}
+  .dvx code{font-family:'IBM Plex Mono',ui-monospace,monospace;font-size:.92em;color:#0f172a;}
   .dvx a{color:var(--dx-blue-d);font-weight:700;text-decoration:none;}
-  .dx-layout{display:grid;grid-template-columns:minmax(0,1fr) 220px;gap:28px;align-items:start;max-width:1180px;margin:0 auto;}
   .dx-main{display:flex;flex-direction:column;gap:18px;min-width:0;}
-  .dx-sec{scroll-margin-top:84px;display:flex;flex-direction:column;gap:14px;}
-  .dx-h2{font-size:18px;font-weight:900;color:var(--dx-ink);letter-spacing:-.01em;margin:6px 0 0;display:flex;align-items:center;gap:8px;}
-  .dx-h2 small{font-size:11px;font-weight:800;color:var(--dx-faint);text-transform:uppercase;letter-spacing:.08em;}
+  .dx-card{background:#fff;border:1px solid var(--dx-line);border-radius:18px;padding:22px 24px;box-shadow:0 1px 2px rgba(15,23,42,.04);}
   .dx-p{margin:0;color:var(--dx-text);font-size:13px;}
-  .dx-card{background:#fff;border:1px solid var(--dx-line);border-radius:16px;padding:20px 22px;box-shadow:0 1px 2px rgba(15,23,42,.04);}
   /* header */
   .dx-head{display:flex;justify-content:space-between;align-items:center;gap:20px;flex-wrap:wrap;}
   .dx-head > div:first-child{flex:1 1 340px;min-width:0;}
-  .dx-head > .dx-stat{flex:0 0 auto;}
   .dx-pill{display:inline-flex;align-items:center;gap:6px;padding:2px 10px;border-radius:999px;font-size:11px;font-weight:800;background:var(--dx-blue-w);color:var(--dx-blue-d);border:1px solid #bfdbfe;}
   .dx-pill i{width:6px;height:6px;border-radius:50%;background:var(--dx-blue);display:inline-block;}
-  .dx-pill.violet{background:#faf5ff;color:#7e22ce;border-color:#e9d5ff;}
-  .dx-pill.violet i{background:var(--dx-violet);}
-  .dx-h1{font-size:28px;font-weight:900;color:var(--dx-ink);letter-spacing:-.02em;margin:8px 0 4px;line-height:1.15;}
-  .dx-base{display:inline-flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:6px;font-size:12px;color:var(--dx-muted);}
-  .dx-base span.v{display:inline-flex;align-items:center;gap:6px;background:var(--dx-soft);border:1px solid var(--dx-line);border-radius:9px;padding:4px 6px 4px 10px;font-family:'IBM Plex Mono',monospace;font-weight:700;font-size:12px;color:var(--dx-ink);}
+  .dx-h1{font-size:30px;font-weight:900;color:var(--dx-ink);letter-spacing:-.02em;margin:8px 0 6px;line-height:1.1;}
+  .dx-base{display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-size:12px;color:var(--dx-faint);font-weight:500;}
+  .dx-base .v{display:inline-flex;align-items:center;gap:6px;background:var(--dx-soft);border:1px solid var(--dx-line);border-radius:9px;padding:4px 6px 4px 10px;font-family:'IBM Plex Mono',monospace;font-weight:700;font-size:12px;color:var(--dx-ink);}
   .dx-icobtn{border:0;background:transparent;color:var(--dx-faint);cursor:pointer;padding:3px;border-radius:6px;display:inline-flex;}
-  .dx-icobtn:hover{color:var(--dx-blue);background:#e0e7ff55;}
+  .dx-icobtn:hover{color:var(--dx-blue);}
   .dx-icobtn svg{width:14px;height:14px;}
-  .dx-stat{background:var(--dx-soft);border:1px solid var(--dx-line);border-radius:12px;padding:12px 14px;min-width:230px;display:flex;flex-direction:column;gap:8px;font-size:12px;}
+  .dx-stat{background:var(--dx-soft);border:1px solid var(--dx-line);border-radius:14px;padding:14px 16px;min-width:240px;display:flex;flex-direction:column;gap:10px;font-size:12px;}
   .dx-stat > div{display:flex;justify-content:space-between;align-items:center;gap:12px;}
-  .dx-stat > div + div{border-top:1px solid var(--dx-line);padding-top:8px;}
+  .dx-stat > div + div{border-top:1px solid var(--dx-line);padding-top:10px;}
   .dx-stat span{color:var(--dx-muted);font-weight:600;}
+  .dx-stat span.up{text-transform:uppercase;letter-spacing:.06em;font-size:11px;}
   .dx-stat b{color:var(--dx-ink);font-weight:900;}
   .dx-live{display:inline-flex;align-items:center;gap:6px;padding:2px 10px;border-radius:999px;font-size:11px;font-weight:900;background:#d1fae5;color:#065f46;border:1px solid #6ee7b7;}
   .dx-live i{width:6px;height:6px;border-radius:50%;background:#059669;animation:dxPulse 1.6s ease-in-out infinite;}
   @keyframes dxPulse{50%{opacity:.35}}
   /* buttons */
-  .dx-btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;padding:8px 14px;border-radius:11px;border:1px solid transparent;font:800 12px/1.2 inherit;font-family:inherit;cursor:pointer;white-space:nowrap;transition:background .15s,border-color .15s,transform .1s;}
+  .dx-btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;padding:9px 16px;border-radius:12px;border:1px solid transparent;font-weight:800;font-size:12.5px;font-family:inherit;cursor:pointer;white-space:nowrap;transition:background .15s,border-color .15s,transform .1s;}
   .dx-btn:active{transform:scale(.97);}
   .dx-btn svg{width:14px;height:14px;flex:none;}
   .dx-btn.primary{background:var(--dx-blue);color:#fff;}
@@ -1053,126 +1046,131 @@
   .dx-btn.ghost:hover{background:#f1f5f9;color:var(--dx-ink);}
   .dx-btn.soft{background:var(--dx-blue-w);border-color:#bfdbfe;color:var(--dx-blue-d);}
   .dx-btn.dark{background:#1e293b;color:#fff;}
-  .dx-btn.danger{background:#fff;border-color:#fecdd3;color:#e11d48;padding:6px 10px;font-size:11.5px;}
-  .dx-btn[disabled]{opacity:.5;cursor:not-allowed;}
-  /* keys */
+  .dx-btn.dark:hover{background:#0f172a;}
+  .dx-btn.go{background:var(--dx-green);color:#fff;}
+  .dx-btn.go:hover{background:#047857;}
+  .dx-btn[disabled]{opacity:.55;cursor:not-allowed;}
+  /* key card */
   .dx-keys-card{border-color:#a7f3d0;}
-  .dx-cardhead{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;padding-bottom:14px;border-bottom:1px solid #f1f5f9;}
+  .dx-cardhead{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;padding-bottom:16px;border-bottom:1px solid #f1f5f9;}
   .dx-cardhead .t{display:flex;align-items:center;gap:12px;}
-  .dx-badgeic{width:36px;height:36px;border-radius:11px;background:var(--dx-green);color:#fff;display:flex;align-items:center;justify-content:center;flex:none;}
+  .dx-badgeic{width:38px;height:38px;border-radius:12px;background:var(--dx-green);color:#fff;display:flex;align-items:center;justify-content:center;flex:none;}
   .dx-badgeic svg{width:18px;height:18px;}
-  .dx-cardhead h3{margin:0;font-size:14.5px;font-weight:900;color:var(--dx-ink);}
+  .dx-cardhead h3{margin:0;font-size:15px;font-weight:900;color:var(--dx-ink);}
   .dx-cardhead p{margin:1px 0 0;font-size:11.5px;color:var(--dx-muted);}
-  .dx-newkey{margin-top:14px;display:flex;gap:8px;flex-wrap:wrap;align-items:stretch;}
-  .dx-newkey .f{position:relative;flex:1;min-width:220px;}
-  .dx-newkey input{width:100%;background:var(--dx-soft);border:1px solid #cbd5e1;border-radius:11px;padding:10px 40px 10px 14px;font:700 12.5px 'IBM Plex Mono',monospace;color:var(--dx-ink);letter-spacing:.03em;box-shadow:inset 0 1px 2px rgba(0,0,0,.04);}
-  .dx-newkey .f button{position:absolute;right:8px;top:50%;transform:translateY(-50%);}
-  .dx-newkey-note{margin-top:8px;font-size:11.5px;color:#047857;background:var(--dx-green-w);border:1px solid #a7f3d0;border-radius:9px;padding:7px 10px;}
-  .dx-keyrows{margin-top:14px;display:flex;flex-direction:column;gap:8px;}
-  .dx-keyrow{display:flex;align-items:center;gap:12px;padding:10px 12px;border:1px solid var(--dx-line);border-radius:12px;background:#fff;flex-wrap:wrap;}
-  .dx-keyrow .m{flex:1;min-width:180px;font-size:12.5px;}
-  .dx-keyrow .m b{color:var(--dx-ink);}
-  .dx-keyrow .m div{font-size:11px;color:var(--dx-muted);margin-top:2px;}
-  .dx-empty{font-size:12px;color:var(--dx-muted);padding:12px;border:1px dashed #cbd5e1;border-radius:12px;text-align:center;background:var(--dx-soft);}
-  .dx-keyfoot{margin-top:14px;padding-top:12px;border-top:1px solid #f1f5f9;display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;font-size:11.5px;color:var(--dx-muted);}
+  .dx-keyrow{margin-top:18px;display:flex;gap:10px;align-items:stretch;flex-wrap:wrap;}
+  .dx-keyrow .f{position:relative;flex:1;min-width:220px;}
+  .dx-keyrow input{width:100%;height:44px;background:var(--dx-soft);border:1px solid #cbd5e1;border-radius:12px;padding:0 44px 0 16px;font:700 13px 'IBM Plex Mono',monospace;color:var(--dx-ink);letter-spacing:.04em;box-shadow:inset 0 1px 2px rgba(0,0,0,.05);}
+  .dx-keyrow .f .dx-icobtn{position:absolute;right:10px;top:50%;transform:translateY(-50%);}
+  .dx-keyrow .dx-btn{height:44px;padding:0 20px;}
+  .dx-keynote{margin-top:10px;font-size:11.5px;color:#047857;background:var(--dx-green-w);border:1px solid #a7f3d0;border-radius:10px;padding:8px 12px;}
+  .dx-keyempty{margin-top:18px;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;padding:14px 16px;border:1px dashed #cbd5e1;border-radius:12px;background:var(--dx-soft);font-size:12.5px;color:var(--dx-muted);}
+  .dx-hook{margin-top:18px;padding-top:16px;border-top:1px solid #f1f5f9;display:flex;justify-content:space-between;align-items:flex-end;gap:14px;flex-wrap:wrap;}
+  .dx-hook label{display:block;font-size:11px;font-weight:800;letter-spacing:.05em;text-transform:uppercase;color:#334155;margin-bottom:6px;}
+  .dx-hook .row{display:flex;gap:8px;flex-wrap:wrap;}
+  .dx-hook input{flex:1;min-width:220px;max-width:430px;height:36px;border:1px solid #cbd5e1;border-radius:11px;padding:0 12px;font:500 12.5px inherit;font-family:inherit;color:var(--dx-ink);background:#fff;}
+  .dx-hook .dx-btn{height:36px;padding:0 14px;}
+  .dx-hookmsg{margin-top:6px;font-size:11.5px;min-height:16px;}
+  .dx-calls{display:flex;gap:16px;font-size:12px;color:var(--dx-muted);font-weight:600;padding-bottom:6px;}
+  .dx-calls b{color:var(--dx-ink);font-weight:900;}
+  .dx-calls b.g{color:var(--dx-green);}
+  /* tabs */
+  .dx-tabs{display:flex;gap:6px;background:#fff;border:1px solid var(--dx-line);border-radius:16px;padding:5px;}
+  .dx-tabs button{flex:1;display:flex;align-items:center;justify-content:center;gap:8px;padding:10px 12px;border:0;border-radius:12px;background:transparent;color:#334155;font:800 13px inherit;font-family:inherit;cursor:pointer;transition:background .15s,color .15s;}
+  .dx-tabs button svg{width:16px;height:16px;flex:none;}
+  .dx-tabs button:hover{background:#f1f5f9;}
+  .dx-tabs button.on{background:var(--dx-blue);color:#fff;box-shadow:0 4px 12px -6px rgba(37,99,235,.7);}
+  .dx-panel{display:none;flex-direction:column;gap:18px;}
+  .dx-panel.on{display:flex;}
   /* steps */
-  .dx-steps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;}
-  .dx-step{background:#fff;border:1px solid var(--dx-line);border-radius:13px;padding:14px;}
-  .dx-step .n{width:24px;height:24px;border-radius:8px;background:#dbeafe;color:var(--dx-blue-d);font-weight:900;font-size:12px;display:flex;align-items:center;justify-content:center;margin-bottom:8px;}
-  .dx-step h4{margin:0 0 3px;font-size:12.5px;font-weight:900;color:var(--dx-ink);}
-  .dx-step p{margin:0;font-size:11.5px;color:var(--dx-muted);}
+  .dx-steps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;}
+  .dx-step{background:#fff;border:1px solid var(--dx-line);border-radius:16px;padding:16px 18px;}
+  .dx-step .n{width:26px;height:26px;border-radius:8px;background:#dbeafe;color:var(--dx-blue-d);font-weight:900;font-size:12px;display:flex;align-items:center;justify-content:center;margin-bottom:10px;}
+  .dx-step h4{margin:0 0 3px;font-size:13px;font-weight:900;color:var(--dx-ink);}
+  .dx-step p{margin:0;font-size:12px;color:var(--dx-muted);}
   /* endpoint cards */
-  .dx-ep{background:#fff;border:1px solid var(--dx-line);border-radius:16px;overflow:hidden;box-shadow:0 1px 2px rgba(15,23,42,.04);scroll-margin-top:84px;}
-  .dx-ep-h{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;padding:12px 16px;background:var(--dx-soft);border-bottom:1px solid var(--dx-line);}
+  .dx-ep{background:#fff;border:1px solid var(--dx-line);border-radius:18px;overflow:hidden;box-shadow:0 1px 2px rgba(15,23,42,.04);scroll-margin-top:84px;}
+  .dx-ep-h{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;padding:14px 20px;background:var(--dx-soft);border-bottom:1px solid var(--dx-line);}
   .dx-ep-h .l{display:flex;align-items:center;gap:10px;min-width:0;}
-  .dx-ep-h .l b.name{font-size:12px;color:var(--dx-muted);font-weight:700;}
-  .dx-m{padding:2px 8px;border-radius:6px;font-size:10.5px;font-weight:900;color:#fff;letter-spacing:.04em;}
+  .dx-m{padding:3px 9px;border-radius:7px;font-size:11px;font-weight:900;color:#fff;letter-spacing:.04em;}
   .dx-m.post{background:var(--dx-blue);}
   .dx-m.get{background:var(--dx-green);}
-  .dx-path{font-family:'IBM Plex Mono',monospace;font-size:13px;font-weight:700;color:var(--dx-ink);word-break:break-all;}
-  .dx-cost{font-size:11px;font-weight:800;padding:2px 9px;border-radius:999px;background:#f1f5f9;color:var(--dx-muted);white-space:nowrap;}
+  .dx-m.del{background:#e11d48;}
+  .dx-path{font-family:'IBM Plex Mono',monospace;font-size:14px;font-weight:700;color:var(--dx-ink);word-break:break-all;}
+  .dx-cost{font-size:11px;font-weight:800;padding:3px 10px;border-radius:999px;background:#f1f5f9;color:var(--dx-muted);white-space:nowrap;}
   .dx-cost.paid{background:var(--dx-green-w);color:#047857;border:1px solid #a7f3d0;}
-  .dx-ep-b{padding:16px 18px;display:flex;flex-direction:column;gap:14px;}
-  .dx-specs{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px;}
-  .dx-spec{border:1px solid var(--dx-line);background:var(--dx-soft);border-radius:11px;padding:8px;text-align:center;}
-  .dx-spec span{display:block;font-size:9.5px;font-weight:800;text-transform:uppercase;letter-spacing:.05em;color:var(--dx-faint);}
-  .dx-spec b{display:block;font-size:11.5px;font-weight:900;color:var(--dx-ink);margin-top:2px;}
+  .dx-ep-b{padding:18px 20px;display:flex;flex-direction:column;gap:16px;}
+  .dx-specs{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px;}
+  .dx-spec{border:1px solid var(--dx-line);background:var(--dx-soft);border-radius:12px;padding:10px 8px;text-align:center;}
+  .dx-spec span{display:block;font-size:10px;font-weight:800;text-transform:uppercase;letter-spacing:.04em;color:var(--dx-faint);}
+  .dx-spec b{display:block;font-size:12.5px;font-weight:900;color:var(--dx-ink);margin-top:3px;}
   .dx-spec.blue{background:#eff6ff;border-color:#bfdbfe;} .dx-spec.blue span{color:#1d4ed8;}
   .dx-spec.violet{background:#faf5ff;border-color:#e9d5ff;} .dx-spec.violet span{color:#7e22ce;}
-  .dx-lbl{font-size:10.5px;font-weight:900;color:var(--dx-faint);text-transform:uppercase;letter-spacing:.08em;}
-  .dx-table-wrap{overflow-x:auto;border:1px solid #f1f5f9;border-radius:12px;}
-  .dx-table{width:100%;border-collapse:collapse;font-size:12px;}
-  .dx-table th{background:var(--dx-soft);color:var(--dx-muted);font-weight:800;text-align:left;padding:8px 12px;border-bottom:1px solid var(--dx-line);white-space:nowrap;}
-  .dx-table td{padding:9px 12px;border-top:1px solid #f1f5f9;vertical-align:top;color:var(--dx-text);}
+  .dx-lbl{font-size:11px;font-weight:900;color:var(--dx-faint);text-transform:uppercase;letter-spacing:.06em;}
+  .dx-table-wrap{overflow-x:auto;border:1px solid var(--dx-line);border-radius:14px;}
+  .dx-table{width:100%;border-collapse:collapse;font-size:12.5px;}
+  .dx-table th{background:var(--dx-soft);color:#475569;font-weight:800;text-align:left;padding:10px 14px;border-bottom:1px solid var(--dx-line);white-space:nowrap;}
+  .dx-table td{padding:11px 14px;border-top:1px solid #f1f5f9;vertical-align:top;color:var(--dx-text);}
+  .dx-table tr:first-child td{border-top:0;}
   .dx-table td.f{font-family:'IBM Plex Mono',monospace;font-weight:700;color:var(--dx-blue);white-space:nowrap;}
-  .dx-table td.t{font-family:'IBM Plex Mono',monospace;color:var(--dx-muted);white-space:nowrap;}
+  .dx-table td.t{color:var(--dx-muted);white-space:nowrap;}
   .dx-table td.req{color:var(--dx-green);font-weight:800;white-space:nowrap;}
+  .dx-table td.reqr{color:#e11d48;font-weight:800;white-space:nowrap;}
   .dx-table td.opt{color:var(--dx-faint);white-space:nowrap;}
   .dx-table td.c2{font-family:'IBM Plex Mono',monospace;font-weight:900;}
   .dx-table td.ok{color:var(--dx-green);} .dx-table td.wa{color:#d97706;} .dx-table td.er{color:#e11d48;}
+  .dx-hlbox{margin-top:4px;padding:8px 10px;border-radius:10px;background:#eef2ff;border:1px solid #c7d2fe;color:#1e1b4b;font-weight:500;}
+  .dx-hlbox svg{width:13px;height:13px;vertical-align:-2px;margin-right:4px;stroke:#4f46e5;fill:none;stroke-width:2;}
+  .dx-hdrbox{background:var(--dx-soft);border:1px solid var(--dx-line);border-radius:12px;padding:12px 14px;font-family:'IBM Plex Mono',monospace;font-size:12px;color:#334155;display:flex;flex-direction:column;gap:4px;word-break:break-all;}
+  .dx-hdrbox b{font-family:'Plus Jakarta Sans',system-ui,sans-serif;}
   /* code */
   .dx-code{display:flex;flex-direction:column;gap:6px;}
-  .dx-code-h{display:flex;justify-content:space-between;align-items:center;font:600 11.5px 'IBM Plex Mono',monospace;color:var(--dx-faint);}
-  .dx-copy{border:0;background:none;color:var(--dx-blue);font:800 11.5px inherit;font-family:inherit;cursor:pointer;display:inline-flex;align-items:center;gap:4px;}
+  .dx-code-h{display:flex;justify-content:space-between;align-items:center;font-size:12px;color:var(--dx-faint);font-weight:500;}
+  .dx-copy{border:0;background:none;color:var(--dx-blue);font:800 12px inherit;font-family:inherit;cursor:pointer;display:inline-flex;align-items:center;gap:4px;}
   .dx-copy svg{width:13px;height:13px;}
-  .dvx pre.dx-pre{margin:0;background:#0f172a;border:1px solid #1e293b;border-radius:12px;padding:14px 16px;font:12px/1.6 'IBM Plex Mono',monospace;color:#e2e8f0;overflow-x:auto;white-space:pre;box-shadow:inset 0 2px 4px rgba(0,0,0,.25);}
+  .dvx pre.dx-pre{margin:0;background:#0f172a;border:1px solid #1e293b;border-radius:14px;padding:16px 18px;font:12.5px/1.65 'IBM Plex Mono',monospace;color:#e2e8f0;overflow-x:auto;white-space:pre;}
   .dvx pre.dx-pre.json{color:#6ee7b7;}
-  .dx-langs{display:inline-flex;gap:3px;background:#f1f5f9;border:1px solid var(--dx-line);border-radius:11px;padding:3px;}
-  .dx-langs button{border:0;background:none;padding:6px 12px;border-radius:8px;font:800 12px inherit;font-family:inherit;color:var(--dx-muted);cursor:pointer;}
+  .dx-secthead{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;}
+  .dx-secthead h3{margin:0;display:flex;align-items:center;gap:8px;font-size:16px;font-weight:900;color:var(--dx-ink);}
+  .dx-secthead h3 svg{width:18px;height:18px;flex:none;}
+  .dx-langs{display:inline-flex;gap:3px;background:#f1f5f9;border:1px solid var(--dx-line);border-radius:12px;padding:3px;}
+  .dx-langs button{border:0;background:none;padding:7px 14px;border-radius:9px;font:800 12.5px inherit;font-family:inherit;color:var(--dx-muted);cursor:pointer;}
   .dx-langs button.on{background:#fff;color:var(--dx-blue);box-shadow:0 1px 2px rgba(0,0,0,.08);}
-  .dx-row-between{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;}
   /* console */
-  .dx-console-bar{display:flex;gap:8px;flex-wrap:wrap;align-items:center;}
-  .dx-console-bar .ep{flex:1;min-width:200px;display:flex;align-items:center;gap:8px;background:var(--dx-soft);border:1px solid #cbd5e1;border-radius:11px;padding:8px 12px;font:600 12px 'IBM Plex Mono',monospace;color:#334155;}
+  .dx-console-bar{display:flex;gap:10px;flex-wrap:wrap;align-items:stretch;}
+  .dx-console-bar .ep{flex:1;min-width:220px;display:flex;align-items:center;gap:10px;background:var(--dx-soft);border:1px solid #cbd5e1;border-radius:12px;padding:0 14px;height:44px;font:600 12.5px 'IBM Plex Mono',monospace;color:#334155;}
   .dx-console-bar .ep b{color:var(--dx-green);}
-  .dx-console-bar input{flex:1;min-width:200px;border:1px solid #cbd5e1;border-radius:11px;padding:9px 12px;font:600 12px 'IBM Plex Mono',monospace;background:#fff;color:var(--dx-ink);}
-  .dx-btn.go{background:var(--dx-green);color:#fff;}
-  .dx-btn.go:hover{background:#047857;}
-  .dvx pre#dx-consoleOut{min-height:120px;max-height:260px;overflow:auto;color:#cbd5e1;}
+  .dx-console-bar .dx-btn{height:44px;padding:0 20px;}
+  .dvx pre#dx-consoleOut{min-height:130px;max-height:280px;overflow:auto;color:#cbd5e1;}
   /* notes */
-  .dx-note{display:flex;gap:12px;align-items:flex-start;border-radius:16px;padding:16px 18px;border:1px solid #a7f3d0;background:#ecfdf599;}
-  .dx-note .ic{width:34px;height:34px;border-radius:11px;background:var(--dx-green);color:#fff;display:flex;align-items:center;justify-content:center;flex:none;}
-  .dx-note .ic svg{width:17px;height:17px;}
-  .dx-note h4{margin:0 0 3px;font-size:12px;font-weight:900;color:#064e3b;text-transform:uppercase;letter-spacing:.05em;}
-  .dx-note p{margin:0;font-size:12px;color:#065f46;}
-  .dx-limits{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;}
-  .dx-limit{display:flex;gap:10px;align-items:flex-start;background:#fff;border:1px solid var(--dx-line);border-radius:13px;padding:12px 14px;}
-  .dx-limit .ic{width:28px;height:28px;border-radius:9px;background:var(--dx-blue-w);color:var(--dx-blue);display:flex;align-items:center;justify-content:center;flex:none;}
-  .dx-limit .ic svg{width:15px;height:15px;}
-  .dx-limit b{display:block;font-size:12.5px;color:var(--dx-ink);}
-  .dx-limit span{font-size:11.5px;color:var(--dx-muted);}
-  .dx-support{position:relative;overflow:hidden;border-radius:18px;padding:24px 26px;color:#fff;background:linear-gradient(135deg,#0f172a,#1e1b4b 55%,#0f172a);display:flex;justify-content:space-between;align-items:center;gap:18px;flex-wrap:wrap;}
+  .dx-note{display:flex;gap:14px;align-items:flex-start;border-radius:18px;padding:18px 20px;border:1px solid #a7f3d0;background:#ecfdf599;}
+  .dx-note .ic{width:38px;height:38px;border-radius:12px;background:var(--dx-green);color:#fff;display:flex;align-items:center;justify-content:center;flex:none;}
+  .dx-note .ic svg{width:18px;height:18px;}
+  .dx-note h4{margin:0 0 4px;font-size:12.5px;font-weight:900;color:#064e3b;text-transform:uppercase;letter-spacing:.05em;display:flex;align-items:center;gap:8px;}
+  .dx-note h4 small{font-size:9.5px;padding:1px 8px;border-radius:999px;background:#a7f3d0;color:#065f46;letter-spacing:.04em;}
+  .dx-note p{margin:0;font-size:12.5px;color:#065f46;}
+  .dx-hookcard{background:var(--dx-soft);border:1px solid var(--dx-line);border-radius:18px;padding:18px 20px;display:flex;flex-direction:column;gap:12px;}
+  .dx-hookcard h4{margin:0;display:flex;align-items:center;gap:8px;font-size:13px;font-weight:900;color:var(--dx-ink);}
+  .dx-hookcard h4 svg{width:16px;height:16px;stroke:var(--dx-blue);fill:none;stroke-width:2;}
+  .dx-support{position:relative;overflow:hidden;border-radius:18px;padding:26px 28px;color:#fff;background:linear-gradient(135deg,#0f172a,#1e1b4b 55%,#0f172a);display:flex;justify-content:space-between;align-items:center;gap:18px;flex-wrap:wrap;}
   .dx-support::after{content:'';position:absolute;right:-50px;bottom:-60px;width:240px;height:240px;border-radius:50%;background:#3b82f61f;filter:blur(30px);pointer-events:none;}
-  .dx-support h3{margin:8px 0 4px;font-size:19px;font-weight:900;color:#fff;}
+  .dx-support h3{margin:8px 0 4px;font-size:20px;font-weight:900;color:#fff;}
   .dx-support p{margin:0;font-size:12.5px;color:#cbd5e1;max-width:560px;}
   .dx-support .dx-pill{background:#3b82f633;color:#93c5fd;border-color:#60a5fa4d;}
   .dx-support .dx-btn{position:relative;z-index:1;}
-  /* contents list ("On this page") */
-  .dx-toc{position:sticky;top:76px;align-self:start;max-height:calc(100vh - 96px);overflow:auto;padding:4px 0 12px;}
-  .dx-toc-t{font-size:10.5px;font-weight:900;letter-spacing:.12em;color:var(--dx-faint);text-transform:uppercase;margin:0 0 10px 2px;}
-  .dx-toc ul{list-style:none;margin:0;padding:0;border-left:1px solid var(--dx-line);}
-  .dx-toc li a{display:block;padding:5px 0 5px 14px;margin-left:-1px;border-left:2px solid transparent;font-size:12.5px;font-weight:500;color:var(--dx-muted);transition:color .15s,border-color .15s;}
-  .dx-toc li.sub a{padding-left:26px;font-size:12px;}
-  .dx-toc li a:hover{color:var(--dx-ink);}
-  .dx-toc li a.on{color:var(--dx-ink);font-weight:800;border-left-color:var(--dx-ink);}
-  .dx-agent{margin-top:16px;width:100%;display:flex;align-items:center;justify-content:center;gap:8px;padding:9px 12px;border:1px solid var(--dx-line);background:#fff;border-radius:11px;font:700 12px inherit;font-family:inherit;color:#334155;cursor:pointer;box-shadow:0 1px 2px rgba(0,0,0,.04);}
+  .dx-agent{display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:7px 12px;border:1px solid var(--dx-line);background:#fff;border-radius:10px;font:700 12px inherit;font-family:inherit;color:#334155;cursor:pointer;margin-top:12px;}
   .dx-agent:hover{border-color:#cbd5e1;color:var(--dx-ink);}
-  .dx-agent svg{width:15px;height:15px;}
-  .dx-agent-top{display:none;}
-  @media (max-width:1180px){
-    .dx-layout{grid-template-columns:minmax(0,1fr);}
-    .dx-toc{display:none;}
-    .dx-agent-top{display:flex;width:auto;margin-top:12px;}
-  }
+  .dx-agent svg{width:14px;height:14px;}
   @media (max-width:760px){
     .dx-card{padding:16px;}
-    .dx-steps,.dx-limits{grid-template-columns:minmax(0,1fr);}
+    .dx-steps{grid-template-columns:minmax(0,1fr);}
     .dx-specs{grid-template-columns:repeat(2,minmax(0,1fr));}
     .dx-stat{min-width:0;width:100%;}
-    .dx-h1{font-size:23px;}
+    .dx-h1{font-size:24px;}
     .dx-ep-b{padding:14px;}
-    .dx-head > .dx-stat{flex:1 1 100%;}
-    /* tables become stacked rows: name, type and required on one line, the description under them */
+    .dx-tabs button{padding:9px 6px;font-size:12px;gap:5px;}
+    .dx-tabs button svg{display:none;}
+    .dx-hook input{max-width:none;}
     .dx-table thead{display:none;}
     .dx-table, .dx-table tbody{display:block;}
     .dx-table tr{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 10px;padding:10px 12px;border-top:1px solid #f1f5f9;}
@@ -3683,96 +3681,80 @@ if (new URLSearchParams(location.search).has('preview')) {
       .fx-calc-d b{ display:block; font-size:24px; font-weight:900; color:var(--fx-ink); font-family:'IBM Plex Mono',monospace; overflow:hidden; text-overflow:ellipsis; }
     </style>
     <div class="tabpane" id="pane-focus" style="display:none;"><div id="fxRoot"></div></div>
-    <!-- Developer API: keys + docs on one page, contents list on the side (testing accounts only for now) -->
+    <!-- Developer API: key, webhook and docs in three tabs (testing accounts only for now) -->
     <div class="tabpane" id="pane-dev-api" style="display:none;">
       <div class="dvx" id="dvxRoot" style="display:none;">
-      <div class="dx-layout">
       <div class="dx-main">
 
-        <!-- 1. Header -->
+        <!-- Header -->
         <div class="dx-card dx-head" id="dx-top">
           <div>
             <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
               <span class="dx-pill"><i></i>REST API v1.0</span>
-              <span class="dx-pill violet"><i></i>Beta</span>
               <span style="font-size:12px;color:var(--dx-faint);font-weight:600;">Developer Hub</span>
             </div>
             <h1 class="dx-h1">Developer API</h1>
-            <p class="dx-p" style="max-width:560px;">Connect your own website or system to PK Checker: send a document, follow its status, and download the official Turnitin similarity and AI reports from your code.</p>
             <div class="dx-base">Base URL:
               <span class="v"><span id="dvx-baseUrl">https://www.pkchecker.com/v1</span><button type="button" class="dx-icobtn" title="Copy Base URL" onclick="dvxCopy(document.getElementById('dvx-baseUrl').textContent, this)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="14" height="14"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15H4a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v1"/></svg></button></span>
             </div>
-            <button type="button" class="dx-agent dx-agent-top" onclick="dvxCopyForAgent(this)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="15" height="15"><rect x="8" y="8" width="13" height="13" rx="2"/><path d="M4 16V5a1 1 0 0 1 1-1h11"/></svg><span>Copy for your AI agent</span></button>
+            <button type="button" class="dx-agent" onclick="dvxCopyForAgent(this)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="8" y="8" width="13" height="13" rx="2"/><path d="M4 16V5a1 1 0 0 1 1-1h11"/></svg><span>Copy for your AI agent</span></button>
           </div>
           <div class="dx-stat">
-            <div><span>Status</span><span class="dx-live"><i></i>Active</span></div>
-            <div><span>Credits</span><b id="dx-credits">—</b></div>
-            <div><span>Rate limit</span><b>60 req / min</b></div>
-            <div><span>Cost</span><b>1 check / file</b></div>
+            <div><span class="up">Status:</span><span class="dx-live"><i></i>Active</span></div>
+            <div><span>Credits:</span><b id="dx-credits">—</b></div>
+            <div><span>Rate Limit:</span><b>60 req / min</b></div>
           </div>
         </div>
 
-        <!-- 2. API key -->
-        <section class="dx-sec" id="dx-key">
-          <div id="devApiCard" class="dx-card dx-keys-card"></div>
-        </section>
+        <!-- Key + webhook -->
+        <div id="devApiCard" class="dx-card dx-keys-card"></div>
 
-        <!-- 3. Authentication -->
-        <section class="dx-sec" id="dx-auth">
-          <h2 class="dx-h2">Authentication</h2>
-          <div class="dx-card" style="display:flex;flex-direction:column;gap:12px;">
-            <p class="dx-p">Every request carries your API key in the <code>Authorization</code> header as a Bearer token. Keep the key on your server; never put it in a public web page or a mobile app.</p>
-            <div class="dx-code">
-              <div class="dx-code-h"><span>Header</span><button type="button" class="dx-copy" onclick="dvxCopySnippet('dx-authHdr', this)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="14" height="14"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15H4a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v1"/></svg>Copy</button></div>
-              <pre class="dx-pre" id="dx-authHdr">Authorization: Bearer YOUR_API_KEY</pre>
-            </div>
-            <p class="dx-p" style="font-size:12px;color:var(--dx-muted);">A missing, wrong or revoked key gets <code>401</code>. Each key allows 60 requests a minute; more get <code>429</code>.</p>
-          </div>
-        </section>
+        <!-- Tabs -->
+        <div class="dx-tabs" id="dx-tabs" role="tablist">
+          <button type="button" class="on" data-tab="docs"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="7" rx="2"/><rect x="3" y="13" width="18" height="7" rx="2"/><path d="M7 7.5h.01M7 16.5h.01"/></svg>Endpoints &amp; Docs</button>
+          <button type="button" data-tab="code"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m16 18 6-6-6-6M8 6l-6 6 6 6"/></svg>Code Examples</button>
+          <button type="button" data-tab="console"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m4 17 6-5-6-5M12 19h8"/></svg>Live Console</button>
+        </div>
 
-        <!-- 4. Quickstart -->
-        <section class="dx-sec" id="dx-quick">
-          <h2 class="dx-h2">Quickstart</h2>
+        <!-- TAB 1: Endpoints & Docs -->
+        <div class="dx-panel on" id="dx-tab-docs">
           <div class="dx-steps">
-            <div class="dx-step"><div class="n">1</div><h4>Submit a document</h4><p><code>POST /v1/scan/submit</code> with the file. You get a <code>file_id</code>.</p></div>
-            <div class="dx-step"><div class="n">2</div><h4>Check the status</h4><p><code>GET /v1/scan/status</code> every 10–20 seconds until it is <code>Completed</code>.</p></div>
-            <div class="dx-step"><div class="n">3</div><h4>Download the reports</h4><p><code>GET /v1/scan/download</code> for the similarity PDF; add <code>report_type=ai</code> for the AI PDF.</p></div>
+            <div class="dx-step"><div class="n">1</div><h4>Submit Document</h4><p>POST file (.docx/.pdf) to <code>/v1/scan/submit</code> to queue report.</p></div>
+            <div class="dx-step"><div class="n">2</div><h4>Check Status</h4><p>GET <code>/v1/scan/status</code> or receive instant Webhook callback.</p></div>
+            <div class="dx-step"><div class="n">3</div><h4>Download PDF Reports</h4><p>GET <code>/v1/scan/download</code> for Similarity, AI, or Highlights PDF report.</p></div>
           </div>
-        </section>
 
-        <!-- 5. Endpoints -->
-        <section class="dx-sec" id="dx-endpoints">
-          <h2 class="dx-h2">Endpoints</h2>
-
+          <!-- Submit -->
           <div class="dx-ep" id="dx-ep-submit">
-            <div class="dx-ep-h"><div class="l"><span class="dx-m post">POST</span><span class="dx-path">/v1/scan/submit</span></div><span class="dx-cost paid">1 check / file</span></div>
+            <div class="dx-ep-h"><div class="l"><span class="dx-m post">POST</span><span class="dx-path">/v1/scan/submit</span></div><span class="dx-cost paid">1 Credit / Scan</span></div>
             <div class="dx-ep-b">
-              <p class="dx-p">Submit a file (or raw text) for a Turnitin similarity check, with or without AI detection. Send the request as <code>multipart/form-data</code>.</p>
+              <p class="dx-p">Submit a file or raw text to start Turnitin plagiarism and AI scanning.</p>
               <div class="dx-specs">
-                <div class="dx-spec blue"><span>Similarity</span><b>Up to 50,000 words</b></div>
-                <div class="dx-spec violet"><span>AI detection</span><b>Up to 30,000 words</b></div>
-                <div class="dx-spec"><span>Max file size</span><b>50 MB</b></div>
-                <div class="dx-spec"><span>Formats</span><b>PDF, DOCX, DOC, TXT, ODT</b></div>
-                <div class="dx-spec"><span>Min text</span><b>40 words</b></div>
+                <div class="dx-spec blue"><span>Similarity Limit</span><b>Up to 50,000 Words</b></div>
+                <div class="dx-spec violet"><span>AI Detection Limit</span><b>Up to 30,000 Words</b></div>
+                <div class="dx-spec"><span>Max File Size</span><b>50 MB</b></div>
+                <div class="dx-spec"><span>Supported Formats</span><b>PDF, DOCX, DOC, TXT, ODT</b></div>
+                <div class="dx-spec"><span>Min Document Size</span><b>40 Words</b></div>
               </div>
-              <div class="dx-lbl">Parameters (multipart/form-data)</div>
+              <div class="dx-lbl">Parameters (multipart/form-data):</div>
               <div class="dx-table-wrap"><table class="dx-table">
                 <thead><tr><th>Field</th><th>Type</th><th>Required</th><th>Description</th></tr></thead>
                 <tbody>
-                  <tr><td class="f">file</td><td class="t">File</td><td class="req">Yes*</td><td>The document. *Or send <code>text</code> instead.</td></tr>
-                  <tr><td class="f">text</td><td class="t">String</td><td class="opt">No</td><td>Raw text to check when no file is sent (min 40 words).</td></tr>
-                  <tr><td class="f">service_type</td><td class="t">String</td><td class="opt">No</td><td><code>Both</code> (default: similarity + AI), <code>Turnitin AI</code> (same as Both), or <code>Turnitin Plagiarism</code> (similarity only; needs similarity-only checks in your balance).</td></tr>
-                  <tr><td class="f">exclude_quotes</td><td class="t">0 / 1</td><td class="opt">No</td><td>Exclude quoted text from the similarity score. Default 0.</td></tr>
-                  <tr><td class="f">exclude_biblio</td><td class="t">0 / 1</td><td class="opt">No</td><td>Exclude the bibliography / references. Also accepts <code>exclude_bibliography</code>. Default 0.</td></tr>
-                  <tr><td class="f">exclude_citations</td><td class="t">0 / 1</td><td class="opt">No</td><td>Exclude in-text citations. Default 0.</td></tr>
-                  <tr><td class="f">exclude_small_matches</td><td class="t">0 / 1</td><td class="opt">No</td><td>Exclude matches shorter than <code>small_match_threshold</code> words. Default 0.</td></tr>
-                  <tr><td class="f">small_match_threshold</td><td class="t">Integer 8–250</td><td class="opt">No</td><td>Word threshold for small matches. Also accepts <code>exclude_words</code>. Default 8.</td></tr>
-                  <tr><td class="f">ai_highlights</td><td class="t">0 / 1</td><td class="opt">No</td><td>Ask for the <b>AI Highlights report</b> (each sentence flagged as AI, highlighted in the document). Turnitin produces it only when the AI score is low (*% or under 20%). Default 0.</td></tr>
-                  <tr><td class="f">custom_id</td><td class="t">String</td><td class="opt">No</td><td>Your own order or user id (up to 100 characters), returned in every response.</td></tr>
+                  <tr><td class="f">server</td><td class="t">String</td><td class="opt">No</td><td>Accepted for compatibility (<code>"s1"</code>); every file is checked on the standard server.</td></tr>
+                  <tr><td class="f">file</td><td class="t">File</td><td class="req">Yes*</td><td>Document file (.docx, .pdf, .doc, .txt, .odt). <b>Limit: Max 50 MB • Similarity up to 50,000 words • AI up to 30,000 words</b>. *Or supply <code>text</code></td></tr>
+                  <tr><td class="f">text</td><td class="t">String</td><td class="opt">No</td><td>Raw document text content (Min 40 words) if not uploading a binary file.</td></tr>
+                  <tr><td class="f">service_type</td><td class="t">String</td><td class="opt">No</td><td><code>"Both"</code> (Default: similarity + AI), <code>"Turnitin AI"</code> (same as Both), or <code>"Turnitin Plagiarism"</code> (similarity only)</td></tr>
+                  <tr><td class="f">exclude_quotes</td><td class="t">0 / 1</td><td class="opt">No</td><td>Exclude direct quotes &amp; quotation marks from plagiarism (Default: 0)</td></tr>
+                  <tr><td class="f">exclude_biblio</td><td class="t">0 / 1</td><td class="opt">No</td><td>Exclude references and bibliography section (Default: 0). Also accepts <code>exclude_bibliography</code></td></tr>
+                  <tr><td class="f">exclude_citations</td><td class="t">0 / 1</td><td class="opt">No</td><td>Exclude in-text citations from similarity calculation (Default: 0)</td></tr>
+                  <tr><td class="f">exclude_small_matches</td><td class="t">0 / 1</td><td class="opt">No</td><td>Exclude small sources / word filter under the word threshold (Default: 0)</td></tr>
+                  <tr><td class="f">small_match_threshold</td><td class="t">Integer (8-250)</td><td class="opt">No</td><td>Word filter threshold (e.g. <code>8</code>, <code>10</code>, <code>14</code> words. Default: 8). Also accepts <code>exclude_words</code></td></tr>
+                  <tr><td class="f">custom_id</td><td class="t">String</td><td class="opt">No</td><td>Your internal order/user ID (e.g. <code>order_9812</code>) returned in all callbacks</td></tr>
+                  <tr><td class="f">webhook_url</td><td class="t">URL</td><td class="opt">No</td><td>Optional per-request webhook endpoint (https). Overrides the account webhook for this file.</td></tr>
                 </tbody>
               </table></div>
               <div class="dx-code">
-                <div class="dx-code-h"><span>Response JSON (HTTP 200)</span><button type="button" class="dx-copy" onclick="dvxCopySnippet('dx-r-submit', this)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="14" height="14"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15H4a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v1"/></svg>Copy</button></div>
+                <div class="dx-code-h"><span>Response JSON (HTTP 200):</span><button type="button" class="dx-copy" onclick="dvxCopySnippet('dx-r-submit', this)">Copy</button></div>
 <pre class="dx-pre json" id="dx-r-submit">{
   "success": true,
   "file_id": "PK1-261124-21",
@@ -3783,16 +3765,16 @@ if (new URLSearchParams(location.search).has('preview')) {
   "slots_remaining": 14
 }</pre>
               </div>
-              <p class="dx-p" style="font-size:12px;color:var(--dx-muted);">If the check service is busy, the file is kept and sent automatically as soon as possible. The response is the same (<code>status: "Pending"</code>) with a note in <code>message</code>.</p>
             </div>
           </div>
 
+          <!-- Status -->
           <div class="dx-ep" id="dx-ep-status">
             <div class="dx-ep-h"><div class="l"><span class="dx-m get">GET</span><span class="dx-path">/v1/scan/status?file_id={file_id}</span></div><span class="dx-cost">Free</span></div>
             <div class="dx-ep-b">
-              <p class="dx-p">The state of a file, its scores and the report links. Status values: <code>Pending</code> (waiting to be sent), <code>Processing</code> (being checked), <code>Completed</code>, <code>Failed</code> (with an <code>error</code> field).</p>
+              <p class="dx-p">Retrieve processing state, similarity percentage, AI score, and direct download links for the Similarity Report, the AI Report and the AI Highlights Report. Status values: <code>Pending</code>, <code>Processing</code>, <code>Completed</code>, <code>Failed</code> (with an <code>error</code> field).</p>
               <div class="dx-code">
-                <div class="dx-code-h"><span>Response JSON (Completed)</span><button type="button" class="dx-copy" onclick="dvxCopySnippet('dx-r-status', this)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="14" height="14"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15H4a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v1"/></svg>Copy</button></div>
+                <div class="dx-code-h"><span>Response JSON (Completed State):</span><button type="button" class="dx-copy" onclick="dvxCopySnippet('dx-r-status', this)">Copy</button></div>
 <pre class="dx-pre json" id="dx-r-status">{
   "success": true,
   "file_id": "PK1-261124-21",
@@ -3808,29 +3790,39 @@ if (new URLSearchParams(location.search).has('preview')) {
   "completed_at": 1727443320
 }</pre>
               </div>
-              <p class="dx-p" style="font-size:12px;color:var(--dx-muted);"><code>ai_highlights_url</code> is set only when you asked for it with <code>ai_highlights=1</code> and the report was produced; otherwise it is <code>null</code>. It can arrive a few minutes after <code>Completed</code>.</p>
-              <p class="dx-p" style="font-size:12px;color:var(--dx-muted);"><code>ai_score</code> is <code>null</code> when the AI report shows "*%" (20% or less), when AI detection was not requested, or when it could not run (word limit, language).</p>
             </div>
           </div>
 
+          <!-- Download -->
           <div class="dx-ep" id="dx-ep-download">
-            <div class="dx-ep-h"><div class="l"><span class="dx-m get">GET</span><span class="dx-path">/v1/scan/download?file_id={file_id}&amp;report_type={type}</span></div><span class="dx-cost">Binary PDF stream</span></div>
+            <div class="dx-ep-h"><div class="l"><span class="dx-m get">GET</span><span class="dx-path">/v1/scan/download?file_id={file_id}&amp;report_type={type}</span></div><span class="dx-cost">Binary PDF Stream</span></div>
             <div class="dx-ep-b">
-              <p class="dx-p">Streams the official Turnitin report as a PDF (<code>Content-Type: application/pdf</code>).</p>
+              <p class="dx-p">Streams official Turnitin generated PDF reports directly. You can download the <b>Similarity Report</b>, the <b>AI Score Report</b>, or the <b>AI Highlights Report</b> using the <code>report_type</code> query parameter.</p>
               <div class="dx-table-wrap"><table class="dx-table">
-                <thead><tr><th>Parameter</th><th>Required</th><th>Options &amp; description</th></tr></thead>
+                <thead><tr><th>Parameter</th><th>Status</th><th>Options &amp; Description</th></tr></thead>
                 <tbody>
-                  <tr><td class="f">file_id</td><td class="req">Yes</td><td>The <code>file_id</code> from the submit response.</td></tr>
-                  <tr><td class="f">report_type</td><td class="opt">No</td><td><code>plagiarism</code> (default): the similarity report. <code>ai</code>: the AI writing report. <code>highlights</code> (or <code>ai_highlights</code>): the AI Highlights report, when it exists.</td></tr>
+                  <tr><td class="f" style="color:var(--dx-ink)">file_id</td><td class="reqr">Required</td><td>The unique scan file identifier (e.g. <code>PK1-261124-21</code>).</td></tr>
+                  <tr><td class="f" style="color:#4338ca">report_type</td><td class="opt">Optional</td><td>
+                    <div><code>plagiarism</code> <i>(Default)</i> — Turnitin Similarity &amp; Source Matching PDF report.</div>
+                    <div><code>ai</code> — Turnitin AI Writing percentage PDF report.</div>
+                    <div class="dx-hlbox"><svg viewBox="0 0 24 24"><path d="m9 11-6 6v3h9l3-3"/><path d="m22 12-4.6 4.6a2 2 0 0 1-2.8 0l-5.2-5.2a2 2 0 0 1 0-2.8L14 4"/></svg><b><code>highlights</code></b> or <b><code>ai_highlights</code></b> — <b>Official Turnitin AI Highlights Report</b> (full document with exact sentences flagged by Turnitin AI highlighted in blue/cyan).</div>
+                  </td></tr>
                 </tbody>
               </table></div>
+              <div class="dx-hdrbox">
+                <div><b>Header:</b> Authorization: Bearer YOUR_API_KEY</div>
+                <div><b>Content-Type:</b> application/pdf</div>
+                <div><b>Similarity Report:</b> GET /v1/scan/download?file_id=PK1-261124-21</div>
+                <div><b>AI Highlights Report:</b> GET /v1/scan/download?file_id=PK1-261124-21&amp;report_type=highlights</div>
+              </div>
             </div>
           </div>
 
+          <!-- Balance -->
           <div class="dx-ep" id="dx-ep-balance">
             <div class="dx-ep-h"><div class="l"><span class="dx-m get">GET</span><span class="dx-path">/v1/account/balance</span></div><span class="dx-cost">Free</span></div>
             <div class="dx-ep-b">
-              <p class="dx-p">The checks available in your PK Checker balance (active packages).</p>
+              <p class="dx-p">Check available scan credits and account status.</p>
 <pre class="dx-pre json">{
   "success": true,
   "status": "Active",
@@ -3840,207 +3832,290 @@ if (new URLSearchParams(location.search).has('preview')) {
 }</pre>
             </div>
           </div>
-        </section>
 
-        <!-- 6. Code examples -->
-        <section class="dx-sec" id="dx-code">
-          <div class="dx-row-between"><h2 class="dx-h2">Code examples</h2>
-            <div class="dx-langs" id="dx-langs"><button type="button" class="on" data-code="curl">cURL</button><button type="button" data-code="py">Python</button><button type="button" data-code="php">PHP</button><button type="button" data-code="node">Node.js</button></div>
+          <!-- Delete -->
+          <div class="dx-ep" id="dx-ep-delete">
+            <div class="dx-ep-h"><div class="l"><span class="dx-m del">POST / DELETE</span><span class="dx-path">/v1/scan/delete</span></div><span class="dx-cost">Instant Purge</span></div>
+            <div class="dx-ep-b">
+              <p class="dx-p">Permanently deletes the submitted document and all generated PDF similarity/AI reports from server storage. Call this as soon as your system finishes downloading the report to free up storage. Send <code>file_id</code> as a form field, JSON, or in the query string.</p>
+<pre class="dx-pre json">{
+  "success": true,
+  "file_id": "PK1-261124-21",
+  "filename": "thesis.docx",
+  "status": "Deleted",
+  "message": "File and generated reports permanently deleted from server storage.",
+  "deleted_at": 1727443900
+}</pre>
+            </div>
           </div>
-          <div class="dx-code">
-            <div class="dx-code-h"><span id="dx-langName">Bash / Terminal</span><button type="button" class="dx-copy" onclick="dvxCopySnippet(dvxCodeId(), this)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="14" height="14"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15H4a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v1"/></svg>Copy</button></div>
-<pre class="dx-pre" id="dvx-code-curl"># 1) Submit
+
+          <!-- Purge -->
+          <div class="dx-note">
+            <div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5M12 7v5l3 2"/></svg></div>
+            <div><h4>Automated 48-Hour Storage Purge <small>ACTIVE</small></h4>
+              <p>To safeguard student research privacy and prevent disk accumulation, PK Checker automatically deletes all completed API files and their PDF reports <b>48 hours after delivery</b>. If your portal allows end-users to delete files earlier, your backend can call <code>POST /v1/scan/delete</code> to trigger an instant deletion from our storage immediately.</p></div>
+          </div>
+
+          <!-- Webhook -->
+          <div class="dx-hookcard">
+            <h4><svg viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round"><path d="M4 10a7.3 7.3 0 0 1 10 10"/><path d="M4 4a14 14 0 0 1 16 16"/><circle cx="5" cy="19" r="1.5"/></svg>Webhook Realtime Delivery</h4>
+            <p class="dx-p">When Turnitin completes scanning your document, PK Checker delivers an HTTP <code>POST</code> payload with header <code>X-PKChecker-Event: scan.completed</code> (or <code>scan.failed</code>) to your configured Webhook URL:</p>
+<pre class="dx-pre json">{
+  "event": "scan.completed",
+  "file_id": "PK1-261124-21",
+  "custom_id": "order_9812",
+  "status": "Completed",
+  "similarity_score": 14,
+  "ai_score": 2,
+  "download_url": "https://www.pkchecker.com/v1/scan/download?file_id=PK1-261124-21",
+  "ai_download_url": "https://www.pkchecker.com/v1/scan/download?file_id=PK1-261124-21&amp;report_type=ai",
+  "ai_highlights_url": null
+}</pre>
+          </div>
+        </div>
+
+        <!-- TAB 2: Code Examples -->
+        <div class="dx-panel" id="dx-tab-code">
+          <div class="dx-card" style="display:flex;flex-direction:column;gap:14px;">
+            <div class="dx-secthead">
+              <h3><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="color:#2563eb"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M2 20h20M9 9l-2 2 2 2M15 9l2 2-2 2"/></svg>Integration Snippets</h3>
+              <div class="dx-langs" id="dx-langs"><button type="button" class="on" data-code="curl">cURL</button><button type="button" data-code="py">Python</button><button type="button" data-code="php">PHP</button><button type="button" data-code="node">Node.js</button></div>
+            </div>
+            <div class="dx-code">
+              <div class="dx-code-h"><span id="dx-langName">Bash / Terminal</span><button type="button" class="dx-copy" onclick="dvxCopySnippet(dvxCodeId(), this)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="14" height="14"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15H4a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v1"/></svg>Copy</button></div>
+<pre class="dx-pre" id="dvx-code-curl"># 1. Submit document for scanning
 curl -X POST "https://www.pkchecker.com/v1/scan/submit" \
   -H "Authorization: Bearer YOUR_API_KEY" \
-  -F "file=@thesis.docx" \
+  -F "file=@/path/to/thesis.docx" \
   -F "service_type=Both" \
   -F "exclude_quotes=1" \
   -F "exclude_biblio=1" \
+  -F "exclude_citations=1" \
+  -F "exclude_small_matches=1" \
+  -F "small_match_threshold=10" \
   -F "custom_id=order_9812"
 
-# 2) Status
-curl "https://www.pkchecker.com/v1/scan/status?file_id=PK1-261124-21" \
+# 2. Check scan status
+curl -X GET "https://www.pkchecker.com/v1/scan/status?file_id=PK1-261124-21" \
   -H "Authorization: Bearer YOUR_API_KEY"
 
-# 3) Download (similarity, then AI)
-curl -o similarity.pdf "https://www.pkchecker.com/v1/scan/download?file_id=PK1-261124-21" \
-  -H "Authorization: Bearer YOUR_API_KEY"
-curl -o ai.pdf "https://www.pkchecker.com/v1/scan/download?file_id=PK1-261124-21&amp;report_type=ai" \
-  -H "Authorization: Bearer YOUR_API_KEY"</pre>
-<pre class="dx-pre" id="dvx-code-py" style="display:none;">import time, requests
+# 3. Download the official PDF reports
+# 3a. Similarity / Plagiarism PDF report
+curl -X GET "https://www.pkchecker.com/v1/scan/download?file_id=PK1-261124-21" \
+  -H "Authorization: Bearer YOUR_API_KEY" \
+  -o "similarity_report.pdf"
 
-API = "https://www.pkchecker.com/v1"
-HEAD = {"Authorization": "Bearer YOUR_API_KEY"}
+# 3b. AI Writing PDF report
+curl -X GET "https://www.pkchecker.com/v1/scan/download?file_id=PK1-261124-21&amp;report_type=ai" \
+  -H "Authorization: Bearer YOUR_API_KEY" \
+  -o "ai_report.pdf"
 
-# 1) Submit
+# 3c. AI Highlights PDF report (when available)
+curl -X GET "https://www.pkchecker.com/v1/scan/download?file_id=PK1-261124-21&amp;report_type=highlights" \
+  -H "Authorization: Bearer YOUR_API_KEY" \
+  -o "ai_highlights_report.pdf"
+
+# 4. Delete document and reports from storage (Optional: auto-purges after 48h)
+curl -X POST "https://www.pkchecker.com/v1/scan/delete" \
+  -H "Authorization: Bearer YOUR_API_KEY" \
+  -d "file_id=PK1-261124-21"</pre>
+<pre class="dx-pre" id="dvx-code-py" style="display:none;">import time
+import requests
+
+API_KEY = "YOUR_API_KEY"
+BASE_URL = "https://www.pkchecker.com/v1"
+HEADERS = {"Authorization": f"Bearer {API_KEY}"}
+
+# 1. Submit document
 with open("thesis.docx", "rb") as f:
-    r = requests.post(f"{API}/scan/submit", headers=HEAD,
-                      files={"file": f},
-                      data={"service_type": "Both", "exclude_quotes": 1, "custom_id": "order_9812"})
-r.raise_for_status()
-file_id = r.json()["file_id"]
+    res = requests.post(
+        f"{BASE_URL}/scan/submit",
+        headers=HEADERS,
+        files={"file": f},
+        data={
+            "service_type": "Both",
+            "exclude_quotes": "1",
+            "exclude_biblio": "1",
+            "exclude_citations": "1",
+            "exclude_small_matches": "1",
+            "small_match_threshold": "10",
+            "custom_id": "order_9812",
+        },
+    ).json()
 
-# 2) Wait for the result
+file_id = res["file_id"]
+print(f"Submitted successfully! File ID: {file_id}")
+
+# 2. Poll status until completed
 while True:
-    s = requests.get(f"{API}/scan/status", headers=HEAD, params={"file_id": file_id}).json()
-    if s["status"] in ("Completed", "Failed"):
+    st = requests.get(f"{BASE_URL}/scan/status", headers=HEADERS, params={"file_id": file_id}).json()
+    if st.get("status") == "Completed":
+        print(f"Done! Similarity: {st['similarity_score']}%, AI: {st['ai_score']}%")
         break
+    if st.get("status") == "Failed":
+        print("Scan failed:", st.get("error"))
+        raise SystemExit(1)
     time.sleep(15)
 
-# 3) Download
-if s["status"] == "Completed":
-    pdf = requests.get(f"{API}/scan/download", headers=HEAD, params={"file_id": file_id})
-    open("similarity.pdf", "wb").write(pdf.content)
-    if s.get("ai_download_url"):
-        ai = requests.get(f"{API}/scan/download", headers=HEAD, params={"file_id": file_id, "report_type": "ai"})
-        open("ai.pdf", "wb").write(ai.content)
-else:
-    print("Failed:", s.get("error"))</pre>
+# 3. Download PDF reports
+pdf = requests.get(f"{BASE_URL}/scan/download", headers=HEADERS, params={"file_id": file_id})
+open("Similarity_Report.pdf", "wb").write(pdf.content)
+
+if st.get("ai_download_url"):
+    ai = requests.get(f"{BASE_URL}/scan/download", headers=HEADERS, params={"file_id": file_id, "report_type": "ai"})
+    open("AI_Report.pdf", "wb").write(ai.content)
+
+if st.get("ai_highlights_url"):
+    hl = requests.get(f"{BASE_URL}/scan/download", headers=HEADERS, params={"file_id": file_id, "report_type": "highlights"})
+    open("AI_Highlights.pdf", "wb").write(hl.content)
+
+# 4. Delete file from storage (Optional: auto-purged after 48h)
+requests.post(f"{BASE_URL}/scan/delete", headers=HEADERS, data={"file_id": file_id})
+print("File and reports purged from storage.")</pre>
 <pre class="dx-pre" id="dvx-code-php" style="display:none;">&lt;?php
-$api = "https://www.pkchecker.com/v1";
-$key = "YOUR_API_KEY";
+$apiKey  = 'YOUR_API_KEY';
+$baseUrl = 'https://www.pkchecker.com/v1';
 
-// 1) Submit
-$ch = curl_init("$api/scan/submit");
+// 1. Submit document
+$ch = curl_init("$baseUrl/scan/submit");
 curl_setopt_array($ch, [
-  CURLOPT_POST =&gt; true,
-  CURLOPT_RETURNTRANSFER =&gt; true,
-  CURLOPT_HTTPHEADER =&gt; ["Authorization: Bearer $key"],
-  CURLOPT_POSTFIELDS =&gt; [
-    "file" =&gt; new CURLFile("thesis.docx"),
-    "service_type" =&gt; "Both",
-    "custom_id" =&gt; "order_9812",
-  ],
+    CURLOPT_POST           =&gt; true,
+    CURLOPT_RETURNTRANSFER =&gt; true,
+    CURLOPT_HTTPHEADER     =&gt; ["Authorization: Bearer $apiKey"],
+    CURLOPT_POSTFIELDS     =&gt; [
+        'file'                  =&gt; new CURLFile('/path/to/thesis.docx'),
+        'service_type'          =&gt; 'Both',
+        'exclude_quotes'        =&gt; '1',
+        'exclude_biblio'        =&gt; '1',
+        'exclude_citations'     =&gt; '1',
+        'exclude_small_matches' =&gt; '1',
+        'small_match_threshold' =&gt; '10',
+        'custom_id'             =&gt; 'order_9812',
+    ],
 ]);
-$res = json_decode(curl_exec($ch), true);
-$fileId = $res["file_id"];
+$response = json_decode(curl_exec($ch), true);
+curl_close($ch);
+$fileId = $response['file_id'];
+echo "File ID: $fileId" . PHP_EOL;
 
-// 2) Status
-$ch = curl_init("$api/scan/status?file_id=" . urlencode($fileId));
-curl_setopt_array($ch, [CURLOPT_RETURNTRANSFER =&gt; true, CURLOPT_HTTPHEADER =&gt; ["Authorization: Bearer $key"]]);
+// 2. Check status (repeat every 15 seconds until "Completed")
+$ch = curl_init("$baseUrl/scan/status?file_id=" . urlencode($fileId));
+curl_setopt_array($ch, [CURLOPT_RETURNTRANSFER =&gt; true, CURLOPT_HTTPHEADER =&gt; ["Authorization: Bearer $apiKey"]]);
 $status = json_decode(curl_exec($ch), true);
+curl_close($ch);
 
-// 3) Download when Completed
-if ($status["status"] === "Completed") {
-  $fp = fopen("similarity.pdf", "w");
-  $ch = curl_init("$api/scan/download?file_id=" . urlencode($fileId));
-  curl_setopt_array($ch, [CURLOPT_FILE =&gt; $fp, CURLOPT_HTTPHEADER =&gt; ["Authorization: Bearer $key"]]);
-  curl_exec($ch);
-  fclose($fp);
-}</pre>
+// 3. Download the similarity report once finished
+if ($status['status'] === 'Completed') {
+    $fp = fopen('Similarity_Report.pdf', 'w+');
+    $ch = curl_init("$baseUrl/scan/download?file_id=" . urlencode($fileId));
+    curl_setopt_array($ch, [CURLOPT_FILE =&gt; $fp, CURLOPT_HTTPHEADER =&gt; ["Authorization: Bearer $apiKey"]]);
+    curl_exec($ch);
+    curl_close($ch);
+    fclose($fp);
+}
+
+// 4. Delete file from storage (Optional: auto-purged after 48h)
+$ch = curl_init("$baseUrl/scan/delete");
+curl_setopt_array($ch, [
+    CURLOPT_POST           =&gt; true,
+    CURLOPT_RETURNTRANSFER =&gt; true,
+    CURLOPT_HTTPHEADER     =&gt; ["Authorization: Bearer $apiKey"],
+    CURLOPT_POSTFIELDS     =&gt; ['file_id' =&gt; $fileId],
+]);
+curl_exec($ch);
+curl_close($ch);
+echo "File purged from storage." . PHP_EOL;
+?&gt;</pre>
 <pre class="dx-pre" id="dvx-code-node" style="display:none;">// Node.js 18+ (built-in fetch, FormData and Blob)
 import { readFile, writeFile } from "node:fs/promises";
 
-const API = "https://www.pkchecker.com/v1";
-const HEAD = { Authorization: "Bearer YOUR_API_KEY" };
+const API_KEY = "YOUR_API_KEY";
+const BASE_URL = "https://www.pkchecker.com/v1";
+const HEADERS = { Authorization: `Bearer ${API_KEY}` };
 
-// 1) Submit
-const form = new FormData();
-form.append("file", new Blob([await readFile("thesis.docx")]), "thesis.docx");
-form.append("service_type", "Both");
-form.append("custom_id", "order_9812");
-const sub = await (await fetch(`${API}/scan/submit`, { method: "POST", headers: HEAD, body: form })).json();
+async function scanDocument() {
+  // 1. Submit document
+  const form = new FormData();
+  form.append("file", new Blob([await readFile("./thesis.docx")]), "thesis.docx");
+  form.append("service_type", "Both");
+  form.append("exclude_quotes", "1");
+  form.append("exclude_biblio", "1");
+  form.append("custom_id", "order_9812");
+  const sub = await (await fetch(`${BASE_URL}/scan/submit`, { method: "POST", headers: HEADERS, body: form })).json();
+  console.log("Submitted:", sub.file_id);
 
-// 2) Wait for the result
-let s;
-do {
-  await new Promise(r =&gt; setTimeout(r, 15000));
-  s = await (await fetch(`${API}/scan/status?file_id=${encodeURIComponent(sub.file_id)}`, { headers: HEAD })).json();
-} while (!["Completed", "Failed"].includes(s.status));
+  // 2. Wait for the result
+  let st;
+  do {
+    await new Promise((r) =&gt; setTimeout(r, 15000));
+    st = await (await fetch(`${BASE_URL}/scan/status?file_id=${encodeURIComponent(sub.file_id)}`, { headers: HEADERS })).json();
+  } while (!["Completed", "Failed"].includes(st.status));
+  if (st.status === "Failed") throw new Error(st.error);
 
-// 3) Download
-if (s.status === "Completed") {
-  const pdf = await fetch(`${API}/scan/download?file_id=${encodeURIComponent(sub.file_id)}`, { headers: HEAD });
-  await writeFile("similarity.pdf", Buffer.from(await pdf.arrayBuffer()));
-}</pre>
+  // 3. Download the similarity PDF (and the AI PDF when there is one)
+  const pdf = await fetch(`${BASE_URL}/scan/download?file_id=${encodeURIComponent(sub.file_id)}`, { headers: HEADERS });
+  await writeFile("./similarity_report.pdf", Buffer.from(await pdf.arrayBuffer()));
+  if (st.ai_download_url) {
+    const ai = await fetch(st.ai_download_url, { headers: HEADERS });
+    await writeFile("./ai_report.pdf", Buffer.from(await ai.arrayBuffer()));
+  }
+
+  // 4. Delete file from storage (Optional: auto-purged after 48h)
+  await fetch(`${BASE_URL}/scan/delete`, {
+    method: "POST",
+    headers: { ...HEADERS, "Content-Type": "application/json" },
+    body: JSON.stringify({ file_id: sub.file_id }),
+  });
+  console.log("File purged from storage.");
+}
+scanDocument();</pre>
+            </div>
           </div>
-        </section>
+        </div>
 
-        <!-- 7. Live console -->
-        <section class="dx-sec" id="dx-console">
-          <h2 class="dx-h2">Live console</h2>
-          <div class="dx-card" style="display:flex;flex-direction:column;gap:12px;">
-            <p class="dx-p">Test your key from this page. Nothing is charged, and the key is not saved.</p>
+        <!-- TAB 3: Live Console -->
+        <div class="dx-panel" id="dx-tab-console">
+          <div class="dx-card" style="display:flex;flex-direction:column;gap:14px;">
+            <div class="dx-secthead"><h3><span style="color:var(--dx-green);display:inline-flex"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m4 17 6-5-6-5M12 19h8"/></svg></span>Interactive Handshake Tester</h3></div>
+            <p class="dx-p">Test your connection and API key credentials in real-time directly from this console.</p>
             <div class="dx-console-bar">
               <div class="ep"><b>GET</b>/v1/account/balance</div>
-              <input id="dvx-consoleKey" type="password" placeholder="pk_live_..." autocomplete="off">
-              <button type="button" class="dx-btn go" onclick="dvxRunConsole()"><svg viewBox="0 0 24 24" fill="currentColor" width="13" height="13"><path d="M7 4.5v15l12-7.5z"/></svg>Send test request</button>
+              <button type="button" class="dx-btn go" id="dx-consoleBtn" onclick="dvxRunConsole()"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M7 4.5v15l12-7.5z"/></svg>Send Test Request</button>
             </div>
             <div class="dx-code">
-              <div class="dx-code-h"><span>Response output</span><span id="dx-consoleState">Waiting for request…</span></div>
-              <pre class="dx-pre" id="dx-consoleOut">// Click "Send test request" to check your key.</pre>
+              <div class="dx-code-h"><span>Response Output:</span><span id="dx-consoleState">Waiting for request...</span></div>
+              <pre class="dx-pre" id="dx-consoleOut">// Click "Send Test Request" above to test API handshake.</pre>
             </div>
           </div>
-        </section>
-
-        <!-- 8. Limits -->
-        <section class="dx-sec" id="dx-limits">
-          <h2 class="dx-h2">Limits</h2>
-          <div class="dx-limits">
-            <div class="dx-limit"><div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.5 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7.5z"/><path d="M14 2v6h6M9 13h6M9 17h4"/></svg></div><div><b>50,000 words · 50 MB</b><span>Largest document for the similarity report. PDF, DOCX, DOC, TXT, ODT.</span></div></div>
-            <div class="dx-limit"><div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m12 3-1.9 5.8a2 2 0 0 1-1.3 1.3L3 12l5.8 1.9a2 2 0 0 1 1.3 1.3L12 21l1.9-5.8a2 2 0 0 1 1.3-1.3L21 12l-5.8-1.9a2 2 0 0 1-1.3-1.3z"/></svg></div><div><b>AI detection: 300–30,000 words</b><span>English, Spanish, Japanese and Arabic. Longer files get the similarity report only.</span></div></div>
-            <div class="dx-limit"><div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M13 2 3 14h9l-1 8 10-12h-9z"/></svg></div><div><b>60 requests / minute</b><span>Per API key. Up to 5 active keys per account.</span></div></div>
-            <div class="dx-limit"><div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></div><div><b>Reports kept 48 hours</b><span>Download them to your own storage after <code>Completed</code>.</span></div></div>
-          </div>
-          <div class="dx-note"><div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></div><div><h4>Automatic 48-hour storage purge</h4><p>Reports are deleted 48 hours after delivery to protect your documents. After that, <code>/v1/scan/download</code> answers <code>410 Gone</code>.</p></div></div>
-        </section>
-
-        <!-- 9. Errors -->
-        <section class="dx-sec" id="dx-errors">
-          <h2 class="dx-h2">Errors</h2>
-          <div class="dx-card" style="display:flex;flex-direction:column;gap:12px;">
+          <div class="dx-card" style="display:flex;flex-direction:column;gap:14px;">
+            <div class="dx-secthead"><h3><span style="color:#f59e0b;display:inline-flex"><svg viewBox="0 0 24 24" fill="currentColor"><circle cx="12" cy="12" r="10"/><path d="M12 7v6M12 16.5v.5" stroke="#fff" stroke-width="2.2" stroke-linecap="round"/></svg></span>HTTP Response Status Codes</h3></div>
             <div class="dx-table-wrap"><table class="dx-table">
               <thead><tr><th>Code</th><th>Status</th><th>Meaning</th></tr></thead>
               <tbody>
                 <tr><td class="c2 ok">200</td><td><b>OK</b></td><td>Request processed successfully.</td></tr>
-                <tr><td class="c2 wa">400</td><td><b>Bad Request</b></td><td>Missing or invalid parameters (no file or text, wrong format, file over 50 MB…).</td></tr>
+                <tr><td class="c2 wa">400</td><td><b>Bad Request</b></td><td>Missing required parameters (e.g., no file or text provided).</td></tr>
                 <tr><td class="c2 er">401</td><td><b>Unauthorized</b></td><td>Missing or invalid Bearer API key.</td></tr>
-                <tr><td class="c2 er">402</td><td><b>Payment Required</b></td><td>No checks left in your balance for this type of check.</td></tr>
+                <tr><td class="c2 er">402</td><td><b>Payment Required</b></td><td>Insufficient scan credits or account expired.</td></tr>
                 <tr><td class="c2 wa">404</td><td><b>Not Found</b></td><td>Unknown <code>file_id</code>, or the report does not exist.</td></tr>
-                <tr><td class="c2 wa">409</td><td><b>Conflict</b></td><td>The report is not ready yet.</td></tr>
-                <tr><td class="c2 wa">410</td><td><b>Gone</b></td><td>The report was deleted (48 hours after delivery).</td></tr>
-                <tr><td class="c2 er">422</td><td><b>Unprocessable</b></td><td>The check service did not accept the file. No check was used.</td></tr>
-                <tr><td class="c2 wa">429</td><td><b>Too Many Requests</b></td><td>Over 60 requests a minute, or the same file just failed (wait a minute).</td></tr>
-                <tr><td class="c2 er">503</td><td><b>Unavailable</b></td><td>The check service is temporarily unavailable. No check was used.</td></tr>
+                <tr><td class="c2 wa">409</td><td><b>Conflict</b></td><td>The report is not ready yet, or the file is still being checked.</td></tr>
+                <tr><td class="c2 wa">410</td><td><b>Gone</b></td><td>The report was deleted (48 hours after delivery, or by <code>/v1/scan/delete</code>).</td></tr>
+                <tr><td class="c2 er">422</td><td><b>Unprocessable</b></td><td>The check service did not accept the file. No credit was used.</td></tr>
+                <tr><td class="c2 wa">429</td><td><b>Rate Limit Exceeded</b></td><td>Too many requests. Standard limit is 60 req/min.</td></tr>
+                <tr><td class="c2 er">503</td><td><b>Unavailable</b></td><td>The check service is temporarily unavailable. No credit was used.</td></tr>
               </tbody>
             </table></div>
-            <p class="dx-p" style="font-size:12px;color:var(--dx-muted);">Every error response is JSON: <code>{"success": false, "error": "…"}</code>.</p>
           </div>
-        </section>
+        </div>
 
-        <!-- 10. Support -->
-        <section class="dx-sec" id="dx-support">
-          <div class="dx-support">
-            <div style="position:relative;z-index:1;">
-              <span class="dx-pill"><i style="background:#60a5fa"></i>Developer support</span>
-              <h3>Stuck on the integration? We will help.</h3>
-              <p>Higher rate limits, debugging a response or reviewing your code: message us and we answer personally.</p>
-            </div>
-            <button type="button" class="dx-btn go" onclick="goTab('support')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z"/></svg>Chat with us</button>
+        <!-- Support -->
+        <div class="dx-support">
+          <div style="position:relative;z-index:1;">
+            <span class="dx-pill"><i style="background:#60a5fa"></i>Dedicated Developer Support</span>
+            <h3>If you face any issue, contact us and we will help!</h3>
+            <p>Whether you are setting up webhooks, need custom rate limits, debugging API responses, or want technical guidance on your integration, we are available to assist you personally.</p>
           </div>
-        </section>
-      </div>
-
-      <!-- Contents list: follows the scroll -->
-      <aside class="dx-toc" id="dx-toc">
-        <div class="dx-toc-t">On this page</div>
-        <ul>
-          <li><a href="#dx-key">API key</a></li>
-          <li><a href="#dx-auth">Authentication</a></li>
-          <li><a href="#dx-quick">Quickstart</a></li>
-          <li><a href="#dx-endpoints">Endpoints</a></li>
-          <li class="sub"><a href="#dx-ep-submit">Submit a file</a></li>
-          <li class="sub"><a href="#dx-ep-status">Check status</a></li>
-          <li class="sub"><a href="#dx-ep-download">Download a report</a></li>
-          <li class="sub"><a href="#dx-ep-balance">Get your balance</a></li>
-          <li><a href="#dx-code">Code examples</a></li>
-          <li><a href="#dx-console">Live console</a></li>
-          <li><a href="#dx-limits">Limits</a></li>
-          <li><a href="#dx-errors">Errors</a></li>
-          <li><a href="#dx-support">Support</a></li>
-        </ul>
-        <button type="button" class="dx-agent" onclick="dvxCopyForAgent(this)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="15" height="15"><rect x="8" y="8" width="13" height="13" rx="2"/><path d="M4 16V5a1 1 0 0 1 1-1h11"/></svg><span>Copy for your AI agent</span></button>
-      </aside>
+          <button type="button" class="dx-btn go" onclick="goTab('support')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z"/></svg>Chat with us</button>
+        </div>
       </div>
       </div>
     </div>
@@ -13105,6 +13180,8 @@ function showDevApiNav(){
 }
 const DX_ICON_COPY = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15H4a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v1"/></svg>';
 const DX_ICON_OK = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>';
+const DX_ICON_EYE = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>';
+const DX_ICON_EYE_OFF = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3l18 18"/><path d="M10.6 5.1A10 10 0 0 1 12 5c6.5 0 10 7 10 7a17 17 0 0 1-3.2 4.1M6.6 6.6C3.8 8.5 2 12 2 12s3.5 7 10 7a9.7 9.7 0 0 0 5.4-1.6"/><path d="M9.9 9.9a3 3 0 0 0 4.2 4.2"/></svg>';
 function dvxFlash(btn){
   if (!btn) return;
   const o = btn.innerHTML;
@@ -13116,12 +13193,90 @@ function dvxCopy(t, btn){ navigator.clipboard.writeText(t).then(() => dvxFlash(b
 function dvxCopySnippet(id, btn){ const el = document.getElementById(id); if (el) dvxCopy(el.textContent, btn); }
 const DX_LANGS = { curl: 'Bash / Terminal', py: 'Python 3 (requests)', php: 'PHP (cURL)', node: 'Node.js 18+ (fetch)' };
 function dvxCodeId(){ const on = document.querySelector('#dx-langs button.on'); return 'dvx-code-' + (on ? on.dataset.code : 'curl'); }
+function dvxTab(name){
+  document.querySelectorAll('#dx-tabs button').forEach(b => b.classList.toggle('on', b.dataset.tab === name));
+  document.querySelectorAll('#dvxRoot .dx-panel').forEach(p => p.classList.toggle('on', p.id === 'dx-tab-' + name));
+}
+
+// The account's API key: fetched in full only when needed (eye, copy, console), then kept for the page.
+let _dxKey = null, _dxHasKey = false, _dxKeyShown = false;
+async function dvxGetKey(){
+  if (_dxKey) return _dxKey;
+  const { data, error } = await supabaseClient.rpc('reveal_api_key');
+  if (error) { console.error('reveal_api_key', error); return null; }
+  _dxKey = data || null;
+  return _dxKey;
+}
+async function dvxToggleKey(btn){
+  const inp = document.getElementById('dx-keyInput');
+  if (!inp) return;
+  if (_dxKeyShown) { inp.type = 'password'; inp.value = '•'.repeat(48); _dxKeyShown = false; btn.innerHTML = DX_ICON_EYE; btn.title = 'Show key'; return; }
+  const k = await dvxGetKey();
+  if (!k) return;
+  inp.type = 'text'; inp.value = k; _dxKeyShown = true; btn.innerHTML = DX_ICON_EYE_OFF; btn.title = 'Hide key';
+}
+async function dvxCopyKey(btn){
+  const k = await dvxGetKey();
+  if (!k) return;
+  navigator.clipboard.writeText(k).then(() => {
+    const o = btn.innerHTML;
+    btn.innerHTML = DX_ICON_OK + '<span>Copied!</span>';
+    btn.style.background = '#059669';
+    setTimeout(() => { btn.innerHTML = o; btn.style.background = ''; }, 1600);
+  });
+}
+async function dvxRegenerate(){
+  const first = !_dxHasKey;
+  if (!first) {
+    const ok = await appConfirm('Regenerate your API key? Your existing integrations will stop working until you update them with the new key.',
+      { confirmLabel: 'Regenerate', cancelLabel: 'Back', danger: true });
+    if (!ok) return;
+  }
+  const { data, error } = await supabaseClient.rpc('regenerate_api_key');
+  if (error) { await appAlert('The key could not be created. Please try again.', { icon: 'error' }); return; }
+  _dxKey = data && data.key; _dxKeyShown = true;
+  await renderDevApi(true);
+}
+async function dvxSaveWebhook(btn){
+  const inp = document.getElementById('dx-hookInput'), msg = document.getElementById('dx-hookMsg');
+  const url = (inp.value || '').trim();
+  btn.disabled = true;
+  const { error } = await supabaseClient.rpc('set_api_webhook', { p_url: url });
+  btn.disabled = false;
+  if (error) {
+    msg.style.color = '#e11d48';
+    msg.textContent = String(error.message || '').includes('INVALID_WEBHOOK_URL') ? 'Enter a full https:// address (or leave it empty to turn webhooks off).' : 'The webhook URL could not be saved.';
+    return;
+  }
+  msg.style.color = '#059669';
+  msg.textContent = url ? 'Webhook URL saved.' : 'Webhook turned off.';
+}
+async function dvxTestWebhook(btn){
+  const inp = document.getElementById('dx-hookInput'), msg = document.getElementById('dx-hookMsg');
+  const url = (inp.value || '').trim();
+  if (!url) { msg.style.color = '#e11d48'; msg.textContent = 'Enter a webhook URL first.'; return; }
+  const o = btn.innerHTML; btn.disabled = true; btn.textContent = 'Testing…';
+  msg.style.color = 'var(--dx-muted)'; msg.textContent = '';
+  try {
+    const { data: { session } } = await supabaseClient.auth.getSession();
+    const res = await fetch(`${FN_BASE}/api-webhook-test`, {
+      method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${session?.access_token || ''}` },
+      body: JSON.stringify({ url }),
+    });
+    const d = await res.json().catch(() => ({}));
+    if (d.success) { msg.style.color = '#059669'; msg.textContent = `Ping delivered: HTTP ${d.status} (${d.ms} ms).`; }
+    else { msg.style.color = '#e11d48'; msg.textContent = d.status ? `Your server answered HTTP ${d.status} (${d.ms} ms).` : (d.error || 'The ping could not be delivered.'); }
+  } catch (e) { msg.style.color = '#e11d48'; msg.textContent = 'The ping could not be delivered.'; }
+  btn.disabled = false; btn.innerHTML = o;
+}
 async function dvxRunConsole(){
   const out = document.getElementById('dx-consoleOut');
   const st = document.getElementById('dx-consoleState');
-  const key = document.getElementById('dvx-consoleKey').value.trim();
-  if (!key) { out.textContent = '// Paste your API key first'; st.textContent = 'Waiting for request…'; st.style.color = ''; return; }
-  out.textContent = '// Sending…'; st.textContent = 'Contacting API…'; st.style.color = '#2563eb';
+  const btn = document.getElementById('dx-consoleBtn');
+  const key = await dvxGetKey();
+  if (!key) { out.textContent = '// Generate your API key first (Production Secret API Key above).'; st.textContent = 'No API key'; st.style.color = '#e11d48'; return; }
+  btn.disabled = true;
+  out.style.color = ''; out.textContent = '// Sending…'; st.textContent = 'Contacting API...'; st.style.color = '#2563eb';
   const base = /pkchecker\.com$/i.test(location.hostname) ? '/v1' : DEV_API_BASE;
   const t0 = performance.now();
   try {
@@ -13129,10 +13284,11 @@ async function dvxRunConsole(){
     const body = await res.text();
     let pretty = body; try { pretty = JSON.stringify(JSON.parse(body), null, 2); } catch {}
     const ms = Math.round(performance.now() - t0);
-    st.textContent = `HTTP ${res.status} (${ms} ms)`; st.style.color = res.ok ? '#059669' : '#e11d48';
+    st.textContent = `HTTP ${res.status} ${res.ok ? 'OK' : ''} (${ms}ms)`; st.style.color = res.ok ? '#059669' : '#e11d48';
     out.style.color = res.ok ? '#6ee7b7' : '#fda4af';
     out.textContent = pretty;
-  } catch (e) { st.textContent = 'Error'; st.style.color = '#e11d48'; out.textContent = '// Request failed: ' + e.message; }
+  } catch (e) { st.textContent = 'Error'; st.style.color = '#e11d48'; out.textContent = '// Network Error: ' + e.message; }
+  btn.disabled = false;
 }
 // Everything an AI coding agent needs to set up the integration, as one Markdown text.
 function dvxAgentText(){
@@ -13144,7 +13300,7 @@ Use this to integrate PK Checker (official Turnitin similarity + AI detection re
 ## Basics
 - Base URL: ${B}
 - Auth: header \`Authorization: Bearer <API_KEY>\` on every request. Keep the key server-side only (env var PKCHECKER_API_KEY); never expose it in frontend code.
-- Rate limit: 60 requests/minute per key. Cost: 1 check from the account balance per submitted file. Status and download calls are free.
+- Rate limit: 60 requests/minute per key. Cost: 1 credit from the account balance per submitted file. Status, download and delete calls are free.
 - All JSON errors look like: {"success": false, "error": "..."}
 
 ## Endpoints
@@ -13155,15 +13311,14 @@ Fields:
 - service_type (optional): "Both" (default, similarity + AI) | "Turnitin AI" (same as Both) | "Turnitin Plagiarism" (similarity only)
 - exclude_quotes, exclude_biblio (alias exclude_bibliography), exclude_citations, exclude_small_matches: "0" | "1" (default 0)
 - small_match_threshold (alias exclude_words): integer 8-250, default 8
-- ai_highlights (optional): "1" to also get the AI Highlights report (sentences flagged as AI, highlighted). Only produced when the AI score is low (*% or under 20%).
 - custom_id (optional, <=100 chars): my own order id, echoed back
+- webhook_url (optional): https URL that receives the result for this file (overrides the account webhook)
 Response 200: {"success": true, "file_id": "PK1-261124-21", "filename": "...", "custom_id": "...", "status": "Pending", "message": "...", "slots_remaining": 14}
 
 ### GET /scan/status?file_id={file_id}
 status: "Pending" | "Processing" | "Completed" | "Failed" (Failed includes "error").
-Completed response: {"success": true, "file_id": "...", "filename": "...", "custom_id": "...", "status": "Completed", "similarity_score": 14, "ai_score": 2, "word_count": 4850, "download_url": "${B}/scan/download?file_id=...", "ai_download_url": "${B}/scan/download?file_id=...&report_type=ai", "completed_at": 1727443320}
-ai_score is null when the AI result is "*%" (20% or less), not requested, or could not run. ai_download_url is null when there is no AI report.
-ai_highlights_url ("${B}/scan/download?file_id=...&report_type=highlights") is non-null only when ai_highlights=1 was sent and the report exists; it may appear a few minutes after Completed, so keep polling briefly if you need it.
+Completed response: {"success": true, "file_id": "...", "filename": "...", "custom_id": "...", "status": "Completed", "similarity_score": 14, "ai_score": 2, "word_count": 4850, "download_url": "${B}/scan/download?file_id=...", "ai_download_url": "${B}/scan/download?file_id=...&report_type=ai", "ai_highlights_url": null, "completed_at": 1727443320}
+ai_score is null when the AI result is "*%" (20% or less), not requested, or could not run. ai_download_url / ai_highlights_url are null when that report does not exist.
 
 ### GET /scan/download?file_id={file_id}&report_type={plagiarism|ai|highlights}
 Returns the PDF (Content-Type: application/pdf). Default report_type is plagiarism (similarity report).
@@ -13172,13 +13327,22 @@ Returns the PDF (Content-Type: application/pdf). Default report_type is plagiari
 ### GET /account/balance
 {"success": true, "status": "Active", "available_credits": 14, "total_credits": 20, "used_credits": 6}
 
+### POST /scan/delete  (also DELETE; file_id as form field, JSON or query)
+Deletes the file and all its reports now. {"success": true, "file_id": "...", "filename": "...", "status": "Deleted", "message": "...", "deleted_at": 1727443900}
+409 while the file is still being checked.
+
+## Webhook
+When a file finishes, an HTTP POST (JSON) is sent to the webhook URL (the one sent with the file, or the account one set on the Developer API page), header X-PKChecker-Event: scan.completed or scan.failed:
+{"event": "scan.completed", "file_id": "...", "custom_id": "...", "status": "Completed", "similarity_score": 14, "ai_score": 2, "word_count": 4850, "download_url": "...", "ai_download_url": "...", "ai_highlights_url": null, "sent_at": 1727443320}
+scan.failed carries "status": "Failed" and "error". The webhook is sent once; answer 2xx quickly. Always confirm with GET /scan/status before trusting it.
+
 ## HTTP codes
-200 OK | 400 bad/missing parameters | 401 missing or invalid key | 402 no checks left | 404 not found | 409 report not ready | 410 report deleted | 422 file not accepted by the check service (no check used) | 429 rate limit or same file just failed (retry after 60 s) | 503 check service temporarily unavailable (no check used; retry later)
+200 OK | 400 bad/missing parameters | 401 missing or invalid key | 402 no credits left | 404 not found | 409 report not ready / still checking | 410 report deleted | 422 file not accepted by the check service (no credit used) | 429 rate limit or same file just failed (retry after 60 s) | 503 check service temporarily unavailable (no credit used; retry later)
 
 ## Recommended flow
 1. POST /scan/submit, store file_id (and my custom_id) in my database.
-2. Poll GET /scan/status every 15 seconds (stop after ~30 minutes) until Completed or Failed. Back off on 429/503.
-3. On Completed, download the similarity PDF and, if ai_download_url exists, the AI PDF (report_type=ai); save them to my own storage within 48 hours.
+2. Receive the webhook, or poll GET /scan/status every 15 seconds (stop after ~30 minutes) until Completed or Failed. Back off on 429/503.
+3. On Completed, download the similarity PDF and, if ai_download_url exists, the AI PDF (report_type=ai); save them to my own storage within 48 hours, then call POST /scan/delete.
 4. Show the scores (similarity_score, ai_score) and the stored PDFs to my users. On Failed, show "error" and let the user re-upload.
 
 ## Example (cURL)
@@ -13186,120 +13350,74 @@ curl -X POST "${B}/scan/submit" -H "Authorization: Bearer $PKCHECKER_API_KEY" -F
 curl "${B}/scan/status?file_id=PK1-261124-21" -H "Authorization: Bearer $PKCHECKER_API_KEY"
 curl -o similarity.pdf "${B}/scan/download?file_id=PK1-261124-21" -H "Authorization: Bearer $PKCHECKER_API_KEY"
 curl -o ai.pdf "${B}/scan/download?file_id=PK1-261124-21&report_type=ai" -H "Authorization: Bearer $PKCHECKER_API_KEY"
+curl -X POST "${B}/scan/delete" -H "Authorization: Bearer $PKCHECKER_API_KEY" -d "file_id=PK1-261124-21"
 
-Please set this up in my project: a small API client module, the submit -> poll -> download flow, error handling for the codes above, and config via the PKCHECKER_API_KEY environment variable.
+Please set this up in my project: a small API client module, the submit -> webhook/poll -> download -> delete flow, a webhook endpoint, error handling for the codes above, and config via the PKCHECKER_API_KEY environment variable.
 `;
 }
 function dvxCopyForAgent(btn){ dvxCopy(dvxAgentText(), btn); }
 (function wireDvx(){
   const root = document.getElementById('dvxRoot');
   if (!root) return;
-  // Code example languages
+  root.querySelectorAll('#dx-tabs button').forEach(b => b.addEventListener('click', () => dvxTab(b.dataset.tab)));
   root.querySelectorAll('#dx-langs button').forEach(b => b.addEventListener('click', () => {
     root.querySelectorAll('#dx-langs button').forEach(x => x.classList.toggle('on', x === b));
     Object.keys(DX_LANGS).forEach(k => { const el = document.getElementById('dvx-code-' + k); if (el) el.style.display = k === b.dataset.code ? '' : 'none'; });
     document.getElementById('dx-langName').textContent = DX_LANGS[b.dataset.code];
   }));
-  // Contents list: smooth scroll on click, and the current section highlighted while scrolling
-  const links = [...root.querySelectorAll('#dx-toc a')];
-  const targets = links.map(a => document.getElementById(a.getAttribute('href').slice(1))).filter(Boolean);
-  links.forEach(a => a.addEventListener('click', e => {
-    e.preventDefault();
-    const t = document.getElementById(a.getAttribute('href').slice(1));
-    if (t) t.scrollIntoView({ behavior: 'smooth', block: 'start' });
-    setActive(a);
-  }));
-  // The element that scrolls this page (the dashboard's content area, or the window)
-  function dvxScroller(){
-    for (let el = root.parentElement; el; el = el.parentElement) {
-      const o = getComputedStyle(el).overflowY;
-      if ((o === 'auto' || o === 'scroll') && el.scrollHeight > el.clientHeight) return el;
-    }
-    return document.scrollingElement;
-  }
-  let lock = 0;
-  function setActive(a){ links.forEach(x => x.classList.toggle('on', x === a)); lock = Date.now(); }
-  function spy(){
-    if (Date.now() - lock < 700) return;          // let a clicked link stay highlighted during its smooth scroll
-    if (document.getElementById('pane-dev-api')?.style.display !== 'block') return;
-    const line = 120;                              // just below the top bar
-    let cur = targets[0];
-    for (const t of targets) { if (t.getBoundingClientRect().top - line <= 0) cur = t; }
-    // At the very bottom, the last section is the current one
-    const sc = dvxScroller();
-    if (sc.scrollHeight > sc.clientHeight + 4 && Math.ceil(sc.scrollTop + sc.clientHeight) >= sc.scrollHeight - 2) cur = targets[targets.length - 1];
-    links.forEach(x => x.classList.toggle('on', x.getAttribute('href') === '#' + cur.id));
-  }
-  let raf = 0;
-  const onScroll = () => { if (!raf) raf = requestAnimationFrame(() => { raf = 0; spy(); }); };
-  window.addEventListener('scroll', onScroll, { passive: true });
-  document.addEventListener('scroll', onScroll, { passive: true, capture: true });
-  window.addEventListener('resize', onScroll);
-  window.dvxSpy = spy;
 })();
-async function renderDevApi(){
+async function renderDevApi(keepShown){
   const card = document.getElementById('devApiCard');
   if (!card) return;
   const cr = document.getElementById('dx-credits');
   if (cr && typeof slotsByType !== 'undefined') {
     const n = (slotsByType.plag_ai || 0) + (slotsByType.plag_only || 0);
-    cr.textContent = `${n} ${n === 1 ? 'check' : 'checks'}`;
+    cr.textContent = `${n} ${n === 1 ? 'Scan' : 'Scans'}`;
   }
   if (!PK_TESTER) { card.innerHTML = ''; return; }
-  const { data: keys } = await supabaseClient.from('api_keys').select('id, name, key_prefix, created_at, last_used_at, revoked_at')
-    .eq('user_id', PROKEYS_USER_ID).is('revoked_at', null).order('created_at', { ascending: false });
-  const list = keys || [];
-  const when = d => d ? new Date(d).toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' }) : 'Not used yet';
+  const [{ data: keys }, { data: hook }, { data: stats }] = await Promise.all([
+    supabaseClient.from('api_keys').select('id, key_prefix, created_at, key_enc').eq('user_id', PROKEYS_USER_ID).is('revoked_at', null).order('created_at', { ascending: false }).limit(1),
+    supabaseClient.from('api_webhooks').select('webhook_url').eq('user_id', PROKEYS_USER_ID).maybeSingle(),
+    supabaseClient.rpc('api_stats'),
+  ]);
+  const key = (keys || [])[0];
+  _dxHasKey = !!(key && key.key_enc);
+  if (!keepShown) { _dxKeyShown = false; }
   const KEY_SVG = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="7.5" cy="15.5" r="4.5"/><path d="m10.7 12.3 9.8-9.8M17 6l3 3M15 8l2 2"/></svg>';
-  const EYE_SVG = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>';
+  const REGEN_SVG = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-3-6.7L21 8"/><path d="M21 3v5h-5"/></svg>';
   const TERM_SVG = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m4 17 6-5-6-5M12 19h8"/></svg>';
+  const fmt = n => Number(n || 0).toLocaleString('en-US');
+  const shown = _dxKeyShown && _dxKey;
+  const keyBlock = _dxHasKey ? `
+    <div class="dx-keyrow">
+      <div class="f"><input id="dx-keyInput" type="${shown ? 'text' : 'password'}" readonly value="${shown ? escapeHtml(_dxKey) : '•'.repeat(48)}" onfocus="this.select()">
+        <button type="button" class="dx-icobtn" title="${shown ? 'Hide key' : 'Show key'}" onclick="dvxToggleKey(this)">${shown ? DX_ICON_EYE_OFF : DX_ICON_EYE}</button></div>
+      <button type="button" class="dx-btn primary" onclick="dvxCopyKey(this)">${DX_ICON_COPY}<span>Copy Key</span></button>
+    </div>` : `
+    <div class="dx-keyempty"><span>${key ? 'Your current key was created before keys could be shown again. Regenerate it to see and copy it here.' : 'No API key yet. Generate your production key to start sending files from your site.'}</span>
+      <button type="button" class="dx-btn primary" onclick="dvxRegenerate()">${KEY_SVG}${key ? 'Regenerate API Key' : 'Generate API Key'}</button></div>`;
   card.innerHTML = `
     <div class="dx-cardhead">
       <div class="t"><div class="dx-badgeic">${KEY_SVG}</div>
-        <div><h3>Your API keys</h3><p>Bearer authentication header required for all requests.</p></div></div>
+        <div><h3>Production Secret API Key</h3><p>Bearer authentication header required for all requests.</p></div></div>
       <div style="display:flex;gap:8px;flex-wrap:wrap;">
-        <button type="button" class="dx-btn soft" onclick="document.getElementById('dx-console').scrollIntoView({behavior:'smooth',block:'start'})">${TERM_SVG}Test console</button>
-        <button type="button" class="dx-btn primary" onclick="createDevKey()" ${list.length >= 5 ? 'disabled' : ''}>+ Create API key</button>
+        ${_dxHasKey ? `<button type="button" class="dx-btn ghost" onclick="dvxRegenerate()">${REGEN_SVG}Regenerate</button>` : ''}
+        <button type="button" class="dx-btn soft" onclick="dvxTab('console');document.getElementById('dx-tabs').scrollIntoView({behavior:'smooth',block:'start'})">${TERM_SVG}Test Console</button>
       </div>
     </div>
-    ${_devNewKey ? `<div class="dx-newkey">
-        <div class="f"><input type="password" id="dx-newKeyInput" readonly value="${escapeHtml(_devNewKey)}">
-          <button type="button" class="dx-icobtn" title="Show / hide" onclick="const i=document.getElementById('dx-newKeyInput');i.type=i.type==='password'?'text':'password'">${EYE_SVG}</button></div>
-        <button type="button" class="dx-btn primary" onclick="dvxCopy(document.getElementById('dx-newKeyInput').value, this)">${DX_ICON_COPY}<span>Copy key</span></button>
+    ${keyBlock}
+    <div class="dx-hook">
+      <div style="flex:1;min-width:260px;">
+        <label for="dx-hookInput">Webhook Callback URL (Optional):</label>
+        <div class="row">
+          <input id="dx-hookInput" type="url" placeholder="https://yourdomain.com/api/pkchecker-webhook" value="${escapeHtml((hook && hook.webhook_url) || '')}">
+          <button type="button" class="dx-btn dark" onclick="dvxSaveWebhook(this)">Save</button>
+          <button type="button" class="dx-btn ghost" onclick="dvxTestWebhook(this)">Test Ping</button>
+        </div>
+        <div class="dx-hookmsg" id="dx-hookMsg"></div>
       </div>
-      <div class="dx-newkey-note"><b>Copy this key now.</b> It will not be shown again. Keep it on your server and do not share it.</div>` : ''}
-    <div class="dx-keyrows">${list.length ? list.map(k => `<div class="dx-keyrow">
-        <div class="m"><b>${escapeHtml(k.name)}</b> <code>${escapeHtml(k.key_prefix)}…</code>
-          <div>Created ${escapeHtml(when(k.created_at))} · Last used: ${escapeHtml(when(k.last_used_at))}</div></div>
-        <button type="button" class="dx-btn danger" onclick="revokeDevKey('${k.id}')">Revoke</button>
-      </div>`).join('') : `<div class="dx-empty">No API keys yet. Create one to start sending files from your site.</div>`}</div>
-    <div class="dx-keyfoot"><span>Active keys: <b style="color:var(--dx-ink)">${list.length} / 5</b></span>
-      <a href="#" onclick="event.preventDefault();goTab('wallet')">Buy checks →</a></div>`;
-}
-async function createDevKey(){
-  const ar = currentLang === 'ar';
-  const ok = await appConfirm(ar ? 'إنشاء مفتاح API جديد لحسابك؟ سيظهر المفتاح مرة واحدة فقط، فانسخه واحفظه.' : 'Create a new API key for your account? It is shown only once, so copy it and keep it safe.',
-    { confirmLabel: ar ? 'إنشاء' : 'Create', cancelLabel: ar ? 'رجوع' : 'Back' });
-  if (!ok) return;
-  const { data, error } = await supabaseClient.rpc('create_api_key', { p_name: (ar ? 'مفتاح ' : 'Key ') + new Date().toISOString().slice(0, 10) });
-  if (error) {
-    const m = String(error.message || '');
-    await appAlert(m.includes('TOO_MANY_KEYS') ? (ar ? 'وصلت إلى الحد الأقصى (5 مفاتيح). ألغِ مفتاحًا قديمًا أولًا.' : 'You reached the limit of 5 keys. Revoke an old key first.')
-      : (ar ? 'تعذّر إنشاء المفتاح. حاول مرة أخرى.' : 'The key could not be created. Please try again.'), { icon: 'error' });
-    return;
-  }
-  _devNewKey = data && data.key;
-  renderDevApi();
-}
-async function revokeDevKey(id){
-  const ar = currentLang === 'ar';
-  const ok = await appConfirm(ar ? 'إلغاء هذا المفتاح؟ أي موقع يستخدمه سيتوقف عن العمل فورًا.' : 'Revoke this key? Any site using it stops working at once.',
-    { confirmLabel: ar ? 'إلغاء المفتاح' : 'Revoke', cancelLabel: ar ? 'رجوع' : 'Back', danger: true });
-  if (!ok) return;
-  const { error } = await supabaseClient.rpc('revoke_api_key', { p_id: id });
-  if (error) { await appAlert(ar ? 'تعذّر إلغاء المفتاح.' : 'The key could not be revoked.', { icon: 'error' }); return; }
-  _devNewKey = null;
-  renderDevApi();
+      <div class="dx-calls"><div>Total Calls: <b>${fmt(stats && stats.total)}</b></div><div>Today: <b class="g">${fmt(stats && stats.today)}</b></div></div>
+    </div>`;
 }
 
 function renderFailAlerts(){
