@@ -1466,7 +1466,7 @@
   .wplan-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;padding:18px;}
   .wplan-pack{position:relative;background:var(--paper);border:1px solid var(--paper-line);border-radius:16px;padding:18px 16px 16px;display:flex;flex-direction:column;gap:10px;transition:border-color .2s, box-shadow .2s;}
   .wplan-pack:hover{box-shadow:0 8px 22px -10px rgba(37,99,235,.35);}
-  .wplan-pack.popular{border:2px solid #2563EB;}
+  .wplan-pack.popular, .wplan-pack.best-value{border:2px solid #2563EB;}
   .wplan-pack.selected{box-shadow:0 0 0 2px rgba(37,99,235,.25);}
   .wplan-popular{position:absolute;top:-11px;right:14px;background:#2563EB;color:#fff;font-size:10.5px;font-weight:800;letter-spacing:.4px;border-radius:999px;padding:3px 10px;}
   .wplan-top{display:flex;align-items:center;justify-content:space-between;gap:8px;}
@@ -5854,7 +5854,7 @@ function buildPlanCard(p){
     : (ar ? 'بدون انتهاء' : 'No expiry');
   const feat = (txt, chip) => `<li>${ICON_TICK}${chip ? `<span class="wplan-chip">${txt}</span>` : `<span>${txt}</span>`}</li>`;
   return `
-    <div class="wplan-pack ${selected ? 'selected' : ''} ${bestSeller ? 'popular' : ''}">
+    <div class="wplan-pack ${selected ? 'selected' : ''} ${bestSeller ? 'popular' : ''} ${bestValue ? 'best-value' : ''}">
       ${badgeText ? `<span class="wplan-popular">${escapeHtml(badgeText)}</span>` : ''}
       <div class="wplan-top">
         <div class="wplan-name">${escapeHtml(packName(p.id))}</div>
