@@ -1178,6 +1178,14 @@
   .dx-table td.ok{color:var(--dx-green);} .dx-table td.wa{color:#d97706;} .dx-table td.er{color:#e11d48;}
   .dx-hlbox{margin-top:4px;padding:8px 10px;border-radius:10px;background:#eef2ff;border:1px solid #c7d2fe;color:#1e1b4b;font-weight:500;}
   .dx-hlbox svg{width:13px;height:13px;vertical-align:-2px;margin-right:4px;stroke:#4f46e5;fill:none;stroke-width:2;}
+  .dx-warnbox{display:flex;gap:10px;align-items:flex-start;padding:12px 14px;border-radius:14px;background:#fffbeb;border:1px solid #fcd34d;color:#78350f;font-size:12.5px;line-height:1.6;}
+  .dx-warnbox svg{width:18px;height:18px;flex:none;margin-top:1px;fill:none;stroke:#d97706;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;}
+  .dx-warnbox b{color:#78350f;}
+  .dx-warnbox code{color:#78350f;}
+  [data-theme="dark"] .dvx .dx-warnbox{background:rgba(245,158,11,.1);border-color:rgba(252,211,77,.35);color:#fde68a;}
+  [data-theme="dark"] .dvx .dx-warnbox svg{stroke:#fbbf24;}
+  [data-theme="dark"] .dvx .dx-warnbox b{color:#fcd34d !important;}
+  [data-theme="dark"] .dvx .dx-warnbox code{color:#fde68a;}
   .dx-hdrbox{background:var(--dx-soft);border:1px solid var(--dx-line);border-radius:12px;padding:12px 14px;font-family:'IBM Plex Mono',monospace;font-size:12px;color:#334155;display:flex;flex-direction:column;gap:4px;word-break:break-all;}
   .dx-hdrbox b{font-family:'Plus Jakarta Sans',system-ui,sans-serif;}
   /* code */
@@ -3828,6 +3836,7 @@ if (new URLSearchParams(location.search).has('preview')) {
 
         <!-- TAB 1: Endpoints & Docs -->
         <div class="dx-panel on" id="dx-tab-docs">
+          <div class="dx-warnbox" role="note"><svg viewBox="0 0 24 24"><path d="M12 3 2 21h20L12 3z"/><path d="M12 10v5M12 18h.01"/></svg><div><b>Keep your API key on your server.</b> Call the API only from your backend and store the key in an environment variable (for example <code>PKCHECKER_API_KEY</code>). Never put it in website JavaScript, a mobile app, or a public code repository: anyone who sees the key can send files and use up your credits. If it leaks, press <b>Regenerate</b> above at once; the old key stops working immediately.</div></div>
           <div class="dx-steps">
             <div class="dx-step"><div class="n">1</div><h4>Submit Document</h4><p>POST file (.docx/.pdf) to <code>/v1/scan/submit</code> to queue report.</p></div>
             <div class="dx-step"><div class="n">2</div><h4>Check Status</h4><p>GET <code>/v1/scan/status</code> or receive instant Webhook callback.</p></div>
