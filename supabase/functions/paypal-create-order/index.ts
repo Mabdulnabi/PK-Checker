@@ -1,8 +1,8 @@
 // paypal-create-order/index.ts
 // Creates a PayPal order for one of the caller's pending payments (gateway "paypal").
 // The price is worked out here, never taken from the browser:
-//   - check package: its price_egp, in USD at 50 EGP = 1 USD (same rounding as the site), times the
-//     quantity bought (payments.quantity, 1 to 10)
+//   - check package: its own price_usd when it has one, otherwise its price_egp in USD at 50 EGP = 1 USD
+//     (same rounding as the site), times the quantity bought (payments.quantity, 1 to 10)
 //   - store order (pack_id "store-order:<id>"): the order total
 //   - store wallet top-up (pack_id "store-topup"): the amount the customer chose (1 to 1000 USD)
 // PayPal's fee (4% + 0.50 USD) is added on top so the full price reaches us:
@@ -88,14 +88,15 @@ Deno.serve(async (req) => {
     } else {
       // pack_id comes from the browser: only plain ids are looked up (never put into a filter string).
       if (!/^[A-Za-z0-9_-]{1,64}$/.test(packId)) return json({ success: false, error: 'Package not available' }, 400);
-      const cols = 'id, price_egp, name_en, slots, is_active';
+      const cols = 'id, price_egp, price_usd, name_en, slots, is_active';
       let { data: pkg } = await admin.from('slot_packages').select(cols).eq('legacy_pack_id', packId).limit(1).maybeSingle();
       if (!pkg && /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(packId)) {
         ({ data: pkg } = await admin.from('slot_packages').select(cols).eq('id', packId).limit(1).maybeSingle());
       }
       if (!pkg || !pkg.is_active) return json({ success: false, error: 'Package not available' }, 400);
       const qty = Math.min(10, Math.max(1, Math.floor(Number(pay.quantity) || 1)));
-      usd = Math.round(usdFromEgp(Number(pkg.price_egp)) * qty * 100) / 100;
+      const unitUsd = pkg.price_usd != null ? Number(pkg.price_usd) : usdFromEgp(Number(pkg.price_egp));
+      usd = Math.round(unitUsd * qty * 100) / 100;
       description = `${pkg.name_en || 'Check package'} (${pkg.slots} checks)${qty > 1 ? ` x ${qty}` : ''}`.slice(0, 120);
     }
     if (!(usd > 0)) return json({ success: false, error: 'Invalid price' }, 400);

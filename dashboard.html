@@ -1490,6 +1490,21 @@
   .wplan-total b{color:var(--blue-deep);font-size:13px;}
   .wplan-buy{margin-top:8px;width:100%;display:flex;align-items:center;justify-content:center;gap:6px;background:#2563EB;color:#fff;border:none;border-radius:12px;padding:12px;font-family:'Cairo',sans-serif;font-weight:800;font-size:13.5px;letter-spacing:.3px;cursor:pointer;}
   .wplan-buy:hover{background:#1D4ED8;}
+  /* Custom package: gold */
+  .wplan-pack.wplan-custom{border:2px solid #d99401;background:linear-gradient(180deg,rgba(217,148,1,.08),var(--paper) 55%);}
+  .wplan-pack.wplan-custom:hover{box-shadow:0 8px 22px -10px rgba(217,148,1,.55);}
+  .wplan-custom .wplan-custom-badge{display:inline-flex;align-items:center;gap:5px;background:linear-gradient(135deg,#f0b429,#d99401);}
+  .wplan-custom .wplan-custom-badge svg{width:11px;height:11px;fill:currentColor;}
+  .wplan-custom .wplan-files{color:#8a5d00;background:#fff6e0;border-color:#f3d48a;}
+  .wplan-custom .wplan-price{color:#b07800;}
+  .wplan-custom .wplan-custom-deal{color:#8a5d00;background:#fff3d6;border-color:#f3d48a;}
+  .wplan-custom .wplan-valid{color:#8a5d00;background:#fffaf0;border-color:#f3d48a;}
+  .wplan-custom .wplan-tick{stroke:#d99401;}
+  .wplan-buy.wplan-custom-btn{background:linear-gradient(135deg,#e6a514,#d99401);text-decoration:none;}
+  .wplan-buy.wplan-custom-btn:hover{background:#b97e00;}
+  [data-theme="dark"] .wplan-pack.wplan-custom{background:linear-gradient(180deg,rgba(217,148,1,.16),rgba(15,20,36,.80) 55%);border-color:#d99401;}
+  [data-theme="dark"] .wplan-custom .wplan-price{color:#f5c04a !important;}
+  [data-theme="dark"] .wplan-custom .wplan-files, [data-theme="dark"] .wplan-custom .wplan-custom-deal, [data-theme="dark"] .wplan-custom .wplan-valid{color:#f5c04a;background:rgba(217,148,1,.14);border-color:rgba(217,148,1,.45);}
   @media (max-width:1100px){ .wplan-grid{grid-template-columns:repeat(2,minmax(0,1fr));} }
   .wplan-swipe-hint{display:none;align-items:center;justify-content:center;gap:8px;margin:14px 14px 0;padding:8px 12px;border-radius:12px;background:#EEF4FF;border:1px solid #C7D7FE;color:#1D4ED8;font-family:'Cairo',sans-serif;font-size:12.5px;font-weight:700;}
   .wplan-swipe-hint svg{width:18px;height:18px;flex:none;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;}
@@ -5472,6 +5487,8 @@ async function loadTopupPacks(){
       id: key,
       credits: Number(r.slots),
       priceEgp: Number(r.price_egp),
+      // Set only for packages with their own dollar price (otherwise the price is worked out from EGP).
+      price: r.price_usd != null ? Number(r.price_usd) : undefined,
       files: Number(r.slots),
       expiryDays: r.expiry_days,
       simChecks: Number(r.slots),
@@ -5830,7 +5847,7 @@ function buildPlanCard(p){
   const bestSeller = Number(p.credits) === 10;
   const bestValue = Number(p.credits) === maxFiles && maxFiles > 10;
   const badgeText = bestSeller ? t('best_seller_label') : (bestValue ? t('best_value_label') : '');
-  const usd = (Math.ceil(p.priceEgp / EGP_TO_USD_RATE * 100) / 100).toFixed(2);
+  const usd = (p.price != null ? Number(p.price) : Math.ceil(p.priceEgp / EGP_TO_USD_RATE * 100) / 100).toFixed(2);
   const files = Number(p.credits);
   const validity = (checkSettings.slot_expiry_enabled === false) ? (ar ? 'صلاحية مدى الحياة' : 'Lifetime validity') : p.expiryDays
     ? (ar ? `صلاحية ${p.expiryDays} يوم (${files} ملف)` : `${p.expiryDays} Days (${files} ${files === 1 ? 'File' : 'Files'}) validity`)
@@ -5867,11 +5884,42 @@ function buildPlanCard(p){
     </div>`;
 }
 
+// Custom package (more than 200 files): agreed with the admin on WhatsApp, no online payment.
+const CUSTOM_PACK_WHATSAPP = '201035707561';
+function buildCustomPlanCard(){
+  const ar = currentLang === 'ar';
+  const acct = (typeof currentUser !== 'undefined' && currentUser && currentUser.id) ? currentUser.id : '';
+  const msg = ar
+    ? `السلام عليكم، عايز باقة مخصصة (أكثر من 200 ملف)${acct ? ` — رقم حسابي ${acct}` : ''}`
+    : `Hello, I would like a custom package (more than 200 files)${acct ? ` — my account is ${acct}` : ''}`;
+  const href = `https://wa.me/${CUSTOM_PACK_WHATSAPP}?text=${encodeURIComponent(msg)}`;
+  const feat = (txt) => `<li>${ICON_TICK}<span>${txt}</span></li>`;
+  return `
+    <div class="wplan-pack wplan-custom">
+      <span class="wplan-popular wplan-custom-badge"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l2.6 5.6 6 .7-4.5 4.1 1.2 6L12 16.5 6.7 19.4l1.2-6L3.4 9.3l6-.7z"/></svg>${ar ? 'مخصصة' : 'CUSTOM'}</span>
+      <div class="wplan-top">
+        <div class="wplan-name">${ar ? 'باقة مخصصة' : 'Custom Package'}</div>
+        <span class="wplan-files">${ar ? '+200 ملف' : '200+ Files'}</span>
+      </div>
+      <div class="wplan-price">${ar ? 'حسب الاتفاق' : 'Custom'}</div>
+      <span class="wplan-usd wplan-custom-deal">${ar ? 'أفضل سعر للكميات الكبيرة' : 'Best Bulk Deal'}</span>
+      <div class="wplan-valid">${ar ? 'صلاحية مرنة حسب الاتفاق' : 'Custom / Flexible validity'}</div>
+      <ul class="wplan-feats">
+        ${feat(ar ? '<b>عدد الملفات حسب احتياجك</b>' : '<b>Bulk slots for institutions</b>')}
+        ${feat(ar ? 'تقرير Turnitin رسمي — Plag + AI' : 'Official Turnitin Report — Plag + AI')}
+        ${feat(ar ? 'آمن 100% — لا يُحفظ في أي مستودع' : '100% Non-Repository Safe')}
+        ${feat(ar ? 'سعر خاص يتحدد بالاتفاق' : 'Special price, agreed with you')}
+        ${feat(ar ? 'دعم كامل للحساب على واتساب' : 'Full account support on WhatsApp')}
+      </ul>
+      <a class="wplan-buy wplan-custom-btn" href="${href}" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true" style="width:17px;height:17px;flex:none;fill:currentColor;"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm5.3 14.2c-.2.6-1.3 1.2-1.8 1.2-.5.1-1 .2-3.3-.7-2.8-1.1-4.6-4-4.7-4.2-.1-.2-1.1-1.5-1.1-2.9s.7-2 1-2.3c.2-.3.5-.3.7-.3h.5c.2 0 .4 0 .6.5l.8 2c.1.2.1.4 0 .5l-.3.5-.4.4c-.1.2-.3.3-.1.6.2.3.8 1.3 1.7 2.1 1.1 1 2.1 1.3 2.4 1.5.3.1.5.1.6-.1l.9-1c.2-.3.4-.2.7-.1l1.9.9c.3.1.5.2.5.3.1.2.1.7-.1 1.4z"/></svg>${ar ? 'تواصل مع الأدمن' : 'CONTACT ADMIN'}</a>
+    </div>`;
+}
+
 function renderPacks(){
   const topupSlider = document.getElementById('topupSlider');
   const dailySlider = document.getElementById('dailySlider');
   if(topupSlider){
-    topupSlider.innerHTML = TOPUP_PACKS.map(p => buildPlanCard(p)).join('');
+    topupSlider.innerHTML = TOPUP_PACKS.map(p => buildPlanCard(p)).join('') + (TOPUP_PACKS.length ? buildCustomPlanCard() : '');
   }
   if(dailySlider){
     dailySlider.innerHTML = DAILY_PACKS.map((p,i)=>buildPackCard(p,'daily',i)).join('');

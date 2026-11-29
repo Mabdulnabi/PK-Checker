@@ -227,6 +227,19 @@
   .plan-feats .ck svg{width:11px;height:11px;}
   .plan-skel{height:330px;border-radius:18px;background:linear-gradient(90deg,var(--paper-soft) 25%,var(--paper) 50%,var(--paper-soft) 75%);background-size:200% 100%;animation:planShimmer 1.2s infinite linear;border:1px solid var(--paper-line);}
   @keyframes planShimmer{from{background-position:200% 0}to{background-position:-200% 0}}
+  /* Custom package: gold */
+  .plan-card.plan-custom{border:2px solid #d99401;background:linear-gradient(180deg,rgba(217,148,1,.09),var(--paper) 55%);}
+  .plan-card.plan-custom:hover{border-color:#d99401;box-shadow:0 18px 36px -14px rgba(217,148,1,.45);}
+  .plan-pop.custom{background:linear-gradient(90deg,#f0b429,#d99401);box-shadow:0 8px 18px -8px rgba(217,148,1,.6);}
+  .plan-custom .plan-price b{color:#b07800;font-size:32px;}
+  .plan-custom .plan-feats .ck{background:#d99401;}
+  .plan-custom-files{font-size:11.5px;font-weight:800;color:#8a5d00;background:#fff3d6;border:1px solid #f3d48a;border-radius:6px;padding:2px 7px;vertical-align:2px;}
+  .plan-custom-btn{margin-top:auto;display:flex;align-items:center;justify-content:center;padding:12px;border-radius:12px;background:linear-gradient(135deg,#e6a514,#d99401);color:#fff !important;font-weight:800;text-decoration:none;}
+  .plan-custom .plan-feats{margin-bottom:20px;}
+  .plan-custom-btn:hover{background:#b97e00;}
+  [data-theme="dark"] .plan-card.plan-custom{background:linear-gradient(180deg,rgba(217,148,1,.16),var(--paper) 55%);}
+  [data-theme="dark"] .plan-custom .plan-price b{color:#f5c04a !important;}
+  [data-theme="dark"] .plan-custom-files{color:#f5c04a;background:rgba(217,148,1,.14);border-color:rgba(217,148,1,.45);}
   @media (max-width:1100px){ .plans-grid{grid-template-columns:repeat(2,1fr);row-gap:28px;} }
   /* ===== CUSTOMER REVIEWS (chosen by the admin) ===== */
   .reviews-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:20px;}
@@ -252,7 +265,9 @@
 
   @media (max-width:860px){
     .hero-grid{grid-template-columns:1fr;}
-    .plans-grid{grid-template-columns:1fr;}
+    .plans-grid{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;gap:16px;padding:16px 4px 8px;scrollbar-width:none;-webkit-overflow-scrolling:touch;}
+    .plans-grid::-webkit-scrollbar{display:none;}
+    .plans-grid > .plan-card{flex:0 0 86%;scroll-snap-align:center;}
     .reviews-grid{grid-template-columns:1fr;}
     .plans-tab{padding:10px 14px;font-size:13px;}
     .hero h1{font-size:28px;}
@@ -931,6 +946,23 @@ async function loadLandingPlans(){
   landingLifetime = settings?.data?.slot_expiry_enabled === false;
   renderLandingPlans();
 }
+// Custom package (more than 200 files): agreed with the admin on WhatsApp.
+function landingCustomPlan(ar, CK){
+  const msg = ar ? 'السلام عليكم، عايز باقة مخصصة (أكثر من 200 ملف)' : 'Hello, I would like a custom package (more than 200 files)';
+  const href = 'https://wa.me/201035707561?text=' + encodeURIComponent(msg);
+  const feats = ar
+    ? ['<b>عدد الملفات حسب احتياجك</b>', 'تقرير Turnitin رسمي — Plag + AI', 'آمن 100% — لا يُحفظ في أي مستودع', 'سعر خاص يتحدد بالاتفاق', 'دعم كامل للحساب على واتساب']
+    : ['<b>Bulk slots for institutions</b>', 'Official Turnitin Report — Plag + AI', '100% Non-Repository Safe', 'Special price, agreed with you', 'Full account support on WhatsApp'];
+  return `<div class="plan-card plan-custom" data-aos="fade-up">
+      <span class="plan-pop custom">${ar ? 'مخصصة' : 'CUSTOM'}</span>
+      <h3 class="plan-name">${ar ? 'باقة مخصصة' : 'Custom Package'} <small class="plan-custom-files">${ar ? '+200 ملف' : '200+ Files'}</small></h3>
+      <div class="plan-price"><b>${ar ? 'حسب الاتفاق' : 'Custom'}</b></div>
+      <div class="plan-meta">${ar ? 'أفضل سعر للكميات الكبيرة • صلاحية مرنة' : 'Best Bulk Deal • Flexible validity'}</div>
+      <div class="plan-sep"></div>
+      <ul class="plan-feats">${feats.map(f => `<li>${CK}<span>${f}</span></li>`).join('')}</ul>
+      <a class="plan-custom-btn" href="${href}" target="_blank" rel="noopener">${ar ? 'تواصل مع الأدمن' : 'Contact admin'}</a>
+    </div>`;
+}
 function renderLandingPlans(){
   const grid = document.getElementById('plansGrid');
   if (!grid || !landingPlans) return;
@@ -940,12 +972,11 @@ function renderLandingPlans(){
   // "Most popular": the 10-check package, or the middle one if there is none.
   const tenIdx = landingPlans.findIndex(p => Number(p.slots) === 10);
   const popIdx = tenIdx >= 0 ? tenIdx : Math.floor((landingPlans.length - 1) / 2);
-  // "Best value": the 25-check package, or the biggest one if there is none.
-  const bigIdx = landingPlans.findIndex(p => Number(p.slots) === 25);
-  const valueIdx = bigIdx >= 0 ? bigIdx : landingPlans.reduce((m, p, i, a) => Number(p.slots) > Number(a[m].slots) ? i : m, 0);
+  // "Best value": the biggest package (as on the dashboard).
+  const valueIdx = landingPlans.reduce((m, p, i, a) => Number(p.slots) > Number(a[m].slots) ? i : m, 0);
   grid.innerHTML = landingPlans.map((p, i) => {
     const n = Number(p.slots), egp = Number(p.price_egp), days = Number(p.expiry_days);
-    const usd = (Math.ceil(egp / PLANS_USD_RATE * 100) / 100).toFixed(2);
+    const usd = (p.price_usd != null ? Number(p.price_usd) : Math.ceil(egp / PLANS_USD_RATE * 100) / 100).toFixed(2);
     const name = ar ? (p.name_ar || p.name_en) : (p.name_en || p.name_ar);
     const arDays = d => (d === 1 ? 'يوم واحد' : d === 2 ? 'يومين' : `${d} ${d <= 10 ? 'أيام' : 'يوم'}`);
     const daysTxt = landingLifetime ? (ar ? 'صلاحية مدى الحياة' : 'Lifetime validity')
@@ -963,7 +994,7 @@ function renderLandingPlans(){
       <div class="plan-sep"></div>
       <ul class="plan-feats">${feats.map(f => `<li>${CK}<span>${f}</span></li>`).join('')}</ul>
     </div>`;
-  }).join('');
+  }).join('') + landingCustomPlan(ar, CK);
   if (window.AOS) AOS.refreshHard();
 }
 

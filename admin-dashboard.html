@@ -5521,6 +5521,8 @@ function deliveryTime(o){
         <input class="adm-modal-input" id="slotCount" type="number" min="1" step="1" required>
         <label style="font-size:12px;font-weight:700;color:var(--muted);" data-i18n="slt_lbl_price">السعر (ج.م)</label>
         <input class="adm-modal-input" id="slotPrice" type="number" min="0" step="0.01" required>
+        <label style="font-size:12px;font-weight:700;color:var(--muted);">السعر بالدولار (USD) — اختياري؛ فاضي = السعر بالجنيه ÷ 50</label>
+        <input class="adm-modal-input" id="slotPriceUsd" type="number" min="0" step="0.01" placeholder="مثال: 80.50">
         <label style="font-size:12px;font-weight:700;color:var(--muted);">تكلفة الفحص عند المزوّد (USD)</label>
         <input class="adm-modal-input" id="slotProviderCost" type="number" min="0" step="0.001" required>
         <label style="font-size:12px;font-weight:700;color:var(--muted);" data-i18n="slt_lbl_expiry">مدة الصلاحية (أيام)</label>
@@ -6918,7 +6920,7 @@ async function loadSlotPackages(){
       <td>${escapeHtml(name)}</td>
       <td>${escapeHtml(typeLabel)}</td>
       <td class="latin">${Number(p.slots)}</td>
-      <td class="latin">${Number(p.price_egp)} ${escapeHtml(t('slt_egp'))}</td>
+      <td class="latin">${Number(p.price_egp)} ${escapeHtml(t('slt_egp'))}${p.price_usd != null ? `<div style="font-size:11px;color:var(--muted);">$${Number(p.price_usd).toFixed(2)}</div>` : ''}</td>
       <td class="latin" title="${escapeHtml(liveRateNote())}">${(() => { const v = Number(profitUsd(p.price_egp, p.slots, p.provider_cost_usd)); return (v < 0 ? '-' : '') + '$' + Math.abs(v).toFixed(2); })()}</td>
       <td>${escapeHtml(expiry)}</td>
       <td>${status}</td>
@@ -6944,6 +6946,7 @@ function openSlotPackageForm(id = null){
   document.getElementById('slotType').value = p?.slot_type || 'plag_ai';
   document.getElementById('slotCount').value = p ? p.slots : 1;
   document.getElementById('slotPrice').value = p ? p.price_egp : '';
+  document.getElementById('slotPriceUsd').value = p && p.price_usd != null ? p.price_usd : '';
   document.getElementById('slotProviderCost').value = p && p.provider_cost_usd != null ? p.provider_cost_usd : '';
   document.getElementById('slotNoExpiry').checked = p ? p.expiry_days == null : false;
   document.getElementById('slotExpiryDays').value = p && p.expiry_days != null ? p.expiry_days : 15;
@@ -6965,6 +6968,8 @@ async function saveSlotPackage(e){
     slot_type: document.getElementById('slotType').value,
     slots: Math.floor(Number(document.getElementById('slotCount').value)),
     price_egp: Number(document.getElementById('slotPrice').value),
+    // Empty = worked out from the EGP price (/ 50), as before.
+    price_usd: document.getElementById('slotPriceUsd').value.trim() === '' ? null : Number(document.getElementById('slotPriceUsd').value),
     provider_cost_usd: Number(document.getElementById('slotProviderCost').value),
     expiry_days: expiryNone ? null : Math.floor(Number(document.getElementById('slotExpiryDays').value)),
     is_active: document.getElementById('slotIsActive').checked,
@@ -6974,6 +6979,7 @@ async function saveSlotPackage(e){
   if (!payload.name_ar || !payload.name_en) { await adminAlert(t('slt_err_names'), {icon:'❌', danger:true}); return; }
   if (!(payload.slots >= 1)) { await adminAlert(t('slt_err_slots'), {icon:'❌', danger:true}); return; }
   if (!(payload.price_egp >= 0)) { await adminAlert(t('slt_err_price'), {icon:'❌', danger:true}); return; }
+  if (payload.price_usd !== null && !(payload.price_usd > 0)) { await adminAlert('السعر بالدولار لازم يكون أكبر من صفر، أو سيبه فاضي', {icon:'❌', danger:true}); return; }
   if (!(payload.provider_cost_usd >= 0)) { await adminAlert('ادخل تكلفة الفحص عند المزوّد', {icon:'❌', danger:true}); return; }
   if (payload.expiry_days !== null && !(payload.expiry_days >= 1)) { await adminAlert(t('slt_err_days'), {icon:'❌', danger:true}); return; }
 
