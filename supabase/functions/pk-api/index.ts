@@ -135,6 +135,8 @@ async function submit(req: Request, db: Db, userId: string, keyId: string) {
 
   const base = { file_id: order.display_id, filename: file.name, custom_id: customId };
   if (r.success) {
+    // Accepted: from now on this file's result is always sent to the webhook (see turnitin-webhook).
+    await db.from("orders").update({ api_accepted_at: new Date().toISOString() }).eq("id", order.id);
     const after = await balanceOf(db, userId);
     const queued = !!r.queued;
     return json({ success: true, ...base, status: "Pending",

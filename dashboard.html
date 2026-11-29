@@ -3892,7 +3892,7 @@ if (new URLSearchParams(location.search).has('preview')) {
           <div class="dx-ep" id="dx-ep-status">
             <div class="dx-ep-h"><div class="l"><span class="dx-m get">GET</span><span class="dx-path">/v1/scan/status?file_id={file_id}</span></div><span class="dx-cost">Free</span></div>
             <div class="dx-ep-b">
-              <p class="dx-p">Retrieve processing state, similarity percentage, AI score, and direct download links for the Similarity Report, the AI Report and the AI Highlights Report. Status values: <code>Pending</code>, <code>Processing</code>, <code>Completed</code>, <code>Failed</code> (with an <code>error</code> field).</p>
+              <p class="dx-p">Retrieve processing state, similarity percentage, AI score, and direct download links for the Similarity Report, the AI Report and the AI Highlights Report. Status values: <code>Pending</code>, <code>Processing</code>, <code>Completed</code>, <code>Failed</code> (with an <code>error</code> field). A file that still has no result 1 hour after it was sent to the check service is marked <code>Failed</code> automatically, its credit is returned, and a <code>scan.failed</code> webhook is sent.</p>
               <div class="dx-code">
                 <div class="dx-code-h"><span>Response JSON (Completed State):</span><button type="button" class="dx-copy" onclick="dvxCopySnippet('dx-r-status', this)">Copy</button></div>
 <pre class="dx-pre json" id="dx-r-status">{
@@ -13366,6 +13366,8 @@ function dvxTab(name){
 
 // The account's API key: fetched in full only when needed (eye, copy, console), then kept for the page.
 let _dxKey = null, _dxHasKey = false, _dxKeyShown = false;
+// What "Copy for your AI agent" reports about this account; refreshed on every render and save.
+let _dxState = { keyPrefix: null, webhookUrl: null, credits: null };
 async function dvxGetKey(){
   if (_dxKey) return _dxKey;
   const { data, error } = await supabaseClient.rpc('reveal_api_key');
@@ -13439,6 +13441,7 @@ async function dvxSaveWebhook(btn){
   }
   msg.style.color = '#059669';
   msg.textContent = url ? 'Webhook URL saved.' : 'Webhook turned off.';
+  _dxState.webhookUrl = url || null;
 }
 async function dvxTestWebhook(btn){
   const inp = document.getElementById('dx-hookInput'), msg = document.getElementById('dx-hookMsg');
@@ -13482,9 +13485,18 @@ async function dvxRunConsole(){
 // Everything an AI coding agent needs to set up the integration, as one Markdown text.
 function dvxAgentText(){
   const B = DEV_API_BASE;
+  const st = _dxState || {};
   return `# PK Checker Developer API (v1) - integration brief
 
 Use this to integrate PK Checker (official Turnitin similarity + AI detection reports) into my project.
+
+## My account (copied from the Developer API page on ${new Date().toISOString().slice(0, 10)})
+${st.keyPrefix
+  ? `- API key: active, starts with \`${st.keyPrefix}\`. I will put the full key in the PKCHECKER_API_KEY environment variable myself (the Developer API page shows it with the eye icon and Copy Key). Never ask me to paste the key into this chat, and never write it into source code, frontend code or a committed file; read it from the environment. If a request answers 401, the key in the environment is wrong or was regenerated.`
+  : `- API key: none yet. Before calling the API I must create one on the Developer API page (Generate API Key), then put it in the PKCHECKER_API_KEY environment variable. Never ask me to paste the key into this chat.`}
+- Account webhook URL: ${st.webhookUrl ? st.webhookUrl + ' (used for every file unless a webhook_url is sent with the file)' : 'not set. Either send webhook_url with each file, or I will save one on the Developer API page; until then, poll /scan/status.'}
+- Webhook signing secret: on the Developer API page (Copy); I will put it in PKCHECKER_WEBHOOK_SECRET.${st.credits != null ? `
+- Credits available now: ${st.credits}` : ''}
 
 ## Basics
 - Base URL: ${B}
@@ -13523,7 +13535,7 @@ Deletes the file and all its reports now. {"success": true, "file_id": "...", "f
 ## Webhook
 When a file finishes, an HTTP POST (JSON) is sent to the webhook URL (the one sent with the file, or the account one set on the Developer API page), header X-PKChecker-Event: scan.completed or scan.failed:
 {"event": "scan.completed", "file_id": "...", "custom_id": "...", "status": "Completed", "similarity_score": 14, "ai_score": 2, "word_count": 4850, "download_url": "...", "ai_download_url": "...", "ai_highlights_url": null, "sent_at": 1727443320}
-scan.failed carries "status": "Failed" and "error". Answer 2xx within 10 s; otherwise it is sent again every 15 minutes (4 tries in all, header X-PKChecker-Delivery = "<file_id>-<try>"), so handle duplicates by file_id.
+scan.failed carries "status": "Failed" and "error". A file that has no result 1 hour after it was sent to the check service is failed automatically, its credit is returned, and scan.failed is sent. Answer 2xx within 10 s; otherwise it is sent again every 15 minutes (4 tries in all, header X-PKChecker-Delivery = "<file_id>-<try>"), so handle duplicates by file_id.
 Verify every delivery: header X-PKChecker-Signature: t=<unix>,v1=<hex>; v1 must equal HMAC-SHA256(key = webhook signing secret from the Developer API page, message = t + "." + raw body), compared in constant time, and t within 5 minutes. Store the secret in PKCHECKER_WEBHOOK_SECRET.
 
 ## HTTP codes
@@ -13531,7 +13543,7 @@ Verify every delivery: header X-PKChecker-Signature: t=<unix>,v1=<hex>; v1 must 
 
 ## Recommended flow
 1. POST /scan/submit, store file_id (and my custom_id) in my database.
-2. Receive the webhook, or poll GET /scan/status every 15 seconds (stop after ~30 minutes) until Completed or Failed. Back off on 429/503.
+2. Receive the webhook, or poll GET /scan/status every 15 seconds until Completed or Failed (a file never stays unfinished for more than about 1 hour: it is then failed with its credit returned). Back off on 429/503.
 3. On Completed, download the similarity PDF and, if ai_download_url exists, the AI PDF (report_type=ai); save them to my own storage within 48 hours, then call POST /scan/delete.
 4. Show the scores (similarity_score, ai_score) and the stored PDFs to my users. On Failed, show "error" and let the user re-upload.
 
@@ -13609,6 +13621,11 @@ async function renderDevApi(keepShown){
   ]);
   const key = (keys || [])[0];
   _dxHasKey = !!(key && key.key_enc);
+  _dxState = {
+    keyPrefix: key ? key.key_prefix : null,
+    webhookUrl: (hook && hook.webhook_url) || null,
+    credits: typeof slotsByType !== 'undefined' ? (slotsByType.plag_ai || 0) + (slotsByType.plag_only || 0) : null,
+  };
   if (navBadge) navBadge.style.display = key ? '' : 'none';
   if (!keepShown) { _dxKeyShown = false; }
   const KEY_SVG = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="7.5" cy="15.5" r="4.5"/><path d="m10.7 12.3 9.8-9.8M17 6l3 3M15 8l2 2"/></svg>';

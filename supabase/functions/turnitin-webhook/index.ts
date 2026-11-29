@@ -288,57 +288,18 @@ async function logApiCredit(client: any, orderId: string, event: string, before:
   if (error) console.error("api_credit_log insert failed:", error.message);
 }
 
-Deno.serve(async (req: Request) => {
-  if (req.method !== "POST") return new Response("Method Not Allowed", { status: 405 });
-
-  let payload: Record<string, unknown>;
-  try { payload = await req.json(); }
-  catch { return new Response("Bad Request", { status: 400 }); }
-
-  // Scheduled retry (every 15 minutes, internal secret only): completed checks whose AI Highlights
-  // report was asked for but has not arrived yet.
-  if (payload.action === "highlights_sweep") {
-    const supabase = createClient(SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY);
-    const sent = req.headers.get("x-internal-secret") ?? "";
-    const { data: expected } = await supabase.rpc("get_internal_cron_secret");
-    if (!expected || sent !== expected) return new Response("Forbidden", { status: 403 });
-    const { data: due } = await supabase.rpc("orders_waiting_highlights");
-    let stored = 0;
-    for (const r of (due ?? []) as { id: string; external_order_id: string }[]) {
-      const { data: o } = await supabase.from("orders").select("report_url, ai_report_url").eq("id", r.id).maybeSingle();
-      const others = [await storedBytes(supabase, o?.report_url), await storedBytes(supabase, o?.ai_report_url)];
-      if (await fetchAndStoreHighlights(supabase, r.id, r.external_order_id, others)) stored++;
-    }
-    // Completed checks whose reports are stored here: removed from TurniScan (privacy).
-    const { data: toDelete } = await supabase.rpc("orders_due_provider_delete");
-    let deleted = 0;
-    for (const r of (toDelete ?? []) as { id: string; external_order_id: string }[]) {
-      if (await deleteAtProvider(r.external_order_id)) {
-        await supabase.from("orders").update({ provider_deleted_at: new Date().toISOString() }).eq("id", r.id);
-        deleted++;
-      }
-    }
-    // Customer webhooks that did not get a 2xx answer yet: tried again.
-    const { data: retry } = await supabase.rpc("orders_webhook_retry");
-    for (const r of (retry ?? []) as { id: string }[]) await deliverCustomerWebhook(supabase, r.id);
-    return new Response(JSON.stringify({ success: true, checked: (due ?? []).length, stored, deleted, webhook_retries: (retry ?? []).length }), { headers: { "Content-Type": "application/json" } });
-  }
-
-  const fileId   = typeof payload.file_id === "string" ? payload.file_id : undefined;
-  const customId = typeof payload.custom_id === "string" ? payload.custom_id : undefined;
-  if (!customId || !fileId) {
-    console.error("webhook: missing custom_id or file_id");
-    return new Response("OK", { status: 200 });
-  }
-
-  const supabase = createClient(SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY);
-
+// Reads TurniScan's current result for one of our orders and applies it (reports, scores, status,
+// customer webhook). Used for TurniScan's own webhook calls and by the 1-hour check below.
+// deno-lint-ignore no-explicit-any
+async function handleProviderResult(supabase: any, fileId: string, customId: string): Promise<Response> {
   const { data: order } = await supabase
     .from("orders")
-    .select("id, check_type, external_order_id, purged_at, completed_at, status, report_url, ai_report_url, ai_score, ai_highlights, ai_highlights_url, provider_deleted_at")
+    .select("id, check_type, external_order_id, purged_at, completed_at, status, report_url, ai_report_url, ai_score, ai_highlights, ai_highlights_url, provider_deleted_at, timed_out_at")
     .eq("id", customId)
     .maybeSingle();
   if (!order) return new Response("OK", { status: 200 });
+  // Failed by the 1-hour limit (its check was returned): a late result is not applied.
+  if (order.timed_out_at) return new Response("OK", { status: 200 });
   // Files were purged after the 48-hour retention window. Don't store them again.
   if (order.purged_at) return new Response("OK", { status: 200 });
   // Already removed from TurniScan after its reports were stored: nothing left to read there.
@@ -448,4 +409,76 @@ Deno.serve(async (req: Request) => {
   if (internalStatus === "error") await saveProviderError(supabase, customId, String(scan.error_message ?? scan.error ?? (scan as Record<string, unknown>).message ?? ""));
 
   return new Response("OK", { status: 200 });
+}
+
+Deno.serve(async (req: Request) => {
+  if (req.method !== "POST") return new Response("Method Not Allowed", { status: 405 });
+
+  let payload: Record<string, unknown>;
+  try { payload = await req.json(); }
+  catch { return new Response("Bad Request", { status: 400 }); }
+
+  // Scheduled retry (every 15 minutes, internal secret only): completed checks whose AI Highlights
+  // report was asked for but has not arrived yet.
+  if (payload.action === "highlights_sweep") {
+    const supabase = createClient(SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY);
+    const sent = req.headers.get("x-internal-secret") ?? "";
+    const { data: expected } = await supabase.rpc("get_internal_cron_secret");
+    if (!expected || sent !== expected) return new Response("Forbidden", { status: 403 });
+    const { data: due } = await supabase.rpc("orders_waiting_highlights");
+    let stored = 0;
+    for (const r of (due ?? []) as { id: string; external_order_id: string }[]) {
+      const { data: o } = await supabase.from("orders").select("report_url, ai_report_url").eq("id", r.id).maybeSingle();
+      const others = [await storedBytes(supabase, o?.report_url), await storedBytes(supabase, o?.ai_report_url)];
+      if (await fetchAndStoreHighlights(supabase, r.id, r.external_order_id, others)) stored++;
+    }
+    // Completed checks whose reports are stored here: removed from TurniScan (privacy).
+    const { data: toDelete } = await supabase.rpc("orders_due_provider_delete");
+    let deleted = 0;
+    for (const r of (toDelete ?? []) as { id: string; external_order_id: string }[]) {
+      if (await deleteAtProvider(r.external_order_id)) {
+        await supabase.from("orders").update({ provider_deleted_at: new Date().toISOString() }).eq("id", r.id);
+        deleted++;
+      }
+    }
+    // API files with no result 1 hour after they were sent: TurniScan is asked once more; if the file is
+    // still unfinished it fails, its check comes back (refund trigger) and the customer gets scan.failed.
+    const { data: overdue } = await supabase.rpc("orders_api_overdue");
+    let timedOut = 0;
+    for (const r of (overdue ?? []) as { id: string; external_order_id: string }[]) {
+      try { await handleProviderResult(supabase, r.external_order_id, r.id); } catch (e) { console.error("overdue: re-check failed", r.id, String(e)); }
+      const { data: now } = await supabase.from("orders").select("status").eq("id", r.id).maybeSingle();
+      if (!now || !["run", "processing"].includes(now.status)) continue;   // finished on the re-check
+      const at = new Date().toISOString();
+      const { error: upErr } = await supabase.from("orders").update({
+        status: "error", timed_out_at: at, completed_at: at,
+        error_reason: "No result from the check service within 1 hour. Your check was returned; please submit the file again.",
+      }).eq("id", r.id).in("status", ["run", "processing"]);
+      if (upErr) { console.error("overdue: update failed", r.id, upErr.message); continue; }
+      timedOut++;
+      console.log("overdue: API order failed after 1 hour", r.id);
+      if (await deleteAtProvider(r.external_order_id)) {
+        await supabase.from("orders").update({ provider_deleted_at: new Date().toISOString() }).eq("id", r.id);
+      }
+      await deliverCustomerWebhook(supabase, r.id);
+    }
+    // Customer webhooks that did not get a 2xx answer yet: tried again.
+    const { data: retry } = await supabase.rpc("orders_webhook_retry");
+    for (const r of (retry ?? []) as { id: string }[]) await deliverCustomerWebhook(supabase, r.id);
+    // Finished API orders whose webhook was never sent (finished on the site's status check, by an admin, ...).
+    const { data: first } = await supabase.rpc("orders_webhook_first");
+    for (const r of (first ?? []) as { id: string }[]) await deliverCustomerWebhook(supabase, r.id);
+    return new Response(JSON.stringify({ success: true, checked: (due ?? []).length, stored, deleted, timed_out: timedOut,
+      webhook_retries: (retry ?? []).length, webhook_first: (first ?? []).length }), { headers: { "Content-Type": "application/json" } });
+  }
+
+  const fileId   = typeof payload.file_id === "string" ? payload.file_id : undefined;
+  const customId = typeof payload.custom_id === "string" ? payload.custom_id : undefined;
+  if (!customId || !fileId) {
+    console.error("webhook: missing custom_id or file_id");
+    return new Response("OK", { status: 200 });
+  }
+
+  const supabase = createClient(SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY);
+  return await handleProviderResult(supabase, fileId, customId);
 });

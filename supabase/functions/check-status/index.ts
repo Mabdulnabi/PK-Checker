@@ -102,9 +102,12 @@ Deno.serve(async (req: Request) => {
 
     const { data: order, error: orderErr } = await supabase
       .from("orders")
-      .select("id, external_order_id, status, user_id, check_type, completed_at, report_url, ai_report_url")
+      .select("id, external_order_id, status, user_id, check_type, completed_at, report_url, ai_report_url, timed_out_at")
       .eq("id", orderId).eq("user_id", user.id).single();
     if (orderErr || !order) return json({ success: false, error: "Order not found" }, 404);
+    // Failed by the 1-hour limit of the Developer API (check returned): TurniScan is not asked again,
+    // so a late result can't change it.
+    if ((order as { timed_out_at: string | null }).timed_out_at) return json({ success: true, polled: false, status: (order as { status: string }).status });
 
     const fileId = (order as { external_order_id: string }).external_order_id;
     if (!fileId) return json({ success: false, polled: false, error: "No external_order_id yet" });
