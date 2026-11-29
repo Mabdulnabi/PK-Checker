@@ -19,13 +19,21 @@
 <script src="https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/legacy/build/pdf.min.js"></script>
 <style>
   /* ── Lumen toggle: the new theme opens as a circle from the button (View Transitions) ── */
-  ::view-transition-old(root){ animation:none; mix-blend-mode:normal; }
-  ::view-transition-new(root){ animation:pk-theme-open 240ms cubic-bezier(.52,.33,.46,.25); mix-blend-mode:normal; }
+  /* To dark: the new theme grows out of the button. To light: the dark page shrinks back into the button. */
+  ::view-transition-old(root), ::view-transition-new(root){ animation:none; mix-blend-mode:normal; }
+  ::view-transition-new(root){ z-index:2; will-change:clip-path; animation:pk-theme-open 650ms cubic-bezier(.65,0,.35,1) both; }
+  ::view-transition-old(root){ z-index:1; }
+  html.pk-vt-rev::view-transition-new(root){ z-index:1; animation:none; }
+  html.pk-vt-rev::view-transition-old(root){ z-index:2; will-change:clip-path; animation:pk-theme-close 650ms cubic-bezier(.65,0,.35,1) both; }
   @keyframes pk-theme-open{
     from{ clip-path:circle(0px at var(--tx, 50%) var(--ty, 0px)); }
     to{ clip-path:circle(var(--tr, 150vmax) at var(--tx, 50%) var(--ty, 0px)); }
   }
-  @media (prefers-reduced-motion: reduce){ ::view-transition-new(root){ animation:none; } }
+  @keyframes pk-theme-close{
+    from{ clip-path:circle(var(--tr, 150vmax) at var(--tx, 50%) var(--ty, 0px)); }
+    to{ clip-path:circle(0px at var(--tx, 50%) var(--ty, 0px)); }
+  }
+  @media (prefers-reduced-motion: reduce){ ::view-transition-new(root), ::view-transition-old(root){ animation:none !important; } }
 
   :root{
     --navy:#1B2556; --navy-soft:#2A3A78; --ink:#16213D; --ink-soft:#3D4A6B;
@@ -10401,7 +10409,11 @@ function pkThemeReveal(btn, apply){
   root.style.setProperty('--tx', x + 'px');
   root.style.setProperty('--ty', y + 'px');
   root.style.setProperty('--tr', Math.hypot(Math.max(x, innerWidth - x), Math.max(y, innerHeight - y)) + 'px');
-  document.startViewTransition(() => apply());
+  // Going back to light: run the circle the other way (the dark page closes into the button).
+  const rev = root.getAttribute('data-theme') === 'dark';
+  root.classList.toggle('pk-vt-rev', rev);
+  const vt = document.startViewTransition(() => apply());
+  vt.finished.finally(() => root.classList.remove('pk-vt-rev'));
 }
 function toggleDarkMode(){
   const isDark = document.documentElement.getAttribute('data-theme')==='dark';
