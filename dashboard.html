@@ -1382,21 +1382,24 @@
   .sid-chip.sid-amber, .sidebar-item.on .sid-chip.sid-amber{ color:#d97706 !important; }
   .sidebar-item[data-tab="reviews"]{ --tab-color:#f59e0b; }
   .mob-nav-item[data-tab="reviews"]{ --tc:#f59e0b; }
-  .rv-topbar{ display:inline-flex; align-items:center; gap:12px; margin-inline:10px; padding:5px 6px 5px 14px; border-radius:999px; border:none; cursor:pointer; flex:none; max-width:62%;
-    background:linear-gradient(100deg,#1B2556 0%,#2a3a8f 55%,#2563eb 100%); color:#fff; font-family:'Cairo',sans-serif; box-shadow:0 8px 22px -12px rgba(27,37,86,.7); transition:transform .2s, box-shadow .2s; }
-  [dir="rtl"] .rv-topbar{ padding:5px 14px 5px 6px; }
+  .topbar-in{ position:relative; }
+  /* Reviews strip: no background, centred in the header (hidden on phones). */
+  .rv-topbar{ position:absolute; left:50%; top:50%; transform:translate(-50%,-50%); display:inline-flex; align-items:center; gap:12px; padding:4px 6px; border-radius:999px;
+    border:none; background:transparent; cursor:pointer; max-width:min(640px, 52%); color:var(--ink); font-family:'Cairo',sans-serif; transition:background .2s; }
   .rv-topbar[hidden]{ display:none; }
-  .rv-topbar:hover{ transform:translateY(-1px); box-shadow:0 12px 26px -12px rgba(37,99,235,.8); }
-  .rv-topbar .rvt-score{ display:inline-flex; align-items:center; gap:6px; padding:3px 10px; border-radius:999px; background:rgba(255,255,255,.12); border:1px solid rgba(255,255,255,.18); font-weight:800; font-size:13px; white-space:nowrap; }
-  .rv-topbar .rvt-stars{ color:#fbbf24; letter-spacing:1px; font-size:12px; direction:ltr; }
-  .rv-topbar .rvt-txt{ font-size:12.5px; font-weight:700; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; min-width:0; }
-  .rv-topbar .rvt-txt b{ color:#fbbf24; }
-  .rv-topbar .rvt-ok{ display:inline-flex; align-items:center; gap:4px; font-size:11.5px; font-weight:700; opacity:.85; white-space:nowrap; }
-  .rv-topbar .rvt-ok svg{ width:13px; height:13px; color:#a5b4fc; }
+  .rv-topbar:hover{ background:rgba(148,163,184,.12); }
+  .rv-topbar .rvt-score{ display:inline-flex; align-items:center; gap:6px; font-weight:900; font-size:13.5px; white-space:nowrap; color:var(--ink); }
+  .rv-topbar .rvt-stars{ color:#f59e0b; letter-spacing:1px; font-size:13px; direction:ltr; }
+  .rv-topbar .rvt-txt{ font-size:12.5px; font-weight:700; color:var(--ink-soft); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; min-width:0; }
+  .rv-topbar .rvt-txt b{ color:#d97706; }
+  .rv-topbar .rvt-ok{ display:inline-flex; align-items:center; gap:4px; font-size:11.5px; font-weight:800; color:#2563eb; white-space:nowrap; }
+  .rv-topbar .rvt-ok svg{ width:15px; height:15px; color:#2563eb; flex:none; }
   .rv-topbar .rvt-btn{ flex:none; padding:5px 12px; border-radius:999px; background:#fbbf24; color:#1B2556; font-weight:900; font-size:12px; white-space:nowrap; }
+  [data-theme="dark"] .rv-topbar .rvt-txt b{ color:#fbbf24; }
+  [data-theme="dark"] .rv-topbar .rvt-ok, [data-theme="dark"] .rv-topbar .rvt-ok svg{ color:#60a5fa; }
   @media (max-width:1180px){ .rv-topbar .rvt-ok{ display:none; } }
   @media (max-width:980px){ .rv-topbar .rvt-txt{ display:none; } }
-  @media (max-width:640px){ .rv-topbar{ margin-inline:6px; gap:6px; padding:4px 5px !important; } .rv-topbar .rvt-btn{ display:none; } .rv-topbar .rvt-score{ padding:2px 8px; font-size:12px; } }
+  @media (max-width:640px){ .rv-topbar, .rv-topbar[hidden]{ display:none !important; } }
 
   .rvp{ display:flex; flex-direction:column; gap:16px; max-width:1100px; margin:0 auto; }
   .rvp-hero{ position:relative; overflow:hidden; border-radius:24px; padding:34px 22px 30px; text-align:center; color:#fff; background:linear-gradient(135deg,#1B2556 0%,#2a3a8f 50%,#2563eb 100%); box-shadow:0 20px 44px -26px rgba(27,37,86,.9); }
@@ -6302,7 +6305,7 @@ if (typeof PK_PREVIEW !== 'undefined' && PK_PREVIEW) {
 /* ===== Reviews: the top bar strip and the Reviews page (reviews_feed: approved reviews and their numbers) ===== */
 let rvFeed = null, rvFilter = 'all';
 const RV_CHECK = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>';
-const RV_BADGE = '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l2.4 1.8 3-.2.9 2.9 2.5 1.7-.9 2.9.9 2.9-2.5 1.7-.9 2.9-3-.2L12 22l-2.4-1.8-3 .2-.9-2.9-2.5-1.7.9-2.9-.9-2.9 2.5-1.7.9-2.9 3 .2z"/><path d="M8.5 12.2l2.3 2.3 4.7-4.8" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+const RV_BADGE = '<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M3.85 8.62a4 4 0 0 1 4.78-4.77 4 4 0 0 1 6.74 0 4 4 0 0 1 4.78 4.78 4 4 0 0 1 0 6.74 4 4 0 0 1-4.77 4.78 4 4 0 0 1-6.75 0 4 4 0 0 1-4.78-4.77 4 4 0 0 1 0-6.76Z"/><path d="m8.5 12 2.4 2.4 4.6-4.8" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
 function rvStarsHtml(n){ n = Math.round(Number(n) || 0); return '★'.repeat(n) + `<i>${'★'.repeat(5 - n)}</i>`; }
 async function loadReviewsFeed(){
   try {
