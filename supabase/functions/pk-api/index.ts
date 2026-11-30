@@ -21,6 +21,9 @@ const FINAL = ["completed", "error", "rejected", "failed_invalid", "cancelled"];
 const PUBLIC_BASE = "https://www.pkchecker.com/v1";
 const MAX_BYTES = 50 * 1024 * 1024;
 const FORMATS = ["pdf", "docx", "doc", "txt", "odt"];
+// AI Highlights report: under development. Until this is true the option is ignored, the link is always
+// null and report_type=highlights answers 404 (same switch as AI_HIGHLIGHTS_READY on the site).
+const AI_HIGHLIGHTS_READY = false;
 
 const CORS = {
   "Access-Control-Allow-Origin": "*",
@@ -107,7 +110,7 @@ async function submit(req: Request, db: Db, userId: string, keyId: string) {
     exclude_citations: isOn(fd.get("exclude_citations")),
     exclude_small_matches_word_limit: threshold,
     source: "api", api_key_id: keyId, custom_id: customId,
-    ai_highlights: checkType !== "sim_only" && isOn(fd.get("ai_highlights")),
+    ai_highlights: AI_HIGHLIGHTS_READY && checkType !== "sim_only" && isOn(fd.get("ai_highlights")),
     webhook_url: webhookUrl,
   }).select("id, display_id").single();
   if (insErr || !order) { console.error("pk-api: order insert failed", insErr?.message); return fail(500, "Could not create the order."); }
@@ -169,7 +172,7 @@ async function status(url: URL, db: Db, userId: string) {
     word_count: o.word_count ?? null,
     download_url: done && o.report_url && !o.purged_at ? `${PUBLIC_BASE}/scan/download?file_id=${encodeURIComponent(o.display_id)}` : null,
     ai_download_url: done && o.ai_report_url && !o.purged_at ? `${PUBLIC_BASE}/scan/download?file_id=${encodeURIComponent(o.display_id)}&report_type=ai` : null,
-    ai_highlights_url: done && o.ai_highlights_url && !o.purged_at ? `${PUBLIC_BASE}/scan/download?file_id=${encodeURIComponent(o.display_id)}&report_type=highlights` : null,
+    ai_highlights_url: AI_HIGHLIGHTS_READY && done && o.ai_highlights_url && !o.purged_at ? `${PUBLIC_BASE}/scan/download?file_id=${encodeURIComponent(o.display_id)}&report_type=highlights` : null,
     completed_at: done ? epoch(o.completed_at) : null,
   };
   if (st === "Failed") out.error = o.status === "cancelled" ? "Cancelled." : (o.error_reason || "The check could not be completed.");
@@ -184,6 +187,7 @@ async function download(url: URL, db: Db, userId: string) {
   const type = (url.searchParams.get("report_type") || "plagiarism").toLowerCase();
   const hl = ["highlights", "ai_highlights"].includes(type);
   if (!hl && !["plagiarism", "similarity", "ai"].includes(type)) return fail(400, 'report_type must be "plagiarism", "ai" or "highlights".');
+  if (hl && !AI_HIGHLIGHTS_READY) return fail(404, "The AI Highlights report is under development and not active yet.");
   const { data: o } = await db.from("orders").select("display_id, status, report_url, ai_report_url, ai_highlights_url, purged_at")
     .eq("user_id", userId).eq("display_id", fileId).maybeSingle();
   if (!o) return fail(404, "File not found.");
