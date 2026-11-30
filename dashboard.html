@@ -1224,6 +1224,49 @@
   [data-theme="dark"] .dvx .dx-devnote code{color:#ddd6fe;}
   [data-theme="dark"] .dvx .dx-devnote svg{stroke:#a78bfa;}
   [data-theme="dark"] .dvx .dx-soon{background:rgba(124,58,237,.2);color:#c4b5fd;border-color:rgba(167,139,250,.45);}
+  /* Public API docs (visitors): sign-in buttons */
+  .dx-live.dx-public{background:#eff6ff;color:#1d4ed8;border-color:#bfdbfe;}
+  .dx-live.dx-public i{background:#2563eb;}
+  [data-theme="dark"] .dvx .dx-live.dx-public{background:rgba(37,99,235,.16);color:#93c5fd;border-color:rgba(96,165,250,.4);}
+  .dx-guest-card{display:flex;align-items:center;gap:18px;flex-wrap:wrap;border-color:#bfdbfe;background:linear-gradient(135deg,#eff6ff,#fff 60%);}
+  .dx-guest-ic{width:46px;height:46px;border-radius:14px;background:#2563eb;color:#fff;display:flex;align-items:center;justify-content:center;flex:none;box-shadow:0 10px 22px -12px rgba(37,99,235,.8);}
+  .dx-guest-ic svg{width:22px;height:22px;}
+  .dx-guest-txt{flex:1 1 260px;min-width:0;}
+  .dx-guest-txt h3{margin:0 0 3px;font-size:16px;font-weight:900;color:var(--dx-ink);}
+  .dx-guest-txt p{margin:0;font-size:12.5px;color:var(--dx-muted);}
+  .dx-guest-btns{display:flex;gap:8px;flex-wrap:wrap;}
+  .dx-btn.dx-guest-btn{height:42px;padding:0 18px;}
+  .dx-btn.dx-guest-btn.in{background:#fff;border-color:#bfdbfe;color:#1d4ed8;}
+  .dx-btn.dx-guest-btn.up{background:#2563eb;color:#fff;}
+  .dx-btn.dx-guest-btn.up:hover{background:#1d4ed8;}
+  [data-theme="dark"] .dvx .dx-guest-card{background:linear-gradient(135deg,rgba(37,99,235,.16),rgba(15,20,36,.72) 60%);border-color:rgba(96,165,250,.35);}
+  [data-theme="dark"] .dvx .dx-btn.dx-guest-btn.in{background:rgba(255,255,255,.06);border-color:rgba(96,165,250,.4);color:#bfdbfe;}
+  .sidebar-guest{display:flex;flex-direction:column;gap:8px;padding:10px;margin:8px 10px 10px;border-radius:16px;background:rgba(255,255,255,.55);border:1px solid var(--paper-line);}
+  .sid-guest-btn{display:flex;align-items:center;justify-content:center;gap:8px;height:40px;border-radius:12px;border:1px solid transparent;font-family:'Cairo',sans-serif;font-weight:800;font-size:13px;cursor:pointer;transition:transform .15s,background .15s;}
+  .sid-guest-btn svg{width:16px;height:16px;flex:none;}
+  .sid-guest-btn.in{background:var(--paper);border-color:#bfdbfe;color:#1d4ed8;}
+  .sid-guest-btn.up{background:#2563eb;color:#fff;}
+  .sid-guest-btn:hover{transform:translateY(-1px);}
+  .sid-guest-btn.up:hover{background:#1d4ed8;}
+  .sidebar.collapsed .sidebar-guest{padding:6px;margin:6px;}
+  .sidebar.collapsed .sid-guest-btn span{display:none;}
+  [data-theme="dark"] .sidebar-guest{background:rgba(255,255,255,.04);border-color:rgba(255,255,255,.08);}
+  [data-theme="dark"] .sid-guest-btn.in{background:rgba(255,255,255,.06);border-color:rgba(96,165,250,.4);color:#bfdbfe;}
+  .pk-guest-ov{position:fixed;inset:0;z-index:100000;display:flex;align-items:center;justify-content:center;padding:18px;background:rgba(15,23,42,.45);backdrop-filter:blur(4px);opacity:0;pointer-events:none;transition:opacity .2s;}
+  .pk-guest-ov.open{opacity:1;pointer-events:auto;}
+  .pk-guest-box{position:relative;width:100%;max-width:380px;background:var(--paper);border:1px solid var(--paper-line);border-radius:20px;padding:26px 24px 22px;text-align:center;box-shadow:0 30px 60px -20px rgba(15,23,42,.45);transform:translateY(10px) scale(.97);transition:transform .25s cubic-bezier(.34,1.56,.64,1);}
+  .pk-guest-ov.open .pk-guest-box{transform:none;}
+  .pk-guest-x{position:absolute;top:10px;inset-inline-end:10px;width:30px;height:30px;border:none;border-radius:50%;background:var(--paper-soft);color:var(--muted);cursor:pointer;}
+  .pk-guest-ic{width:52px;height:52px;margin:0 auto 12px;border-radius:16px;background:#eff6ff;color:#2563eb;display:flex;align-items:center;justify-content:center;}
+  .pk-guest-ic svg{width:24px;height:24px;}
+  .pk-guest-box h3{margin:0 0 6px;font-size:18px;font-weight:900;color:var(--navy);}
+  .pk-guest-box p{margin:0 0 18px;font-size:13px;color:var(--muted);line-height:1.7;}
+  .pk-guest-btns{display:flex;gap:10px;}
+  .pk-guest-btn{flex:1;display:flex;align-items:center;justify-content:center;gap:7px;height:44px;border-radius:12px;border:1px solid transparent;font-family:'Cairo',sans-serif;font-weight:800;font-size:13.5px;cursor:pointer;}
+  .pk-guest-btn svg{width:16px;height:16px;}
+  .pk-guest-btn.in{background:var(--paper-soft);border-color:var(--paper-line);color:var(--navy);}
+  .pk-guest-btn.up{background:#2563eb;color:#fff;}
+  [data-theme="dark"] .pk-guest-ic{background:rgba(37,99,235,.2);color:#93c5fd;}
   .dx-hdrbox{background:var(--dx-soft);border:1px solid var(--dx-line);border-radius:12px;padding:12px 14px;font-family:'IBM Plex Mono',monospace;font-size:12px;color:#334155;display:flex;flex-direction:column;gap:4px;word-break:break-all;}
   .dx-hdrbox b{font-family:'Plus Jakarta Sans',system-ui,sans-serif;}
   /* code */
@@ -4887,12 +4930,17 @@ scanDocument();</pre>
     if (standalone) localStorage.setItem('prokeys-active-tab', 'new-check');
   } catch (e) {}
 })();
+// Public API docs: pkchecker.com/api-docs (or ?docs) opens the Developer API tab, signed in or not.
+var PK_DOCS = /^\/api-docs\/?$/.test(location.pathname) || new URLSearchParams(location.search).has('docs');
 (function showCorrectTabImmediately(){
   // A refresh keeps the tab the customer was on; opening the dashboard fresh (first visit, a link,
   // after login) starts on New check. A tab that no longer exists also falls back to New check.
   let isReload = false;
   try { isReload = (performance.getEntriesByType('navigation')[0] || {}).type === 'reload'; } catch (e) {}
   let savedTab = isReload ? (localStorage.getItem('prokeys-active-tab') || 'new-check') : 'new-check';
+  // Came from the public API docs, then signed in: back to the API tab once.
+  try { const back = localStorage.getItem('pk-after-login-tab'); if (back) { localStorage.removeItem('pk-after-login-tab'); if (!PK_DOCS) savedTab = back; } } catch (e) {}
+  if (PK_DOCS) savedTab = 'dev-api';
   if (!document.getElementById('pane-' + savedTab)) savedTab = 'new-check';
   localStorage.setItem('prokeys-active-tab', savedTab);
   document.querySelectorAll('.navtab[data-tab]').forEach(el => {
@@ -4921,6 +4969,8 @@ const supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_
 // customer signed in on the same browser), no redirect, no tracking.
 const PK_PREVIEW = new URLSearchParams(location.search).has('preview');
 const PROKEYS_USER_ID = PK_PREVIEW ? null : localStorage.getItem('prokeys-user-id');
+// Visitor reading the public API docs without an account.
+const PK_GUEST_DOCS = PK_DOCS && !PK_PREVIEW && !PROKEYS_USER_ID;
 // Validate that the cached user_id matches the real Supabase session.
 // If they differ (e.g. admin tested the page and left their id in localStorage,
 // then a different user logged in), correct localStorage and reload.
@@ -4937,7 +4987,7 @@ const PROKEYS_USER_ID = PK_PREVIEW ? null : localStorage.getItem('prokeys-user-i
     }
   } catch(e) { /* non-fatal */ }
 })();
-if (!PROKEYS_USER_ID && !PK_PREVIEW) {
+if (!PROKEYS_USER_ID && !PK_PREVIEW && !PK_GUEST_DOCS) {
   // Google's redirectTo now points straight at dashboard.html (no more
   // intermediate auth-callback page). If we just came back from Google,
   // the URL carries "?code=..." (PKCE flow) or "#access_token=..." (legacy).
@@ -6079,6 +6129,72 @@ function makeCardSlider(o){
     });
   }
   return { refresh(){ wire(); paint(); }, goTo, state };
+}
+
+/* ---------- Public API docs for visitors without an account (pkchecker.com/api-docs) ---------- */
+// Sign in / sign up on the home page; after signing in, the dashboard opens on the API tab.
+function pkGuestGo(mode){
+  try { localStorage.setItem('pk-after-login-tab', 'dev-api'); } catch (e) {}
+  location.href = '/index.html#' + (mode === 'signup' ? 'signup' : 'login');
+}
+const PK_GUEST_ICON_IN = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4"/><path d="M10 17l5-5-5-5"/><path d="M15 12H3"/></svg>';
+const PK_GUEST_ICON_UP = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M19 8v6M22 11h-6"/></svg>';
+function pkGuestButtons(cls){
+  const ar = currentLang === 'ar';
+  return `<button type="button" class="${cls} in" onclick="pkGuestGo('login')">${PK_GUEST_ICON_IN}<span>${ar ? 'تسجيل الدخول' : 'Log in'}</span></button>
+    <button type="button" class="${cls} up" onclick="pkGuestGo('signup')">${PK_GUEST_ICON_UP}<span>${ar ? 'إنشاء حساب' : 'Sign up'}</span></button>`;
+}
+function pkGuestKeyCard(){
+  return `<div class="dx-card dx-guest-card">
+    <div class="dx-guest-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="7.5" cy="15.5" r="4.5"/><path d="m10.7 12.3 9.8-9.8M17 6l3 3M15 8l2 2"/></svg></div>
+    <div class="dx-guest-txt"><h3>Get your API key</h3><p>Log in or create a free account to generate your production key, set a webhook and test requests from the live console.</p></div>
+    <div class="dx-guest-btns">${pkGuestButtons('dx-btn dx-guest-btn')}</div>
+  </div>`;
+}
+// "Please sign in" dialog for anything that needs an account.
+function pkGuestPrompt(){
+  const ar = currentLang === 'ar';
+  let ov = document.getElementById('pkGuestPrompt');
+  if (!ov) {
+    ov = document.createElement('div');
+    ov.id = 'pkGuestPrompt';
+    ov.className = 'pk-guest-ov';
+    ov.onclick = e => { if (e.target === ov) ov.classList.remove('open'); };
+    document.body.appendChild(ov);
+  }
+  ov.innerHTML = `<div class="pk-guest-box" role="dialog" aria-modal="true">
+    <button type="button" class="pk-guest-x" onclick="document.getElementById('pkGuestPrompt').classList.remove('open')" aria-label="${ar ? 'إغلاق' : 'Close'}">✕</button>
+    <div class="pk-guest-ic">${PK_GUEST_ICON_IN}</div>
+    <h3>${ar ? 'سجّل دخولك الأول' : 'Log in to continue'}</h3>
+    <p>${ar ? 'الصفحة دي محتاجة حساب. سجّل دخولك أو اعمل حساب مجاني، وتقدر ترجع لتوثيق الـ API في أي وقت.' : 'This page needs an account. Log in or create a free account; the API docs stay open to everyone.'}</p>
+    <div class="pk-guest-btns">${pkGuestButtons('pk-guest-btn')}</div>
+  </div>`;
+  requestAnimationFrame(() => ov.classList.add('open'));
+}
+function pkGuestDocsSetup(){
+  PK_API_ON = true;
+  showDevApiNav();
+  // Profile card -> Log in / Sign up
+  const card = document.getElementById('sidebarUserCard');
+  if (card) { card.removeAttribute('onclick'); card.className = 'sidebar-guest'; card.innerHTML = pkGuestButtons('sid-guest-btn'); }
+  // Things that need an account open the sign-in dialog instead.
+  document.addEventListener('click', e => {
+    const hit = e.target.closest('#notifBtn, #chatBubble, #userAvatar, #userDropdown, .mob-nav-item:not([data-tab="dev-api"]), #dx-tabs ~ * [onclick*="dvxRunConsole"], button[onclick*="dvxRunConsole"]');
+    if (!hit) return;
+    e.preventDefault(); e.stopPropagation();
+    pkGuestPrompt();
+  }, true);
+  // Header: no account yet, so no "Active" status or credits.
+  const live = document.querySelector('#pane-dev-api .dx-live');
+  if (live) { live.innerHTML = '<i></i>Public Docs'; live.classList.add('dx-public'); }
+  const cr = document.getElementById('dx-credits');
+  if (cr) cr.innerHTML = `<a href="/index.html#signup" onclick="pkGuestGo('signup');return false;">${currentLang === 'ar' ? 'سجّل لتشوف رصيدك' : 'Sign up to see yours'}</a>`;
+  goTab('dev-api', false);
+  renderDevApi();
+}
+if (typeof PK_GUEST_DOCS !== 'undefined' && PK_GUEST_DOCS) {
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', pkGuestDocsSetup, { once: true });
+  else pkGuestDocsSetup();
 }
 const wplanSlider = makeCardSlider({ grid: 'topupSlider', card: '.wplan-pack', nav: 'wplanNav', dots: 'wplanDots', prev: 'wplanPrev', next: 'wplanNext' });
 
@@ -7774,6 +7890,7 @@ function pkSetArea(area){
 }
 let _goTabLockAt = 0;
 function goTab(tab, persist = true){
+  if (typeof PK_GUEST_DOCS !== 'undefined' && PK_GUEST_DOCS && tab !== 'dev-api') { pkGuestPrompt(); return; }
   if (tab !== 'academic' && typeof acUnmountPayBlock === 'function') { if (typeof acTop !== 'undefined' && acTop) acwCloseTopup(); acUnmountPayBlock(); }
   if (tab === 'my-profile' && typeof renderPushCard === 'function') setTimeout(renderPushCard, 0);
   if(_goTabLock && Date.now() - _goTabLockAt < 1500) return; // a stale lock never blocks the menu
@@ -13848,11 +13965,12 @@ async function renderDevApi(keepShown){
   const card = document.getElementById('devApiCard');
   if (!card) return;
   const cr = document.getElementById('dx-credits');
-  if (cr && typeof slotsByType !== 'undefined') {
+  if (cr && typeof slotsByType !== 'undefined' && !(typeof PK_GUEST_DOCS !== 'undefined' && PK_GUEST_DOCS)) {
     const n = (slotsByType.plag_ai || 0) + (slotsByType.plag_only || 0);
     cr.textContent = `${n} ${n === 1 ? 'Scan' : 'Scans'}`;
   }
   const navBadge = document.getElementById('devApiActiveBadge');
+  if (typeof PK_GUEST_DOCS !== 'undefined' && PK_GUEST_DOCS) { card.innerHTML = pkGuestKeyCard(); if (navBadge) navBadge.style.display = 'none'; return; }
   if (!PK_API_ON) { card.innerHTML = ''; if (navBadge) navBadge.style.display = 'none'; return; }
   const [{ data: keys }, { data: hook }, { data: stats }] = await Promise.all([
     supabaseClient.from('api_keys').select('id, key_prefix, created_at, key_enc').eq('user_id', PROKEYS_USER_ID).is('revoked_at', null).order('created_at', { ascending: false }).limit(1),
@@ -14512,6 +14630,7 @@ async function refreshCheckSettings(){
 // Session guard — verify Supabase auth token is still valid
 (async function verifySession(){
   if (typeof PK_PREVIEW !== 'undefined' && PK_PREVIEW) return;
+  if (typeof PK_GUEST_DOCS !== 'undefined' && PK_GUEST_DOCS) return;   // public API docs, no account
   const { data: sessionData } = await supabaseClient.auth.getSession();
   if (!sessionData?.session) {
     // Real Supabase session is gone/invalid (expired refresh token, or a
@@ -15843,6 +15962,8 @@ function endTour(){
 // Auto-start on first visit
 window.addEventListener('load', () => {
   const seen = localStorage.getItem(LS_KEY);
+  // Not for visitors of the public API docs (no account yet): the tour is for the customer's page.
+  if (typeof PK_GUEST_DOCS !== 'undefined' && PK_GUEST_DOCS) return;
   if(!seen){ setTimeout(startTour, 1200); }
 });
 
