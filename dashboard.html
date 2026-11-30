@@ -15988,5 +15988,30 @@ async function pwaInstallNow(){
 </script>
 <script src="/shared/pk-visitors.js"></script>
 <script src="/shared/pk-track.js"></script>
+<!-- Dark mode: a soft light follows the mouse (computers only; nothing on touch screens or in light mode) -->
+<style>
+  #pkCursorGlow{position:fixed;inset:0;pointer-events:none;z-index:2147483000;opacity:0;transition:opacity .35s ease;
+    background:radial-gradient(320px circle at var(--gx,-500px) var(--gy,-500px),rgba(96,165,250,.2),rgba(59,130,246,.08) 40%,transparent 70%);mix-blend-mode:screen;}
+  html[data-theme="dark"] #pkCursorGlow.on{opacity:1;}
+  @media (hover:none),(pointer:coarse){ #pkCursorGlow{display:none;} }
+</style>
+<div id="pkCursorGlow" aria-hidden="true"></div>
+<script>
+(function(){
+  const glow = document.getElementById('pkCursorGlow');
+  if (!glow || !window.matchMedia || !matchMedia('(pointer:fine)').matches) return;
+  let x = -500, y = -500, raf = 0;
+  const paint = () => { raf = 0; glow.style.setProperty('--gx', x + 'px'); glow.style.setProperty('--gy', y + 'px'); };
+  document.addEventListener('pointermove', e => {
+    if (e.pointerType !== 'mouse') return;
+    x = e.clientX; y = e.clientY;
+    glow.classList.add('on');
+    if (!raf) raf = requestAnimationFrame(paint);
+  }, { passive: true });
+  // Off when the mouse leaves the window.
+  document.addEventListener('mouseout', e => { if (!e.relatedTarget) glow.classList.remove('on'); });
+  window.addEventListener('blur', () => glow.classList.remove('on'));
+})();
+</script>
 </body>
 </html>
