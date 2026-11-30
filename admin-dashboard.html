@@ -6011,6 +6011,7 @@ const UI_ICON_MAP=[
   {key:'admin_nav_store',imgSize:'18px',label_ar:'أيقونة "المتجر"',label_en:'"Store" nav icon',context_ar:'القائمة الجانبية للأدمن — تاب المتجر',context_en:'Admin sidebar — Store tab',defaultSvg:'<span style="font-size:18px;">🛍️</span>',section:'admin_nav',section_ar:'أيقونات القائمة الجانبية (لوحة الأدمن)',section_en:'Admin sidebar icons'},
   {key:'admin_nav_reviews',imgSize:'18px',label_ar:'أيقونة "التقييمات"',label_en:'"Reviews" nav icon',context_ar:'القائمة الجانبية للأدمن — تاب التقييمات',context_en:'Admin sidebar — Reviews tab',defaultSvg:'<span style="font-size:18px;">⭐</span>',section:'admin_nav',section_ar:'أيقونات القائمة الجانبية (لوحة الأدمن)',section_en:'Admin sidebar icons'},
   {key:'admin_nav_devapi',imgSize:'18px',label_ar:'أيقونة "Developer API"',label_en:'"Developer API" nav icon',context_ar:'القائمة الجانبية للأدمن — تاب Developer API',context_en:'Admin sidebar — Developer API tab',defaultSvg:'<svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 9l-4 3 4 3M16 9l4 3-4 3M13.5 6l-3 12"/></svg>',section:'admin_nav',section_ar:'أيقونات القائمة الجانبية (لوحة الأدمن)',section_en:'Admin sidebar icons'},
+  {key:'admin_nav_heatmap',imgSize:'18px',label_ar:'أيقونة "خريطة الحرارة"',label_en:'"Heatmap" nav icon',context_ar:'القائمة الجانبية للأدمن — تاب خريطة الحرارة',context_en:'Admin sidebar — Heatmap tab',defaultSvg:'<svg viewBox="0 0 16 16" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M8 14.25c2.9 0 4.75-1.95 4.75-4.6 0-2.4-1.6-3.6-2.35-5.65-.25 1.6-1.15 2.5-2 2.75C8.6 4.6 7.6 2.6 5.9 1.75c.2 2.2-2.65 3.85-2.65 7.6 0 2.95 1.85 4.9 4.75 4.9z"/><path d="M8 14.25c-1.2 0-2-.9-2-2.05 0-1.4 1.25-2 1.5-3.2.75.55 2.5 1.6 2.5 3.2 0 1.15-.8 2.05-2 2.05z"/></svg>',section:'admin_nav',section_ar:'أيقونات القائمة الجانبية (لوحة الأدمن)',section_en:'Admin sidebar icons'},
   {key:'admin_nav_chat',imgSize:'18px',label_ar:'أيقونة "الشات المباشر"',label_en:'"Live chat" nav icon',context_ar:'القائمة الجانبية للأدمن',context_en:'Admin sidebar',defaultSvg:'<span style="font-size:18px;">💬</span>',section:'admin_nav',section_ar:'أيقونات القائمة الجانبية (لوحة الأدمن)',section_en:'Admin sidebar icons'},
   {key:'admin_nav_tickets',imgSize:'18px',label_ar:'أيقونة "تذاكر الدعم"',label_en:'"Tickets" nav icon',context_ar:'القائمة الجانبية للأدمن',context_en:'Admin sidebar',defaultSvg:'<span style="font-size:18px;">🎫</span>',section:'admin_nav',section_ar:'أيقونات القائمة الجانبية (لوحة الأدمن)',section_en:'Admin sidebar icons'},
   {key:'doc',imgSize:'20px',label_ar:'أيقونة الملف',label_en:'File / Document',context_ar:'صفوف الطلبات والرفع',context_en:'Order rows & upload area',defaultSvg:'<svg viewBox="0 0 24 24" style="width:20px;height:20px;stroke:currentColor;fill:none;stroke-width:2;"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/></svg>',section:'generic',section_ar:'أيقونات عامة (مستخدمة في أكثر من مكان)',section_en:'Generic icons (reused across pages)'},
@@ -11252,12 +11253,12 @@ Object.assign(I18N.en, {
 });
 // The customer site's pages, named exactly as the customer site names them (including UI Design
 // edits), in the admin's language. Only pages that exist now are listed.
-const CUST_TABS = ['new-check', 'wallet', 'my-history', 'academic', 'focus', 'support', 'my-profile']; // 'orders' (My files) is not shown to customers
+const CUST_TABS = ['new-check', 'wallet', 'my-history', 'academic', 'focus', 'dev-api', 'support', 'my-profile']; // 'orders' (My files) is not shown to customers
 const CUST_TAB_KEY = { 'new-check': 'nav_new_check', orders: 'nav_orders', wallet: 'nav_wallet', 'my-history': 'nav_my_history',
   academic: 'nav_academic', focus: 'nav_focus', support: 'nav_support', 'my-profile': 'nav_my_profile' };
 const CUST_TAB_FALLBACK = { 'new-check': ['فحص جديد', 'New Check'], orders: ['ملفاتي', 'My files'], wallet: ['المحفظة', 'Wallet'],
   'my-history': ['السجل', 'History'], academic: ['الأدوات الأكاديمية', 'Academic Tools'], focus: ['وضع التركيز', 'Focus mode'],
-  support: ['الدعم', 'Support'], 'my-profile': ['حسابي', 'My Account'] };
+  support: ['الدعم', 'Support'], 'my-profile': ['حسابي', 'My Account'], 'dev-api': ['Developer API', 'Developer API'] };
 const AC_SUB_NAME = { store: ['المتجر', 'Store'], orders: ['طلباتي', 'My orders'], wallet: ['المحفظة', 'Wallet'], checkout: ['الدفع', 'Checkout'] };
 function custText(key){
   const l = admAr() ? 'ar' : 'en';
@@ -11278,7 +11279,8 @@ function hmAreaName(a){
   const ar = admAr();
   const [tab, sub, extra] = hmNormArea(a).split(':');
   if (tab === 'index') return ar ? 'الصفحة الرئيسية (اللاندنج)' : 'Landing page';
-  let name = CUST_TAB_KEY[tab] ? (custText(CUST_TAB_KEY[tab]) || CUST_TAB_FALLBACK[tab][ar ? 0 : 1]) : tab;
+  let name = CUST_TAB_KEY[tab] ? (custText(CUST_TAB_KEY[tab]) || CUST_TAB_FALLBACK[tab][ar ? 0 : 1])
+    : CUST_TAB_FALLBACK[tab] ? CUST_TAB_FALLBACK[tab][ar ? 0 : 1] : tab;
   if (sub) name += ' › ' + (AC_SUB_NAME[sub] ? AC_SUB_NAME[sub][ar ? 0 : 1] : sub);
   if (extra) name += ' › ' + extra;
   return name;

@@ -6196,6 +6196,12 @@ if (typeof PK_GUEST_DOCS !== 'undefined' && PK_GUEST_DOCS) {
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', pkGuestDocsSetup, { once: true });
   else pkGuestDocsSetup();
 }
+// Admin heatmap preview (no account): the Developer API tab is there too, as for a customer without a key.
+if (typeof PK_PREVIEW !== 'undefined' && PK_PREVIEW) {
+  const pkPreviewApi = () => { PK_API_ON = true; showDevApiNav(); renderDevApi(); };
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', pkPreviewApi, { once: true });
+  else pkPreviewApi();
+}
 const wplanSlider = makeCardSlider({ grid: 'topupSlider', card: '.wplan-pack', nav: 'wplanNav', dots: 'wplanDots', prev: 'wplanPrev', next: 'wplanNext' });
 
 function renderPacks(){
