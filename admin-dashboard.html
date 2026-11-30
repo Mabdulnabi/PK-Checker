@@ -833,6 +833,13 @@
   .kpi-seg{display:flex;gap:2px;background:var(--paper-soft);border-radius:10px;padding:3px;margin-top:12px;}
   .kpi-seg button{flex:1;min-width:0;border:none;background:transparent;border-radius:7px;padding:5px 2px;font-family:'Cairo',sans-serif;font-size:10.5px;font-weight:700;color:var(--muted);cursor:pointer;white-space:nowrap;}
   .kpi-seg button.on{background:var(--paper);color:var(--navy);box-shadow:0 1px 3px rgba(0,0,0,.08);}
+  .badge.adm-live-timer{display:inline-flex;align-items:center;gap:6px;background:#eff6ff;color:#1d4ed8;border:1px solid #bfdbfe;font-variant-numeric:tabular-nums;animation:admLivePulse 1.8s ease-in-out infinite;}
+  .badge.adm-live-timer b{font-weight:800;direction:ltr;unicode-bidi:isolate;}
+  .adm-live-spin{flex:none;width:10px;height:10px;border-radius:50%;border:2px solid currentColor;border-top-color:transparent;animation:admLiveSpin .8s linear infinite;}
+  @keyframes admLiveSpin{to{transform:rotate(360deg);}}
+  @keyframes admLivePulse{0%,100%{box-shadow:0 0 0 0 rgba(37,99,235,0);}50%{box-shadow:0 0 0 3px rgba(37,99,235,.15);}}
+  [data-theme="dark"] .badge.adm-live-timer{background:rgba(37,99,235,.16);color:#93c5fd;border-color:rgba(96,165,250,.4);}
+  @media (prefers-reduced-motion:reduce){ .badge.adm-live-timer{animation:none;} .adm-live-spin{animation-duration:2.4s;} }
   .kpi-pick{display:flex;align-items:center;gap:4px;margin-top:6px;}
   .kpi-pick[hidden]{display:none;}
   .kpi-pick select{flex:1;min-width:0;height:28px;border:1px solid var(--paper-line);border-radius:8px;background:var(--paper);color:var(--navy);font-family:'Cairo',sans-serif;font-size:11px;font-weight:700;padding:0 6px;cursor:pointer;}
@@ -4708,7 +4715,11 @@ function buildAdminOrderRow(o){
     ? `<a href="#" class="file-link" onclick="event.preventDefault();openSourceFile('${o.id}')">${fileName}</a>`
     : fileName;
   const delivery = deliveryTime(o);
-  const submittedCell = `${formatDate(o.submitted_at)}${delivery !== '—' ? `<div style="margin-top:4px;"><span class="badge badge-ok" title="${currentLang==='ar'?'مدة التسليم':'Delivery time'}">⏱ ${delivery}</span></div>` : ''}`;
+  // Being checked (TurniScan accepted it): a live timer from that moment; once delivered, the delivery time.
+  const liveSince = ['run', 'processing'].includes(o.status) && o.sent_at ? o.sent_at : null;
+  const submittedCell = `${formatDate(o.submitted_at)}${delivery !== '—'
+    ? `<div style="margin-top:4px;"><span class="badge badge-ok" title="${currentLang==='ar'?'مدة التسليم':'Delivery time'}">⏱ ${delivery}</span></div>`
+    : liveSince ? `<div style="margin-top:4px;"><span class="badge adm-live-timer" data-since="${escapeHtml(liveSince)}" title="${currentLang==='ar'?'بيتفحص من ساعة ما TurniScan قبل الملف':'Being checked since TurniScan accepted the file'}"><i class="adm-live-spin" aria-hidden="true"></i><b>${admElapsed(liveSince)}</b></span></div>` : ''}`;
   const rowCls = o.status === 'completed' ? 'row-ok'
     : ['error','rejected','failed_invalid'].includes(o.status) ? 'row-bad'
     : ['run','processing','pending','checking','uploading','floating','queued'].includes(o.status) ? 'row-run' : '';
@@ -5538,6 +5549,18 @@ function fmtDateTime(input){
 }
 function formatDate(dateStr){ return fmtDateTime(dateStr); }
 // Delivery time = completion minus processing start (same as the customer's handle time).
+// Live timers in the orders tables (files being checked): time since TurniScan accepted the file.
+function admElapsed(since){
+  const sec = Math.max(0, Math.floor((Date.now() - new Date(since)) / 1000));
+  const h = Math.floor(sec / 3600), m = Math.floor((sec % 3600) / 60), s2 = sec % 60;
+  return (h ? `${h}h ` : '') + `${m}m ${String(s2).padStart(2, '0')}s`;
+}
+setInterval(() => {
+  document.querySelectorAll('.adm-live-timer[data-since]').forEach(el => {
+    const b = el.querySelector('b');
+    if (b) b.textContent = admElapsed(el.dataset.since);
+  });
+}, 1000);
 function deliveryTime(o){
   if (!o.completed_at) return '—';
   const start = o.processing_started_at || o.sent_at || o.submitted_at;
