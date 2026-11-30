@@ -9652,9 +9652,19 @@ const acMoney = v => (currentCurrency === 'USD'
 const acMoneyNum = v => (currentCurrency === 'USD'
   ? (Number(v || 0) / exchangeRate).toFixed(2)
   : Number(v || 0).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }));
-const acDur = d => (d % 365 === 0
-  ? (d === 365 ? hx('سنة', '1 Year') : hx(`${d / 365} سنين`, `${d / 365} Years`))
-  : hx(`${d} يوم`, `${d} Days`));
+// A plan's length. The product chooses days (default) or months (30 days = 1 month).
+const acDur = (d, unit) => {
+  if (unit === 'months') {
+    const m = Math.round(d / 30 * 10) / 10;
+    if (m === 1) return hx('شهر', '1 Month');
+    if (m === 2) return hx('شهرين', '2 Months');
+    return hx(`${m} ${m > 2 && m <= 10 ? 'شهور' : 'شهر'}`, `${m} Months`);
+  }
+  return d % 365 === 0
+    ? (d === 365 ? hx('سنة', '1 Year') : hx(`${d / 365} سنين`, `${d / 365} Years`))
+    : hx(`${d} يوم`, `${d} Days`);
+};
+const acUnitOf = productId => (acS.prods.find(x => x.id === productId) || acOrderProds[productId] || {}).duration_unit || 'days';
 const acDate = iso => { const d = new Date(iso); return `${String(d.getDate()).padStart(2, '0')}/${String(d.getMonth() + 1).padStart(2, '0')}/${d.getFullYear()}`; };
 const acDaysLeft = iso => Math.ceil((new Date(iso) - new Date()) / 86400000);
 const acSafeColor = c => (/^#[0-9a-f]{3,8}$/i.test(c || '') ? c : '#6366f1');
@@ -9805,10 +9815,11 @@ function acCardHtml(p){
   let offBadge = '', stockBadge = '';
   if (hasOld && p.show_discount) {
     const off = Math.round((1 - Number(pl.price_egp) / Number(pl.old_price_egp)) * 100);
-    offBadge = `<span class="acp-badge off"><span class="acp-bi" data-icon-key="badge_discount">↘</span> ${off}% OFF</span>`;
+    offBadge = `<span class="acp-badge off"><span class="acp-bi" data-icon-key="badge_discount">↘</span> ${hx(`خصم ${off}%`, `${off}% OFF`)}</span>`;
   }
+  let deliveryBadge = '';
   if (p.show_delivery) {
-    badges.push(isInstant
+    deliveryBadge = (isInstant
       ? `<span class="acp-badge instant"><span class="acp-bi" data-icon-key="badge_instant">⚡</span> ${hx('فوري', 'Instant')}</span>`
       : `<span class="acp-badge request"><span class="acp-bi" data-icon-key="badge_request">🕒</span> ${hx('بالطلب', 'On request')}</span>`);
   }
@@ -9826,15 +9837,15 @@ function acCardHtml(p){
     ? `<img class="acp-bi" src="${escapeHtml(p.custom_badge_icon)}" alt="">` : ''}${escapeHtml(p.custom_badge_text)}</span>`);
   const r = Math.max(0, Math.min(5, Number(p.rating || 0)));
   const stars = '★'.repeat(Math.round(r)) + '☆'.repeat(5 - Math.round(r));
-  const planLabel = x => (plans.filter(y => y.duration_days === x.duration_days).length > 1 ? escapeHtml(acName(x)) : acDur(x.duration_days));
+  const planLabel = x => (plans.filter(y => y.duration_days === x.duration_days).length > 1 ? escapeHtml(acName(x)) : acDur(x.duration_days, p.duration_unit));
   return `<div class="acp-card">
-    <div class="acp-badges">${badges.join('')}</div>
+    <div class="acp-badges">${badges.join('')}${deliveryBadge}</div>
     <div class="acp-logo">${acLogo(p)}</div>
     <div class="acp-name">${escapeHtml(acName(p))}</div>
     <div class="acp-desc">${escapeHtml(acDesc(p))}</div>
     <div class="acp-rating">${stars} <span>${r.toFixed(1)} (${p.rating_count || 0})</span>${stockBadge ? `<em class="acp-end">${stockBadge}</em>` : ''}</div>
     <div class="acp-div"></div>
-    <div class="acp-price"><b>${pl ? acMoney(pl.price_egp) : '—'}</b>${pl ? `<span>/ ${acDur(pl.duration_days)}</span>` : ''}${offBadge ? `<em class="acp-end">${offBadge}</em>` : ''}</div>
+    <div class="acp-price"><b>${pl ? acMoney(pl.price_egp) : '—'}</b>${pl ? `<span>/ ${acDur(pl.duration_days, p.duration_unit)}</span>` : ''}${offBadge ? `<em class="acp-end">${offBadge}</em>` : ''}</div>
     <div class="acp-old">${hasOld ? acMoney(pl.old_price_egp) : ''}</div>
     ${plans.length > 1
       ? `<div class="acp-plans">${plans.map(x => `<button class="acp-plan${pl && x.id === pl.id ? ' on' : ''}" onclick="acPickPlan('${p.id}','${x.id}')">${planLabel(x)}</button>`).join('')}</div>`
@@ -10217,7 +10228,7 @@ function acInvoiceHtml(r){
   const unit = o ? Number(o.list_price_egp ?? o.price_egp) : Number(r.egp);
   const disc = o ? Number(o.discount_egp || 0) : 0;
   const product = o ? `${o.product_name}${o.plan_name ? ' — ' + o.plan_name : ''}` : hx('شحن محفظة المتجر', 'Store wallet top-up');
-  const durLabel = o && o.duration_days ? acDur(o.duration_days) : '';
+  const durLabel = o && o.duration_days ? acDur(o.duration_days, acUnitOf(o.product_id)) : '';
   const hasDates = !!(o && (o.deliver_at || o.end_date));
   const lab = (t) => `<div style="font-size:9.5px;font-weight:800;color:${GOLD};letter-spacing:${ar ? 0 : 2}px;margin-bottom:7px;">${t}</div>`;
   const side = ar ? 'left' : 'right';
@@ -10368,7 +10379,7 @@ function acCkSummary(v){
     <div class="ck-card">
       <div class="ck-sum-title">${hx('ملخص الطلب', 'Order summary')}</div>
       <div class="ck-sum-item"><div class="ck-logo">${acLogo(acCk.prod)}</div>
-        <div><b>${escapeHtml(acName(acCk.prod))}</b><small>${acDur(acCk.plan.duration_days)}</small></div></div>
+        <div><b>${escapeHtml(acName(acCk.prod))}</b><small>${acDur(acCk.plan.duration_days, acCk.prod.duration_unit)}</small></div></div>
       <div class="ck-row"><span>${hx('السعر', 'Price')}</span><span>${acMoney(v.list)}</span></div>
       ${v.discount > 0 ? `<div class="ck-row ok"><span>${hx('الخصم', 'Discount')} (${escapeHtml(acCk.cpLabel)})</span><span dir="ltr">-${acMoney(v.discount)}</span></div>` : ''}
       <div class="ck-row total"><span>${hx('الإجمالي', 'Total')}</span><span>${acMoney(v.total)}</span></div>
@@ -10392,7 +10403,7 @@ function renderAcCheckout(){
   if (acCk.step === 'details') {
     main = `<h3 class="ck-h">${hx('تفاصيل الطلب', 'Order Details')}</h3>
       <div class="ck-item"><div class="ck-logo lg">${acLogo(acCk.prod)}</div>
-        <div class="ck-item-txt"><b>${escapeHtml(acName(acCk.prod))}</b><small>${acDur(acCk.plan.duration_days)}</small></div>
+        <div class="ck-item-txt"><b>${escapeHtml(acName(acCk.prod))}</b><small>${acDur(acCk.plan.duration_days, acCk.prod.duration_unit)}</small></div>
         <span class="ck-item-price">${acMoney(v.list)}</span></div>
       <div class="ck-row"><span>${hx('السعر الأصلي', 'Original Price')}</span><span>${acMoney(v.list)}</span></div>
       ${v.discount > 0 ? `<div class="ck-row ok"><span>${hx('الخصم', 'Discount')} (${escapeHtml(acCk.cpLabel)})</span><span dir="ltr">-${acMoney(v.discount)}</span></div>` : ''}
@@ -10506,7 +10517,7 @@ function acMountPayBlock(){
   if (!acCk || !acCk.orderId) return;
   acPayInto('acPayMount', {
     id: 'store-order:' + acCk.orderId, priceEgp: acCk.total, credits: 0, bonus: 0, tab: 'store', store: true,
-    label: `${acName(acCk.prod)} — ${acDur(acCk.plan.duration_days)}`,
+    label: `${acName(acCk.prod)} — ${acDur(acCk.plan.duration_days, acCk.prod.duration_unit)}`,
   });
 }
 // Moves the shared payment block into `mountId` and makes `pack` the thing being paid for.
@@ -10604,7 +10615,7 @@ function acOpenCredModal(o, data){
     <div class="acm-head">
       <div class="acm-logo">${acLogo(p || { name_en: o.product_name })}</div>
       <div class="acm-title"><b>${escapeHtml(p ? acName(p) : o.product_name)}</b>
-        <div class="acm-meta">${badge}<span>${escapeHtml(o.plan_name)} · ${acDur(o.duration_days)}</span></div></div>
+        <div class="acm-meta">${badge}<span>${escapeHtml(o.plan_name)} · ${acDur(o.duration_days, acUnitOf(o.product_id))}</span></div></div>
       <button class="acm-x" onclick="acCloseCredModal()" aria-label="Close">×</button>
     </div>
     <div class="acm-body">

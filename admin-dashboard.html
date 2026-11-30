@@ -7567,6 +7567,7 @@ function stProdOpen(id){
     <div class="st-grid2">
       ${stField('stpType', 'طريقة التوصيل', { value: p?.delivery_type || 'instant', options: [['instant', 'فوري (من المخزون)'], ['subscription', 'اشتراك (تسليم يدوي)']] })}
       ${stField('stpAcc', 'نوع الحساب', { value: p?.account_type || 'private', options: [['private', 'خاص'], ['shared', 'مشترك']] })}
+      ${stField('stpDurUnit', 'عرض مدة الباقات', { value: p?.duration_unit || 'days', options: [['days', 'بالأيام (30 يوم)'], ['months', 'بالشهور (شهر)']] })}
     </div>
     ${stField('stpDescAr', 'الوصف بالعربي', { type: 'textarea', value: p?.description_ar, optional: true })}
     ${stField('stpDescEn', 'الوصف بالإنجليزي', { type: 'textarea', value: p?.description_en, dir: 'ltr', optional: true })}
@@ -7597,7 +7598,7 @@ async function saveStoreProduct(){
   const payload = {
     name_ar: nameAr, name_en: nameEn,
     category_id: stVal('stpCat') || null,
-    delivery_type: stVal('stpType'), account_type: stVal('stpAcc'),
+    delivery_type: stVal('stpType'), account_type: stVal('stpAcc'), duration_unit: stVal('stpDurUnit'),
     description_ar: stVal('stpDescAr') || null, description_en: stVal('stpDescEn') || null,
     rating, rating_count: parseInt(stVal('stpRatingCount'), 10) || 0,
     show_discount: document.getElementById('stpShowOff').checked,
