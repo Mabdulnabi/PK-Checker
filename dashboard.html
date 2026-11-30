@@ -1501,7 +1501,34 @@
   .wplan-pill{display:inline-block;margin-top:5px;font-size:10.5px;font-weight:800;letter-spacing:.4px;color:#0F7A55;background:#E6F7EF;border:1px solid #B7EBD5;border-radius:6px;padding:2px 8px;}
   .wplan-auto{display:inline-flex;align-items:center;gap:6px;font-size:12.5px;font-weight:700;color:#8A5A00;background:#FFF7E0;border:1px solid #F5D98B;border-radius:999px;padding:6px 12px;}
   .wplan-auto svg{width:13px;height:13px;fill:#F59E0B;}
-  .wplan-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;padding:18px;}
+  /* Packages slider (same as the home page): 4 / 2 / 1 cards in view, snap, drag, arrows and dots */
+  .wplan-grid{display:flex;gap:14px;align-items:stretch;overflow-x:auto;scroll-snap-type:x mandatory;scroll-behavior:smooth;overscroll-behavior-x:contain;
+    padding:26px 18px 18px;scroll-padding-inline:18px;scrollbar-width:none;-webkit-overflow-scrolling:touch;outline:none;
+    --fade-l:0px;--fade-r:0px;-webkit-mask-image:linear-gradient(to right,transparent 0,#000 var(--fade-l),#000 calc(100% - var(--fade-r)),transparent 100%);
+            mask-image:linear-gradient(to right,transparent 0,#000 var(--fade-l),#000 calc(100% - var(--fade-r)),transparent 100%);}
+  .wplan-grid::-webkit-scrollbar{display:none;}
+  .wplan-grid.fade-l{--fade-l:40px;} .wplan-grid.fade-r{--fade-r:40px;}
+  .wplan-grid.dragging{scroll-snap-type:none;scroll-behavior:auto;cursor:grabbing;user-select:none;}
+  .wplan-grid.dragging .wplan-pack{pointer-events:none;}
+  .wplan-grid > .wplan-pack{flex:0 0 calc((100% - 42px) / 4);min-width:0;scroll-snap-align:start;}
+  .wplan-nav{display:flex;align-items:center;justify-content:center;gap:12px;padding:0 18px 18px;}
+  .wplan-nav[hidden]{display:none;}
+  .wplan-arrow{width:42px;height:42px;border-radius:50%;border:1px solid var(--paper-line);background:var(--paper);color:#1D4ED8;display:inline-flex;align-items:center;justify-content:center;cursor:pointer;
+    box-shadow:0 6px 18px -10px rgba(27,37,86,.45);transition:transform .2s cubic-bezier(.34,1.56,.64,1),box-shadow .2s,background .2s,color .2s,opacity .2s;}
+  .wplan-arrow svg{width:19px;height:19px;}
+  .wplan-arrow:hover:not(:disabled){transform:translateY(-2px);background:#2563EB;color:#fff;border-color:#2563EB;box-shadow:0 12px 24px -12px rgba(37,99,235,.7);}
+  .wplan-arrow:active:not(:disabled){transform:scale(.93);}
+  .wplan-arrow:disabled{opacity:.35;cursor:default;box-shadow:none;}
+  [dir="rtl"] .wplan-arrow svg{transform:scaleX(-1);}
+  .wplan-dots{display:flex;align-items:center;gap:6px;padding:9px 14px;border-radius:999px;background:var(--paper);border:1px solid var(--paper-line);box-shadow:0 6px 18px -12px rgba(27,37,86,.35);}
+  .wplan-dots button{width:7px;height:7px;padding:0;border:none;border-radius:999px;background:var(--paper-line);cursor:pointer;transition:width .35s cubic-bezier(.65,0,.35,1),background .35s;}
+  .wplan-dots button:hover{background:var(--muted);}
+  .wplan-dots button.on{width:26px;background:#2563EB;}
+  [data-theme="dark"] .wplan-arrow{background:rgba(255,255,255,.06);border-color:rgba(255,255,255,.12);color:#93C5FD;}
+  [data-theme="dark"] .wplan-dots{background:rgba(255,255,255,.05);border-color:rgba(255,255,255,.1);}
+  [data-theme="dark"] .wplan-dots button{background:rgba(255,255,255,.18);}
+  [data-theme="dark"] .wplan-dots button.on{background:#3B82F6;}
+  @media (prefers-reduced-motion:reduce){ .wplan-grid{scroll-behavior:auto;} .wplan-dots button{transition:none;} }
   .wplan-pack{position:relative;background:var(--paper);border:1px solid var(--paper-line);border-radius:16px;padding:18px 16px 16px;display:flex;flex-direction:column;gap:10px;transition:border-color .2s, box-shadow .2s;}
   .wplan-pack:hover{box-shadow:0 8px 22px -10px rgba(37,99,235,.35);}
   .wplan-pack.popular, .wplan-pack.best-value{border:2px solid #2563EB;}
@@ -1547,16 +1574,16 @@
   [data-theme="dark"] .wplan-pack.wplan-custom{background:linear-gradient(180deg,rgba(217,148,1,.16),rgba(15,20,36,.80) 55%);border-color:#d99401;}
   [data-theme="dark"] .wplan-custom .wplan-price{color:#f5c04a !important;}
   [data-theme="dark"] .wplan-custom .wplan-files, [data-theme="dark"] .wplan-custom .wplan-custom-deal, [data-theme="dark"] .wplan-custom .wplan-valid{color:#f5c04a;background:rgba(217,148,1,.14);border-color:rgba(217,148,1,.45);}
-  @media (max-width:1100px){ .wplan-grid{grid-template-columns:repeat(2,minmax(0,1fr));} }
+  @media (max-width:1100px){ .wplan-grid > .wplan-pack{flex-basis:calc((100% - 14px) / 2);} }
   .wplan-swipe-hint{display:none;align-items:center;justify-content:center;gap:8px;margin:14px 14px 0;padding:8px 12px;border-radius:12px;background:#EEF4FF;border:1px solid #C7D7FE;color:#1D4ED8;font-family:'Cairo',sans-serif;font-size:12.5px;font-weight:700;}
   .wplan-swipe-hint svg{width:18px;height:18px;flex:none;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;}
   [data-theme="dark"] .wplan-swipe-hint{background:rgba(37,99,235,.14);border-color:rgba(37,99,235,.35);color:#93C5FD;}
   @media (max-width:560px){
     .wplan-swipe-hint{display:flex;}
     .wplan-card .slider-arrow{display:none;}
-    .wplan-grid{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;gap:28px;padding:18px 14px 14px;scroll-padding-inline:14px;scrollbar-width:none;-webkit-overflow-scrolling:touch;}
-    .wplan-grid::-webkit-scrollbar{display:none;}
-    .wplan-grid > .wplan-pack{flex:0 0 100%;min-width:0;scroll-snap-align:start;}
+    .wplan-grid{gap:12px;padding:26px 14px 14px;scroll-padding-inline:14px;}
+    .wplan-grid > .wplan-pack{flex-basis:86%;scroll-snap-align:center;}
+    .wplan-arrow{width:38px;height:38px;}
     .wplan-switch{display:flex;width:100%;}
     .wplan-tab{flex:1;justify-content:center;padding:9px 8px;font-size:12.5px;}
     .wplan-auto{width:100%;justify-content:center;}
@@ -3097,7 +3124,12 @@ if (new URLSearchParams(location.search).has('preview')) {
             <span class="wplan-auto"><svg data-icon-key="plan_auto_icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M13 2L4 14h7l-1 8 9-12h-7z"/></svg> <span data-i18n="plan_auto">Automated Instant Activation</span></span>
           </div>
           <div class="wplan-swipe-hint" id="wplanSwipeHint"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12h18M7 8l-4 4 4 4M17 8l4 4-4 4"/></svg><span data-i18n="wplan_swipe_hint">اسحب يمين وشمال عشان تشوف باقي الباقات</span></div>
-          <div class="wplan-grid" id="topupSlider"></div>
+          <div class="wplan-grid" id="topupSlider" tabindex="0" aria-roledescription="carousel"></div>
+          <div class="wplan-nav" id="wplanNav" hidden>
+            <button type="button" class="wplan-arrow" id="wplanPrev" aria-label="Previous"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg></button>
+            <div class="wplan-dots" id="wplanDots" role="tablist"></div>
+            <button type="button" class="wplan-arrow" id="wplanNext" aria-label="Next"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg></button>
+          </div>
         </div>
       </div>
 
@@ -5966,11 +5998,97 @@ function buildCustomPlanCard(){
     </div>`;
 }
 
+// Card slider (wallet packages): positions come from the cards' boxes, so it works right-to-left too.
+function makeCardSlider(o){
+  const S = { wired: false, target: null, targetAt: 0 };
+  const grid = () => document.getElementById(o.grid);
+  const cards = () => [...document.querySelectorAll(`#${o.grid} > ${o.card}`)];
+  function state(){
+    const g0 = grid(), cs = cards();
+    if (!g0 || !cs.length || !g0.offsetWidth) return null;
+    const cs0 = getComputedStyle(g0), rtl = cs0.direction === 'rtl';
+    const padL = parseFloat(cs0.paddingLeft) || 0, padR = parseFloat(cs0.paddingRight) || 0;
+    const g = g0.getBoundingClientRect();
+    const step = cs.length > 1 ? Math.abs(cs[1].getBoundingClientRect().left - cs[0].getBoundingClientRect().left) : cs[0].offsetWidth;
+    const perView = Math.max(1, Math.round((g.width - padL - padR + 14) / step));
+    const edge = c => { const r = c.getBoundingClientRect(); return rtl ? (g.right - padR) - r.right : r.left - (g.left + padL); };
+    let first = 0, best = Infinity;
+    cs.forEach((c, i) => { const d = Math.abs(edge(c)); if (d < best) { best = d; first = i; } });
+    const positions = Math.max(1, cs.length - perView + 1);
+    return { g0, cs, g, rtl, padL, padR, perView, positions, first: Math.min(first, positions - 1) };
+  }
+  function goTo(i, smooth = true){
+    const st = state(); if (!st) return;
+    const idx = Math.max(0, Math.min(i, st.positions - 1));
+    S.target = idx; S.targetAt = Date.now();
+    const r = st.cs[idx].getBoundingClientRect();
+    const delta = st.perView === 1 ? (r.left + r.width / 2) - (st.g.left + st.g.width / 2)
+      : st.rtl ? r.right - (st.g.right - st.padR) : r.left - (st.g.left + st.padL);
+    st.g0.scrollBy({ left: delta, behavior: smooth ? 'smooth' : 'auto' });
+  }
+  function paint(){
+    const st = state(), nav = document.getElementById(o.nav);
+    if (!nav) return;
+    if (!st) { nav.hidden = true; return; }
+    nav.hidden = st.positions <= 1;
+    const dots = document.getElementById(o.dots);
+    if (dots.children.length !== st.positions) {
+      dots.innerHTML = Array.from({ length: st.positions }, (_, i) => `<button type="button" role="tab" aria-label="${i + 1}"></button>`).join('');
+      [...dots.children].forEach((b, i) => b.onclick = () => goTo(i));
+    }
+    [...dots.children].forEach((b, i) => { b.classList.toggle('on', i === st.first); b.setAttribute('aria-selected', i === st.first); });
+    document.getElementById(o.prev).disabled = st.first <= 0;
+    document.getElementById(o.next).disabled = st.first >= st.positions - 1;
+    st.g0.classList.toggle('fade-l', st.cs.some(c => c.getBoundingClientRect().left < st.g.left + st.padL - 2));
+    st.g0.classList.toggle('fade-r', st.cs.some(c => c.getBoundingClientRect().right > st.g.right - st.padR + 2));
+  }
+  function wire(){
+    const g0 = grid(); if (!g0 || S.wired) return;
+    S.wired = true;
+    let raf = 0;
+    const later = () => { cancelAnimationFrame(raf); raf = requestAnimationFrame(paint); };
+    g0.addEventListener('scroll', later, { passive: true });
+    window.addEventListener('resize', later);
+    // Shown after being hidden (another tab, packages opened): painted again.
+    if (window.ResizeObserver) new ResizeObserver(later).observe(g0);
+    // Quick clicks add up: while a slide is moving, the next step counts from where it is heading.
+    const step = dir => { const st = state(); if (!st) return; goTo((S.target != null && Date.now() - S.targetAt < 700 ? S.target : st.first) + dir); };
+    document.getElementById(o.prev).onclick = () => step(-1);
+    document.getElementById(o.next).onclick = () => step(1);
+    g0.addEventListener('keydown', e => {
+      if (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight' || e.target !== g0) return;
+      e.preventDefault();
+      step((e.key === 'ArrowRight') !== (getComputedStyle(g0).direction === 'rtl') ? 1 : -1);
+    });
+    // Drag with the mouse (touch scrolls natively); it lands on the nearest card.
+    let down = null;
+    g0.addEventListener('pointerdown', e => { if (e.pointerType !== 'mouse' || e.button !== 0 || e.target.closest('a,button,input,select,label')) return; down = { x: e.clientX, left: g0.scrollLeft, moved: false }; });
+    window.addEventListener('pointermove', e => {
+      if (!down) return;
+      const dx = e.clientX - down.x;
+      if (!down.moved && Math.abs(dx) < 6) return;
+      if (!down.moved) { down.moved = true; g0.classList.add('dragging'); }
+      g0.scrollLeft = down.left - dx;
+    });
+    window.addEventListener('pointerup', () => {
+      if (!down) return;
+      const was = down.moved; down = null;
+      if (!was) return;
+      g0.classList.remove('dragging');
+      const st = state(); if (st) goTo(st.first);
+    });
+  }
+  return { refresh(){ wire(); paint(); }, goTo, state };
+}
+const wplanSlider = makeCardSlider({ grid: 'topupSlider', card: '.wplan-pack', nav: 'wplanNav', dots: 'wplanDots', prev: 'wplanPrev', next: 'wplanNext' });
+
 function renderPacks(){
   const topupSlider = document.getElementById('topupSlider');
   const dailySlider = document.getElementById('dailySlider');
   if(topupSlider){
     topupSlider.innerHTML = TOPUP_PACKS.map(p => buildPlanCard(p)).join('') + (TOPUP_PACKS.length ? buildCustomPlanCard() : '');
+    // The page may be hidden (another tab): the slider is painted again when it shows.
+    requestAnimationFrame(() => wplanSlider.refresh());
   }
   if(dailySlider){
     dailySlider.innerHTML = DAILY_PACKS.map((p,i)=>buildPackCard(p,'daily',i)).join('');
