@@ -14821,14 +14821,23 @@ function submitOnboarding(){
       .eq('user_id', PROKEYS_USER_ID)
       .then(({ error }) => { if (error) console.error('onboarding save:', error); });
   }
+  // Now the welcome tour may start, in the language just chosen.
+  window._pkObState = 'done';
+  window.dispatchEvent(new Event('pk-onboarding-done'));
 }
 
+// The welcome tour waits for this: 'shown' (wait until the customer chooses) or 'skipped'.
+function pkOnboardingState(state){
+  window._pkObState = state;
+  window.dispatchEvent(new CustomEvent('pk-onboarding-state', { detail: state }));
+}
 function maybeShowOnboarding(profileData){
   // Show only if the DB has no language AND no currency — truly first time.
   // If the user previously set either preference we skip the popup.
-  if (profileData && (profileData.language || profileData.currency)) return;
+  if (profileData && (profileData.language || profileData.currency)) { pkOnboardingState('skipped'); return; }
   const overlay = document.getElementById('onboardingOverlay');
-  if (!overlay) return;
+  if (!overlay) { pkOnboardingState('skipped'); return; }
+  pkOnboardingState('shown');
   // Pre-select based on current browser/system defaults
   _obLang = currentLang;
   _obCurr = currentCurrency;
@@ -15967,11 +15976,24 @@ function endTour(){
 }
 
 // Auto-start on first visit
+// A new customer first picks the language and currency (that window opens once the profile is read),
+// then the tour starts in that language. With no such window, it starts as before.
 window.addEventListener('load', () => {
   const seen = localStorage.getItem(LS_KEY);
   // Not for visitors of the public API docs (no account yet): the tour is for the customer's page.
   if (typeof PK_GUEST_DOCS !== 'undefined' && PK_GUEST_DOCS) return;
-  if(!seen){ setTimeout(startTour, 1200); }
+  if (seen) return;
+  let started = false;
+  const go = delay => { if (started) return; started = true; setTimeout(() => { if (!active) startTour(); }, delay); };
+  const decide = state => {
+    if (state === 'shown') window.addEventListener('pk-onboarding-done', () => go(700), { once: true });   // after the confetti
+    else go(state === 'done' ? 700 : 1200);
+  };
+  if (window._pkObState) decide(window._pkObState);
+  else {
+    window.addEventListener('pk-onboarding-state', e => decide(e.detail), { once: true });
+    setTimeout(() => { if (!window._pkObState) go(0); }, 8000);   // profile never read (network): start anyway
+  }
 });
 
 // Handle lang change while tour is active
