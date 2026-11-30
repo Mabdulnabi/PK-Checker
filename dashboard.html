@@ -9126,7 +9126,7 @@ function applyLang(){
   renderNotifications();
   renderInbox();
   applyCheckSettings();
-  if (typeof renderDevApi === "function" && typeof PK_TESTER !== "undefined" && PK_TESTER) renderDevApi();
+  if (typeof renderDevApi === "function" && typeof PK_API_ON !== "undefined" && PK_API_ON) renderDevApi();
   renderPaymentHistory();
   if (typeof refreshRatingModalLang === 'function') refreshRatingModalLang();
   // My Files rows are built in JS, so they must be rebuilt to show the new language.
@@ -13290,16 +13290,21 @@ function renderQueueAlerts(){
 const AI_LIMIT_DISMISS_KEY = 'pk-ai-limit-dismissed';
 // Testing account (table tester_accounts, PK001): new features also show on older orders.
 var PK_TESTER = false;   // var: read by applyLang, which can run before this line
+// Developer API: open to every signed-in customer (the server checks it again on every call).
+var PK_API_ON = false;
 async function loadTesterFlag(){
   if (!PROKEYS_USER_ID) return;
+  PK_API_ON = true;
   try {
     const { data } = await supabaseClient.from('tester_accounts').select('user_id').eq('user_id', PROKEYS_USER_ID).maybeSingle();
     const was = PK_TESTER;
     PK_TESTER = !!data;
     if (PK_TESTER !== was && typeof renderFailAlerts === 'function') renderFailAlerts();
-    if (typeof showDevApiNav === 'function') showDevApiNav();
-    if (typeof renderDevApi === 'function') renderDevApi();
   } catch (e) { /* not a tester */ }
+  if (typeof showDevApiNav === 'function') showDevApiNav();
+  // The phones' bottom bar comes later in the page: shown again once the whole page is read.
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', () => showDevApiNav(), { once: true });
+  if (typeof renderDevApi === 'function') renderDevApi();
 }
 function aiLimitDismissed(){ try { return JSON.parse(localStorage.getItem(AI_LIMIT_DISMISS_KEY) || '[]'); } catch { return []; } }
 function dismissAiLimitAlert(id){
@@ -13385,10 +13390,10 @@ let _devNewKey = null;
 // The Developer API tab is offered to testing accounts only (for now).
 function showDevApiNav(){
   if (typeof sfSyncHighlights === 'function') sfSyncHighlights();
-  document.querySelectorAll('[data-tab="dev-api"]').forEach(el => { el.style.display = PK_TESTER ? '' : 'none'; });
+  document.querySelectorAll('[data-tab="dev-api"]').forEach(el => { el.style.display = PK_API_ON ? '' : 'none'; });
   const root = document.getElementById('dvxRoot');
-  if (root) root.style.display = PK_TESTER ? '' : 'none';
-  if (!PK_TESTER && document.getElementById('pane-dev-api')?.style.display === 'block') goTab('new-check');
+  if (root) root.style.display = PK_API_ON ? '' : 'none';
+  if (!PK_API_ON && document.getElementById('pane-dev-api')?.style.display === 'block') goTab('new-check');
 }
 const DX_ICON_COPY = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15H4a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v1"/></svg>';
 const DX_ICON_OK = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>';
@@ -13660,7 +13665,7 @@ async function renderDevApi(keepShown){
     cr.textContent = `${n} ${n === 1 ? 'Scan' : 'Scans'}`;
   }
   const navBadge = document.getElementById('devApiActiveBadge');
-  if (!PK_TESTER) { card.innerHTML = ''; if (navBadge) navBadge.style.display = 'none'; return; }
+  if (!PK_API_ON) { card.innerHTML = ''; if (navBadge) navBadge.style.display = 'none'; return; }
   const [{ data: keys }, { data: hook }, { data: stats }] = await Promise.all([
     supabaseClient.from('api_keys').select('id, key_prefix, created_at, key_enc').eq('user_id', PROKEYS_USER_ID).is('revoked_at', null).order('created_at', { ascending: false }).limit(1),
     supabaseClient.from('api_webhooks').select('webhook_url').eq('user_id', PROKEYS_USER_ID).maybeSingle(),
