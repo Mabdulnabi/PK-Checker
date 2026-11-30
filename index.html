@@ -1122,12 +1122,15 @@ function renderLandingPlans(){
 }
 
 // Customer reviews: only the ones an admin chose (public_reviews.show_on_landing). Hidden when there are none.
-let landingReviews = [];
+let landingReviews = [], landingReviewAvatar = '';
 async function loadLandingReviews(){
-  const { data, error } = await supabaseClient.from('public_reviews')
-    .select('id, full_name, avatar_url, rating, comment, created_at, admin_reply')
-    .eq('show_on_landing', true).order('created_at', { ascending: false }).limit(12);
+  const [{ data, error }, st] = await Promise.all([
+    supabaseClient.from('public_reviews')
+      .select('id, full_name, avatar_url, rating, comment, created_at, admin_reply')
+      .eq('show_on_landing', true).order('created_at', { ascending: false }).limit(12),
+    supabaseClient.from('review_settings').select('default_avatar').eq('id', 1).maybeSingle()]);
   if (error) { console.error('loadLandingReviews failed:', error); return; }
+  landingReviewAvatar = st?.data?.default_avatar || '';
   landingReviews = data || [];
   renderLandingReviews();
 }
@@ -1144,7 +1147,8 @@ function renderLandingReviews(){
   grid.innerHTML = landingReviews.map((r, i) => {
     const n = Math.max(0, Math.min(5, Math.round(Number(r.rating) || 0)));
     const name = (r.full_name || '').trim() || (ar ? 'عميل' : 'Customer');
-    const av = /^https:\/\//i.test(r.avatar_url || '') ? `<img src="${esc(r.avatar_url)}" alt="" referrerpolicy="no-referrer" loading="lazy">` : esc(name[0].toUpperCase());
+    const pic = /^https:\/\//i.test(r.avatar_url || '') ? r.avatar_url : (/^https:\/\//i.test(landingReviewAvatar) ? landingReviewAvatar : '');
+    const av = pic ? `<img src="${esc(pic)}" alt="" referrerpolicy="no-referrer" loading="lazy">` : esc(name[0].toUpperCase());
     const text = (r.comment || '').trim();
     return `<div class="review-card" data-aos="fade-up" data-aos-delay="${(i % 3) * 90}">
       ${QUOTE}

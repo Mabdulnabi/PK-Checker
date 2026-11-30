@@ -1944,6 +1944,12 @@
           #tab-reviews .rv-src.admin{ color:#1d4ed8; background:#eff6ff; border-color:#bfdbfe; }
           #tab-reviews .rv-src.demo{ color:#c2410c; background:#fff7ed; border-color:#fed7aa; }
           #tab-reviews .rv-item.demo{ border-style:dashed; }
+          #tab-reviews .rv-defav{ display:flex; align-items:center; gap:12px; flex-wrap:wrap; padding:12px 14px; margin-bottom:12px; border:1px dashed var(--paper-line); border-radius:14px; background:var(--paper-soft); }
+          #tab-reviews .rv-defav b{ display:block; font-size:13.5px; color:var(--ink); }
+          #tab-reviews .rv-defav small{ display:block; font-size:11.5px; color:var(--muted); line-height:1.6; }
+          #tab-reviews .rv-avpick{ display:flex; align-items:center; gap:10px; flex-wrap:wrap; }
+          #tab-reviews .rv-avpick .rv-av{ width:46px; height:46px; }
+          #tab-reviews .rv-avpick input[type=url]{ flex:1; min-width:160px; }
           #tab-reviews .rv-src.vb{ color:#fff; background:#2563eb; border-color:#2563eb; margin-inline-start:4px; }
           #tab-reviews .rv-box .rv-check{ display:flex; align-items:center; gap:8px; margin-top:14px; font-size:13px; color:var(--ink); cursor:pointer; }
           #tab-reviews .rv-box .rv-check input{ width:auto; }
@@ -1966,11 +1972,18 @@
         <div class="rv-kpis" id="rvKpis"></div>
         <div class="tab-card rv-card">
           <div class="rv-title">🌟 تقييمات الخدمة</div>
-          <div class="rv-sub">التقييمات اللي العملاء بيكتبوها في الكارت الأصفر "تحب تقييمك يظهر على صفحتنا الرئيسية؟" تحت "ملفاتي". فعّل الزرار علشان التقييم يظهر في قسم آراء العملاء في الصفحة الرئيسية.</div>
+          <div class="rv-sub">التقييمات اللي العملاء بيكتبوها في الكارت الأصفر "شاركنا تقييمك" تحت "ملفاتي". فعّل الزرار علشان التقييم يظهر في قسم آراء العملاء في الصفحة الرئيسية.</div>
           <div class="rv-tools">
             <button type="button" class="rv-tbtn primary" onclick="rvOpenForm()">➕ إضافة تقييم</button>
             <button type="button" class="rv-tbtn" onclick="rvOpenBulk()">📋 إضافة بالجملة</button>
             <button type="button" class="rv-tbtn danger" id="rvDelDemoBtn" onclick="rvDeleteAllDemo()" hidden>🗑 حذف كل الأمثلة</button>
+          </div>
+          <div class="rv-defav">
+            <div class="rv-av" id="rvDefAvPrev">?</div>
+            <div style="flex:1;min-width:0;"><b>🖼 الصورة الافتراضية</b><small>بتظهر لأي تقييم ملوش صورة، في صفحة التقييمات وفي الصفحة الرئيسية. لو مفيش، بيظهر أول حرف من الاسم.</small></div>
+            <label class="rv-tbtn" style="margin:0;">⬆️ رفع صورة<input type="file" accept="image/*" hidden onchange="rvSetDefaultAvatarFile(this)"></label>
+            <button type="button" class="rv-tbtn" onclick="rvSetDefaultAvatarUrl()">🔗 رابط</button>
+            <button type="button" class="rv-tbtn danger" id="rvDefAvDel" onclick="rvSaveDefaultAvatar(null)" hidden>إزالة</button>
           </div>
           <div class="rv-chips" id="rvChips"></div>
           <div class="rv-list" id="rvList"></div>
@@ -8523,6 +8536,8 @@ async function loadReviewsTab(){
   const rv = await supabaseClient.from('public_reviews').select('*').order('created_at', { ascending: false });
   if (rv.error) { list.innerHTML = `<div class="rv-empty" style="color:var(--danger);">${escapeHtml(rv.error.message)}</div>`; return; }
   rvS.reviews = rv.data || [];
+  const st = await supabaseClient.from('review_settings').select('default_avatar').eq('id', 1).maybeSingle();
+  rvS.defaultAvatar = st.data?.default_avatar || '';
   const ids = [...new Set(rvS.reviews.map(r => r.user_id).filter(id => id && !rvS.people[id]))];
   for (let i = 0; i < ids.length; i += 150) {
     const { data } = await supabaseClient.from('users_profile_numbered').select('user_id, full_name, pk_number').in('user_id', ids.slice(i, i + 150));
@@ -8542,6 +8557,9 @@ function renderReviewsTab(){
     ['🧪 أمثلة (PK001 والأدمن بس)', demo.length, '#c2410c'],
   ].map(([l, v, k]) => `<div class="rv-kpi" style="--k:${k}"><small>${l}</small><b>${v}</b></div>`).join('');
   const delDemo = document.getElementById('rvDelDemoBtn'); if (delDemo) delDemo.hidden = !demo.length;
+  const dp = document.getElementById('rvDefAvPrev');
+  if (dp) dp.innerHTML = rvS.defaultAvatar ? `<img src="${escapeHtml(rvS.defaultAvatar)}" alt="" referrerpolicy="no-referrer">` : '?';
+  const dd = document.getElementById('rvDefAvDel'); if (dd) dd.hidden = !rvS.defaultAvatar;
 
   const f = rvS.filter;
   const chips = [['all', 'الكل', all.length], ['shown', '🏠 معروضة', shown.length], ['hidden', 'مش معروضة', all.length - shown.length], ['comment', '💬 فيها تعليق', all.filter(r => (r.comment || '').trim()).length],
@@ -8555,7 +8573,8 @@ function renderReviewsTab(){
     const p = rvS.people[r.user_id] || {};
     const name = r.full_name || p.full_name || '—';
     const pk = p.pk_number != null ? 'PK' + formatPkNumber(p.pk_number) : '';
-    const av = /^https:\/\//i.test(r.avatar_url || '') ? `<img src="${escapeHtml(r.avatar_url)}" alt="" referrerpolicy="no-referrer">` : escapeHtml((name.trim()[0] || '?').toUpperCase());
+    const pic = /^https:\/\//i.test(r.avatar_url || '') ? r.avatar_url : (/^https:\/\//i.test(rvS.defaultAvatar || '') ? rvS.defaultAvatar : '');
+    const av = pic ? `<img src="${escapeHtml(pic)}" alt="" referrerpolicy="no-referrer">` : escapeHtml((name.trim()[0] || '?').toUpperCase());
     const src = RV_SRC[r.source || 'customer'] || RV_SRC.customer;
     const editable = r.source === 'admin' || r.source === 'demo';
     return `<div class="rv-item${r.show_on_landing ? ' on' : ''}${r.source === 'demo' ? ' demo' : ''}">
@@ -8591,7 +8610,13 @@ function rvOpenForm(id){
   const d = r ? new Date(r.created_at) : new Date();
   const local = new Date(d.getTime() - d.getTimezoneOffset() * 60000).toISOString().slice(0, 16);
   document.getElementById('rvBox').innerHTML = `<h3>${r ? '✏️ تعديل التقييم' : '➕ إضافة تقييم'}</h3>
-    <label>اسم العميل</label><input id="rvfName" maxlength="80" value="${escapeHtml(r?.full_name || '')}" dir="auto">
+    <label>صورة العميل (اختياري)</label>
+    <div class="rv-avpick"><div class="rv-av" id="rvfAvPrev"></div>
+      <input id="rvfAvatar" type="url" dir="ltr" placeholder="https://…" value="${escapeHtml(r?.avatar_url || '')}" oninput="rvAvPreview()">
+      <label class="rv-tbtn" style="margin:0;display:inline-block;">⬆️ رفع<input type="file" accept="image/*" hidden onchange="rvUploadAvatar(this)"></label>
+      <button type="button" class="rv-tbtn" onclick="document.getElementById('rvfAvatar').value='';rvAvPreview()">إزالة</button></div>
+    <div class="hint">لو سبتها فاضية، بتظهر الصورة الافتراضية.</div>
+    <label>اسم العميل</label><input id="rvfName" maxlength="80" value="${escapeHtml(r?.full_name || '')}" dir="auto" oninput="rvAvPreview()">
     <label>التقييم</label><select id="rvfRating">${[5, 4, 3, 2, 1].map(n => `<option value="${n}" ${Number(r?.rating || 5) === n ? 'selected' : ''}>${'★'.repeat(n)} (${n})</option>`).join('')}</select>
     <label>العنوان (اختياري)</label><input id="rvfTitle" maxlength="120" value="${escapeHtml(r?.title || '')}" dir="auto">
     <label>التعليق</label><textarea id="rvfComment" rows="4" maxlength="1500" dir="auto">${escapeHtml(r?.comment || '')}</textarea>
@@ -8601,6 +8626,47 @@ function rvOpenForm(id){
     ${r && r.source === 'demo' ? '<div class="hint">🧪 ده مثال: بيفضل ظاهر لـ PK001 ومعاينة الأدمن بس.</div>' : '<div class="hint">بيظهر لكل العملاء في صفحة التقييمات وبيتحسب في التقييم الكلي.</div>'}
     <div class="foot"><button type="button" class="rv-tbtn" onclick="rvCloseForm()">إلغاء</button><button type="button" class="rv-tbtn primary" onclick="rvSaveForm(${r ? `'${r.id}'` : 'null'})">حفظ</button></div>`;
   document.getElementById('rvOverlay').classList.add('open');
+  rvAvPreview();
+}
+function rvAvPreview(){
+  const el = document.getElementById('rvfAvPrev'); if (!el) return;
+  const u = (document.getElementById('rvfAvatar').value || '').trim();
+  const pic = /^https:\/\//i.test(u) ? u : (rvS.defaultAvatar || '');
+  const n = (document.getElementById('rvfName').value || '').trim();
+  el.innerHTML = pic ? `<img src="${escapeHtml(pic)}" alt="" referrerpolicy="no-referrer">` : escapeHtml((n[0] || '?').toUpperCase());
+}
+// Pictures go to the avatars bucket under the admin's own folder (the bucket's upload rule).
+async function rvUploadImage(file){
+  const f = await compressImageForUpload(file);
+  const path = `${currentAdmin.id}/reviews/${Date.now()}_${(f.name || 'img').replace(/[^\w.\-]/g, '_')}`;
+  const { error } = await supabaseClient.storage.from('avatars').upload(path, f, { upsert: true });
+  if (error) throw error;
+  return supabaseClient.storage.from('avatars').getPublicUrl(path).data.publicUrl;
+}
+async function rvUploadAvatar(input){
+  const file = input.files[0]; input.value = '';
+  if (!file) return;
+  try { document.getElementById('rvfAvatar').value = await rvUploadImage(file); rvAvPreview(); }
+  catch (e) { adminAlert('فشل رفع الصورة: ' + (e.message || e), {icon:'❌', danger:true}); }
+}
+async function rvSaveDefaultAvatar(url){
+  const { error } = await supabaseClient.from('review_settings').update({ default_avatar: url, updated_at: new Date().toISOString() }).eq('id', 1);
+  if (error) return adminAlert('فشل الحفظ: ' + error.message, {icon:'❌', danger:true});
+  rvS.defaultAvatar = url || '';
+  await logAdminActivity('setting_change', null, '', url ? 'تغيير الصورة الافتراضية للتقييمات' : 'إزالة الصورة الافتراضية للتقييمات');
+  toast(url ? '✅ اتحفظت الصورة الافتراضية' : 'اتشالت الصورة الافتراضية'); renderReviewsTab();
+}
+async function rvSetDefaultAvatarFile(input){
+  const file = input.files[0]; input.value = '';
+  if (!file) return;
+  try { await rvSaveDefaultAvatar(await rvUploadImage(file)); }
+  catch (e) { adminAlert('فشل رفع الصورة: ' + (e.message || e), {icon:'❌', danger:true}); }
+}
+async function rvSetDefaultAvatarUrl(){
+  const u = (prompt('رابط الصورة (لازم يبدأ بـ https://)', rvS.defaultAvatar || '') || '').trim();
+  if (!u) return;
+  if (!/^https:\/\//i.test(u)) return adminAlert('الرابط لازم يبدأ بـ https://', {icon:'⚠️'});
+  rvSaveDefaultAvatar(u);
 }
 async function rvSaveForm(id){
   const name = document.getElementById('rvfName').value.trim(), comment = document.getElementById('rvfComment').value.trim();
@@ -8608,7 +8674,7 @@ async function rvSaveForm(id){
   if (!comment) return adminAlert('اكتب التعليق', {icon:'⚠️'});
   const at = document.getElementById('rvfAt').value;
   const row = { full_name: name, rating: Number(document.getElementById('rvfRating').value), title: document.getElementById('rvfTitle').value.trim() || null,
-    comment, about: document.getElementById('rvfAbout').value.trim() || null, verified_buyer: document.getElementById('rvfVerified').checked, created_at: at ? new Date(at).toISOString() : new Date().toISOString() };
+    comment, about: document.getElementById('rvfAbout').value.trim() || null, verified_buyer: document.getElementById('rvfVerified').checked, avatar_url: /^https:\/\//i.test(document.getElementById('rvfAvatar').value.trim()) ? document.getElementById('rvfAvatar').value.trim() : null, created_at: at ? new Date(at).toISOString() : new Date().toISOString() };
   const q = id ? supabaseClient.from('public_reviews').update(row).eq('id', id)
                : supabaseClient.from('public_reviews').insert({ ...row, source: 'admin', approved: true, show_on_landing: false });
   const { error } = await q;

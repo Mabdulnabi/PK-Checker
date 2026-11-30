@@ -1447,6 +1447,10 @@
   .rvp-reply-h{ display:flex; align-items:center; gap:6px; font-size:12px; font-weight:900; color:#1d4ed8; margin-bottom:4px; }
   .rvp-reply-h svg{ width:14px; height:14px; }
   .rvp-reply p{ margin:0; font-size:12.5px; color:var(--ink-soft); line-height:1.7; white-space:pre-wrap; }
+  .rv-aos{ opacity:0; transform:translateY(34px); transition:opacity .65s cubic-bezier(.33,1,.68,1), transform .65s cubic-bezier(.33,1,.68,1); transition-delay:var(--d,0ms); }
+  .rv-aos.zoom{ transform:scale(.94); }
+  .rv-aos.in{ opacity:1; transform:none; }
+  @media (prefers-reduced-motion: reduce){ .rv-aos{ opacity:1; transform:none; transition:none; } }
   .rvp-empty{ text-align:center; padding:40px 16px; color:var(--muted); font-weight:700; background:var(--paper); border:1px dashed var(--paper-line); border-radius:18px; }
   @media (max-width:1100px){ .rvp-grid{ grid-template-columns:repeat(2,minmax(0,1fr)); } }
   @media (max-width:640px){ .rvp-grid{ grid-template-columns:minmax(0,1fr); } .rvp-hero h2{ font-size:22px; } .rvp-score b{ font-size:32px; } .rvp-stat b{ font-size:18px; } }
@@ -6347,21 +6351,23 @@ function renderReviewsPane(){
   const loc = currentLang === 'ar' ? 'en-GB' : 'en-GB';
   const date = iso => new Date(iso).toLocaleDateString(loc, { day: '2-digit', month: '2-digit', year: 'numeric' });
   root.innerHTML = `
-    <div class="rvp-hero">
+    <div class="rvp-hero rv-aos zoom">
       <h2>${hx('آراء عملائنا', 'What our customers say')}</h2>
       <p>${hx('آراء عملائنا كما كتبوها. علامة «مشترٍ موثّق» تعني أن التقييم من عميل اشترى خدماتنا بالفعل.', 'Our customers’ reviews, as they wrote them. “Verified buyer” means the review comes from a customer who actually bought from us.')}</p>
       <div class="rvp-score"><b>${avg}</b><div><div class="st">${rvStarsHtml(n ? rvFeed.avg : 0).replace(/<i>.*<\/i>/, m => m)}</div><small>${hx(`من ${fmt(n)} تقييم`, `from ${fmt(n)} reviews`)}</small></div></div>
     </div>
     <div class="rvp-stats">
-      <div class="rvp-stat"><b>${fmt(n)}</b><span>${hx('تقييم منشور', 'Published reviews')}</span></div>
-      <div class="rvp-stat"><b>${fmt(rvFeed.verified || 0)}</b><span>${hx('مشترٍ موثّق', 'Verified buyers')}</span></div>
-      <div class="rvp-stat"><b>${avg} / 5</b><span>${hx('متوسط التقييم', 'Average rating')}</span></div>
+      <div class="rvp-stat rv-aos" style="--d:0ms"><b>${fmt(n)}</b><span>${hx('تقييم منشور', 'Published reviews')}</span></div>
+      <div class="rvp-stat rv-aos" style="--d:90ms"><b>${fmt(rvFeed.verified || 0)}</b><span>${hx('مشترٍ موثّق', 'Verified buyers')}</span></div>
+      <div class="rvp-stat rv-aos" style="--d:180ms"><b>${avg} / 5</b><span>${hx('متوسط التقييم', 'Average rating')}</span></div>
     </div>
-    <div class="rvp-chips">${chips.map(([k, l, c]) => `<button type="button" class="rvp-chip${rvFilter === k ? ' on' : ''}" onclick="rvFilter='${k}';renderReviewsPane()">${l} <small>${fmt(c)}</small></button>`).join('')}</div>
-    ${list.length ? `<div class="rvp-grid">${list.map(r => {
+    <div class="rvp-chips rv-aos">${chips.map(([k, l, c]) => `<button type="button" class="rvp-chip${rvFilter === k ? ' on' : ''}" onclick="rvFilter='${k}';renderReviewsPane()">${l} <small>${fmt(c)}</small></button>`).join('')}</div>
+    ${list.length ? `<div class="rvp-grid">${list.map((r, i) => {
       const name = (r.name || '').trim() || hx('عميل', 'Customer');
-      const av = /^https:\/\//i.test(r.avatar || '') ? `<img src="${escapeHtml(r.avatar)}" alt="" referrerpolicy="no-referrer">` : escapeHtml(name.charAt(0).toUpperCase());
-      return `<div class="rvp-card">
+      // The review's own picture, else the default picture set by the admin, else the first letter.
+      const pic = /^https:\/\//i.test(r.avatar || '') ? r.avatar : (/^https:\/\//i.test(rvFeed.default_avatar || '') ? rvFeed.default_avatar : '');
+      const av = pic ? `<img src="${escapeHtml(pic)}" alt="" referrerpolicy="no-referrer" loading="lazy">` : escapeHtml(name.charAt(0).toUpperCase());
+      return `<div class="rvp-card rv-aos" style="--d:${(i % 3) * 90}ms">
         <div class="rvp-head"><div class="rvp-av">${av}</div>
           <div class="rvp-who"><div class="rvp-name">${escapeHtml(name)}</div>
             ${r.verified ? `<span class="rvp-ver">${RV_BADGE}${hx('مشترٍ موثّق', 'Verified buyer')}</span>` : ''}
@@ -6373,7 +6379,18 @@ function renderReviewsPane(){
         ${(r.about || '').trim() ? `<div class="rvp-about">${hx('عن:', 'About:')} <b dir="auto">${escapeHtml(r.about)}</b></div>` : ''}
         ${(r.reply || '').trim() ? `<div class="rvp-reply"><div class="rvp-reply-h">${RV_BADGE}${hx('رد PK Checker', 'PK Checker replied')}</div><p dir="auto">${escapeHtml(r.reply)}</p></div>` : ''}
       </div>`;
-    }).join('')}</div>` : `<div class="rvp-empty">${n ? hx('مفيش تقييمات بالفلتر ده', 'No reviews with this filter') : hx('لسه مفيش تقييمات. كن أول من يقيّم بعد أول فحص ليك ✨', 'No reviews yet. Be the first after your first check ✨')}</div>`}`;
+    }).join('')}</div>` : `<div class="rvp-empty rv-aos">${n ? hx('مفيش تقييمات بالفلتر ده', 'No reviews with this filter') : hx('لسه مفيش تقييمات. كن أول من يقيّم بعد أول فحص ليك ✨', 'No reviews yet. Be the first after your first check ✨')}</div>`}`;
+  rvWatchScroll(root);
+}
+let rvIO = null;
+function rvWatchScroll(root){
+  const els = root.querySelectorAll('.rv-aos');
+  if (!('IntersectionObserver' in window)) { els.forEach(e => e.classList.add('in')); return; }
+  if (!rvIO) rvIO = new IntersectionObserver(entries => entries.forEach(e => {
+    if (e.isIntersecting) e.target.classList.add('in');
+    else if (e.boundingClientRect.top > 0) e.target.classList.remove('in'); // replays when scrolled back to it
+  }), { threshold: 0.12, rootMargin: '0px 0px -40px 0px' });
+  els.forEach(e => rvIO.observe(e));
 }
 if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', () => loadReviewsFeed(), { once: true });
 else loadReviewsFeed();
@@ -8555,7 +8572,7 @@ const TAB_COLORS = {
   'academic'  : '#d4930a',
   'focus'     : '#0891b2',
   'dev-api'   : '#9333ea',
-  'reviews'   : '#f59e0b',
+  'reviews'   : '#db2777',
 };
 
 function movePill(activeEl){
@@ -15444,8 +15461,8 @@ function maybeShowOnboarding(profileData){
     card.id = 'publicReviewCard';
     card.innerHTML = `
       <button type="button" class="prc-close" id="prcCloseBtn" aria-label="close">✕</button>
-      <h3 id="prcTitle">${isAr() ? 'تحب تقييمك يظهر على صفحتنا الرئيسية؟ 🌟' : 'Want your review featured on our homepage? 🌟'}</h3>
-      <p id="prcSub">${isAr() ? 'شارك تجربتك مع Pro Keys — رأيك ممكن يساعد طلاب تانيين يثقوا في الخدمة' : 'Share your experience with Pro Keys — it could help other students trust the service'}</p>
+      <h3 id="prcTitle">${isAr() ? 'شاركنا تقييمك 🌟' : 'Share your review 🌟'}</h3>
+      <p id="prcSub">${isAr() ? 'تقييمك هيظهر في تاب «التقييمات» وعلى صفحتنا الرئيسية، ورأيك ممكن يساعد طلاب تانيين يثقوا في الخدمة' : 'Your review will appear in the Reviews tab and on our homepage, and it could help other students trust the service'}</p>
       <div id="prcStars">
         <i data-val="1">${STAR_SVG_PRC}</i><i data-val="2">${STAR_SVG_PRC}</i><i data-val="3">${STAR_SVG_PRC}</i><i data-val="4">${STAR_SVG_PRC}</i><i data-val="5">${STAR_SVG_PRC}</i>
       </div>
@@ -15486,8 +15503,8 @@ function maybeShowOnboarding(profileData){
     const commentEl = card.querySelector('#prcComment');
     const skipBtn = card.querySelector('#prcSkip');
     const submitBtn = card.querySelector('#prcSubmit');
-    if (titleEl) titleEl.textContent = isAr() ? 'تحب تقييمك يظهر على صفحتنا الرئيسية؟ 🌟' : 'Want your review featured on our homepage? 🌟';
-    if (subEl) subEl.textContent = isAr() ? 'شارك تجربتك مع Pro Keys — رأيك ممكن يساعد طلاب تانيين يثقوا في الخدمة' : 'Share your experience with Pro Keys — it could help other students trust the service';
+    if (titleEl) titleEl.textContent = isAr() ? 'شاركنا تقييمك 🌟' : 'Share your review 🌟';
+    if (subEl) subEl.textContent = isAr() ? 'تقييمك هيظهر في تاب «التقييمات» وعلى صفحتنا الرئيسية، ورأيك ممكن يساعد طلاب تانيين يثقوا في الخدمة' : 'Your review will appear in the Reviews tab and on our homepage, and it could help other students trust the service';
     if (commentEl) commentEl.placeholder = isAr() ? 'اكتب تعليقك هنا (اختياري)...' : 'Write a comment (optional)...';
     if (skipBtn) skipBtn.textContent = isAr() ? 'لأ، شكرًا' : 'No thanks';
     if (submitBtn && !submitBtn.disabled) submitBtn.textContent = isAr() ? 'أرسل تقييمي' : 'Submit my review';
@@ -15514,7 +15531,7 @@ function maybeShowOnboarding(profileData){
       });
       if (error) throw error;
       localStorage.setItem(DISMISS_KEY, '1');
-      if (typeof toast === 'function') toast(isAr() ? 'شكرًا لمشاركة رأيك ✓' : 'Thanks for sharing your review ✓', 'success');
+      if (typeof toast === 'function') toast(isAr() ? 'شكرًا لمشاركة رأيك ✓ تقييمك هيظهر في تاب «التقييمات» وعلى الصفحة الرئيسية' : 'Thanks for your review ✓ It will appear in the Reviews tab and on our homepage', 'success');
       if (typeof loadReviewsFeed === 'function') loadReviewsFeed();   // the Reviews page and the top strip count it now
       document.getElementById('publicReviewCard')?.remove();
     } catch (err) {
