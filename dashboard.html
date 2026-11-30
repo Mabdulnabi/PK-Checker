@@ -15990,8 +15990,10 @@ async function pwaInstallNow(){
 <script src="/shared/pk-track.js"></script>
 <!-- Dark mode: a soft light follows the mouse (computers only; nothing on touch screens or in light mode) -->
 <style>
-  #pkCursorGlow{position:fixed;inset:0;pointer-events:none;z-index:2147483000;opacity:0;transition:opacity .35s ease;
-    background:radial-gradient(320px circle at var(--gx,-500px) var(--gy,-500px),rgba(96,165,250,.2),rgba(59,130,246,.08) 40%,transparent 70%);mix-blend-mode:screen;}
+  /* A small light disc moved by transform only (no repaint), so it follows the mouse at once. */
+  #pkCursorGlow{position:fixed;left:0;top:0;width:360px;height:360px;margin:-180px 0 0 -180px;border-radius:50%;pointer-events:none;z-index:2147483000;
+    opacity:0;transition:opacity .3s ease;will-change:transform;transform:translate3d(-999px,-999px,0);
+    background:radial-gradient(circle closest-side,rgba(96,165,250,.2),rgba(59,130,246,.08) 45%,transparent 100%);}
   html[data-theme="dark"] #pkCursorGlow.on{opacity:1;}
   @media (hover:none),(pointer:coarse){ #pkCursorGlow{display:none;} }
 </style>
@@ -16000,13 +16002,11 @@ async function pwaInstallNow(){
 (function(){
   const glow = document.getElementById('pkCursorGlow');
   if (!glow || !window.matchMedia || !matchMedia('(pointer:fine)').matches) return;
-  let x = -500, y = -500, raf = 0;
-  const paint = () => { raf = 0; glow.style.setProperty('--gx', x + 'px'); glow.style.setProperty('--gy', y + 'px'); };
+  // Moved straight from the mouse event (no frame of delay); the browser only shifts the layer.
   document.addEventListener('pointermove', e => {
     if (e.pointerType !== 'mouse') return;
-    x = e.clientX; y = e.clientY;
-    glow.classList.add('on');
-    if (!raf) raf = requestAnimationFrame(paint);
+    glow.style.transform = `translate3d(${e.clientX}px,${e.clientY}px,0)`;
+    if (!glow.classList.contains('on')) glow.classList.add('on');
   }, { passive: true });
   // Off when the mouse leaves the window.
   document.addEventListener('mouseout', e => { if (!e.relatedTarget) glow.classList.remove('on'); });
