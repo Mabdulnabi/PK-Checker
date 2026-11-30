@@ -203,7 +203,31 @@
   .plans-tab svg{width:16px;height:16px;flex:none;}
   .plans-soon{position:absolute;top:-9px;inset-inline-end:-4px;background:var(--gold);color:#fff;font-size:10px;font-weight:800;padding:2px 8px;border-radius:999px;letter-spacing:.4px;box-shadow:0 4px 10px -4px rgba(255,152,0,.6);}
   .plans-tabs-wrap{text-align:center;}
-  .plans-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:20px;align-items:stretch;}
+  /* Packages slider: 4 cards in view (2 on tablets, 1 with a peek on phones), snap, drag, arrows and dots */
+  .plans-slider{position:relative;}
+  .plans-grid{display:flex;gap:20px;align-items:stretch;overflow-x:auto;scroll-snap-type:x mandatory;scroll-behavior:smooth;overscroll-behavior-x:contain;
+    padding:26px 6px 30px;margin:-26px -6px -14px;scrollbar-width:none;-webkit-overflow-scrolling:touch;outline:none;
+    --fade-l:0px;--fade-r:0px;-webkit-mask-image:linear-gradient(to right,transparent 0,#000 var(--fade-l),#000 calc(100% - var(--fade-r)),transparent 100%);
+            mask-image:linear-gradient(to right,transparent 0,#000 var(--fade-l),#000 calc(100% - var(--fade-r)),transparent 100%);}
+  .plans-grid::-webkit-scrollbar{display:none;}
+  .plans-grid.fade-l{--fade-l:46px;} .plans-grid.fade-r{--fade-r:46px;}
+  .plans-grid.dragging{scroll-snap-type:none;scroll-behavior:auto;cursor:grabbing;user-select:none;}
+  .plans-grid.dragging .plan-card{pointer-events:none;}
+  .plans-grid > .plan-card, .plans-grid > .plan-skel{flex:0 0 calc((100% - 60px) / 4);min-width:0;scroll-snap-align:start;}
+  .plans-nav{display:flex;align-items:center;justify-content:center;gap:14px;margin-top:6px;}
+  .plans-nav[hidden]{display:none;}
+  .plans-arrow{width:46px;height:46px;border-radius:50%;border:1px solid var(--paper-line);background:var(--paper);color:var(--navy);display:inline-flex;align-items:center;justify-content:center;cursor:pointer;
+    box-shadow:0 6px 18px -10px rgba(27,37,86,.45);transition:transform .2s cubic-bezier(.34,1.56,.64,1),box-shadow .2s,background .2s,color .2s,opacity .2s;}
+  .plans-arrow svg{width:20px;height:20px;}
+  .plans-arrow:hover:not(:disabled){transform:translateY(-2px);background:var(--navy);color:#fff;box-shadow:0 12px 24px -12px rgba(27,37,86,.6);}
+  .plans-arrow:active:not(:disabled){transform:scale(.93);}
+  .plans-arrow:disabled{opacity:.35;cursor:default;box-shadow:none;}
+  [dir="rtl"] .plans-arrow svg{transform:scaleX(-1);}
+  .plans-dots{display:flex;align-items:center;gap:6px;padding:9px 14px;border-radius:999px;background:var(--paper);border:1px solid var(--paper-line);box-shadow:0 6px 18px -12px rgba(27,37,86,.35);}
+  .plans-dots button{width:7px;height:7px;padding:0;border:none;border-radius:999px;background:var(--paper-line);cursor:pointer;transition:width .35s cubic-bezier(.65,0,.35,1),background .35s;}
+  .plans-dots button:hover{background:var(--muted);}
+  .plans-dots button.on{width:26px;background:var(--navy);}
+  @media (prefers-reduced-motion:reduce){ .plans-grid{scroll-behavior:auto;} .plans-dots button{transition:none;} }
   .plan-card{position:relative;display:flex;flex-direction:column;background:var(--paper);border:1.5px solid var(--paper-line);border-radius:18px;padding:28px 24px 24px;transition:transform .2s,box-shadow .2s,border-color .2s;}
   .plan-card:hover{transform:translateY(-4px);box-shadow:0 18px 36px -14px rgba(27,37,86,.18);border-color:var(--blue-wash);}
   .plan-card.featured{border-color:var(--blue);box-shadow:0 18px 40px -16px rgba(14,122,254,.35);}
@@ -241,7 +265,7 @@
   [data-theme="dark"] .plan-card.plan-custom{background:linear-gradient(180deg,rgba(217,148,1,.16),var(--paper) 55%);}
   [data-theme="dark"] .plan-custom .plan-price b{color:#f5c04a !important;}
   [data-theme="dark"] .plan-custom-files{color:#f5c04a;background:rgba(217,148,1,.14);border-color:rgba(217,148,1,.45);}
-  @media (max-width:1100px){ .plans-grid{grid-template-columns:repeat(2,1fr);row-gap:28px;} }
+  @media (max-width:1100px){ .plans-grid > .plan-card, .plans-grid > .plan-skel{flex-basis:calc((100% - 20px) / 2);} }
   /* ===== CUSTOMER REVIEWS (chosen by the admin) ===== */
   .reviews-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:20px;}
   .review-card{position:relative;display:flex;flex-direction:column;gap:14px;background:var(--paper);border:1.5px solid var(--paper-line);border-radius:18px;padding:26px 24px 22px;transition:transform .2s,box-shadow .2s,border-color .2s;}
@@ -266,9 +290,9 @@
 
   @media (max-width:860px){
     .hero-grid{grid-template-columns:1fr;}
-    .plans-grid{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;gap:16px;padding:16px 4px 8px;scrollbar-width:none;-webkit-overflow-scrolling:touch;}
-    .plans-grid::-webkit-scrollbar{display:none;}
-    .plans-grid > .plan-card{flex:0 0 86%;scroll-snap-align:center;}
+    .plans-grid{gap:14px;}
+    .plans-grid > .plan-card, .plans-grid > .plan-skel{flex-basis:84%;scroll-snap-align:center;}
+    .plans-arrow{width:40px;height:40px;}
     .reviews-grid{grid-template-columns:1fr;}
     .plans-tab{padding:10px 14px;font-size:13px;}
     .hero h1{font-size:28px;}
@@ -741,8 +765,15 @@ if (new URLSearchParams(location.search).has('preview')) {
         </button>
       </div>
     </div>
-    <div class="plans-grid" id="plansGrid">
-      <div class="plan-skel"></div><div class="plan-skel"></div><div class="plan-skel"></div><div class="plan-skel"></div>
+    <div class="plans-slider" id="plansSlider">
+      <div class="plans-grid" id="plansGrid" tabindex="0" aria-roledescription="carousel">
+        <div class="plan-skel"></div><div class="plan-skel"></div><div class="plan-skel"></div><div class="plan-skel"></div>
+      </div>
+      <div class="plans-nav" id="plansNav" hidden>
+        <button type="button" class="plans-arrow" id="plansPrev" aria-label="Previous"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg></button>
+        <div class="plans-dots" id="plansDots" role="tablist"></div>
+        <button type="button" class="plans-arrow" id="plansNext" aria-label="Next"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg></button>
+      </div>
     </div>
   </div>
 </section>
@@ -964,6 +995,89 @@ function landingCustomPlan(ar, CK){
       <a class="plan-custom-btn" href="${href}" target="_blank" rel="noopener">${ar ? 'تواصل مع الأدمن' : 'Contact admin'}</a>
     </div>`;
 }
+const plansSlider = { wired: false, moved: false };
+function plansCards(){ return [...document.querySelectorAll('#plansGrid > .plan-card')]; }
+// How many cards fit, which one is first in view, and how many positions there are.
+function plansState(){
+  const grid = document.getElementById('plansGrid'), cards = plansCards();
+  if (!grid || !cards.length) return null;
+  const g = grid.getBoundingClientRect(), rtl = getComputedStyle(grid).direction === 'rtl';
+  const step = cards.length > 1 ? Math.abs(cards[1].getBoundingClientRect().left - cards[0].getBoundingClientRect().left) : cards[0].offsetWidth;
+  const perView = Math.max(1, Math.round((g.width - 12) / step));
+  const startEdge = c => { const r = c.getBoundingClientRect(); return rtl ? g.right - r.right : r.left - g.left; };
+  let first = 0, best = Infinity;
+  cards.forEach((c, i) => { const d = Math.abs(startEdge(c) - 6); if (d < best) { best = d; first = i; } });
+  const positions = Math.max(1, cards.length - perView + 1);
+  return { grid, cards, g, rtl, perView, positions, first: Math.min(first, positions - 1) };
+}
+function plansGoTo(i, smooth = true){
+  const st = plansState(); if (!st) return;
+  const idx = Math.max(0, Math.min(i, st.positions - 1));
+  plansSlider.target = idx; plansSlider.targetAt = Date.now();
+  const r = st.cards[idx].getBoundingClientRect();
+  const centered = st.perView === 1;
+  const delta = centered ? (r.left + r.width / 2) - (st.g.left + st.g.width / 2)
+    : st.rtl ? r.right - (st.g.right - 6) : r.left - (st.g.left + 6);
+  st.grid.scrollBy({ left: delta, behavior: smooth ? 'smooth' : 'auto' });
+}
+function plansPaint(){
+  const st = plansState(); const nav = document.getElementById('plansNav');
+  if (!st) { if (nav) nav.hidden = true; return; }
+  nav.hidden = st.positions <= 1;
+  const dots = document.getElementById('plansDots');
+  if (dots.children.length !== st.positions) {
+    dots.innerHTML = Array.from({ length: st.positions }, (_, i) => `<button type="button" role="tab" aria-label="${i + 1}"></button>`).join('');
+    [...dots.children].forEach((b, i) => b.onclick = () => { plansSlider.moved = true; plansGoTo(i); });
+  }
+  [...dots.children].forEach((b, i) => { b.classList.toggle('on', i === st.first); b.setAttribute('aria-selected', i === st.first); });
+  document.getElementById('plansPrev').disabled = st.first <= 0;
+  document.getElementById('plansNext').disabled = st.first >= st.positions - 1;
+  // Fades on the sides that still have cards.
+  const left = st.cards.some(c => c.getBoundingClientRect().left < st.g.left - 2);
+  const right = st.cards.some(c => c.getBoundingClientRect().right > st.g.right + 2);
+  st.grid.classList.toggle('fade-l', left); st.grid.classList.toggle('fade-r', right);
+}
+function plansSliderInit(){
+  plansPaint();
+  if (plansSlider.wired) return;
+  const grid = document.getElementById('plansGrid'); if (!grid) return;
+  plansSlider.wired = true;
+  let raf = 0;
+  grid.addEventListener('scroll', () => { cancelAnimationFrame(raf); raf = requestAnimationFrame(plansPaint); }, { passive: true });
+  window.addEventListener('resize', () => { cancelAnimationFrame(raf); raf = requestAnimationFrame(plansPaint); });
+  // Quick clicks add up: while a slide is still moving, the next step counts from where it is heading.
+  const step = dir => {
+    const st = plansState(); if (!st) return;
+    plansSlider.moved = true;
+    const from = plansSlider.target != null && Date.now() - plansSlider.targetAt < 700 ? plansSlider.target : st.first;
+    plansGoTo(from + dir);
+  };
+  document.getElementById('plansPrev').onclick = () => step(-1);
+  document.getElementById('plansNext').onclick = () => step(1);
+  grid.addEventListener('keydown', e => {
+    if (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') return;
+    e.preventDefault();
+    const rtl = getComputedStyle(grid).direction === 'rtl';
+    step((e.key === 'ArrowRight') !== rtl ? 1 : -1);
+  });
+  // Drag with the mouse (touch scrolls natively); it lands on the nearest card.
+  let down = null;
+  grid.addEventListener('pointerdown', e => { if (e.pointerType !== 'mouse' || e.button !== 0 || e.target.closest('a,button')) return; down = { x: e.clientX, left: grid.scrollLeft, moved: false }; });
+  window.addEventListener('pointermove', e => {
+    if (!down) return;
+    const dx = e.clientX - down.x;
+    if (!down.moved && Math.abs(dx) < 6) return;
+    if (!down.moved) { down.moved = true; grid.classList.add('dragging'); plansSlider.moved = true; }
+    grid.scrollLeft = down.left - dx;
+  });
+  window.addEventListener('pointerup', () => {
+    if (!down) return;
+    const was = down.moved; down = null;
+    if (!was) return;
+    grid.classList.remove('dragging');
+    const st = plansState(); if (st) plansGoTo(st.first);
+  });
+}
 function renderLandingPlans(){
   const grid = document.getElementById('plansGrid');
   if (!grid || !landingPlans) return;
@@ -998,6 +1112,13 @@ function renderLandingPlans(){
     </div>`;
   }).join('') + landingCustomPlan(ar, CK);
   if (window.AOS) AOS.refreshHard();
+  plansSliderInit();
+  // First view: the "Most popular" package in sight.
+  requestAnimationFrame(() => {
+    const f = grid.querySelector('.plan-card.featured'); if (!f || plansSlider.moved) return;
+    const r = f.getBoundingClientRect(), gr = grid.getBoundingClientRect();
+    if (r.left < gr.left - 2 || r.right > gr.right + 2) plansGoTo([...grid.children].indexOf(f), false);
+  });
 }
 
 // Customer reviews: only the ones an admin chose (public_reviews.show_on_landing). Hidden when there are none.
