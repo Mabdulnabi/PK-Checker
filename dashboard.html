@@ -1044,7 +1044,8 @@
   .sidebar-nav > .sidebar-item[data-tab="dev-api"] > span:not(.nav-badge){ font-size:13.5px; }
   .sidebar-nav > .sidebar-item[data-tab="dev-api"]{ gap:9px; padding-inline-end:6px; }
   .sidebar-nav > .sidebar-item[data-tab="dev-api"] > span.nav-active-badge{ padding:1px 5px; gap:3px; letter-spacing:0; }
-  .sidebar-nav > .sidebar-item[data-tab="academic"]{ gap:12px; padding-inline-end:8px; }
+  .sidebar-nav > .sidebar-item[data-tab="academic"]{ gap:9px; padding-inline-end:6px; }
+  .sidebar-nav > .sidebar-item[data-tab="academic"] > span.nav-new-badge{ padding:1px 5px; gap:3px; letter-spacing:0; }
   .sidebar-nav > .sidebar-item[data-tab="academic"] > span:not(.nav-badge){ font-size:13.5px; }
   /* Tab badges (New / Active): a light sweep and a soft pulse; they lift when the tab is hovered */
   .sidebar-item > span.nav-badge{ margin-inline-start:auto; flex:none; position:relative; overflow:hidden; display:inline-flex; align-items:center; gap:4px;
@@ -1057,6 +1058,9 @@
   .sidebar-item > span.nav-badge:active{ transform:scale(.94); }
   .sidebar-item > span.nav-new-badge{ background:#d99401; color:#fff !important; box-shadow:0 0 0 0 rgba(217,148,1,.55); animation:navBadgeGlowGold 2.4s ease-out infinite; }
   .sidebar-item:hover > span.nav-new-badge{ box-shadow:0 4px 12px -4px rgba(217,148,1,.8); animation:none; }
+  /* ✦ before the word (CSS, so the translated text never removes it): twinkles like the Active dot */
+  .sidebar-item > span.nav-new-badge::before{ content:'✦'; display:inline-block; font-size:9px; line-height:1; animation:navBadgeStar 1.6s ease-in-out infinite; }
+  @keyframes navBadgeStar{ 0%,100%{ transform:scale(1) rotate(0deg); opacity:1; text-shadow:0 0 0 rgba(255,255,255,0); } 50%{ transform:scale(.65) rotate(45deg); opacity:.6; text-shadow:0 0 6px rgba(255,255,255,.9); } }
   @keyframes navBadgeGlowGold{ 0%{ box-shadow:0 0 0 0 rgba(217,148,1,.55); } 70%,100%{ box-shadow:0 0 0 6px rgba(217,148,1,0); } }
   .sidebar-item > span.nav-active-badge{ background:#05966920; color:#047857 !important; border:1px solid #05966955; }
   .sidebar-item > span.nav-active-badge::after{ background:linear-gradient(105deg,transparent,rgba(16,185,129,.35),transparent); }
@@ -1065,7 +1069,7 @@
   .sidebar-item:hover > span.nav-active-badge{ box-shadow:0 4px 12px -5px rgba(16,185,129,.7); }
   [data-theme="dark"] .sidebar-item > span.nav-active-badge{ background:rgba(16,185,129,.16); color:#6ee7b7 !important; border-color:rgba(110,231,183,.4); }
   @media (prefers-reduced-motion: reduce){
-    .sidebar-item > span.nav-badge, .sidebar-item > span.nav-badge::after, .sidebar-item > span.nav-active-badge::before{ animation:none !important; }
+    .sidebar-item > span.nav-badge, .sidebar-item > span.nav-badge::after, .sidebar-item > span.nav-active-badge::before, .sidebar-item > span.nav-new-badge::before{ animation:none !important; }
   }
   .mob-nav-item[data-tab="dev-api"]{ --tc:#9333ea; }
   .dvx{--dx-ink:#0f172a;--dx-text:#334155;--dx-muted:#64748b;--dx-faint:#94a3b8;--dx-line:#e2e8f0;--dx-soft:#f8fafc;--dx-blue:#2563eb;--dx-blue-d:#1d4ed8;--dx-blue-w:#eff6ff;--dx-green:#059669;--dx-green-w:#ecfdf5;--dx-violet:#9333ea;
