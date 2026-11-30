@@ -1377,11 +1377,11 @@
   [data-theme="dark"] .dvx .dx-icobtn{border-color:transparent;}
   [data-theme="dark"] .dvx .dx-copy{border-color:transparent;color:#93c5fd;}
   /* ===== Reviews: top bar strip + Reviews page ===== */
-  .sid-amber{ background:#f59e0b1c; color:#d97706; }
-  .sidebar-item.on .sid-amber{ background:#f59e0b2e; }
-  .sid-chip.sid-amber, .sidebar-item.on .sid-chip.sid-amber{ color:#d97706 !important; }
-  .sidebar-item[data-tab="reviews"]{ --tab-color:#f59e0b; }
-  .mob-nav-item[data-tab="reviews"]{ --tc:#f59e0b; }
+  .sid-pink{ background:#db27771c; color:#db2777; }
+  .sidebar-item.on .sid-pink{ background:#db27772e; }
+  .sid-chip.sid-pink, .sidebar-item.on .sid-chip.sid-pink{ color:#db2777 !important; }
+  .sidebar-item[data-tab="reviews"]{ --tab-color:#db2777; }
+  .mob-nav-item[data-tab="reviews"]{ --tc:#db2777; }
   .topbar-in{ position:relative; }
   /* Reviews strip: no background, centred in the header (hidden on phones). */
   .rv-topbar{ position:absolute; left:50%; top:50%; transform:translate(-50%,-50%); display:inline-flex; align-items:center; gap:12px; padding:4px 6px; border-radius:999px;
@@ -1394,7 +1394,8 @@
   .rv-topbar .rvt-txt b{ color:#d97706; }
   .rv-topbar .rvt-ok{ display:inline-flex; align-items:center; gap:4px; font-size:11.5px; font-weight:800; color:#2563eb; white-space:nowrap; }
   .rv-topbar .rvt-ok svg{ width:15px; height:15px; color:#2563eb; flex:none; }
-  .rv-topbar .rvt-btn{ flex:none; padding:5px 12px; border-radius:999px; background:#fbbf24; color:#1B2556; font-weight:900; font-size:12px; white-space:nowrap; }
+  .rv-topbar .rvt-btn{ flex:none; padding:5px 14px; border-radius:999px; background:#2563eb; color:#fff; font-weight:900; font-size:12px; white-space:nowrap; box-shadow:0 6px 14px -8px rgba(37,99,235,.8); }
+  .rv-topbar:hover .rvt-btn{ background:#1d4ed8; }
   [data-theme="dark"] .rv-topbar .rvt-txt b{ color:#fbbf24; }
   [data-theme="dark"] .rv-topbar .rvt-ok, [data-theme="dark"] .rv-topbar .rvt-ok svg{ color:#60a5fa; }
   @media (max-width:1180px){ .rv-topbar .rvt-ok{ display:none; } }
@@ -1421,15 +1422,18 @@
   .rvp-chip .st{ color:#f59e0b; }
   .rvp-chip.on .st{ color:#fde68a; }
   .rvp-chip small{ opacity:.65; font-weight:700; }
-  .rvp-grid{ display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:14px; align-items:start; }
+  .rvp-grid{ display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:14px; align-items:stretch; }
   .rvp-card{ background:var(--paper); border:1px solid var(--paper-line); border-radius:18px; padding:16px 16px 14px; display:flex; flex-direction:column; gap:8px; box-shadow:0 6px 18px -16px rgba(27,37,86,.5); }
   .rvp-head{ display:flex; align-items:center; gap:10px; }
   .rvp-av{ width:42px; height:42px; border-radius:50%; flex:none; display:flex; align-items:center; justify-content:center; font-weight:900; color:#fff; background:linear-gradient(135deg,#2563eb,#7c3aed); overflow:hidden; }
   .rvp-av img{ width:100%; height:100%; object-fit:cover; }
   .rvp-who{ min-width:0; flex:1; }
   .rvp-name{ font-weight:900; font-size:14px; color:var(--navy); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
-  .rvp-ver{ display:inline-flex; align-items:center; gap:3px; font-size:11px; font-weight:800; color:#059669; }
-  .rvp-ver svg{ width:12px; height:12px; }
+  .rvp-ver{ display:inline-flex; align-items:center; gap:4px; margin-top:3px; padding:2px 9px 2px 5px; border-radius:999px; font-size:10.5px; font-weight:900; color:#fff;
+    background:linear-gradient(135deg,#2563eb,#1d4ed8); box-shadow:0 4px 10px -6px rgba(37,99,235,.9); white-space:nowrap; }
+  [dir="rtl"] .rvp-ver{ padding:2px 5px 2px 9px; }
+  .rvp-ver svg{ width:14px; height:14px; color:#fff; flex:none; }
+  .rvp-ver svg path:last-child{ stroke:#2563eb; }
   .rvp-tag{ font-size:10.5px; font-weight:800; padding:1px 8px; border-radius:999px; background:#eef2ff; color:#4338ca; border:1px solid #c7d2fe; }
   .rvp-tag.demo{ background:#fff7ed; color:#c2410c; border-color:#fed7aa; }
   .rvp-date{ font-size:11.5px; color:var(--muted); white-space:nowrap; direction:ltr; }
@@ -2805,7 +2809,7 @@ if (new URLSearchParams(location.search).has('preview')) {
         <span>Developer API</span><span class="nav-badge nav-active-badge" id="devApiActiveBadge" data-i18n="nav_badge_active" style="display:none;">مفعّل</span>
       </div>
       <div class="navtab sidebar-item" data-tab="reviews">
-        <div class="sid-chip sid-amber">
+        <div class="sid-chip sid-pink">
           <svg data-icon-key="tab_reviews" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" width="22" height="22"><path d="M12 2.5l2.9 6.1 6.6.8-4.9 4.6 1.3 6.6L12 17.3l-5.9 3.3 1.3-6.6L2.5 9.4l6.6-.8z"/></svg>
         </div>
         <span data-i18n="nav_reviews">التقييمات</span>
@@ -6326,7 +6330,7 @@ function paintReviewsTopBar(){
   bar.innerHTML = `<span class="rvt-score"><span class="rvt-stars">★★★★★</span>${avg}</span>
     <span class="rvt-txt">${hx(`<b>${fmt(n)}</b> تقييم من عملاء حقيقيين وثقوا بنا`, `<b>${fmt(n)}</b> reviews from real customers who trusted us`)}</span>
     <span class="rvt-ok">${RV_BADGE}${hx('موثّقة', 'Verified')}</span>
-    <span class="rvt-btn">${hx('اطّلع على آرائهم ←', 'See their reviews →')}</span>`;
+    <span class="rvt-btn">${hx('اطّلع على آرائهم', 'See their reviews')}</span>`;
   bar.title = hx('التقييمات', 'Reviews');
   bar.hidden = false;
 }
@@ -6345,7 +6349,7 @@ function renderReviewsPane(){
   root.innerHTML = `
     <div class="rvp-hero">
       <h2>${hx('آراء عملائنا', 'What our customers say')}</h2>
-      <p>${hx('آراء عملائنا كما كتبوها. علامة «مشترٍ موثّق» تعني أن التقييم من عميل أتمّ عملية فحص لدينا.', 'Our customers’ reviews, as they wrote them. “Verified buyer” means the review comes from a customer who completed a check with us.')}</p>
+      <p>${hx('آراء عملائنا كما كتبوها. علامة «مشترٍ موثّق» تعني أن التقييم من عميل اشترى خدماتنا بالفعل.', 'Our customers’ reviews, as they wrote them. “Verified buyer” means the review comes from a customer who actually bought from us.')}</p>
       <div class="rvp-score"><b>${avg}</b><div><div class="st">${rvStarsHtml(n ? rvFeed.avg : 0).replace(/<i>.*<\/i>/, m => m)}</div><small>${hx(`من ${fmt(n)} تقييم`, `from ${fmt(n)} reviews`)}</small></div></div>
     </div>
     <div class="rvp-stats">
@@ -6360,7 +6364,7 @@ function renderReviewsPane(){
       return `<div class="rvp-card">
         <div class="rvp-head"><div class="rvp-av">${av}</div>
           <div class="rvp-who"><div class="rvp-name">${escapeHtml(name)}</div>
-            ${r.verified ? `<span class="rvp-ver">${RV_CHECK}${hx('مشترٍ موثّق', 'Verified buyer')}</span>` : ''}
+            ${r.verified ? `<span class="rvp-ver">${RV_BADGE}${hx('مشترٍ موثّق', 'Verified buyer')}</span>` : ''}
             ${r.demo ? `<span class="rvp-tag demo">${hx('مثال', 'Sample')}</span>` : ''}</div>
           <span class="rvp-date">${date(r.at)}</span></div>
         <div class="rvp-stars">${rvStarsHtml(r.rating)}</div>

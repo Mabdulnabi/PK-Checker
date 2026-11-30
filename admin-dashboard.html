@@ -1944,6 +1944,10 @@
           #tab-reviews .rv-src.admin{ color:#1d4ed8; background:#eff6ff; border-color:#bfdbfe; }
           #tab-reviews .rv-src.demo{ color:#c2410c; background:#fff7ed; border-color:#fed7aa; }
           #tab-reviews .rv-item.demo{ border-style:dashed; }
+          #tab-reviews .rv-src.vb{ color:#fff; background:#2563eb; border-color:#2563eb; margin-inline-start:4px; }
+          #tab-reviews .rv-box .rv-check{ display:flex; align-items:center; gap:8px; margin-top:14px; font-size:13px; color:var(--ink); cursor:pointer; }
+          #tab-reviews .rv-box .rv-check input{ width:auto; }
+          #tab-reviews .rv-box .rv-check span{ font-weight:600; color:var(--muted); font-size:11.5px; }
           #tab-reviews .rv-title2{ font-weight:900; font-size:13.5px; color:var(--ink); }
           #tab-reviews .rv-about{ font-size:12px; color:var(--muted); }
           #tab-reviews .rv-acts{ display:flex; gap:6px; }
@@ -8557,7 +8561,7 @@ function renderReviewsTab(){
     return `<div class="rv-item${r.show_on_landing ? ' on' : ''}${r.source === 'demo' ? ' demo' : ''}">
       <div class="rv-head"><div class="rv-av">${av}</div>
         <div style="min-width:0;flex:1;"><div class="rv-name">${escapeHtml(name)}</div><div class="rv-meta">${pk ? `<span class="mono">${pk}</span> · ` : ''}${fmtDateTime(r.created_at)}</div></div>
-        <span class="rv-src ${src[1]}">${src[0]}</span></div>
+        <span class="rv-src ${src[1]}">${src[0]}</span>${r.verified_buyer || (r.source || 'customer') === 'customer' ? '<span class="rv-src vb">✔ مشترٍ موثّق</span>' : ''}</div>
       <div class="rv-stars">${rvStars(r.rating)}</div>
       ${(r.title || '').trim() ? `<div class="rv-title2" dir="auto">${escapeHtml(r.title)}</div>` : ''}
       ${(r.about || '').trim() ? `<div class="rv-about">عن: <b dir="auto">${escapeHtml(r.about)}</b></div>` : ''}
@@ -8593,7 +8597,8 @@ function rvOpenForm(id){
     <label>التعليق</label><textarea id="rvfComment" rows="4" maxlength="1500" dir="auto">${escapeHtml(r?.comment || '')}</textarea>
     <label>عن (الخدمة أو الاشتراك، اختياري)</label><input id="rvfAbout" maxlength="120" value="${escapeHtml(r?.about || '')}" dir="auto" placeholder="مثلاً: فحص Turnitin (اقتباس + ذكاء اصطناعي)">
     <label>التاريخ</label><input id="rvfAt" type="datetime-local" value="${local}">
-    ${r && r.source === 'demo' ? '<div class="hint">🧪 ده مثال: بيفضل ظاهر لـ PK001 ومعاينة الأدمن بس.</div>' : '<div class="hint">بيظهر في صفحة التقييمات للعملاء من غير علامة «مشترٍ موثّق»، لأنه مش مرتبط بفحص في الموقع.</div>'}
+    <label class="rv-check"><input type="checkbox" id="rvfVerified" ${r?.verified_buyer ? 'checked' : ''}> ✔ مشترٍ موثّق <span>(عميل اشترى منك فعلاً، حتى لو برة المنصة)</span></label>
+    ${r && r.source === 'demo' ? '<div class="hint">🧪 ده مثال: بيفضل ظاهر لـ PK001 ومعاينة الأدمن بس.</div>' : '<div class="hint">بيظهر لكل العملاء في صفحة التقييمات وبيتحسب في التقييم الكلي.</div>'}
     <div class="foot"><button type="button" class="rv-tbtn" onclick="rvCloseForm()">إلغاء</button><button type="button" class="rv-tbtn primary" onclick="rvSaveForm(${r ? `'${r.id}'` : 'null'})">حفظ</button></div>`;
   document.getElementById('rvOverlay').classList.add('open');
 }
@@ -8603,7 +8608,7 @@ async function rvSaveForm(id){
   if (!comment) return adminAlert('اكتب التعليق', {icon:'⚠️'});
   const at = document.getElementById('rvfAt').value;
   const row = { full_name: name, rating: Number(document.getElementById('rvfRating').value), title: document.getElementById('rvfTitle').value.trim() || null,
-    comment, about: document.getElementById('rvfAbout').value.trim() || null, created_at: at ? new Date(at).toISOString() : new Date().toISOString() };
+    comment, about: document.getElementById('rvfAbout').value.trim() || null, verified_buyer: document.getElementById('rvfVerified').checked, created_at: at ? new Date(at).toISOString() : new Date().toISOString() };
   const q = id ? supabaseClient.from('public_reviews').update(row).eq('id', id)
                : supabaseClient.from('public_reviews').insert({ ...row, source: 'admin', approved: true, show_on_landing: false });
   const { error } = await q;
@@ -8634,18 +8639,19 @@ function rvOpenBulk(){
   document.getElementById('rvBox').innerHTML = `<h3>📋 إضافة تقييمات بالجملة</h3>
     <div class="hint">كل تقييم في سطر: <b>الاسم | النجوم (1-5) | التعليق | عن (اختياري)</b><br>مثال: <span dir="rtl">محمد علي | 5 | خدمة سريعة جدًا | باقة 10 فحوصات</span></div>
     <textarea id="rvbText" rows="10" dir="auto" style="margin-top:10px;"></textarea>
+    <label class="rv-check"><input type="checkbox" id="rvbVerified"> ✔ كلهم مشترين موثّقين</label>
     <div class="hint" id="rvbInfo"></div>
     <div class="foot"><button type="button" class="rv-tbtn" onclick="rvCloseForm()">إلغاء</button><button type="button" class="rv-tbtn primary" onclick="rvSaveBulk()">إضافة</button></div>`;
   document.getElementById('rvOverlay').classList.add('open');
 }
 async function rvSaveBulk(){
   const lines = document.getElementById('rvbText').value.split('\n').map(l => l.trim()).filter(Boolean);
-  const rows = [], bad = [];
+  const rows = [], bad = [], vb = document.getElementById('rvbVerified').checked;
   lines.forEach((l, i) => {
     const [name, stars, comment, about] = l.split('|').map(x => (x || '').trim());
     const n = Number(stars);
     if (!name || !comment || !(n >= 1 && n <= 5)) { bad.push(i + 1); return; }
-    rows.push({ full_name: name.slice(0, 80), rating: Math.round(n), comment: comment.slice(0, 1500), about: (about || '').slice(0, 120) || null, source: 'admin', approved: true, show_on_landing: false });
+    rows.push({ full_name: name.slice(0, 80), rating: Math.round(n), comment: comment.slice(0, 1500), about: (about || '').slice(0, 120) || null, verified_buyer: vb, source: 'admin', approved: true, show_on_landing: false });
   });
   if (bad.length) { document.getElementById('rvbInfo').innerHTML = `<span style="color:var(--danger);">سطور مش مكتملة: ${bad.join('، ')}</span>`; return; }
   if (!rows.length) return;
