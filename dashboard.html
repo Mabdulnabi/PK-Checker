@@ -1038,12 +1038,35 @@
   .sidebar-item.on .sid-violet{ background:#9333ea29; }
   .sidebar-item[data-tab="dev-api"]{ --tab-color:#9333ea; }
   /* "Active" badge on the Developer API tab once the customer has an API key */
-  .sidebar-item > span.nav-active-badge{ margin-inline-start:auto; flex:none; font-family:'Plus Jakarta Sans','Cairo',sans-serif; font-size:9.5px !important; font-weight:900; letter-spacing:.04em; line-height:1.5; padding:1px 7px; border-radius:6px; background:#05966920; color:#047857 !important; border:1px solid #05966955; overflow:visible; }
-  .sidebar.collapsed .sidebar-item > span.nav-active-badge{ display:none !important; }
+  .sidebar.collapsed .sidebar-item > span.nav-badge{ display:none !important; }
   /* room for the full name next to the badge */
   .sidebar-nav > .sidebar-item[data-tab="dev-api"]{ gap:12px; padding-inline-end:8px; }
-  .sidebar-nav > .sidebar-item[data-tab="dev-api"] > span:not(.nav-active-badge){ font-size:13.5px; }
-  .sidebar-item > span.nav-active-badge{ font-size:8.5px !important; padding:1px 5px; margin-inline-start:2px; }
+  .sidebar-nav > .sidebar-item[data-tab="dev-api"] > span:not(.nav-badge){ font-size:13.5px; }
+  .sidebar-nav > .sidebar-item[data-tab="dev-api"]{ gap:9px; padding-inline-end:6px; }
+  .sidebar-nav > .sidebar-item[data-tab="dev-api"] > span.nav-active-badge{ padding:1px 5px; gap:3px; letter-spacing:0; }
+  .sidebar-nav > .sidebar-item[data-tab="academic"]{ gap:12px; padding-inline-end:8px; }
+  .sidebar-nav > .sidebar-item[data-tab="academic"] > span:not(.nav-badge){ font-size:13.5px; }
+  /* Tab badges (New / Active): a light sweep and a soft pulse; they lift when the tab is hovered */
+  .sidebar-item > span.nav-badge{ margin-inline-start:auto; flex:none; position:relative; overflow:hidden; display:inline-flex; align-items:center; gap:4px;
+    font-family:'Plus Jakarta Sans','Cairo',sans-serif; font-size:9px !important; font-weight:900; letter-spacing:.03em; line-height:1.55; padding:1px 6px; border-radius:6px;
+    cursor:pointer; transition:transform .25s cubic-bezier(.34,1.56,.64,1), box-shadow .25s; }
+  .sidebar-item > span.nav-badge::after{ content:''; position:absolute; top:0; bottom:0; width:60%; inset-inline-start:-80%;
+    background:linear-gradient(105deg,transparent,rgba(255,255,255,.75),transparent); animation:navBadgeSweep 3.2s ease-in-out infinite; pointer-events:none; }
+  @keyframes navBadgeSweep{ 0%,55%{ inset-inline-start:-80%; } 85%,100%{ inset-inline-start:130%; } }
+  .sidebar-item:hover > span.nav-badge{ transform:translateY(-1px) scale(1.08); }
+  .sidebar-item > span.nav-badge:active{ transform:scale(.94); }
+  .sidebar-item > span.nav-new-badge{ background:#d99401; color:#fff !important; box-shadow:0 0 0 0 rgba(217,148,1,.55); animation:navBadgeGlowGold 2.4s ease-out infinite; }
+  .sidebar-item:hover > span.nav-new-badge{ box-shadow:0 4px 12px -4px rgba(217,148,1,.8); animation:none; }
+  @keyframes navBadgeGlowGold{ 0%{ box-shadow:0 0 0 0 rgba(217,148,1,.55); } 70%,100%{ box-shadow:0 0 0 6px rgba(217,148,1,0); } }
+  .sidebar-item > span.nav-active-badge{ background:#05966920; color:#047857 !important; border:1px solid #05966955; }
+  .sidebar-item > span.nav-active-badge::after{ background:linear-gradient(105deg,transparent,rgba(16,185,129,.35),transparent); }
+  .sidebar-item > span.nav-active-badge::before{ content:''; width:5px; height:5px; border-radius:50%; background:#10b981; flex:none; animation:navBadgeDot 1.6s ease-in-out infinite; }
+  @keyframes navBadgeDot{ 0%,100%{ transform:scale(1); opacity:1; box-shadow:0 0 0 0 rgba(16,185,129,.6); } 50%{ transform:scale(.7); opacity:.6; box-shadow:0 0 0 4px rgba(16,185,129,0); } }
+  .sidebar-item:hover > span.nav-active-badge{ box-shadow:0 4px 12px -5px rgba(16,185,129,.7); }
+  [data-theme="dark"] .sidebar-item > span.nav-active-badge{ background:rgba(16,185,129,.16); color:#6ee7b7 !important; border-color:rgba(110,231,183,.4); }
+  @media (prefers-reduced-motion: reduce){
+    .sidebar-item > span.nav-badge, .sidebar-item > span.nav-badge::after, .sidebar-item > span.nav-active-badge::before{ animation:none !important; }
+  }
   .mob-nav-item[data-tab="dev-api"]{ --tc:#9333ea; }
   .dvx{--dx-ink:#0f172a;--dx-text:#334155;--dx-muted:#64748b;--dx-faint:#94a3b8;--dx-line:#e2e8f0;--dx-soft:#f8fafc;--dx-blue:#2563eb;--dx-blue-d:#1d4ed8;--dx-blue-w:#eff6ff;--dx-green:#059669;--dx-green-w:#ecfdf5;--dx-violet:#9333ea;
     font-family:'Plus Jakarta Sans','Inter','Manrope',system-ui,sans-serif;color:var(--dx-text);direction:ltr;text-align:left;line-height:1.55;font-size:13px;max-width:1120px;margin:0 auto;}
@@ -2599,7 +2622,7 @@ if (new URLSearchParams(location.search).has('preview')) {
         <div class="sid-chip sid-gold">
           <svg data-icon-key="tab_academic" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="24" height="24"><path d="M22 10L12 5 2 10l10 5 10-5z"/><path d="M6 12v5c0 1.5 2.7 3 6 3s6-1.5 6-3v-5"/></svg>
         </div>
-        <span data-i18n="nav_academic">الأدوات الأكاديمية</span>
+        <span data-i18n="nav_academic">الأدوات الأكاديمية</span><span class="nav-badge nav-new-badge" data-i18n="nav_badge_new">جديد</span>
       </div>
       <div class="navtab sidebar-item" data-tab="focus">
         <div class="sid-chip sid-cyan">
@@ -2611,7 +2634,7 @@ if (new URLSearchParams(location.search).has('preview')) {
         <div class="sid-chip sid-violet">
           <svg data-icon-key="tab_dev_api" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="24" height="24"><path d="M8 9l-4 3 4 3M16 9l4 3-4 3M13.5 6l-3 12"/></svg>
         </div>
-        <span>Developer API</span><span class="nav-active-badge" id="devApiActiveBadge" style="display:none;">Active</span>
+        <span>Developer API</span><span class="nav-badge nav-active-badge" id="devApiActiveBadge" data-i18n="nav_badge_active" style="display:none;">مفعّل</span>
       </div>
       <div class="navtab sidebar-item" data-tab="support">
         <div class="sid-chip sid-orange">
@@ -4955,7 +4978,7 @@ function applyCustomIcons(){
 const I18N = {
   ar: {
     loading_ellipsis:"جاري التحميل...", lifetime_validity:"صلاحية مدى الحياة", profile_save_ok:"تم حفظ التغييرات", profile_pass_short:"كلمة المرور قصيرة (6 أحرف على الأقل)", profile_pass_error:"تعذر تغيير كلمة المرور",
-    nav_sec_checking:"منطقة الفحص", nav_sec_tools:"الأدوات والخدمات", nav_focus:"وضع التركيز", nav_academic:"الأدوات الأكاديمية", nav_my_orders:"طلباتي", ac_title:"الأدوات الأكاديمية", ac_wallet:"رصيد الأدوات الأكاديمية", ac_egp:"ج.م", ac_active_subs:"الاشتراكات النشطة", ac_all_orders:"كل الطلبات",
+    nav_sec_checking:"منطقة الفحص", nav_sec_tools:"الأدوات والخدمات", nav_focus:"وضع التركيز", nav_academic:"الأدوات الأكاديمية", nav_badge_new:"جديد", nav_badge_active:"مفعّل", nav_my_orders:"طلباتي", ac_title:"الأدوات الأكاديمية", ac_wallet:"رصيد الأدوات الأكاديمية", ac_egp:"ج.م", ac_active_subs:"الاشتراكات النشطة", ac_all_orders:"كل الطلبات",
     nav_home:"الرئيسية", nav_new_check:"فحص جديد", nav_orders:"ملفاتي", nav_wallet:"المحفظة", nav_my_history:"السجل", plan_ai_tab:"فحص إقتباس + AI", plan_only_tab:"فحص إقتباس فقط", plan_soon:"قريباً", plan_title:"فحص Turnitin Plag + AI", plan_pill:"تقرير Plag + AI", plan_auto:"تفعيل فوري تلقائي", nav_support:"الدعم", nav_my_profile:"حسابي",
     sup_lang:"اللغة", sup_currency:"العملة", sup_settings:"الإعدادات",
     profile_modal_title:"الملف الشخصي", profile_save_btn:"حفظ", profile_cancel_btn:"إلغاء",
@@ -5164,7 +5187,7 @@ const I18N = {
   },
   en: {
     loading_ellipsis:"Loading...", lifetime_validity:"Lifetime validity", profile_save_ok:"Changes saved", profile_pass_short:"Password too short (at least 6 characters)", profile_pass_error:"Could not change the password",
-    nav_sec_checking:"Checking Area", nav_sec_tools:"Tools & Services", nav_focus:"Focus mode", nav_academic:"Academic Tools", nav_my_orders:"My orders", ac_title:"Academic Tools", ac_wallet:"Academic Tools balance", ac_egp:"EGP", ac_active_subs:"Active subscriptions", ac_all_orders:"All orders",
+    nav_sec_checking:"Checking Area", nav_sec_tools:"Tools & Services", nav_focus:"Focus mode", nav_academic:"Academic Tools", nav_badge_new:"New", nav_badge_active:"Active", nav_my_orders:"My orders", ac_title:"Academic Tools", ac_wallet:"Academic Tools balance", ac_egp:"EGP", ac_active_subs:"Active subscriptions", ac_all_orders:"All orders",
     nav_home:"Home", nav_new_check:"New Check", nav_orders:"My orders", nav_wallet:"Wallet", nav_my_history:"History", plan_ai_tab:"Plag + AI Report", plan_only_tab:"Only Plag Report", plan_soon:"Soon", plan_title:"Turnitin Plag + AI Check", plan_pill:"PLAG + AI REPORT", plan_auto:"Automated Instant Activation", nav_support:"Support", nav_my_profile:"My Account",
     sup_lang:"Language", sup_currency:"Currency", sup_settings:"Settings",
     profile_modal_title:"Account Settings", profile_save_btn:"Save", profile_cancel_btn:"Cancel",
