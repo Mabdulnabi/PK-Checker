@@ -1935,14 +1935,42 @@
           #tab-reviews .rv-chip{ padding:6px 12px; border-radius:99px; border:1px solid var(--paper-line); background:var(--paper); color:var(--ink-soft); font:inherit; font-size:12.5px; font-weight:700; cursor:pointer; }
           #tab-reviews .rv-chip.on{ background:var(--navy); border-color:var(--navy); color:#fff; }
           #tab-reviews .rv-empty{ text-align:center; color:var(--muted); padding:26px 10px; font-weight:700; grid-column:1/-1; }
+          #tab-reviews .rv-tools{ display:flex; gap:8px; flex-wrap:wrap; margin-bottom:12px; }
+          #tab-reviews .rv-tbtn{ padding:8px 14px; border-radius:10px; border:1px solid var(--paper-line); background:var(--paper); color:var(--ink); font:inherit; font-size:13px; font-weight:800; cursor:pointer; }
+          #tab-reviews .rv-tbtn.primary{ background:var(--blue); border-color:var(--blue); color:#fff; }
+          #tab-reviews .rv-tbtn.danger{ color:var(--danger); border-color:var(--danger); }
+          #tab-reviews .rv-src{ font-size:10.5px; font-weight:800; padding:1px 8px; border-radius:99px; border:1px solid; white-space:nowrap; }
+          #tab-reviews .rv-src.customer{ color:#047857; background:#ecfdf5; border-color:#a7f3d0; }
+          #tab-reviews .rv-src.admin{ color:#1d4ed8; background:#eff6ff; border-color:#bfdbfe; }
+          #tab-reviews .rv-src.demo{ color:#c2410c; background:#fff7ed; border-color:#fed7aa; }
+          #tab-reviews .rv-item.demo{ border-style:dashed; }
+          #tab-reviews .rv-title2{ font-weight:900; font-size:13.5px; color:var(--ink); }
+          #tab-reviews .rv-about{ font-size:12px; color:var(--muted); }
+          #tab-reviews .rv-acts{ display:flex; gap:6px; }
+          #tab-reviews .rv-acts button{ padding:4px 10px; border-radius:8px; border:1px solid var(--paper-line); background:var(--paper-soft); font:inherit; font-size:12px; font-weight:800; cursor:pointer; color:var(--ink-soft); }
+          #tab-reviews .rv-acts button.del{ color:var(--danger); }
+          #tab-reviews .rv-ov{ position:fixed; inset:0; z-index:9000; background:rgba(15,23,42,.45); display:none; align-items:center; justify-content:center; padding:16px; }
+          #tab-reviews .rv-ov.open{ display:flex; }
+          #tab-reviews .rv-box{ width:100%; max-width:520px; max-height:90vh; overflow:auto; background:var(--paper); border-radius:18px; padding:20px; box-shadow:0 30px 60px -24px rgba(0,0,0,.5); }
+          #tab-reviews .rv-box h3{ margin:0 0 12px; font-size:17px; }
+          #tab-reviews .rv-box label{ display:block; font-size:12px; font-weight:800; color:var(--muted); margin:10px 0 4px; }
+          #tab-reviews .rv-box input, #tab-reviews .rv-box select, #tab-reviews .rv-box textarea{ width:100%; padding:9px 11px; border:1px solid var(--paper-line); border-radius:10px; background:var(--paper-soft); color:var(--ink); font:inherit; font-size:13.5px; box-sizing:border-box; }
+          #tab-reviews .rv-box .hint{ font-size:11.5px; color:var(--muted); margin-top:4px; line-height:1.6; }
+          #tab-reviews .rv-box .foot{ display:flex; gap:8px; justify-content:flex-end; margin-top:16px; }
         </style>
         <div class="sec-head"><h2>⭐ تقييمات العملاء</h2></div>
         <div class="rv-kpis" id="rvKpis"></div>
         <div class="tab-card rv-card">
           <div class="rv-title">🌟 تقييمات الخدمة</div>
           <div class="rv-sub">التقييمات اللي العملاء بيكتبوها في الكارت الأصفر "تحب تقييمك يظهر على صفحتنا الرئيسية؟" تحت "ملفاتي". فعّل الزرار علشان التقييم يظهر في قسم آراء العملاء في الصفحة الرئيسية.</div>
+          <div class="rv-tools">
+            <button type="button" class="rv-tbtn primary" onclick="rvOpenForm()">➕ إضافة تقييم</button>
+            <button type="button" class="rv-tbtn" onclick="rvOpenBulk()">📋 إضافة بالجملة</button>
+            <button type="button" class="rv-tbtn danger" id="rvDelDemoBtn" onclick="rvDeleteAllDemo()" hidden>🗑 حذف كل الأمثلة</button>
+          </div>
           <div class="rv-chips" id="rvChips"></div>
           <div class="rv-list" id="rvList"></div>
+          <div class="rv-ov" id="rvOverlay" onclick="if(event.target===this)rvCloseForm()"><div class="rv-box" id="rvBox"></div></div>
         </div>
       </div>
 
@@ -8498,31 +8526,42 @@ async function loadReviewsTab(){
   }
   renderReviewsTab();
 }
+const RV_SRC = { customer: ['✅ من عميل', 'customer'], admin: ['✍️ أضافه الأدمن', 'admin'], demo: ['🧪 مثال (للمعاينة فقط)', 'demo'] };
 function renderReviewsTab(){
   const all = rvS.reviews, shown = all.filter(r => r.show_on_landing);
+  const real = all.filter(r => (r.source || 'customer') !== 'demo'), demo = all.filter(r => r.source === 'demo');
   const avg = arr => arr.length ? (arr.reduce((s, r) => s + Number(r.rating || 0), 0) / arr.length).toFixed(1) : '—';
   document.getElementById('rvKpis').innerHTML = [
-    ['🌟 عدد التقييمات', all.length, '#E8A020'],
-    ['⭐ متوسط التقييم', avg(all), '#E8A020'],
+    ['🌟 التقييمات (اللي العملاء بيشوفوها)', real.length, '#E8A020'],
+    ['⭐ متوسط التقييم', avg(real), '#E8A020'],
     ['🏠 معروضة في الصفحة الرئيسية', shown.length, '#0E9F6E'],
-    ['💬 فيها تعليق', all.filter(r => (r.comment || '').trim()).length, '#0E7AFE'],
+    ['🧪 أمثلة (PK001 والأدمن بس)', demo.length, '#c2410c'],
   ].map(([l, v, k]) => `<div class="rv-kpi" style="--k:${k}"><small>${l}</small><b>${v}</b></div>`).join('');
+  const delDemo = document.getElementById('rvDelDemoBtn'); if (delDemo) delDemo.hidden = !demo.length;
 
   const f = rvS.filter;
-  const chips = [['all', 'الكل', all.length], ['shown', '🏠 معروضة', shown.length], ['hidden', 'مش معروضة', all.length - shown.length], ['comment', '💬 فيها تعليق', all.filter(r => (r.comment || '').trim()).length]];
+  const chips = [['all', 'الكل', all.length], ['shown', '🏠 معروضة', shown.length], ['hidden', 'مش معروضة', all.length - shown.length], ['comment', '💬 فيها تعليق', all.filter(r => (r.comment || '').trim()).length],
+    ['src_customer', '✅ من العملاء', all.filter(r => (r.source || 'customer') === 'customer').length], ['src_admin', '✍️ أضافها الأدمن', all.filter(r => r.source === 'admin').length], ['src_demo', '🧪 أمثلة', demo.length]];
   document.getElementById('rvChips').innerHTML = chips.map(([k, l, n]) =>
     `<button class="rv-chip${f === k ? ' on' : ''}" onclick="rvS.filter='${k}';renderReviewsTab()">${l} <span style="opacity:.7;">${n}</span></button>`).join('');
-  const list = all.filter(r => f === 'all' || (f === 'shown' && r.show_on_landing) || (f === 'hidden' && !r.show_on_landing) || (f === 'comment' && (r.comment || '').trim()));
+  const list = all.filter(r => f === 'all' || (f === 'shown' && r.show_on_landing) || (f === 'hidden' && !r.show_on_landing) || (f === 'comment' && (r.comment || '').trim())
+    || (f.startsWith('src_') && (r.source || 'customer') === f.slice(4)));
 
   document.getElementById('rvList').innerHTML = list.length ? list.map(r => {
     const p = rvS.people[r.user_id] || {};
     const name = r.full_name || p.full_name || '—';
     const pk = p.pk_number != null ? 'PK' + formatPkNumber(p.pk_number) : '';
     const av = /^https:\/\//i.test(r.avatar_url || '') ? `<img src="${escapeHtml(r.avatar_url)}" alt="" referrerpolicy="no-referrer">` : escapeHtml((name.trim()[0] || '?').toUpperCase());
-    return `<div class="rv-item${r.show_on_landing ? ' on' : ''}">
+    const src = RV_SRC[r.source || 'customer'] || RV_SRC.customer;
+    const editable = r.source === 'admin' || r.source === 'demo';
+    return `<div class="rv-item${r.show_on_landing ? ' on' : ''}${r.source === 'demo' ? ' demo' : ''}">
       <div class="rv-head"><div class="rv-av">${av}</div>
-        <div style="min-width:0;"><div class="rv-name">${escapeHtml(name)}</div><div class="rv-meta">${pk ? `<span class="mono">${pk}</span> · ` : ''}${fmtDateTime(r.created_at)}</div></div></div>
+        <div style="min-width:0;flex:1;"><div class="rv-name">${escapeHtml(name)}</div><div class="rv-meta">${pk ? `<span class="mono">${pk}</span> · ` : ''}${fmtDateTime(r.created_at)}</div></div>
+        <span class="rv-src ${src[1]}">${src[0]}</span></div>
       <div class="rv-stars">${rvStars(r.rating)}</div>
+      ${(r.title || '').trim() ? `<div class="rv-title2" dir="auto">${escapeHtml(r.title)}</div>` : ''}
+      ${(r.about || '').trim() ? `<div class="rv-about">عن: <b dir="auto">${escapeHtml(r.about)}</b></div>` : ''}
+      ${editable ? `<div class="rv-acts"><button type="button" onclick="rvOpenForm('${r.id}')">✏️ تعديل</button><button type="button" class="del" onclick="rvDelete('${r.id}')">🗑 حذف</button></div>` : ''}
       <div class="rv-comment${(r.comment || '').trim() ? '' : ' empty'}">${(r.comment || '').trim() ? escapeHtml(r.comment) : 'من غير تعليق'}</div>
       <div class="rv-reply">
         ${(r.admin_reply || '').trim()
@@ -8535,10 +8574,85 @@ function renderReviewsTab(){
           <div class="rv-reply-acts"><button type="button" class="primary" onclick="rvReplySave('${r.id}')">${currentLang === 'ar' ? 'نشر الرد' : 'Post reply'}</button><button type="button" onclick="document.getElementById('rvRF-${r.id}').hidden=true">${currentLang === 'ar' ? 'إلغاء' : 'Cancel'}</button></div>
         </div>
       </div>
-      <div class="rv-foot"><span>🏠 اعرضه في الصفحة الرئيسية</span>
-        <label class="rv-switch"><input type="checkbox" ${r.show_on_landing ? 'checked' : ''} onchange="toggleReviewOnLanding('${r.id}', this.checked, this)"><span></span></label></div>
+      ${r.source === 'demo' ? `<div class="rv-foot"><span>🧪 مثال: بيظهر لـ PK001 ومعاينة الأدمن بس، مش للعملاء</span></div>` : `<div class="rv-foot"><span>🏠 اعرضه في الصفحة الرئيسية</span>
+        <label class="rv-switch"><input type="checkbox" ${r.show_on_landing ? 'checked' : ''} onchange="toggleReviewOnLanding('${r.id}', this.checked, this)"><span></span></label></div>`}
     </div>`;
   }).join('') : `<div class="rv-empty">${all.length ? 'مفيش تقييمات بالفلتر ده' : 'مفيش تقييمات لسه'}</div>`;
+}
+
+// Add / edit a review by hand (e.g. one received on WhatsApp). It shows without "verified buyer".
+function rvCloseForm(){ document.getElementById('rvOverlay').classList.remove('open'); }
+function rvOpenForm(id){
+  const r = id ? rvS.reviews.find(x => x.id === id) : null;
+  const d = r ? new Date(r.created_at) : new Date();
+  const local = new Date(d.getTime() - d.getTimezoneOffset() * 60000).toISOString().slice(0, 16);
+  document.getElementById('rvBox').innerHTML = `<h3>${r ? '✏️ تعديل التقييم' : '➕ إضافة تقييم'}</h3>
+    <label>اسم العميل</label><input id="rvfName" maxlength="80" value="${escapeHtml(r?.full_name || '')}" dir="auto">
+    <label>التقييم</label><select id="rvfRating">${[5, 4, 3, 2, 1].map(n => `<option value="${n}" ${Number(r?.rating || 5) === n ? 'selected' : ''}>${'★'.repeat(n)} (${n})</option>`).join('')}</select>
+    <label>العنوان (اختياري)</label><input id="rvfTitle" maxlength="120" value="${escapeHtml(r?.title || '')}" dir="auto">
+    <label>التعليق</label><textarea id="rvfComment" rows="4" maxlength="1500" dir="auto">${escapeHtml(r?.comment || '')}</textarea>
+    <label>عن (الخدمة أو الاشتراك، اختياري)</label><input id="rvfAbout" maxlength="120" value="${escapeHtml(r?.about || '')}" dir="auto" placeholder="مثلاً: فحص Turnitin (اقتباس + ذكاء اصطناعي)">
+    <label>التاريخ</label><input id="rvfAt" type="datetime-local" value="${local}">
+    ${r && r.source === 'demo' ? '<div class="hint">🧪 ده مثال: بيفضل ظاهر لـ PK001 ومعاينة الأدمن بس.</div>' : '<div class="hint">بيظهر في صفحة التقييمات للعملاء من غير علامة «مشترٍ موثّق»، لأنه مش مرتبط بفحص في الموقع.</div>'}
+    <div class="foot"><button type="button" class="rv-tbtn" onclick="rvCloseForm()">إلغاء</button><button type="button" class="rv-tbtn primary" onclick="rvSaveForm(${r ? `'${r.id}'` : 'null'})">حفظ</button></div>`;
+  document.getElementById('rvOverlay').classList.add('open');
+}
+async function rvSaveForm(id){
+  const name = document.getElementById('rvfName').value.trim(), comment = document.getElementById('rvfComment').value.trim();
+  if (!name) return adminAlert('اكتب اسم العميل', {icon:'⚠️'});
+  if (!comment) return adminAlert('اكتب التعليق', {icon:'⚠️'});
+  const at = document.getElementById('rvfAt').value;
+  const row = { full_name: name, rating: Number(document.getElementById('rvfRating').value), title: document.getElementById('rvfTitle').value.trim() || null,
+    comment, about: document.getElementById('rvfAbout').value.trim() || null, created_at: at ? new Date(at).toISOString() : new Date().toISOString() };
+  const q = id ? supabaseClient.from('public_reviews').update(row).eq('id', id)
+               : supabaseClient.from('public_reviews').insert({ ...row, source: 'admin', approved: true, show_on_landing: false });
+  const { error } = await q;
+  if (error) return adminAlert('فشل الحفظ: ' + error.message, {icon:'❌', danger:true});
+  await logAdminActivity('setting_change', null, '', id ? 'تعديل تقييم' : 'إضافة تقييم يدوي');
+  rvCloseForm(); toast('✅ اتحفظ'); loadReviewsTab();
+}
+async function rvDelete(id){
+  const r = rvS.reviews.find(x => x.id === id);
+  const ok = await adminConfirm(`حذف تقييم «${r?.full_name || ''}»؟`, {icon:'⚠️', danger:true, confirmLabel:'حذف'});
+  if (!ok) return;
+  const { error } = await supabaseClient.from('public_reviews').delete().eq('id', id).in('source', ['admin', 'demo']);
+  if (error) return adminAlert('فشل الحذف: ' + error.message, {icon:'❌', danger:true});
+  await logAdminActivity('setting_change', null, '', 'حذف تقييم');
+  toast('اتحذف'); loadReviewsTab();
+}
+async function rvDeleteAllDemo(){
+  const n = rvS.reviews.filter(r => r.source === 'demo').length;
+  const ok = await adminConfirm(`حذف كل الأمثلة (${n})؟ التقييمات الحقيقية مش هتتأثر.`, {icon:'⚠️', danger:true, confirmLabel:'حذف الأمثلة'});
+  if (!ok) return;
+  const { error } = await supabaseClient.from('public_reviews').delete().eq('source', 'demo');
+  if (error) return adminAlert('فشل الحذف: ' + error.message, {icon:'❌', danger:true});
+  await logAdminActivity('setting_change', null, '', 'حذف كل تقييمات الأمثلة');
+  toast('اتحذفت الأمثلة'); loadReviewsTab();
+}
+// Bulk: one review per line — name | stars | comment | about (optional)
+function rvOpenBulk(){
+  document.getElementById('rvBox').innerHTML = `<h3>📋 إضافة تقييمات بالجملة</h3>
+    <div class="hint">كل تقييم في سطر: <b>الاسم | النجوم (1-5) | التعليق | عن (اختياري)</b><br>مثال: <span dir="rtl">محمد علي | 5 | خدمة سريعة جدًا | باقة 10 فحوصات</span></div>
+    <textarea id="rvbText" rows="10" dir="auto" style="margin-top:10px;"></textarea>
+    <div class="hint" id="rvbInfo"></div>
+    <div class="foot"><button type="button" class="rv-tbtn" onclick="rvCloseForm()">إلغاء</button><button type="button" class="rv-tbtn primary" onclick="rvSaveBulk()">إضافة</button></div>`;
+  document.getElementById('rvOverlay').classList.add('open');
+}
+async function rvSaveBulk(){
+  const lines = document.getElementById('rvbText').value.split('\n').map(l => l.trim()).filter(Boolean);
+  const rows = [], bad = [];
+  lines.forEach((l, i) => {
+    const [name, stars, comment, about] = l.split('|').map(x => (x || '').trim());
+    const n = Number(stars);
+    if (!name || !comment || !(n >= 1 && n <= 5)) { bad.push(i + 1); return; }
+    rows.push({ full_name: name.slice(0, 80), rating: Math.round(n), comment: comment.slice(0, 1500), about: (about || '').slice(0, 120) || null, source: 'admin', approved: true, show_on_landing: false });
+  });
+  if (bad.length) { document.getElementById('rvbInfo').innerHTML = `<span style="color:var(--danger);">سطور مش مكتملة: ${bad.join('، ')}</span>`; return; }
+  if (!rows.length) return;
+  const { error } = await supabaseClient.from('public_reviews').insert(rows);
+  if (error) return adminAlert('فشل الإضافة: ' + error.message, {icon:'❌', danger:true});
+  await logAdminActivity('setting_change', null, '', `إضافة ${rows.length} تقييم بالجملة`);
+  rvCloseForm(); toast(`✅ اتضاف ${rows.length} تقييم`); loadReviewsTab();
 }
 // Replies to reviews: shown under the review on the landing page; the customer is notified.
 function rvReplyEdit(id){
