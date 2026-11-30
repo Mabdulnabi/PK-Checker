@@ -218,6 +218,7 @@
   .plan-price b small{font-size:18px;font-weight:800;margin-inline-start:4px;}
   .plan-meta{font-size:12.5px;font-weight:600;color:var(--muted);margin-top:6px;}
   .plan-meta span{direction:ltr;unicode-bidi:isolate;}
+  .plan-perfile{display:inline-block;align-self:flex-start;margin-top:8px;font-size:12px;font-weight:800;color:var(--blue-deep,#0B5FC9);background:var(--blue-wash,#E2EFFF);border-radius:999px;padding:3px 10px;}
   .plan-sep{height:1px;background:var(--paper-line);margin:18px 0;}
   .plan-feats{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:12px;}
   .plan-feats li{display:flex;align-items:flex-start;gap:10px;font-size:14px;color:var(--ink-soft);line-height:1.5;}
@@ -991,6 +992,7 @@ function renderLandingPlans(){
       <h3 class="plan-name">${esc(name)}</h3>
       <div class="plan-price"><b>${egp.toLocaleString('en-US')}<small>${ar ? 'ج.م' : 'EGP'}</small></b></div>
       <div class="plan-meta"><span>${ar ? '' : '/ '}$${usd} USDT</span> • ${daysTxt}</div>
+      ${n > 1 ? `<div class="plan-perfile">${ar ? `${Math.round(egp / n * 10) / 10} ج.م للملف` : `${Math.round(egp / n * 10) / 10} EGP / file`} · <bdi dir="ltr">$${(Number(usd) / n).toFixed(2)}</bdi></div>` : ''}
       <div class="plan-sep"></div>
       <ul class="plan-feats">${feats.map(f => `<li>${CK}<span>${f}</span></li>`).join('')}</ul>
     </div>`;
