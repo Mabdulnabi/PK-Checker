@@ -5111,6 +5111,12 @@ const I18N = {
     tour_submit_title:"أرسل للفحص", tour_submit_desc:"لما تكون الملف محمّل والخيارات محددة، اضغط هنا لترسل الطلب. هيظهر في تاب \"ملفاتي\" مباشرةً.",
     tour_result_title:"نتائجك هنا", tour_result_desc:"بعد ما الفحص يكتمل هتلاقي طلبك هنا بالحالة. الطلبات بتتحدث تلقائياً من غير ما تعيد تحميل الصفحة.",
     tour_download_title:"حمّل التقرير وقيّم تجربتك", tour_download_desc:"زرار التحميل بيحملك التقرير مباشرةً. بعده هتظهر لك نجوم التقييم — رأيك بيساعدنا نتحسن!",
+ tour_academic_title:"الأدوات الأكاديمية 🎓", tour_academic_desc:"متجر لاشتراكات وأدوات بتساعدك في الدراسة والبحث، بأسعار خاصة لعملاء PK Checker. فيه 3 تابات: المتجر، وطلباتي، والمحفظة.",
+    tour_ac_store_title:"المتجر 🛍️", tour_ac_store_desc:"اختار الأداة اللي محتاجها ومدة الاشتراك، وشوف نوع الحساب (خاص أو مشترك) وطريقة التوصيل، وادفع من محفظة المتجر أو بأي طريقة دفع.",
+    tour_ac_orders_title:"طلباتي 📦", tour_ac_orders_desc:"كل اشتراكاتك في مكان واحد: حالة كل طلب، وتاريخ انتهائه، وبيانات الدخول أول ما يتسلم.",
+    tour_ac_wallet_title:"محفظة المتجر 👛", tour_ac_wallet_desc:"اشحن رصيد المتجر مرة واحدة وادفع بيه أي طلب بضغطة، وتابع كل عملياتك.",
+    tour_focus_title:"وضع التركيز 🎯", tour_focus_desc:"مساحة شغلك الهادية: مؤقت Pomodoro، وروابطك المهمة، وملاحظات، ومهام، وتقويم. كله محفوظ على حسابك.",
+    tour_dev_api_title:"Developer API 🧩", tour_dev_api_desc:"عندك موقع أو بوت؟ اعمل API key وابعت الملفات لينا أوتوماتيك، وتوصلك النتيجة على الـ webhook. التوثيق وأمثلة الكود هنا.",
     tour_support_title:"محتاج مساعدة؟", tour_support_desc:"افتح تذكرة دعم أو كلمنا على اللايف شات من الفقاعة الزرقاء في أسفل الشاشة — فريقنا دايماً موجود.",
     tour_done_title:"كل حاجة واضحة؟", tour_done_desc:"الجولة التعريفية خلصت. تقدر تبدأ دلوقتي وترفع أول ملف بثقة. بالتوفيق! 🌟",
     kpi_slots_label:"فحوصات متبقية", kpi_expiry_label:"تاريخ انتهاء الفحوصات", kpi_api_status:"حالة الـ API",
@@ -5320,6 +5326,12 @@ const I18N = {
     tour_submit_title:"Submit for checking", tour_submit_desc:"Once your file is uploaded and options selected, press here to submit. It will appear in \"My Files\" instantly.",
     tour_result_title:"Your results are here", tour_result_desc:"Once the check is complete you'll find your order here with its status. Orders update automatically without refreshing.",
     tour_download_title:"Download & rate your experience", tour_download_desc:"The download button fetches your report directly. Afterwards the star rating appears — your feedback helps us improve!",
+ tour_academic_title:"Academic Tools 🎓", tour_academic_desc:"A store of subscriptions and tools for studying and research, at special prices for PK Checker customers. It has 3 tabs: Store, My orders and Wallet.",
+    tour_ac_store_title:"Store 🛍️", tour_ac_store_desc:"Pick the tool you need and its length, see the account type (private or shared) and how it is delivered, then pay from the store wallet or any payment method.",
+    tour_ac_orders_title:"My orders 📦", tour_ac_orders_desc:"All your subscriptions in one place: each order's status, its end date and your login details once delivered.",
+    tour_ac_wallet_title:"Store wallet 👛", tour_ac_wallet_desc:"Top up the store wallet once and pay for any order in one click, with every transaction listed.",
+    tour_focus_title:"Focus mode 🎯", tour_focus_desc:"Your quiet workspace: a Pomodoro timer, your key links, notes, tasks and a calendar, all saved to your account.",
+    tour_dev_api_title:"Developer API 🧩", tour_dev_api_desc:"Have a website or a bot? Create an API key, send files to us automatically and get the result on your webhook. The docs and code examples are here.",
     tour_support_title:"Need help?", tour_support_desc:"Open a support ticket or chat with us via the blue bubble at the bottom of the screen — our team is always here.",
     tour_done_title:"All set!", tour_done_desc:"The tour is complete. You're ready to upload your first file with confidence. Good luck! 🌟",
     kpi_slots_label:"Slots remaining", kpi_expiry_label:"Slots expiry date", kpi_api_status:"API status",
@@ -15590,6 +15602,12 @@ const TOUR_STEPS_DEF = [
   { id:'submit',            target:'#sfUploadBtn',             emoji:'🚀', tab:'new-check', sf:'filters', scrollBlock:'center' },
   { id:'result',            target:'#myFilesSection',          emoji:'📊', tab:'new-check', mockOrder:true },
   { id:'download',          target:'.tour-mock-row .mf-dl, #myFilesSection', emoji:'⬇️', tab:'new-check', mockOrder:true },
+  { id:'academic',          target:'[data-tab="academic"]',    emoji:'🎓', scrollBlock:'center' },
+  { id:'ac_store',          target:'#acGrid, #acViewStore', emoji:'🛍️', tab:'academic', acSub:'store',  scrollBlock:'top' },
+  { id:'ac_orders',         target:'#acoKpis, #acViewOrders',            emoji:'📦', tab:'academic', acSub:'orders', scrollBlock:'top' },
+  { id:'ac_wallet',         target:'#acViewWallet .acw-card, #acViewWallet', emoji:'👛', tab:'academic', acSub:'wallet', scrollBlock:'top' },
+  { id:'focus',             target:'#pane-focus .fx-head',     emoji:'🎯', tab:'focus',    scrollBlock:'top' },
+  { id:'dev_api',           target:'#dx-top',                  emoji:'🧩', tab:'dev-api',  scrollBlock:'top' },
   { id:'support',           target:'[data-tab="support"]',     emoji:'💬', tab:'support' },
   { id:'done',              center:true,  emoji:'🎉', isLast:true },
 ];
@@ -15862,6 +15880,11 @@ async function showStep(idx){
       await new Promise(r => setTimeout(r, 380));
       if(s.tab === 'wallet' && typeof renderPacks === 'function') renderPacks();
     }
+  }
+
+  // Academic Tools: open the sub-tab the step is about (Store / My orders / Wallet)
+  if(s.acSub && typeof acSub === 'function'){
+    if(typeof acS === 'undefined' || acS.view !== s.acSub){ acSub(s.acSub); await new Promise(r => setTimeout(r, 300)); }
   }
 
   // Expand packs section if needed for wallet steps
