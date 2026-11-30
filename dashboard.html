@@ -1376,6 +1376,82 @@
   [data-theme="dark"] .dvx .dx-agent:hover{border-color:rgba(255,255,255,.25);color:#fff;}
   [data-theme="dark"] .dvx .dx-icobtn{border-color:transparent;}
   [data-theme="dark"] .dvx .dx-copy{border-color:transparent;color:#93c5fd;}
+  /* ===== Reviews: top bar strip + Reviews page ===== */
+  .sid-amber{ background:#f59e0b1c; color:#d97706; }
+  .sidebar-item.on .sid-amber{ background:#f59e0b2e; }
+  .sid-chip.sid-amber, .sidebar-item.on .sid-chip.sid-amber{ color:#d97706 !important; }
+  .sidebar-item[data-tab="reviews"]{ --tab-color:#f59e0b; }
+  .mob-nav-item[data-tab="reviews"]{ --tc:#f59e0b; }
+  .rv-topbar{ display:inline-flex; align-items:center; gap:12px; margin-inline:10px; padding:5px 6px 5px 14px; border-radius:999px; border:none; cursor:pointer; flex:none; max-width:62%;
+    background:linear-gradient(100deg,#1B2556 0%,#2a3a8f 55%,#2563eb 100%); color:#fff; font-family:'Cairo',sans-serif; box-shadow:0 8px 22px -12px rgba(27,37,86,.7); transition:transform .2s, box-shadow .2s; }
+  [dir="rtl"] .rv-topbar{ padding:5px 14px 5px 6px; }
+  .rv-topbar[hidden]{ display:none; }
+  .rv-topbar:hover{ transform:translateY(-1px); box-shadow:0 12px 26px -12px rgba(37,99,235,.8); }
+  .rv-topbar .rvt-score{ display:inline-flex; align-items:center; gap:6px; padding:3px 10px; border-radius:999px; background:rgba(255,255,255,.12); border:1px solid rgba(255,255,255,.18); font-weight:800; font-size:13px; white-space:nowrap; }
+  .rv-topbar .rvt-stars{ color:#fbbf24; letter-spacing:1px; font-size:12px; direction:ltr; }
+  .rv-topbar .rvt-txt{ font-size:12.5px; font-weight:700; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; min-width:0; }
+  .rv-topbar .rvt-txt b{ color:#fbbf24; }
+  .rv-topbar .rvt-ok{ display:inline-flex; align-items:center; gap:4px; font-size:11.5px; font-weight:700; opacity:.85; white-space:nowrap; }
+  .rv-topbar .rvt-ok svg{ width:13px; height:13px; color:#a5b4fc; }
+  .rv-topbar .rvt-btn{ flex:none; padding:5px 12px; border-radius:999px; background:#fbbf24; color:#1B2556; font-weight:900; font-size:12px; white-space:nowrap; }
+  @media (max-width:1180px){ .rv-topbar .rvt-ok{ display:none; } }
+  @media (max-width:980px){ .rv-topbar .rvt-txt{ display:none; } }
+  @media (max-width:640px){ .rv-topbar{ margin-inline:6px; gap:6px; padding:4px 5px !important; } .rv-topbar .rvt-btn{ display:none; } .rv-topbar .rvt-score{ padding:2px 8px; font-size:12px; } }
+
+  .rvp{ display:flex; flex-direction:column; gap:16px; max-width:1100px; margin:0 auto; }
+  .rvp-hero{ position:relative; overflow:hidden; border-radius:24px; padding:34px 22px 30px; text-align:center; color:#fff; background:linear-gradient(135deg,#1B2556 0%,#2a3a8f 50%,#2563eb 100%); box-shadow:0 20px 44px -26px rgba(27,37,86,.9); }
+  .rvp-hero::after{ content:''; position:absolute; inset-inline-start:-60px; bottom:-90px; width:260px; height:260px; border-radius:50%; background:rgba(255,255,255,.08); }
+  .rvp-hero h2{ margin:0 0 8px; font-size:28px; font-weight:900; color:#fff !important; }
+  .rvp-hero p{ margin:0 auto 18px; max-width:620px; font-size:13.5px; opacity:.88; line-height:1.8; }
+  .rvp-score{ position:relative; z-index:1; display:inline-flex; align-items:center; gap:18px; padding:12px 22px; border-radius:16px; background:rgba(255,255,255,.12); border:1px solid rgba(255,255,255,.2); }
+  .rvp-score b{ font-family:'Space Grotesk','Cairo',sans-serif; font-size:40px; font-weight:800; line-height:1; color:#fff !important; }
+  .rvp-score .st{ color:#fbbf24; font-size:20px; letter-spacing:2px; direction:ltr; }
+  .rvp-score small{ display:block; font-size:12px; opacity:.85; margin-top:2px; }
+  .rvp-stats{ display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:12px; }
+  .rvp-stat{ background:var(--paper); border:1px solid var(--paper-line); border-radius:16px; padding:14px; text-align:center; }
+  .rvp-stat b{ display:block; font-family:'Space Grotesk','Cairo',sans-serif; font-size:22px; font-weight:800; color:#2563eb; }
+  .rvp-stat span{ font-size:12.5px; color:var(--muted); font-weight:700; }
+  .rvp-chips{ display:flex; gap:8px; flex-wrap:wrap; }
+  .rvp-chip{ padding:7px 16px; border-radius:999px; border:1px solid var(--paper-line); background:var(--paper); color:var(--ink-soft); font-family:inherit; font-weight:800; font-size:12.5px; cursor:pointer; display:inline-flex; align-items:center; gap:5px; transition:background .15s, color .15s, border-color .15s; }
+  .rvp-chip:hover{ border-color:#93c5fd; }
+  .rvp-chip.on{ background:#2563eb; border-color:#2563eb; color:#fff; }
+  .rvp-chip .st{ color:#f59e0b; }
+  .rvp-chip.on .st{ color:#fde68a; }
+  .rvp-chip small{ opacity:.65; font-weight:700; }
+  .rvp-grid{ display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:14px; align-items:start; }
+  .rvp-card{ background:var(--paper); border:1px solid var(--paper-line); border-radius:18px; padding:16px 16px 14px; display:flex; flex-direction:column; gap:8px; box-shadow:0 6px 18px -16px rgba(27,37,86,.5); }
+  .rvp-head{ display:flex; align-items:center; gap:10px; }
+  .rvp-av{ width:42px; height:42px; border-radius:50%; flex:none; display:flex; align-items:center; justify-content:center; font-weight:900; color:#fff; background:linear-gradient(135deg,#2563eb,#7c3aed); overflow:hidden; }
+  .rvp-av img{ width:100%; height:100%; object-fit:cover; }
+  .rvp-who{ min-width:0; flex:1; }
+  .rvp-name{ font-weight:900; font-size:14px; color:var(--navy); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .rvp-ver{ display:inline-flex; align-items:center; gap:3px; font-size:11px; font-weight:800; color:#059669; }
+  .rvp-ver svg{ width:12px; height:12px; }
+  .rvp-tag{ font-size:10.5px; font-weight:800; padding:1px 8px; border-radius:999px; background:#eef2ff; color:#4338ca; border:1px solid #c7d2fe; }
+  .rvp-tag.demo{ background:#fff7ed; color:#c2410c; border-color:#fed7aa; }
+  .rvp-date{ font-size:11.5px; color:var(--muted); white-space:nowrap; direction:ltr; }
+  .rvp-stars{ color:#f59e0b; font-size:15px; letter-spacing:2px; direction:ltr; text-align:end; }
+  .rvp-stars i{ font-style:normal; color:#e2e8f0; }
+  .rvp-title{ font-weight:900; font-size:14.5px; color:var(--navy); }
+  .rvp-text{ font-size:13px; color:var(--ink-soft); line-height:1.75; white-space:pre-wrap; overflow-wrap:anywhere; }
+  .rvp-about{ font-size:12px; color:var(--muted); }
+  .rvp-about b{ color:#2563eb; font-weight:800; }
+  .rvp-reply{ margin-top:4px; border-radius:12px; padding:10px 12px; background:#eff6ff; border-inline-start:3px solid #2563eb; }
+  .rvp-reply-h{ display:flex; align-items:center; gap:6px; font-size:12px; font-weight:900; color:#1d4ed8; margin-bottom:4px; }
+  .rvp-reply-h svg{ width:14px; height:14px; }
+  .rvp-reply p{ margin:0; font-size:12.5px; color:var(--ink-soft); line-height:1.7; white-space:pre-wrap; }
+  .rvp-empty{ text-align:center; padding:40px 16px; color:var(--muted); font-weight:700; background:var(--paper); border:1px dashed var(--paper-line); border-radius:18px; }
+  @media (max-width:1100px){ .rvp-grid{ grid-template-columns:repeat(2,minmax(0,1fr)); } }
+  @media (max-width:640px){ .rvp-grid{ grid-template-columns:minmax(0,1fr); } .rvp-hero h2{ font-size:22px; } .rvp-score b{ font-size:32px; } .rvp-stat b{ font-size:18px; } }
+  [data-theme="dark"] .rvp-stat, [data-theme="dark"] .rvp-card, [data-theme="dark"] .rvp-chip, [data-theme="dark"] .rvp-empty{ background:rgba(15,20,36,.72); border-color:rgba(255,255,255,.08); }
+  [data-theme="dark"] .rvp-stat b{ color:#93c5fd; }
+  [data-theme="dark"] .rvp-chip.on{ background:#2563eb; border-color:#2563eb; }
+  [data-theme="dark"] .rvp-reply{ background:rgba(37,99,235,.14); }
+  [data-theme="dark"] .rvp-reply-h{ color:#93c5fd; }
+  [data-theme="dark"] .rvp-about b{ color:#93c5fd; }
+  [data-theme="dark"] .rvp-stars i{ color:rgba(255,255,255,.18); }
+  [data-theme="dark"] .rvp-tag{ background:rgba(99,102,241,.18); color:#c7d2fe; border-color:rgba(129,140,248,.35); }
+  [data-theme="dark"] .rvp-tag.demo{ background:rgba(234,88,12,.16); color:#fdba74; border-color:rgba(251,146,60,.4); }
   .ai-ns-badge{display:inline-flex;align-items:center;gap:6px;padding:6px 12px;border-radius:9px;background:#f8fafc;border:1px solid #e2e8f0;color:#475569;font-size:12px;font-weight:800;white-space:nowrap;cursor:help;}
   .ai-ns-badge svg{width:14px;height:14px;flex:none;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;}
   [data-theme="dark"] .ai-ns-badge{background:rgba(148,163,184,.12);border-color:rgba(148,163,184,.3);color:#cbd5e1;}
@@ -2725,6 +2801,12 @@ if (new URLSearchParams(location.search).has('preview')) {
         </div>
         <span>Developer API</span><span class="nav-badge nav-active-badge" id="devApiActiveBadge" data-i18n="nav_badge_active" style="display:none;">مفعّل</span>
       </div>
+      <div class="navtab sidebar-item" data-tab="reviews">
+        <div class="sid-chip sid-amber">
+          <svg data-icon-key="tab_reviews" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" width="22" height="22"><path d="M12 2.5l2.9 6.1 6.6.8-4.9 4.6 1.3 6.6L12 17.3l-5.9 3.3 1.3-6.6L2.5 9.4l6.6-.8z"/></svg>
+        </div>
+        <span data-i18n="nav_reviews">التقييمات</span>
+      </div>
       <div class="navtab sidebar-item" data-tab="support">
         <div class="sid-chip sid-orange">
           <!-- ph-headset duotone -->
@@ -2823,6 +2905,7 @@ if (new URLSearchParams(location.search).has('preview')) {
       </div>
       <!-- Welcome greeting on the sidebar side -->
       <div id="topbarGreeting" style="flex:1;font-family:'Cairo',sans-serif;font-size:14px;font-weight:700;color:var(--navy);opacity:0.75;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;"></div>
+      <button type="button" id="rvTopBar" class="rv-topbar" hidden onclick="goTab('reviews')"></button>
       <div class="topbar-right" style="justify-content:flex-end;">
         <button id="darkModeBtn" style="width:36px;height:36px;border-radius:50%;background:var(--paper-soft);border:1.5px solid var(--paper-line);display:flex;align-items:center;justify-content:center;cursor:pointer;color:var(--ink-soft);font-size:18px;padding:0;transition:all 0.3s;"><span class="lightmode-icon-wrap" style="display:inline-flex;align-items:center;justify-content:center;"><span data-icon-key="header_lightmode" style="width:18px;height:18px;display:inline-flex;align-items:center;justify-content:center;line-height:1;"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg></span></span><span class="darkmode-icon-wrap" style="display:none;align-items:center;justify-content:center;"><span data-icon-key="header_darkmode" style="width:18px;height:18px;display:inline-flex;align-items:center;justify-content:center;line-height:1;"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg></span></span></button>
         <div class="icon-btn-wrap">
@@ -4420,6 +4503,7 @@ scanDocument();</pre>
       </div>
     </div>
 
+    <div class="tabpane" id="pane-reviews" style="display:none;"><div id="rvRoot" class="rvp"></div></div>
     <div class="tabpane" id="pane-support" style="display:none;">
       <div class="sec-head"><h2 data-i18n="support_title">الدعم الفني</h2></div>
       <p style="color:var(--muted);font-size:12.5px;margin-top:-8px;margin-bottom:18px;" data-i18n="support_hint">افتح تذكرة وسيردّ عليك فريق الدعم في أقرب وقت</p>
@@ -5082,7 +5166,7 @@ function applyCustomIcons(){
 const I18N = {
   ar: {
     loading_ellipsis:"جاري التحميل...", lifetime_validity:"صلاحية مدى الحياة", profile_save_ok:"تم حفظ التغييرات", profile_pass_short:"كلمة المرور قصيرة (6 أحرف على الأقل)", profile_pass_error:"تعذر تغيير كلمة المرور",
-    nav_sec_checking:"منطقة الفحص", nav_sec_tools:"الأدوات والخدمات", nav_focus:"وضع التركيز", nav_academic:"الأدوات الأكاديمية", nav_badge_new:"جديد", nav_badge_active:"مفعّل", nav_my_orders:"طلباتي", ac_title:"الأدوات الأكاديمية", ac_wallet:"رصيد الأدوات الأكاديمية", ac_egp:"ج.م", ac_active_subs:"الاشتراكات النشطة", ac_all_orders:"كل الطلبات",
+    nav_sec_checking:"منطقة الفحص", nav_sec_tools:"الأدوات والخدمات", nav_focus:"وضع التركيز", nav_academic:"الأدوات الأكاديمية", nav_reviews:"التقييمات", nav_badge_new:"جديد", nav_badge_active:"مفعّل", nav_my_orders:"طلباتي", ac_title:"الأدوات الأكاديمية", ac_wallet:"رصيد الأدوات الأكاديمية", ac_egp:"ج.م", ac_active_subs:"الاشتراكات النشطة", ac_all_orders:"كل الطلبات",
     nav_home:"الرئيسية", nav_new_check:"فحص جديد", nav_orders:"ملفاتي", nav_wallet:"المحفظة", nav_my_history:"السجل", plan_ai_tab:"فحص إقتباس + AI", plan_only_tab:"فحص إقتباس فقط", plan_soon:"قريباً", plan_title:"فحص Turnitin Plag + AI", plan_pill:"تقرير Plag + AI", plan_auto:"تفعيل فوري تلقائي", nav_support:"الدعم", nav_my_profile:"حسابي",
     sup_lang:"اللغة", sup_currency:"العملة", sup_settings:"الإعدادات",
     profile_modal_title:"الملف الشخصي", profile_save_btn:"حفظ", profile_cancel_btn:"إلغاء",
@@ -5297,7 +5381,7 @@ const I18N = {
   },
   en: {
     loading_ellipsis:"Loading...", lifetime_validity:"Lifetime validity", profile_save_ok:"Changes saved", profile_pass_short:"Password too short (at least 6 characters)", profile_pass_error:"Could not change the password",
-    nav_sec_checking:"Checking Area", nav_sec_tools:"Tools & Services", nav_focus:"Focus mode", nav_academic:"Academic Tools", nav_badge_new:"New", nav_badge_active:"Active", nav_my_orders:"My orders", ac_title:"Academic Tools", ac_wallet:"Academic Tools balance", ac_egp:"EGP", ac_active_subs:"Active subscriptions", ac_all_orders:"All orders",
+    nav_sec_checking:"Checking Area", nav_sec_tools:"Tools & Services", nav_focus:"Focus mode", nav_academic:"Academic Tools", nav_reviews:"Reviews", nav_badge_new:"New", nav_badge_active:"Active", nav_my_orders:"My orders", ac_title:"Academic Tools", ac_wallet:"Academic Tools balance", ac_egp:"EGP", ac_active_subs:"Active subscriptions", ac_all_orders:"All orders",
     nav_home:"Home", nav_new_check:"New Check", nav_orders:"My orders", nav_wallet:"Wallet", nav_my_history:"History", plan_ai_tab:"Plag + AI Report", plan_only_tab:"Only Plag Report", plan_soon:"Soon", plan_title:"Turnitin Plag + AI Check", plan_pill:"PLAG + AI REPORT", plan_auto:"Automated Instant Activation", nav_support:"Support", nav_my_profile:"My Account",
     sup_lang:"Language", sup_currency:"Currency", sup_settings:"Settings",
     profile_modal_title:"Account Settings", profile_save_btn:"Save", profile_cancel_btn:"Cancel",
@@ -6214,6 +6298,78 @@ if (typeof PK_PREVIEW !== 'undefined' && PK_PREVIEW) {
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', pkPreviewApi, { once: true });
   else pkPreviewApi();
 }
+
+/* ===== Reviews: the top bar strip and the Reviews page (reviews_feed: approved reviews and their numbers) ===== */
+let rvFeed = null, rvFilter = 'all';
+const RV_CHECK = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>';
+const RV_BADGE = '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l2.4 1.8 3-.2.9 2.9 2.5 1.7-.9 2.9.9 2.9-2.5 1.7-.9 2.9-3-.2L12 22l-2.4-1.8-3 .2-.9-2.9-2.5-1.7.9-2.9-.9-2.9 2.5-1.7.9-2.9 3 .2z"/><path d="M8.5 12.2l2.3 2.3 4.7-4.8" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+function rvStarsHtml(n){ n = Math.round(Number(n) || 0); return '★'.repeat(n) + `<i>${'★'.repeat(5 - n)}</i>`; }
+async function loadReviewsFeed(){
+  try {
+    const { data, error } = await supabaseClient.rpc('reviews_feed');
+    if (error || !data) return;
+    rvFeed = data;
+    paintReviewsTopBar();
+    if (document.getElementById('pane-reviews')?.style.display === 'block') renderReviewsPane();
+  } catch (e) { /* the strip just stays hidden */ }
+}
+function paintReviewsTopBar(){
+  const bar = document.getElementById('rvTopBar');
+  if (!bar) return;
+  const n = Number(rvFeed?.count || 0);
+  if (!n) { bar.hidden = true; return; }
+  const avg = Number(rvFeed.avg || 0).toFixed(1);
+  const fmt = v => Number(v).toLocaleString('en-US');
+  bar.innerHTML = `<span class="rvt-score"><span class="rvt-stars">★★★★★</span>${avg}</span>
+    <span class="rvt-txt">${hx(`<b>${fmt(n)}</b> تقييم من عملاء حقيقيين وثقوا بنا`, `<b>${fmt(n)}</b> reviews from real customers who trusted us`)}</span>
+    <span class="rvt-ok">${RV_BADGE}${hx('موثّقة', 'Verified')}</span>
+    <span class="rvt-btn">${hx('اطّلع على آرائهم ←', 'See their reviews →')}</span>`;
+  bar.title = hx('التقييمات', 'Reviews');
+  bar.hidden = false;
+}
+function renderReviewsPane(){
+  const root = document.getElementById('rvRoot');
+  if (!root) return;
+  if (!rvFeed) { root.innerHTML = `<div class="rvp-empty">${hx('جاري التحميل…', 'Loading…')}</div>`; loadReviewsFeed(); return; }
+  const all = rvFeed.reviews || [], n = Number(rvFeed.count || 0), avg = n ? Number(rvFeed.avg).toFixed(1) : '—';
+  const dist = rvFeed.dist || {};
+  const fmt = v => Number(v).toLocaleString('en-US');
+  const chips = [['all', hx('الكل', 'All'), n], ['text', hx('بتعليق', 'With a comment'), rvFeed.with_comment || 0]]
+    .concat([5, 4, 3, 2, 1].map(k => [String(k), `${k} <span class="st">★</span>`, dist[k] || 0]));
+  const list = all.filter(r => rvFilter === 'all' || (rvFilter === 'text' && (r.comment || '').trim()) || String(r.rating) === rvFilter);
+  const loc = currentLang === 'ar' ? 'en-GB' : 'en-GB';
+  const date = iso => new Date(iso).toLocaleDateString(loc, { day: '2-digit', month: '2-digit', year: 'numeric' });
+  root.innerHTML = `
+    <div class="rvp-hero">
+      <h2>${hx('آراء عملائنا', 'What our customers say')}</h2>
+      <p>${hx('آراء عملائنا كما كتبوها. علامة «مشترٍ موثّق» تعني أن التقييم من عميل أتمّ عملية فحص لدينا.', 'Our customers’ reviews, as they wrote them. “Verified buyer” means the review comes from a customer who completed a check with us.')}</p>
+      <div class="rvp-score"><b>${avg}</b><div><div class="st">${rvStarsHtml(n ? rvFeed.avg : 0).replace(/<i>.*<\/i>/, m => m)}</div><small>${hx(`من ${fmt(n)} تقييم`, `from ${fmt(n)} reviews`)}</small></div></div>
+    </div>
+    <div class="rvp-stats">
+      <div class="rvp-stat"><b>${fmt(n)}</b><span>${hx('تقييم منشور', 'Published reviews')}</span></div>
+      <div class="rvp-stat"><b>${fmt(rvFeed.verified || 0)}</b><span>${hx('مشترٍ موثّق', 'Verified buyers')}</span></div>
+      <div class="rvp-stat"><b>${avg} / 5</b><span>${hx('متوسط التقييم', 'Average rating')}</span></div>
+    </div>
+    <div class="rvp-chips">${chips.map(([k, l, c]) => `<button type="button" class="rvp-chip${rvFilter === k ? ' on' : ''}" onclick="rvFilter='${k}';renderReviewsPane()">${l} <small>${fmt(c)}</small></button>`).join('')}</div>
+    ${list.length ? `<div class="rvp-grid">${list.map(r => {
+      const name = (r.name || '').trim() || hx('عميل', 'Customer');
+      const av = /^https:\/\//i.test(r.avatar || '') ? `<img src="${escapeHtml(r.avatar)}" alt="" referrerpolicy="no-referrer">` : escapeHtml(name.charAt(0).toUpperCase());
+      return `<div class="rvp-card">
+        <div class="rvp-head"><div class="rvp-av">${av}</div>
+          <div class="rvp-who"><div class="rvp-name">${escapeHtml(name)}</div>
+            ${r.verified ? `<span class="rvp-ver">${RV_CHECK}${hx('مشترٍ موثّق', 'Verified buyer')}</span>` : ''}
+            ${r.demo ? `<span class="rvp-tag demo">${hx('مثال', 'Sample')}</span>` : ''}</div>
+          <span class="rvp-date">${date(r.at)}</span></div>
+        <div class="rvp-stars">${rvStarsHtml(r.rating)}</div>
+        ${(r.title || '').trim() ? `<div class="rvp-title" dir="auto">${escapeHtml(r.title)}</div>` : ''}
+        ${(r.comment || '').trim() ? `<div class="rvp-text" dir="auto">${escapeHtml(r.comment)}</div>` : ''}
+        ${(r.about || '').trim() ? `<div class="rvp-about">${hx('عن:', 'About:')} <b dir="auto">${escapeHtml(r.about)}</b></div>` : ''}
+        ${(r.reply || '').trim() ? `<div class="rvp-reply"><div class="rvp-reply-h">${RV_BADGE}${hx('رد PK Checker', 'PK Checker replied')}</div><p dir="auto">${escapeHtml(r.reply)}</p></div>` : ''}
+      </div>`;
+    }).join('')}</div>` : `<div class="rvp-empty">${n ? hx('مفيش تقييمات بالفلتر ده', 'No reviews with this filter') : hx('لسه مفيش تقييمات. كن أول من يقيّم بعد أول فحص ليك ✨', 'No reviews yet. Be the first after your first check ✨')}</div>`}`;
+}
+if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', () => loadReviewsFeed(), { once: true });
+else loadReviewsFeed();
 const wplanSlider = makeCardSlider({ grid: 'topupSlider', card: '.wplan-pack', nav: 'wplanNav', dots: 'wplanDots', prev: 'wplanPrev', next: 'wplanNext' });
 
 function renderPacks(){
@@ -7942,6 +8098,7 @@ function goTab(tab, persist = true){
     if(tab === 'my-history'){ loadMyHistory(); }
     if(tab === 'academic'){ loadAcademic(); }
     if(tab === 'focus'){ loadFocus(); }
+    if(tab === 'reviews'){ renderReviewsPane(); }
     if(tab === 'my-profile'){ openMyProfileTab(); }
     return;
   }
@@ -7967,6 +8124,7 @@ function goTab(tab, persist = true){
     if(tab === 'my-history'){ loadMyHistory(); }
     if(tab === 'academic'){ loadAcademic(); }
     if(tab === 'focus'){ loadFocus(); }
+    if(tab === 'reviews'){ renderReviewsPane(); }
     if(tab === 'my-profile'){ openMyProfileTab(); }
   });
 }
@@ -8390,6 +8548,7 @@ const TAB_COLORS = {
   'academic'  : '#d4930a',
   'focus'     : '#0891b2',
   'dev-api'   : '#9333ea',
+  'reviews'   : '#f59e0b',
 };
 
 function movePill(activeEl){
@@ -9428,6 +9587,7 @@ function applyLang(){
   renderFaq();
   renderPacks();
   updateAllPrices();
+  if (typeof paintReviewsTopBar === 'function' && typeof rvFeed !== 'undefined' && rvFeed) { paintReviewsTopBar(); if (document.getElementById('pane-reviews')?.style.display === 'block') renderReviewsPane(); }
   renderNotifications();
   renderInbox();
   applyCheckSettings();
@@ -15348,6 +15508,7 @@ function maybeShowOnboarding(profileData){
       if (error) throw error;
       localStorage.setItem(DISMISS_KEY, '1');
       if (typeof toast === 'function') toast(isAr() ? 'شكرًا لمشاركة رأيك ✓' : 'Thanks for sharing your review ✓', 'success');
+      if (typeof loadReviewsFeed === 'function') loadReviewsFeed();   // the Reviews page and the top strip count it now
       document.getElementById('publicReviewCard')?.remove();
     } catch (err) {
       console.error('submitReview failed:', err);
@@ -15425,6 +15586,10 @@ function maybeShowOnboarding(profileData){
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="22" height="22"><path d="M8 9l-4 3 4 3M16 9l4 3-4 3M13.5 6l-3 12"/></svg>
     </div>
     <span class="mob-label">Developer API</span>
+  </div>
+  <div class="mob-nav-item" data-tab="reviews" onclick="goTab('reviews')">
+    <div class="mob-icon" data-icon-key="tab_reviews"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" width="22" height="22"><path d="M12 2.5l2.9 6.1 6.6.8-4.9 4.6 1.3 6.6L12 17.3l-5.9 3.3 1.3-6.6L2.5 9.4l6.6-.8z"/></svg></div>
+    <span class="mob-label" data-i18n="nav_reviews">التقييمات</span>
   </div>
   <div class="mob-nav-item" data-tab="support" onclick="goTab('support')">
     <div class="mob-icon" data-icon-key="tab_support">
