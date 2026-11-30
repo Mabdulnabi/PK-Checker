@@ -833,6 +833,12 @@
   .kpi-seg{display:flex;gap:2px;background:var(--paper-soft);border-radius:10px;padding:3px;margin-top:12px;}
   .kpi-seg button{flex:1;min-width:0;border:none;background:transparent;border-radius:7px;padding:5px 2px;font-family:'Cairo',sans-serif;font-size:10.5px;font-weight:700;color:var(--muted);cursor:pointer;white-space:nowrap;}
   .kpi-seg button.on{background:var(--paper);color:var(--navy);box-shadow:0 1px 3px rgba(0,0,0,.08);}
+  .kpi-pick{display:flex;align-items:center;gap:4px;margin-top:6px;}
+  .kpi-pick[hidden]{display:none;}
+  .kpi-pick select{flex:1;min-width:0;height:28px;border:1px solid var(--paper-line);border-radius:8px;background:var(--paper);color:var(--navy);font-family:'Cairo',sans-serif;font-size:11px;font-weight:700;padding:0 6px;cursor:pointer;}
+  .kpi-pick-arrow{flex:none;width:26px;height:28px;border:1px solid var(--paper-line);border-radius:8px;background:var(--paper-soft);color:var(--navy);font-size:16px;font-weight:800;line-height:1;cursor:pointer;}
+  .kpi-pick-arrow:disabled{opacity:.35;cursor:not-allowed;}
+  [dir="rtl"] .kpi-pick-arrow{transform:scaleX(-1);}
   .chip-sep{display:inline-block;width:1px;height:22px;background:var(--paper-line);margin:0 4px;align-self:center;}
 
   table.tbl,table.data-tbl,table.prob-tbl{border-collapse:separate;border-spacing:0 10px;}
@@ -1286,6 +1292,7 @@
               <button type="button" data-p="month" onclick="setKpiPeriod('orders','month')" data-i18n="lbl_month">الشهر</button>
               <button type="button" data-p="year" onclick="setKpiPeriod('orders','year')" data-i18n="lbl_year">السنة</button>
             </div>
+            <div class="kpi-pick" data-kind="orders" hidden></div>
           </div>
           <div class="kpi kpi-period">
             <div class="icon"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M6.25 5.25 C3.5 7 2.25 9.25 2.25 11 C2.25 12.75 3.5 13.75 5.25 13.75 H10.75 C12.5 13.75 13.75 12.75 13.75 11 C13.75 9.25 12.5 7 9.75 5.25 Z"/><path d="M6.25 5.25 L5.462 3.358 C5.242 2.831 5.629 2.25 6.2 2.25 L9.8 2.25 C10.371 2.25 10.758 2.831 10.538 3.358 L9.75 5.25"/><path d="M9.365 8.135 C9.155 7.715 8.672 7.505 8 7.505 C7.16 7.505 6.635 7.925 6.635 8.492 C6.635 9.92 9.365 9.185 9.365 10.508 C9.365 11.075 8.84 11.495 8 11.495 C7.265 11.495 6.74 11.222 6.53 10.76 M8 6.875 V7.505 M8 11.495 V12.125"/></svg></div>
@@ -1299,6 +1306,7 @@
               <button type="button" data-p="month" onclick="setKpiPeriod('rev','month')" data-i18n="lbl_month">الشهر</button>
               <button type="button" data-p="year" onclick="setKpiPeriod('rev','year')" data-i18n="lbl_year">السنة</button>
             </div>
+            <div class="kpi-pick" data-kind="rev" hidden></div>
           </div>
           <div class="kpi"><div class="icon"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="6" cy="5.25" r="2.5"/><path d="M1.75 13.5 C2.25 11.25 3.9 9.75 6 9.75 C8.1 9.75 9.75 11.25 10.25 13.5"/><path d="M10.25 2.85 A2.5 2.5 0 0 1 10.25 7.65"/><path d="M11.75 10 C12.9 10.5 13.7 11.8 14 13.5"/></svg></div><div class="num" id="kpiUsers">—</div><div class="lbl" data-i18n="lbl_users">عدد المستخدمين</div></div>
         </div>
@@ -2636,6 +2644,7 @@ function toggleLang(){
   if (typeof loadCreditsTab === 'function' && document.getElementById('tab-payments')?.classList.contains('on')) loadCreditsTab();
   applyI18n();
   syncUsersSortUI();
+  if (typeof paintPeriodCard === 'function') { paintPeriodCard('orders'); paintPeriodCard('rev'); }   // period list labels
 }
 function toggleCurrency(){
   currentCurrency = currentCurrency === 'EGP' ? 'USD' : 'EGP';
@@ -4057,16 +4066,81 @@ function _paintKpiSegs(){
 }
 _paintKpiSegs();
 const _periodVals = { orders: {}, rev: {}, profit: {} };
+// Any week / month / year can be picked under the card (arrows or the list); the current one by default.
+let _kpiDoneOrders = [];
+const _kpiPick = { orders: {}, rev: {} };          // chosen period start (ms) per kind and period type
+function kpiPeriodStart(p, d){
+  const x = new Date(d.getFullYear(), d.getMonth(), d.getDate());
+  if (p === 'week') { x.setDate(x.getDate() - x.getDay()); return x; }   // weeks start on Sunday, as before
+  if (p === 'month') return new Date(d.getFullYear(), d.getMonth(), 1);
+  return new Date(d.getFullYear(), 0, 1);
+}
+function kpiPeriodNext(p, start){
+  const x = new Date(start);
+  if (p === 'week') x.setDate(x.getDate() + 7);
+  else if (p === 'month') x.setMonth(x.getMonth() + 1);
+  else x.setFullYear(x.getFullYear() + 1);
+  return x;
+}
+function kpiPeriodLabel(p, start){
+  const loc = currentLang === 'ar' ? 'ar-EG' : 'en-GB';
+  if (p === 'year') return String(start.getFullYear());
+  if (p === 'month') return start.toLocaleDateString(loc, { month: 'long', year: 'numeric' });
+  const end = new Date(start); end.setDate(end.getDate() + 6);
+  return `${start.toLocaleDateString(loc, { day: 'numeric', month: 'short' })} – ${end.toLocaleDateString(loc, { day: 'numeric', month: 'short', year: 'numeric' })}`;
+}
+// Every period from the first sale / check until now (newest first).
+function kpiPeriodList(p){
+  const dates = [..._kpiDoneOrders.map(o => o.submitted_at), ..._salesRows.map(r => r.at)].map(v => new Date(v).getTime()).filter(Number.isFinite);
+  const now = new Date();
+  let start = kpiPeriodStart(p, dates.length ? new Date(Math.min(...dates)) : now);
+  const cur = kpiPeriodStart(p, now).getTime();
+  const out = [];
+  while (start.getTime() <= cur && out.length < 600) { out.push(start.getTime()); start = kpiPeriodNext(p, start); }
+  return out.reverse();
+}
+function kpiChosenStart(kind, p){
+  const list = kpiPeriodList(p);
+  const v = _kpiPick[kind][p];
+  return list.includes(v) ? v : list[0];
+}
+function kpiPickStep(kind, dir){
+  const p = _kpiPeriod[kind];
+  const list = kpiPeriodList(p);
+  const i = list.indexOf(kpiChosenStart(kind, p)) - dir;   // list is newest first
+  if (i < 0 || i >= list.length) return;
+  _kpiPick[kind][p] = list[i];
+  paintPeriodCard(kind);
+}
+function kpiPickSet(kind, v){ _kpiPick[kind][_kpiPeriod[kind]] = Number(v); paintPeriodCard(kind); }
 function paintPeriodCard(kind){
   const p = _kpiPeriod[kind];
   const numEl = document.getElementById(kind === 'orders' ? 'kpiOrdersNum' : 'kpiRevNum');
   if (!numEl) return;
+  const pick = document.querySelector(`.kpi-pick[data-kind="${kind}"]`);
+  let from = null, to = null;
+  if (p !== 'today' && (_kpiDoneOrders.length || _salesRows.length)) {
+    const list = kpiPeriodList(p);
+    const chosen = kpiChosenStart(kind, p);
+    from = new Date(chosen); to = kpiPeriodNext(p, from);
+    if (pick) {
+      const i = list.indexOf(chosen);
+      pick.hidden = false;
+      pick.innerHTML = `<button type="button" class="kpi-pick-arrow" onclick="kpiPickStep('${kind}',-1)" ${i >= list.length - 1 ? 'disabled' : ''} aria-label="${currentLang === 'ar' ? 'السابق' : 'Previous'}">‹</button>
+        <select onchange="kpiPickSet('${kind}', this.value)" aria-label="${currentLang === 'ar' ? 'اختار الفترة' : 'Choose the period'}">${list.map(v => `<option value="${v}" ${v === chosen ? 'selected' : ''}>${escapeHtml(kpiPeriodLabel(p, new Date(v)))}</option>`).join('')}</select>
+        <button type="button" class="kpi-pick-arrow" onclick="kpiPickStep('${kind}',1)" ${i <= 0 ? 'disabled' : ''} aria-label="${currentLang === 'ar' ? 'التالي' : 'Next'}">›</button>`;
+    }
+  } else if (pick) { pick.hidden = true; pick.innerHTML = ''; }
+  const inRange = d => { const x = new Date(d); return x >= from && x < to; };
   if (kind === 'orders') {
-    numEl.textContent = _periodVals.orders[p] ?? '—';
+    numEl.textContent = from ? _kpiDoneOrders.filter(o => inRange(o.submitted_at)).length : (_periodVals.orders[p] ?? '—');
   } else {
-    numEl.textContent = _periodVals.rev[p] != null ? formatMoney(_periodVals.rev[p]) : '—';
+    const sum = f => _salesRows.filter(r => inRange(r.at)).reduce((a, r) => a + Number(r[f] || 0), 0);
+    const rev = from ? sum('revenue_egp') : _periodVals.rev[p];
+    const profit = from ? sum('profit_egp') : _periodVals.profit[p];
+    numEl.textContent = rev != null ? formatMoney(rev) : '—';
     const subEl = document.getElementById('kpiRevSub');
-    if (subEl) subEl.textContent = _periodVals.profit[p] != null ? `${t('profit_label')}: ${formatMoney(_periodVals.profit[p])}` : '';
+    if (subEl) subEl.textContent = profit != null ? `${t('profit_label')}: ${formatMoney(profit)}` : '';
   }
   document.querySelectorAll(`.kpi-seg[data-kind="${kind}"] button`).forEach(b => b.classList.toggle('on', b.dataset.p === p));
 }
@@ -4245,6 +4319,7 @@ function setKpiPeriod(kind, p){
   paintPeriodCard(kind);
 }
 function renderOverviewOrderKpis(orders, ranges){
+  _kpiDoneOrders = orders;
   _periodVals.orders = {
     today: countSince(orders, 'submitted_at', ranges.startOfToday),
     week:  countSince(orders, 'submitted_at', ranges.startOfWeek),
@@ -4305,9 +4380,9 @@ async function loadOverview(){
   const orders = ordersRes.data || [];
   const wallet = walletRes.data || []; // completed top-ups (payments)
   // Checks come from the order ledger, so removed order rows still count.
-  const { data: ledgerRows } = await supabaseClient.from('order_ledger').select('created_at,status,revenue_egp,cost_egp,profit_egp,check_type');
+  const { data: ledgerRows } = await fetchAllRows(() => supabaseClient.from('order_ledger').select('created_at,status,revenue_egp,cost_egp,profit_egp,check_type').order('created_at'));
   _ledgerRows = ledgerRows || [];
-  const { data: salesRows } = await supabaseClient.rpc('admin_sales_ledger');
+  const { data: salesRows } = await fetchAllRows(() => supabaseClient.rpc('admin_sales_ledger'));
   _salesRows = salesRows || [];
   const doneOrders = _ledgerRows.filter(r => r.status === 'completed').map(r => ({ submitted_at: r.created_at }));
   // External checks (done directly on TurniScan, Revenue card "+") count too: one per check, on their date.
