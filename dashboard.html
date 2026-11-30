@@ -9893,7 +9893,8 @@ const acMoneyNum = v => (currentCurrency === 'USD'
   : Number(v || 0).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }));
 // A plan's length. The product chooses days (default) or months (30 days = 1 month).
 const acDur = (d, unit) => {
-  if (unit === 'months') {
+  // Months by default; a length that is not whole months (e.g. 45 days) stays in days.
+  if ((unit || 'months') === 'months' && d % 30 === 0 && d % 365 !== 0) {
     const m = Math.round(d / 30 * 10) / 10;
     if (m === 1) return hx('شهر', '1 Month');
     if (m === 2) return hx('شهرين', '2 Months');
@@ -9903,7 +9904,7 @@ const acDur = (d, unit) => {
     ? (d === 365 ? hx('سنة', '1 Year') : hx(`${d / 365} سنين`, `${d / 365} Years`))
     : hx(`${d} يوم`, `${d} Days`);
 };
-const acUnitOf = productId => (acS.prods.find(x => x.id === productId) || acOrderProds[productId] || {}).duration_unit || 'days';
+const acUnitOf = productId => (acS.prods.find(x => x.id === productId) || acOrderProds[productId] || {}).duration_unit || 'months';
 const acDate = iso => { const d = new Date(iso); return `${String(d.getDate()).padStart(2, '0')}/${String(d.getMonth() + 1).padStart(2, '0')}/${d.getFullYear()}`; };
 const acDaysLeft = iso => Math.ceil((new Date(iso) - new Date()) / 86400000);
 const acSafeColor = c => (/^#[0-9a-f]{3,8}$/i.test(c || '') ? c : '#6366f1');

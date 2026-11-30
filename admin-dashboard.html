@@ -105,6 +105,7 @@
   .side-item.on .ic{color:var(--cyan);}
   .side-item:hover:not(.on){background:var(--paper-soft);}
   .side-badge{position:absolute;left:10px;background:var(--danger);color:#fff;font-size:9.5px;font-weight:700;border-radius:10px;padding:1px 6px;}
+  .side-badge.side-count{background:#9333ea;}   /* a count, not an alert: API subscribers */
   .side-foot{margin-top:auto;padding-top:16px;border-top:1px solid var(--paper-line);}
   .status-line{display:flex;align-items:center;gap:8px;font-size:11.5px;color:var(--muted);padding:6px 12px;}
   .status-line .d{width:6px;height:6px;border-radius:50%;background:var(--ok);}
@@ -1180,7 +1181,7 @@
         <div class="side-item" data-tab="accounts" onclick="switchTab('accounts')"><span class="ic" data-icon-key="admin_nav_accounts">👤</span><span data-i18n="nav_accounts">إدارة الحسابات</span></div>
         <div class="side-item" data-tab="store" onclick="switchTab('store')"><span class="ic" data-icon-key="admin_nav_store">🛍️</span><span data-i18n="nav_store">المتجر</span></div>
         <div class="side-item" data-tab="reviews" onclick="switchTab('reviews')"><span class="ic" data-icon-key="admin_nav_reviews">⭐</span><span data-i18n="nav_reviews">التقييمات</span></div>
-        <div class="side-item" data-tab="devapi" onclick="switchTab('devapi')"><span class="ic" data-icon-key="admin_nav_devapi"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 9l-4 3 4 3M16 9l4 3-4 3M13.5 6l-3 12"/></svg></span><span data-i18n="nav_devapi">Developer API</span></div>
+        <div class="side-item" data-tab="devapi" onclick="switchTab('devapi')"><span class="ic" data-icon-key="admin_nav_devapi"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 9l-4 3 4 3M16 9l4 3-4 3M13.5 6l-3 12"/></svg></span><span data-i18n="nav_devapi">Developer API</span><span class="side-badge side-count" id="apiSideBadge" style="display:none;" title="عدد العملاء اللي عندهم API key شغال"></span></div>
         <div class="side-item" data-tab="heatmap" onclick="switchTab('heatmap')"><span class="ic" data-icon-key="admin_nav_heatmap"><svg viewBox="0 0 16 16" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M8 14.25c2.9 0 4.75-1.95 4.75-4.6 0-2.4-1.6-3.6-2.35-5.65-.25 1.6-1.15 2.5-2 2.75C8.6 4.6 7.6 2.6 5.9 1.75c.2 2.2-2.65 3.85-2.65 7.6 0 2.95 1.85 4.9 4.75 4.9z"/><path d="M8 14.25c-1.2 0-2-.9-2-2.05 0-1.4 1.25-2 1.5-3.2.75.55 2.5 1.6 2.5 3.2 0 1.15-.8 2.05-2 2.05z"/></svg></span><span data-i18n="nav_heatmap">خريطة الحرارة</span></div>
         <div class="side-item" data-tab="slots" onclick="switchTab('slots')"><span class="ic" data-icon-key="admin_nav_checks">🎫</span><span data-i18n="nav_slots">الباقات</span></div>
         <div class="side-item" data-tab="broadcast" onclick="switchTab('broadcast')"><span class="ic" data-icon-key="admin_nav_broadcast">📢</span><span data-i18n="nav_broadcast">رسائل جماعية</span></div>
@@ -2958,6 +2959,7 @@ function startApp(){
   trackPresence();
   loadConversations();
   loadTickets();
+  refreshApiSubsBadge();
   subscribeRealtime();
   loadAdminNotifications();
 
@@ -7615,7 +7617,7 @@ function stProdOpen(id){
     <div class="st-grid2">
       ${stField('stpType', 'طريقة التوصيل', { value: p?.delivery_type || 'instant', options: [['instant', 'فوري (من المخزون)'], ['subscription', 'اشتراك (تسليم يدوي)']] })}
       ${stField('stpAcc', 'نوع الحساب', { value: p?.account_type || 'private', options: [['private', 'خاص'], ['shared', 'مشترك']] })}
-      ${stField('stpDurUnit', 'عرض مدة الباقات', { value: p?.duration_unit || 'days', options: [['days', 'بالأيام (30 يوم)'], ['months', 'بالشهور (شهر)']] })}
+      ${stField('stpDurUnit', 'عرض مدة الباقات', { value: p?.duration_unit || 'months', options: [['months', 'بالشهور (شهر)'], ['days', 'بالأيام (30 يوم)']] })}
     </div>
     ${stField('stpDescAr', 'الوصف بالعربي', { type: 'textarea', value: p?.description_ar, optional: true })}
     ${stField('stpDescEn', 'الوصف بالإنجليزي', { type: 'textarea', value: p?.description_en, dir: 'ltr', optional: true })}
@@ -8425,6 +8427,13 @@ function rvStars(n){
   return '★'.repeat(n) + `<i>${'★'.repeat(5 - n)}</i>`;
 }
 /* ---------------- DEVELOPER API ---------------- */
+// API subscribers: customers with an active API key (side menu badge on the Developer API tab).
+async function refreshApiSubsBadge(rows){
+  try {
+    if (!rows) { const { data, error } = await supabaseClient.rpc('admin_api_overview'); if (error) return; rows = data || []; }
+    updateSideBadge('apiSideBadge', rows.filter(r => r.key_id).length);
+  } catch (e) { /* not allowed for this admin: no badge */ }
+}
 async function loadDevApiTab(){
   const ar = currentLang === 'ar';
   const kp = document.getElementById('daKpis'), acc = document.getElementById('daAccounts'), fl = document.getElementById('daFailed');
@@ -8434,6 +8443,7 @@ async function loadDevApiTab(){
   ]);
   if (error) { acc.innerHTML = `<tr><td class="da-empty">${ar ? 'تعذّر التحميل' : 'Could not load'}</td></tr>`; return; }
   const list = rows || [], bad = failed || [];
+  refreshApiSubsBadge(list);
   const n = v => Number(v || 0).toLocaleString('en-US');
   const sum = k => list.reduce((a, r) => a + Number(r[k] || 0), 0);
   const kpi = (label, value, color) => `<div class="da-kpi" style="--k:${color}"><small>${label}</small><b>${value}</b></div>`;
