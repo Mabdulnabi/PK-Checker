@@ -15603,12 +15603,12 @@ const TOUR_STEPS_DEF = [
   { id:'result',            target:'#myFilesSection',          emoji:'📊', tab:'new-check', mockOrder:true },
   { id:'download',          target:'.tour-mock-row .mf-dl, #myFilesSection', emoji:'⬇️', tab:'new-check', mockOrder:true },
   { id:'academic',          target:'[data-tab="academic"]',    emoji:'🎓', scrollBlock:'center' },
-  { id:'ac_store',          target:'#acGrid, #acViewStore', emoji:'🛍️', tab:'academic', acSub:'store',  scrollBlock:'top' },
+  { id:'ac_store',          target:'#acGrid, #acViewStore', mTarget:'#acGrid .acp-card, #acGrid', emoji:'🛍️', tab:'academic', acSub:'store',  scrollBlock:'start' },
   { id:'ac_orders',         target:'#acoKpis, #acViewOrders',            emoji:'📦', tab:'academic', acSub:'orders', scrollBlock:'top' },
   { id:'ac_wallet',         target:'#acViewWallet .acw-card, #acViewWallet', emoji:'👛', tab:'academic', acSub:'wallet', scrollBlock:'top' },
   { id:'focus',             target:'#pane-focus .fx-head',     emoji:'🎯', tab:'focus',    scrollBlock:'top' },
   { id:'dev_api',           target:'#dx-top',                  emoji:'🧩', tab:'dev-api',  scrollBlock:'top' },
-  { id:'support',           target:'[data-tab="support"]',     emoji:'💬', tab:'support' },
+  { id:'support',           target:'[data-tab="support"]', mTarget:'#showNewTicketBtn, [data-tab="support"]', emoji:'💬', tab:'support' },
   { id:'done',              center:true,  emoji:'🎉', isLast:true },
 ];
 
@@ -15743,9 +15743,9 @@ function positionBox(el){
     // Phone: the box sits full-width at the top or bottom, on the side away from the highlighted element.
     // Right under or right above the element when there is room, so the box stays close to it.
     left = margin;
-    const below = r.bottom + gap, above = r.top - gap - bh;
+    const below = r.bottom + 14, above = r.top - 14 - bh;
     const bottomLimit = vh - navH - margin;
-    if(below + bh <= bottomLimit) top = below;
+    if(below + bh <= bottomLimit && below >= margin) top = below;
     else if(above >= margin) top = above;
     else top = (r.top + r.height / 2) < vh / 2 ? Math.max(margin, bottomLimit - bh) : margin;
     box.style.left      = left + 'px';
@@ -15811,7 +15811,55 @@ function findScrollContainer(el){
   return document.scrollingElement || document.documentElement;
 }
 
+const raf2 = () => new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)));
+// Height of the sticky top bar (the page scrolls under it).
+function tourTopSafe(){
+  const tb = document.querySelector('.topbar');
+  return tb && tb.getClientRects().length ? Math.max(0, tb.getBoundingClientRect().bottom) : 0;
+}
+async function placeOnPhone(el){
+  const fixedNav = el.closest('#mobileFloatingNav');
+  if(!fixedNav){
+    el.scrollIntoView({ behavior:'instant', block:'start' });
+    await raf2();
+    let r = el.getBoundingClientRect();
+    if(r.height < 4){ await new Promise(res => setTimeout(res, 200)); el.scrollIntoView({ behavior:'instant', block:'start' }); await raf2(); r = el.getBoundingClientRect(); }
+    const vh = window.innerHeight, navH = mobileNavHeight(), bh = getBoxHeight(), gap = 14, margin = 8;
+    const inModal = !!el.closest('.sf-overlay, #submitFilesOverlay, .app-modal-overlay');
+    const topSafe = (inModal ? 0 : tourTopSafe()) + margin;
+    const fitsUnder = r.height + gap + bh <= vh - navH - margin - topSafe;
+    const want = fitsUnder ? topSafe : topSafe + bh + gap;
+    findScrollContainer(el).scrollBy({ top: r.top - want, behavior:'instant' });
+    await raf2();
+  }
+  positionSpotlight(el);
+  positionBox(el);
+  tourClipSpot(el);
+}
+// When the page cannot move far enough (element near its top or end, or taller than the screen), the
+// highlight stops at the box: the part of the element in view stays lit, the box never sits on it.
+// (Final positions from the values just set: both move with a short transition.)
+function tourClipSpot(el){
+  const er = el.getBoundingClientRect(), pad = 12, g = 8;
+  const sp = { top: er.top - pad, bottom: er.bottom + pad, left: er.left - pad, right: er.right + pad };
+  const bxTop = parseFloat(box.style.top) || 0, bxLeft = parseFloat(box.style.left) || 0;
+  const bx = { top: bxTop, bottom: bxTop + box.offsetHeight, left: bxLeft, right: bxLeft + box.offsetWidth };
+  if (!(bx.bottom > sp.top && bx.top < sp.bottom && bx.right > sp.left && bx.left < sp.right)) return;
+  if (bx.top >= sp.top + 40) { spotlight.style.height = Math.max(24, bx.top - g - sp.top) + 'px'; }
+  else if (bx.bottom <= sp.bottom - 40) { spotlight.style.top = (bx.bottom + g) + 'px'; spotlight.style.height = Math.max(24, sp.bottom - bx.bottom - g) + 'px'; }
+}
 async function scrollAndPosition(el, scrollBlock){
+  if(window.innerWidth <= 640){ await placeOnPhone(el); return; }
+  if(scrollBlock === 'start'){
+    el.scrollIntoView({ behavior:'instant', block:'start' });
+    await raf2();
+    findScrollContainer(el).scrollBy({ top: el.getBoundingClientRect().top - (tourTopSafe() + 16), behavior:'instant' });
+    await raf2();
+    positionSpotlight(el);
+    positionBox(el);
+    tourClipSpot(el);
+    return;
+  }
   if(scrollBlock === 'top'){
     // Scroll the page to the very top, then the element will be at its natural position
     const sc = findScrollContainer(el);
@@ -15820,6 +15868,7 @@ async function scrollAndPosition(el, scrollBlock){
     await new Promise(r => requestAnimationFrame(r));
     positionSpotlight(el);
     positionBox(el);
+    tourClipSpot(el);
     return;
   }
   // Instant scroll so getBoundingClientRect() reflects the final position
@@ -15862,6 +15911,7 @@ async function scrollAndPosition(el, scrollBlock){
 
   positionSpotlight(el);
   positionBox(el);
+  tourClipSpot(el);
 }
 
 async function showStep(idx){
@@ -15967,10 +16017,11 @@ async function showStep(idx){
     overlay.classList.remove('center-step');
     arrow.style.display    = '';
     spotlight.style.display = '';
-    let el = pickVisible(s.target);
+    const sel = (window.innerWidth <= 640 && s.mTarget) ? s.mTarget : s.target;
+    let el = pickVisible(sel);
     if(!el){
       await new Promise(r => setTimeout(r, 150));
-      el = pickVisible(s.target);
+      el = pickVisible(sel);
     }
     if(el){
       await scrollAndPosition(el, s.scrollBlock);
