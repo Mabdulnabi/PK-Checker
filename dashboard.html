@@ -3331,6 +3331,8 @@ if (new URLSearchParams(location.search).has('preview')) {
       .acp-badge.off{ background:linear-gradient(135deg,#ef4444,#dc2626); }
       .acp-badge.instant{ background:linear-gradient(135deg,#10b981,#059669); }
       .acp-badge.request{ background:linear-gradient(135deg,#3b82f6,#2563eb); }
+      .acp-badge.shared{ background:linear-gradient(135deg,#a855f7,#7c3aed); }
+      .acp-badge.private{ background:linear-gradient(135deg,#334155,#0f172a); box-shadow:inset 0 0 0 1px rgba(217,148,1,.65); }
       .acp-badge.left{ background:linear-gradient(135deg,#fb923c,#ea580c); text-transform:none; }
       .acp-badge.sold{ background:#9ca3af; }
       /* Badges: pop in, a light sweep now and then, lift on hover; low stock and discounts pulse softly. */
@@ -4965,7 +4967,7 @@ const ICON_SIZE_MAP = {
   logo_dashboard:'52px',
   header_notif:'18px', header_notif_dark:'18px', header_lightmode:'18px', header_darkmode:'18px', header_tour:'18px', header_tour_dark:'18px', header_profile:'16px', header_signout:'16px',
   tab_home:'18px', tab_new_check:'18px', tab_orders:'18px', tab_wallet:'18px', tab_support:'18px', tab_academic:'24px', tab_my_orders:'24px', tab_focus:'24px', tab_dev_api:'24px',
-  ac_cat_all:'100%', badge_instant:'13px', badge_request:'13px', badge_stock:'13px', badge_sold:'13px', badge_discount:'13px', ac_tab_store:'16px', ac_tab_orders:'16px', ac_tab_wallet:'16px', ac_kpi_active:'16px', ac_kpi_renewal:'16px', ac_kpi_spend:'16px', ac_kpi_savings:'16px', ac_buy:'16px', ac_help:'20px', fx_calc:'16px', fx_export:'16px', fx_import:'16px', fx_fullscreen:'16px', fx_lock:'16px', fx_bookmarks:'16px', fx_notes:'16px', fx_tasks:'16px', fx_calendar:'16px', fx_reminder:'16px', fx_timer_reset:'16px', fx_timer_settings:'16px',
+  ac_cat_all:'100%', badge_instant:'13px', badge_request:'13px', badge_shared:'13px', badge_private:'13px', badge_stock:'13px', badge_sold:'13px', badge_discount:'13px', ac_tab_store:'16px', ac_tab_orders:'16px', ac_tab_wallet:'16px', ac_kpi_active:'16px', ac_kpi_renewal:'16px', ac_kpi_spend:'16px', ac_kpi_savings:'16px', ac_buy:'16px', ac_help:'20px', fx_calc:'16px', fx_export:'16px', fx_import:'16px', fx_fullscreen:'16px', fx_lock:'16px', fx_bookmarks:'16px', fx_notes:'16px', fx_tasks:'16px', fx_calendar:'16px', fx_reminder:'16px', fx_timer_reset:'16px', fx_timer_settings:'16px',
   home_watch:'15px', home_g1:'20px', home_g2:'20px', home_g3:'20px',
   nc_balance:'18px', nc_floating:'18px', nc_api_active:'18px', nc_api_maintenance:'18px', nc_completed:'18px', redeem_code_icon:'18px',
   nc_upload:'20px', nc_options:'16px', nc_payment:'16px',
@@ -9809,6 +9811,12 @@ function acCardHtml(p){
     badges.push(isInstant
       ? `<span class="acp-badge instant"><span class="acp-bi" data-icon-key="badge_instant">⚡</span> ${hx('فوري', 'Instant')}</span>`
       : `<span class="acp-badge request"><span class="acp-bi" data-icon-key="badge_request">🕒</span> ${hx('بالطلب', 'On request')}</span>`);
+  }
+  // Account type, next to the delivery badge: Shared (used by several people) or Private (yours only).
+  if (p.show_account_type !== false && p.account_type) {
+    badges.push(p.account_type === 'shared'
+      ? `<span class="acp-badge shared" title="${hx('حساب مشترك مع عملاء تانيين', 'An account shared with other customers')}"><span class="acp-bi" data-icon-key="badge_shared">👥</span> ${hx('مشترك', 'Shared')}</span>`
+      : `<span class="acp-badge private" title="${hx('حساب خاص بيك لوحدك', 'An account for you alone')}"><span class="acp-bi" data-icon-key="badge_private">🔒</span> ${hx('خاص', 'Private')}</span>`);
   }
   if (isInstant && p.show_stock) {
     stockBadge = soldOut ? `<span class="acp-badge sold"><span class="acp-bi" data-icon-key="badge_sold">⛔</span> ${hx('خلص', 'Sold out')}</span>`
