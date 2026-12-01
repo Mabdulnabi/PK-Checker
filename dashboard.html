@@ -1425,7 +1425,7 @@
   .rvp-grid{ display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:14px; align-items:stretch; }
   .rvp-card{ background:var(--paper); border:1px solid var(--paper-line); border-radius:18px; padding:16px 16px 14px; display:flex; flex-direction:column; gap:8px; box-shadow:0 6px 18px -16px rgba(27,37,86,.5); }
   .rvp-head{ display:flex; align-items:center; gap:10px; }
-  .rvp-av{ width:42px; height:42px; border-radius:50%; flex:none; display:flex; align-items:center; justify-content:center; font-weight:900; color:#fff; background:linear-gradient(135deg,#2563eb,#7c3aed); overflow:hidden; }
+  .rvp-av{ width:44px; height:44px; border-radius:50%; flex:none; display:flex; align-items:center; justify-content:center; font-weight:900; color:#fff; background:linear-gradient(135deg,#2563eb,#7c3aed); overflow:hidden; border:2.5px solid #2563eb; box-shadow:0 0 0 2px var(--paper), 0 0 0 3.5px #93c5fd; box-sizing:border-box; }
   .rvp-av img{ width:100%; height:100%; object-fit:cover; }
   .rvp-who{ min-width:0; flex:1; }
   .rvp-name{ font-weight:900; font-size:14px; color:var(--navy); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
@@ -1447,6 +1447,22 @@
   .rvp-reply-h{ display:flex; align-items:center; gap:6px; font-size:12px; font-weight:900; color:#1d4ed8; margin-bottom:4px; }
   .rvp-reply-h svg{ width:14px; height:14px; }
   .rvp-reply p{ margin:0; font-size:12.5px; color:var(--ink-soft); line-height:1.7; white-space:pre-wrap; }
+  .rvp-mine{ border:1.5px solid #93c5fd; background:linear-gradient(180deg,#eff6ff,var(--paper)); }
+  .rvp-mine-h{ display:flex; align-items:center; justify-content:space-between; gap:8px; flex-wrap:wrap; }
+  .rvp-mine-h h3{ margin:0; font-size:15px; font-weight:900; color:#1d4ed8; }
+  .rvp-st{ font-size:11px; font-weight:900; padding:2px 10px; border-radius:999px; border:1px solid; white-space:nowrap; }
+  .rvp-st.wait{ color:#b45309; background:#fffbeb; border-color:#fcd34d; }
+  .rvp-st.live{ color:#047857; background:#ecfdf5; border-color:#6ee7b7; }
+  .rvp-mine-note{ font-size:12px; color:var(--muted); line-height:1.7; }
+  .rvp-mine-btn{ align-self:flex-start; padding:7px 16px; border-radius:10px; border:none; background:#2563eb; color:#fff; font:inherit; font-weight:800; font-size:12.5px; cursor:pointer; }
+  .rvp-mine-btn.ghost{ background:transparent; color:var(--ink-soft); border:1px solid var(--paper-line); }
+  .rvp-edit-stars{ display:flex; gap:4px; direction:ltr; justify-content:flex-start; }
+  [dir="rtl"] .rvp-edit-stars{ justify-content:flex-end; }
+  .rvp-edit-stars button{ border:none; background:none; font-size:26px; line-height:1; cursor:pointer; color:#e2e8f0; padding:0 2px; }
+  .rvp-edit-stars button.on{ color:#f59e0b; }
+  .rvp-edit textarea{ width:100%; box-sizing:border-box; min-height:80px; padding:10px 12px; border-radius:12px; border:1px solid var(--paper-line); background:var(--paper); color:var(--ink); font:inherit; font-size:13px; resize:vertical; }
+  .rvp-edit-acts{ display:flex; gap:8px; }
+  [data-theme="dark"] .rvp-mine{ background:rgba(37,99,235,.10); border-color:rgba(147,197,253,.35); }
   .rv-aos{ opacity:0; transform:translateY(34px); transition:opacity .65s cubic-bezier(.33,1,.68,1), transform .65s cubic-bezier(.33,1,.68,1); transition-delay:var(--d,0ms); }
   .rv-aos.zoom{ transform:scale(.94); }
   .rv-aos.in{ opacity:1; transform:none; }
@@ -6347,7 +6363,8 @@ function renderReviewsPane(){
   const fmt = v => Number(v).toLocaleString('en-US');
   const chips = [['all', hx('الكل', 'All'), n], ['text', hx('بتعليق', 'With a comment'), rvFeed.with_comment || 0]]
     .concat([5, 4, 3, 2, 1].map(k => [String(k), `${k} <span class="st">★</span>`, dist[k] || 0]));
-  const list = all.filter(r => rvFilter === 'all' || (rvFilter === 'text' && (r.comment || '').trim()) || String(r.rating) === rvFilter);
+  const mine = rvFeed.mine || null;
+  const list = all.filter(r => (!mine || r.id !== mine.id) && (rvFilter === 'all' || (rvFilter === 'text' && (r.comment || '').trim()) || String(r.rating) === rvFilter));
   const loc = currentLang === 'ar' ? 'en-GB' : 'en-GB';
   const date = iso => new Date(iso).toLocaleDateString(loc, { day: '2-digit', month: '2-digit', year: 'numeric' });
   root.innerHTML = `
@@ -6356,6 +6373,7 @@ function renderReviewsPane(){
       <p>${hx('آراء عملائنا كما كتبوها. علامة «مشترٍ موثّق» تعني أن التقييم من عميل اشترى خدماتنا بالفعل.', 'Our customers’ reviews, as they wrote them. “Verified buyer” means the review comes from a customer who actually bought from us.')}</p>
       <div class="rvp-score"><b>${avg}</b><div><div class="st">${rvStarsHtml(n ? rvFeed.avg : 0).replace(/<i>.*<\/i>/, m => m)}</div><small>${hx(`من ${fmt(n)} تقييم`, `from ${fmt(n)} reviews`)}</small></div></div>
     </div>
+    ${mine ? rvMineHtml(mine) : ''}
     <div class="rvp-stats">
       <div class="rvp-stat rv-aos" style="--d:0ms"><b>${fmt(n)}</b><span>${hx('تقييم منشور', 'Published reviews')}</span></div>
       <div class="rvp-stat rv-aos" style="--d:90ms"><b>${fmt(rvFeed.verified || 0)}</b><span>${hx('مشترٍ موثّق', 'Verified buyers')}</span></div>
@@ -6381,6 +6399,47 @@ function renderReviewsPane(){
       </div>`;
     }).join('')}</div>` : `<div class="rvp-empty rv-aos">${n ? hx('مفيش تقييمات بالفلتر ده', 'No reviews with this filter') : hx('لسه مفيش تقييمات. كن أول من يقيّم بعد أول فحص ليك ✨', 'No reviews yet. Be the first after your first check ✨')}</div>`}`;
   rvWatchScroll(root);
+}
+// The customer's own review: shown first, editable any time; an edit goes live once an admin approves it.
+let rvEditing = false, rvEditStars = 0;
+function rvMineHtml(m){
+  const shownRating = m.pending ? m.pending_rating : m.rating, shownText = m.pending ? m.pending_comment : m.comment;
+  const status = !m.approved ? `<span class="rvp-st wait">⏳ ${hx('بانتظار موافقة الإدارة', 'Waiting for approval')}</span>`
+    : m.pending ? `<span class="rvp-st wait">⏳ ${hx('تعديلك بانتظار موافقة الإدارة', 'Your edit is waiting for approval')}</span>`
+    : `<span class="rvp-st live">✓ ${hx('منشور', 'Published')}</span>`;
+  const note = !m.approved ? hx('تقييمك هيظهر لكل العملاء في تاب التقييمات وعلى الصفحة الرئيسية بعد موافقة الإدارة.', 'Your review will be visible to everyone in this tab and on our homepage once approved.')
+    : m.pending ? hx('العملاء لسه شايفين النسخة القديمة لحد ما الإدارة توافق على التعديل.', 'Others still see the previous version until your edit is approved.') : '';
+  const pic = /^https:\/\//i.test(m.avatar || '') ? m.avatar : (/^https:\/\//i.test(rvFeed.default_avatar || '') ? rvFeed.default_avatar : '');
+  const name = (m.name || '').trim() || hx('أنت', 'You');
+  const av = pic ? `<img src="${escapeHtml(pic)}" alt="" referrerpolicy="no-referrer">` : escapeHtml(name.charAt(0).toUpperCase());
+  if (rvEditing) {
+    return `<div class="rvp-card rvp-mine rvp-edit rv-aos in">
+      <div class="rvp-mine-h"><h3>✏️ ${hx('تعديل تقييمك', 'Edit your review')}</h3></div>
+      <div class="rvp-edit-stars">${[1, 2, 3, 4, 5].map(k => `<button type="button" class="${k <= rvEditStars ? 'on' : ''}" onclick="rvEditStars=${k};renderReviewsPane()" aria-label="${k}">★</button>`).join('')}</div>
+      <textarea id="rvEditText" maxlength="1500" dir="auto" placeholder="${hx('اكتب تعليقك…', 'Write your comment…')}">${escapeHtml(document.getElementById('rvEditText')?.value ?? (shownText || ''))}</textarea>
+      ${m.approved ? `<div class="rvp-mine-note">${hx('التعديل هيظهر للعملاء بعد موافقة الإدارة.', 'Your edit will be visible once approved.')}</div>` : ''}
+      <div class="rvp-edit-acts"><button type="button" class="rvp-mine-btn" onclick="rvSaveMine()">${hx('حفظ التعديل', 'Save')}</button><button type="button" class="rvp-mine-btn ghost" onclick="rvEditing=false;renderReviewsPane()">${hx('إلغاء', 'Cancel')}</button></div>
+    </div>`;
+  }
+  return `<div class="rvp-card rvp-mine rv-aos">
+    <div class="rvp-mine-h"><h3>${hx('تقييمك', 'Your review')}</h3>${status}</div>
+    <div class="rvp-head"><div class="rvp-av">${av}</div><div class="rvp-who"><div class="rvp-name">${escapeHtml(name)}</div><span class="rvp-ver">${RV_BADGE}${hx('مشترٍ موثّق', 'Verified buyer')}</span></div></div>
+    <div class="rvp-stars">${rvStarsHtml(shownRating)}</div>
+    ${(shownText || '').trim() ? `<div class="rvp-text" dir="auto">${escapeHtml(shownText)}</div>` : ''}
+    ${note ? `<div class="rvp-mine-note">${note}</div>` : ''}
+    ${(m.reply || '').trim() ? `<div class="rvp-reply"><div class="rvp-reply-h">${RV_BADGE}${hx('رد PK Checker', 'PK Checker replied')}</div><p dir="auto">${escapeHtml(m.reply)}</p></div>` : ''}
+    <button type="button" class="rvp-mine-btn" onclick="rvEditing=true;rvEditStars=${Number(shownRating) || 5};renderReviewsPane()">✏️ ${hx('تعديل تقييمي', 'Edit my review')}</button>
+  </div>`;
+}
+async function rvSaveMine(){
+  const text = (document.getElementById('rvEditText')?.value || '').trim();
+  if (!(rvEditStars >= 1 && rvEditStars <= 5)) return;
+  const { error } = await supabaseClient.rpc('update_my_review', { p_rating: rvEditStars, p_comment: text });
+  if (error) { toast(hx('تعذر حفظ التعديل', 'Could not save your edit'), 'error'); return; }
+  const approved = !!rvFeed?.mine?.approved;
+  rvEditing = false;
+  toast(approved ? hx('✓ اتحفظ التعديل، وهيظهر بعد موافقة الإدارة', '✓ Saved. It will show once approved') : hx('✓ اتحفظ التعديل', '✓ Saved'), 'success');
+  await loadReviewsFeed(); renderReviewsPane();
 }
 let rvIO = null;
 function rvWatchScroll(root){
@@ -15462,7 +15521,7 @@ function maybeShowOnboarding(profileData){
     card.innerHTML = `
       <button type="button" class="prc-close" id="prcCloseBtn" aria-label="close">✕</button>
       <h3 id="prcTitle">${isAr() ? 'شاركنا تقييمك 🌟' : 'Share your review 🌟'}</h3>
-      <p id="prcSub">${isAr() ? 'تقييمك هيظهر في تاب «التقييمات» وعلى صفحتنا الرئيسية، ورأيك ممكن يساعد طلاب تانيين يثقوا في الخدمة' : 'Your review will appear in the Reviews tab and on our homepage, and it could help other students trust the service'}</p>
+      <p id="prcSub">${isAr() ? 'بعد موافقة الإدارة، تقييمك هيظهر في تاب «التقييمات» وعلى صفحتنا الرئيسية، ورأيك ممكن يساعد باحثين تانيين يثقوا في الخدمة' : 'Once approved by our team, your review will appear in the Reviews tab and on our homepage, and it could help other researchers trust the service'}</p>
       <div id="prcStars">
         <i data-val="1">${STAR_SVG_PRC}</i><i data-val="2">${STAR_SVG_PRC}</i><i data-val="3">${STAR_SVG_PRC}</i><i data-val="4">${STAR_SVG_PRC}</i><i data-val="5">${STAR_SVG_PRC}</i>
       </div>
@@ -15504,7 +15563,7 @@ function maybeShowOnboarding(profileData){
     const skipBtn = card.querySelector('#prcSkip');
     const submitBtn = card.querySelector('#prcSubmit');
     if (titleEl) titleEl.textContent = isAr() ? 'شاركنا تقييمك 🌟' : 'Share your review 🌟';
-    if (subEl) subEl.textContent = isAr() ? 'تقييمك هيظهر في تاب «التقييمات» وعلى صفحتنا الرئيسية، ورأيك ممكن يساعد طلاب تانيين يثقوا في الخدمة' : 'Your review will appear in the Reviews tab and on our homepage, and it could help other students trust the service';
+    if (subEl) subEl.textContent = isAr() ? 'بعد موافقة الإدارة، تقييمك هيظهر في تاب «التقييمات» وعلى صفحتنا الرئيسية، ورأيك ممكن يساعد باحثين تانيين يثقوا في الخدمة' : 'Once approved by our team, your review will appear in the Reviews tab and on our homepage, and it could help other researchers trust the service';
     if (commentEl) commentEl.placeholder = isAr() ? 'اكتب تعليقك هنا (اختياري)...' : 'Write a comment (optional)...';
     if (skipBtn) skipBtn.textContent = isAr() ? 'لأ، شكرًا' : 'No thanks';
     if (submitBtn && !submitBtn.disabled) submitBtn.textContent = isAr() ? 'أرسل تقييمي' : 'Submit my review';
@@ -15531,7 +15590,7 @@ function maybeShowOnboarding(profileData){
       });
       if (error) throw error;
       localStorage.setItem(DISMISS_KEY, '1');
-      if (typeof toast === 'function') toast(isAr() ? 'شكرًا لمشاركة رأيك ✓ تقييمك هيظهر في تاب «التقييمات» وعلى الصفحة الرئيسية' : 'Thanks for your review ✓ It will appear in the Reviews tab and on our homepage', 'success');
+      if (typeof toast === 'function') toast(isAr() ? 'شكرًا لمشاركة رأيك ✓ تقييمك هيظهر في تاب «التقييمات» وعلى الصفحة الرئيسية بعد موافقة الإدارة' : 'Thanks for your review ✓ It will appear in the Reviews tab and on our homepage once approved', 'success');
       if (typeof loadReviewsFeed === 'function') loadReviewsFeed();   // the Reviews page and the top strip count it now
       document.getElementById('publicReviewCard')?.remove();
     } catch (err) {

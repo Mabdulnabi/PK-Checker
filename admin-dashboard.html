@@ -1181,7 +1181,7 @@
         <div class="side-item" data-tab="payments" onclick="switchTab('payments')"><span class="ic" data-icon-key="admin_nav_payments">💳</span><span data-i18n="nav_payments">المدفوعات</span></div>
         <div class="side-item" data-tab="accounts" onclick="switchTab('accounts')"><span class="ic" data-icon-key="admin_nav_accounts">👤</span><span data-i18n="nav_accounts">إدارة الحسابات</span></div>
         <div class="side-item" data-tab="store" onclick="switchTab('store')"><span class="ic" data-icon-key="admin_nav_store">🛍️</span><span data-i18n="nav_store">المتجر</span></div>
-        <div class="side-item" data-tab="reviews" onclick="switchTab('reviews')"><span class="ic" data-icon-key="admin_nav_reviews">⭐</span><span data-i18n="nav_reviews">التقييمات</span></div>
+        <div class="side-item" data-tab="reviews" onclick="switchTab('reviews')"><span class="ic" data-icon-key="admin_nav_reviews">⭐</span><span data-i18n="nav_reviews">التقييمات</span><span class="side-badge side-count rv-wait-badge" id="rvSideBadge" style="display:none;" title="تقييمات وتعديلات بانتظار موافقتك"></span></div>
         <div class="side-item" data-tab="devapi" onclick="switchTab('devapi')"><span class="ic" data-icon-key="admin_nav_devapi"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 9l-4 3 4 3M16 9l4 3-4 3M13.5 6l-3 12"/></svg></span><span data-i18n="nav_devapi">Developer API</span><span class="side-badge side-count" id="apiSideBadge" style="display:none;" title="عدد العملاء اللي عندهم API key شغال"></span></div>
         <div class="side-item" data-tab="heatmap" onclick="switchTab('heatmap')"><span class="ic" data-icon-key="admin_nav_heatmap"><svg viewBox="0 0 16 16" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M8 14.25c2.9 0 4.75-1.95 4.75-4.6 0-2.4-1.6-3.6-2.35-5.65-.25 1.6-1.15 2.5-2 2.75C8.6 4.6 7.6 2.6 5.9 1.75c.2 2.2-2.65 3.85-2.65 7.6 0 2.95 1.85 4.9 4.75 4.9z"/><path d="M8 14.25c-1.2 0-2-.9-2-2.05 0-1.4 1.25-2 1.5-3.2.75.55 2.5 1.6 2.5 3.2 0 1.15-.8 2.05-2 2.05z"/></svg></span><span data-i18n="nav_heatmap">خريطة الحرارة</span></div>
         <div class="side-item" data-tab="slots" onclick="switchTab('slots')"><span class="ic" data-icon-key="admin_nav_checks">🎫</span><span data-i18n="nav_slots">الباقات</span></div>
@@ -1944,6 +1944,14 @@
           #tab-reviews .rv-src.admin{ color:#1d4ed8; background:#eff6ff; border-color:#bfdbfe; }
           #tab-reviews .rv-src.demo{ color:#c2410c; background:#fff7ed; border-color:#fed7aa; }
           #tab-reviews .rv-item.demo{ border-style:dashed; }
+          .side-badge.rv-wait-badge{ background:#f59e0b; }
+          #tab-reviews .rv-item.wait{ border-color:#f59e0b; box-shadow:0 0 0 3px #f59e0b22; }
+          #tab-reviews .rv-wait{ border-radius:12px; padding:10px 12px; background:#fffbeb; border:1px solid #fcd34d; color:#92400e; font-size:12.5px; font-weight:700; display:flex; flex-direction:column; gap:8px; }
+          #tab-reviews .rv-wait .rv-new{ background:var(--paper); border-radius:10px; padding:8px 10px; color:var(--ink); font-weight:600; }
+          #tab-reviews .rv-wait .acts{ display:flex; gap:6px; flex-wrap:wrap; }
+          #tab-reviews .rv-wait .acts button{ padding:6px 12px; border-radius:9px; border:1px solid #d1d5db; background:var(--paper); font:inherit; font-size:12px; font-weight:800; cursor:pointer; color:var(--ink-soft); }
+          #tab-reviews .rv-wait .acts button.ok{ background:#059669; border-color:#059669; color:#fff; }
+          [data-theme="dark"] #tab-reviews .rv-wait{ background:rgba(245,158,11,.12); border-color:rgba(245,158,11,.4); color:#fcd34d; }
           #tab-reviews .rv-defav{ display:flex; align-items:center; gap:12px; flex-wrap:wrap; padding:12px 14px; margin-bottom:12px; border:1px dashed var(--paper-line); border-radius:14px; background:var(--paper-soft); }
           #tab-reviews .rv-defav b{ display:block; font-size:13.5px; color:var(--ink); }
           #tab-reviews .rv-defav small{ display:block; font-size:11.5px; color:var(--muted); line-height:1.6; }
@@ -1972,7 +1980,7 @@
         <div class="rv-kpis" id="rvKpis"></div>
         <div class="tab-card rv-card">
           <div class="rv-title">🌟 تقييمات الخدمة</div>
-          <div class="rv-sub">التقييمات اللي العملاء بيكتبوها في الكارت الأصفر "شاركنا تقييمك" تحت "ملفاتي". فعّل الزرار علشان التقييم يظهر في قسم آراء العملاء في الصفحة الرئيسية.</div>
+          <div class="rv-sub">التقييمات اللي العملاء بيكتبوها في الكارت الأصفر "شاركنا تقييمك" تحت "ملفاتي". تقييم العميل الجديد (وأي تعديل عليه) مش بيظهر لحد غير لما توافق عليه، وبعد الموافقة بيظهر في تاب التقييمات وفي الصفحة الرئيسية. تقدر تشيله من الصفحة الرئيسية بالزرار.</div>
           <div class="rv-tools">
             <button type="button" class="rv-tbtn primary" onclick="rvOpenForm()">➕ إضافة تقييم</button>
             <button type="button" class="rv-tbtn" onclick="rvOpenBulk()">📋 إضافة بالجملة</button>
@@ -3006,6 +3014,7 @@ function startApp(){
   loadConversations();
   loadTickets();
   refreshApiSubsBadge();
+  refreshReviewsBadge();
   subscribeRealtime();
   loadAdminNotifications();
 
@@ -8548,13 +8557,15 @@ async function loadReviewsTab(){
 const RV_SRC = { customer: ['✅ من عميل', 'customer'], admin: ['✍️ أضافه الأدمن', 'admin'], demo: ['🧪 مثال (للمعاينة فقط)', 'demo'] };
 function renderReviewsTab(){
   const all = rvS.reviews, shown = all.filter(r => r.show_on_landing);
-  const real = all.filter(r => (r.source || 'customer') !== 'demo'), demo = all.filter(r => r.source === 'demo');
+  const real = all.filter(r => (r.source || 'customer') !== 'demo' && r.approved), demo = all.filter(r => r.source === 'demo');
+  const waiting = all.filter(rvIsWaiting);
+  rvPaintBadge(waiting.length);
   const avg = arr => arr.length ? (arr.reduce((s, r) => s + Number(r.rating || 0), 0) / arr.length).toFixed(1) : '—';
   document.getElementById('rvKpis').innerHTML = [
     ['🌟 التقييمات (اللي العملاء بيشوفوها)', real.length, '#E8A020'],
     ['⭐ متوسط التقييم', avg(real), '#E8A020'],
     ['🏠 معروضة في الصفحة الرئيسية', shown.length, '#0E9F6E'],
-    ['🧪 أمثلة (PK001 والأدمن بس)', demo.length, '#c2410c'],
+    ['⏳ بانتظار موافقتك', waiting.length, '#f59e0b'],
   ].map(([l, v, k]) => `<div class="rv-kpi" style="--k:${k}"><small>${l}</small><b>${v}</b></div>`).join('');
   const delDemo = document.getElementById('rvDelDemoBtn'); if (delDemo) delDemo.hidden = !demo.length;
   const dp = document.getElementById('rvDefAvPrev');
@@ -8562,12 +8573,12 @@ function renderReviewsTab(){
   const dd = document.getElementById('rvDefAvDel'); if (dd) dd.hidden = !rvS.defaultAvatar;
 
   const f = rvS.filter;
-  const chips = [['all', 'الكل', all.length], ['shown', '🏠 معروضة', shown.length], ['hidden', 'مش معروضة', all.length - shown.length], ['comment', '💬 فيها تعليق', all.filter(r => (r.comment || '').trim()).length],
+  const chips = [['all', 'الكل', all.length], ['wait', '⏳ بانتظار الموافقة', waiting.length], ['shown', '🏠 معروضة', shown.length], ['hidden', 'مش معروضة', all.length - shown.length], ['comment', '💬 فيها تعليق', all.filter(r => (r.comment || '').trim()).length],
     ['src_customer', '✅ من العملاء', all.filter(r => (r.source || 'customer') === 'customer').length], ['src_admin', '✍️ أضافها الأدمن', all.filter(r => r.source === 'admin').length], ['src_demo', '🧪 أمثلة', demo.length]];
   document.getElementById('rvChips').innerHTML = chips.map(([k, l, n]) =>
     `<button class="rv-chip${f === k ? ' on' : ''}" onclick="rvS.filter='${k}';renderReviewsTab()">${l} <span style="opacity:.7;">${n}</span></button>`).join('');
   const list = all.filter(r => f === 'all' || (f === 'shown' && r.show_on_landing) || (f === 'hidden' && !r.show_on_landing) || (f === 'comment' && (r.comment || '').trim())
-    || (f.startsWith('src_') && (r.source || 'customer') === f.slice(4)));
+    || (f === 'wait' && rvIsWaiting(r)) || (f.startsWith('src_') && (r.source || 'customer') === f.slice(4)));
 
   document.getElementById('rvList').innerHTML = list.length ? list.map(r => {
     const p = rvS.people[r.user_id] || {};
@@ -8577,11 +8588,18 @@ function renderReviewsTab(){
     const av = pic ? `<img src="${escapeHtml(pic)}" alt="" referrerpolicy="no-referrer">` : escapeHtml((name.trim()[0] || '?').toUpperCase());
     const src = RV_SRC[r.source || 'customer'] || RV_SRC.customer;
     const editable = r.source === 'admin' || r.source === 'demo';
-    return `<div class="rv-item${r.show_on_landing ? ' on' : ''}${r.source === 'demo' ? ' demo' : ''}">
+    const waitBox = !r.approved && r.source !== 'demo'
+      ? `<div class="rv-wait">⏳ تقييم جديد بانتظار موافقتك. مش ظاهر لحد لحد ما توافق.
+          <div class="acts"><button type="button" class="ok" onclick="rvApprove('${r.id}')">✅ موافقة ونشر (التاب + الصفحة الرئيسية)</button><button type="button" onclick="rvReject('${r.id}')">رفض</button></div></div>`
+      : r.pending_at ? `<div class="rv-wait">✏️ العميل عدّل تقييمه (${fmtDateTime(r.pending_at)}). النسخة الجديدة:
+          <div class="rv-new"><div class="rv-stars">${rvStars(r.pending_rating)}</div><div dir="auto">${escapeHtml(r.pending_comment || 'من غير تعليق')}</div></div>
+          <div class="acts"><button type="button" class="ok" onclick="rvApproveEdit('${r.id}')">✅ اعتماد التعديل</button><button type="button" onclick="rvRejectEdit('${r.id}')">رفض التعديل</button></div></div>` : '';
+    return `<div class="rv-item${r.show_on_landing ? ' on' : ''}${r.source === 'demo' ? ' demo' : ''}${waitBox ? ' wait' : ''}">
       <div class="rv-head"><div class="rv-av">${av}</div>
         <div style="min-width:0;flex:1;"><div class="rv-name">${escapeHtml(name)}</div><div class="rv-meta">${pk ? `<span class="mono">${pk}</span> · ` : ''}${fmtDateTime(r.created_at)}</div></div>
         <span class="rv-src ${src[1]}">${src[0]}</span>${r.verified_buyer || (r.source || 'customer') === 'customer' ? '<span class="rv-src vb">✔ مشترٍ موثّق</span>' : ''}</div>
       <div class="rv-stars">${rvStars(r.rating)}</div>
+      ${waitBox}
       ${(r.title || '').trim() ? `<div class="rv-title2" dir="auto">${escapeHtml(r.title)}</div>` : ''}
       ${(r.about || '').trim() ? `<div class="rv-about">عن: <b dir="auto">${escapeHtml(r.about)}</b></div>` : ''}
       ${editable ? `<div class="rv-acts"><button type="button" onclick="rvOpenForm('${r.id}')">✏️ تعديل</button><button type="button" class="del" onclick="rvDelete('${r.id}')">🗑 حذف</button></div>` : ''}
@@ -8597,7 +8615,7 @@ function renderReviewsTab(){
           <div class="rv-reply-acts"><button type="button" class="primary" onclick="rvReplySave('${r.id}')">${currentLang === 'ar' ? 'نشر الرد' : 'Post reply'}</button><button type="button" onclick="document.getElementById('rvRF-${r.id}').hidden=true">${currentLang === 'ar' ? 'إلغاء' : 'Cancel'}</button></div>
         </div>
       </div>
-      ${r.source === 'demo' ? `<div class="rv-foot"><span>🧪 مثال: بيظهر لـ PK001 ومعاينة الأدمن بس، مش للعملاء</span></div>` : `<div class="rv-foot"><span>🏠 اعرضه في الصفحة الرئيسية</span>
+      ${r.source === 'demo' ? `<div class="rv-foot"><span>🧪 مثال: بيظهر لـ PK001 ومعاينة الأدمن بس، مش للعملاء</span></div>` : !r.approved ? '' : `<div class="rv-foot"><span>🏠 اعرضه في الصفحة الرئيسية</span>
         <label class="rv-switch"><input type="checkbox" ${r.show_on_landing ? 'checked' : ''} onchange="toggleReviewOnLanding('${r.id}', this.checked, this)"><span></span></label></div>`}
     </div>`;
   }).join('') : `<div class="rv-empty">${all.length ? 'مفيش تقييمات بالفلتر ده' : 'مفيش تقييمات لسه'}</div>`;
@@ -8725,6 +8743,35 @@ async function rvSaveBulk(){
   if (error) return adminAlert('فشل الإضافة: ' + error.message, {icon:'❌', danger:true});
   await logAdminActivity('setting_change', null, '', `إضافة ${rows.length} تقييم بالجملة`);
   rvCloseForm(); toast(`✅ اتضاف ${rows.length} تقييم`); loadReviewsTab();
+}
+
+// Customer reviews and their edits wait for an admin.
+function rvIsWaiting(r){ return r.source !== 'demo' && (!r.approved || !!r.pending_at); }
+function rvPaintBadge(n){
+  const b = document.getElementById('rvSideBadge');
+  if (b) { b.textContent = n; b.style.display = n ? '' : 'none'; }
+}
+async function refreshReviewsBadge(){
+  try {
+    const { data } = await supabaseClient.from('public_reviews').select('id, approved, pending_at, source').or('approved.eq.false,pending_at.not.is.null');
+    rvPaintBadge((data || []).filter(rvIsWaiting).length);
+  } catch (e) {}
+}
+async function rvDecide(id, action, done){
+  const r = rvS.reviews.find(x => x.id === id);
+  const { error } = await supabaseClient.rpc('admin_review_decide', { p_review_id: id, p_action: action });
+  if (error) return adminAlert('فشلت العملية: ' + error.message, {icon:'❌', danger:true});
+  await logAdminActivity('setting_change', r?.user_id || null, '', { approve: 'موافقة على تقييم عميل', reject: 'رفض تقييم عميل', approve_edit: 'اعتماد تعديل تقييم', reject_edit: 'رفض تعديل تقييم' }[action]);
+  toast(done); loadReviewsTab();
+}
+function rvApprove(id){ rvDecide(id, 'approve', '✅ اتنشر في تاب التقييمات والصفحة الرئيسية، والعميل وصله إشعار'); }
+async function rvReject(id){
+  const r = rvS.reviews.find(x => x.id === id);
+  if (await adminConfirm(`رفض تقييم «${r?.full_name || ''}»؟ هيتحذف ومش هيظهر لحد.`, {icon:'⚠️', danger:true, confirmLabel:'رفض'})) rvDecide(id, 'reject', 'اترفض');
+}
+function rvApproveEdit(id){ rvDecide(id, 'approve_edit', '✅ التعديل اتنشر، والعميل وصله إشعار'); }
+async function rvRejectEdit(id){
+  if (await adminConfirm('رفض التعديل؟ النسخة المنشورة هتفضل زي ما هي.', {icon:'⚠️', confirmLabel:'رفض التعديل'})) rvDecide(id, 'reject_edit', 'اترفض التعديل');
 }
 // Replies to reviews: shown under the review on the landing page; the customer is notified.
 function rvReplyEdit(id){
