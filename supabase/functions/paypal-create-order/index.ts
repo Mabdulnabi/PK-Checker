@@ -3,7 +3,7 @@
 // The price is worked out here, never taken from the browser:
 //   - check package: its own price_usd when it has one, otherwise its price_egp in USD at 50 EGP = 1 USD
 //     (same rounding as the site), times the quantity bought (payments.quantity, 1 to 10)
-//   - store order (pack_id "store-order:<id>"): the order total
+//   - store order (pack_id "store-order:<id>"): the order total, in USD at today's rate (priced on the server)
 //   - store wallet top-up (pack_id "store-topup"): the amount the customer chose (1 to 1000 USD)
 // PayPal's fee (4% + 0.50 USD) is added on top so the full price reaches us:
 //   charged = (price + 0.50) / 0.96, rounded up to the cent.
@@ -83,7 +83,12 @@ Deno.serve(async (req) => {
       const { data: order } = await admin.from('store_orders').select('id, price_egp, status, product_name, plan_name')
         .eq('id', orderId).eq('user_id', userId).maybeSingle();
       if (!order || order.status !== 'pending_payment') return json({ success: false, error: 'Order is not waiting for payment' }, 409);
-      usd = usdFromEgp(Number(order.price_egp));
+      // The payment row was priced on the server at today's dollar rate (set_payment_price, payments.fx_rate).
+      if (String(pay.currency).toUpperCase() === 'USD' && Number(pay.amount) > 0) usd = Number(pay.amount);
+      else {
+        const { data: rate } = await admin.rpc('store_usd_rate');
+        usd = Math.ceil((Number(order.price_egp) / (Number(rate) || EGP_PER_USD)) * 100) / 100;
+      }
       description = `${order.product_name} - ${order.plan_name}`.slice(0, 120);
     } else {
       // pack_id comes from the browser: only plain ids are looked up (never put into a filter string).

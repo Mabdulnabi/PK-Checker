@@ -10174,12 +10174,22 @@ const acS = { cats: [], prods: [], plans: [], stock: {}, banners: [], interval: 
 let acOrders = [], acOrderProds = {}, acoFilter = 'all', acBannerIdx = 0, acBannerTimer = null;
 const acName = r => (currentLang === 'ar' ? (r.name_ar || r.name_en) : (r.name_en || r.name_ar)) || '';
 const acDesc = r => ((currentLang === 'ar' ? (r.description_ar || r.description_en) : (r.description_en || r.description_ar)) || '');
-// Prices are stored in EGP; shown in the site currency (USD at the site rate, EGP otherwise).
+// Store prices in USD use today's dollar rate (table fx_rates, refreshed daily by the server);
+// the fixed site rate only until it has loaded. The server prices store payments with the same rate.
+var acFxRate = null;
+const acRate = () => Number(acFxRate) || exchangeRate;
+async function acLoadFx(){
+  try {
+    const { data } = await supabaseClient.from('fx_rates').select('rate').eq('code', 'USD_EGP').maybeSingle();
+    if (data && Number(data.rate) > 0) acFxRate = Number(data.rate);
+  } catch (e) { /* keep the site rate */ }
+}
+// Prices are stored in EGP; shown in the site currency (USD at today's rate, rounded up to the cent).
 const acMoney = v => (currentCurrency === 'USD'
-  ? `$${(Number(v || 0) / exchangeRate).toFixed(2)}`
+  ? `$${(Math.ceil(Number(v || 0) / acRate() * 100) / 100).toFixed(2)}`
   : `${Number(v || 0).toLocaleString('en-US', { maximumFractionDigits: 2 })} ${hx('ج.م', 'EGP')}`);
 const acMoneyNum = v => (currentCurrency === 'USD'
-  ? (Number(v || 0) / exchangeRate).toFixed(2)
+  ? (Math.ceil(Number(v || 0) / acRate() * 100) / 100).toFixed(2)
   : Number(v || 0).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }));
 // A plan's length. The product chooses days (default) or months (30 days = 1 month).
 const acDur = (d, unit) => {
@@ -10243,7 +10253,8 @@ function acSub(view){
 
 async function loadAcademic(){
   renderAcShell();
-  const [cats, prods, plans, stock, wal, banners, settings] = await Promise.all([
+  const [, cats, prods, plans, stock, wal, banners, settings] = await Promise.all([
+    acLoadFx(),
     supabaseClient.from('store_categories').select('*').eq('active', true).order('sort_order'),
     supabaseClient.from('store_products').select('*').eq('active', true).order('sort_order'),
     supabaseClient.from('store_plans').select('*').eq('active', true).order('sort_order'),
@@ -10609,14 +10620,14 @@ function acxMethod(m){
   return ACX_GATEWAYS[m] || m;
 }
 // Amounts are stored in EGP, or in USD for crypto gateways; shown in the site currency.
-const acxEgp = (amount, cur) => (['USD', 'USDT'].includes(String(cur || 'EGP').toUpperCase()) ? Number(amount) * exchangeRate : Number(amount));
+const acxEgp = (amount, cur, rate) => (['USD', 'USDT'].includes(String(cur || 'EGP').toUpperCase()) ? Number(amount) * (Number(rate) || acRate()) : Number(amount));
 
 async function loadAcWallet(){
   const [wal, tx, orders, pays] = await Promise.all([
     supabaseClient.from('store_wallet').select('balance_egp').maybeSingle(),
     supabaseClient.from('store_wallet_tx').select('*').order('created_at', { ascending: false }).limit(500),
     supabaseClient.from('store_orders').select('id, product_id, product_name, plan_name, price_egp, list_price_egp, discount_egp, coupon_code, status, duration_days, created_at, payment_method').order('created_at', { ascending: false }).limit(500),
-    supabaseClient.from('payments').select('id, pack_id, amount, currency, gateway, status, created_at, reference').like('pack_id', 'store%').neq('status', 'superseded').order('created_at', { ascending: false }).limit(500),
+    supabaseClient.from('payments').select('id, pack_id, amount, currency, gateway, status, created_at, reference, fx_rate').like('pack_id', 'store%').neq('status', 'superseded').order('created_at', { ascending: false }).limit(500),
   ]);
   acS.wallet = Number(wal.data?.balance_egp || 0);
   document.getElementById('acwBal').textContent = acMoneyNum(acS.wallet);
@@ -10637,10 +10648,10 @@ async function loadAcWallet(){
       const o = ordById[String(p.pack_id).slice(12)];
       if (p.status === 'completed' && o && o.status !== 'pending_payment') return; // already listed as the order
       rows.push({ key: 'p:' + p.id, kind: 'orderpay', code: o ? acxOrderCode(o.id) : acxWalletCode(p.id), desc: o ? o.product_name : hx('طلب من المتجر', 'Store order'),
-        sub: o?.plan_name || '', egp: acxEgp(p.amount, p.currency), method: p.gateway, status: p.status, at: p.created_at, pay: p });
+        sub: o?.plan_name || '', egp: acxEgp(p.amount, p.currency, p.fx_rate), method: p.gateway, status: p.status, at: p.created_at, pay: p });
     } else {
       rows.push({ key: 'p:' + p.id, kind: 'topup', code: acxWalletCode(p.id), desc: hx('شحن المحفظة', 'Wallet Top-up'), sub: '',
-        egp: acxEgp(p.amount, p.currency), method: p.gateway, status: p.status, at: p.created_at, pay: p });
+        egp: acxEgp(p.amount, p.currency, p.fx_rate), method: p.gateway, status: p.status, at: p.created_at, pay: p });
     }
   });
   // Changes made by the admin, and refunds back to the wallet.
@@ -10726,14 +10737,14 @@ function renderAcwTopup(){
   const head = `<div class="acw-top-h"><b>💰 ${hx('شحن محفظة المتجر', 'Top up your store wallet')}</b><button class="acw-x" onclick="acwCloseTopup()" aria-label="Close">×</button></div>`;
   if (acTop.step === 'amount') {
     const chips = usd ? [2, 5, 10, 20, 50] : [100, 250, 500, 1000, 2500];
-    const val = acTop.egp ? (usd ? +(acTop.egp / exchangeRate).toFixed(2) : acTop.egp) : '';
+    const val = acTop.egp ? (usd ? +(acTop.egp / acRate()).toFixed(2) : acTop.egp) : '';
     box.innerHTML = `${head}
       <label for="acwAmt">${hx('المبلغ', 'Amount')}</label>
       <div class="acw-amt-in"><input id="acwAmt" type="number" inputmode="decimal" min="0" step="${usd ? '0.5' : '10'}" value="${val}" placeholder="0" onkeydown="if(event.key==='Enter')acwTopContinue()">
         <select class="acw-cur" onchange="acwSetCur(this.value)" aria-label="${hx('العملة', 'Currency')}">
           <option value="EGP" ${usd ? '' : 'selected'}>${hx('ج.م', 'EGP')}</option><option value="USD" ${usd ? 'selected' : ''}>USD $</option>
         </select></div>
-      ${usd ? `<p style="margin:6px 0 0;font-size:12px;color:var(--ac-sub);">${hx(`1$ = ${exchangeRate} ج.م — الرصيد بيتحفظ بالجنيه.`, `$1 = ${exchangeRate} EGP — the balance is kept in EGP.`)}</p>` : ''}
+      ${usd ? `<p style="margin:6px 0 0;font-size:12px;color:var(--ac-sub);">${hx(`1$ = ${acRate().toFixed(2)} ج.م (سعر اليوم) — الرصيد بيتحفظ بالجنيه.`, `$1 = ${acRate().toFixed(2)} EGP (today's rate) — the balance is kept in EGP.`)}</p>` : ''}
       <div class="acw-chips">${chips.map(v => `<button type="button" onclick="acwSetAmt(${v})">${usd ? '$' + v : v + ' ' + hx('ج.م', 'EGP')}</button>`).join('')}</div>
       <button class="ck-main" style="max-width:360px;" onclick="acwTopContinue()">${hx('متابعة للدفع ←', 'Continue to payment →')}</button>
       <p style="margin:10px 0 0;font-size:12px;color:var(--ac-sub);">${hx(`أقل مبلغ ${acMoney(ACW_MIN_EGP)}. الرصيد بيتضاف للمحفظة أول ما الدفع يتأكد.`, `Minimum ${acMoney(ACW_MIN_EGP)}. The balance is added as soon as the payment is confirmed.`)}</p>`;
@@ -10754,7 +10765,7 @@ function acwSetAmt(v){
 }
 function acwTopContinue(){
   const v = Number(document.getElementById('acwAmt')?.value || 0);
-  const egp = Math.round(acTop.cur === 'USD' ? v * exchangeRate : v);
+  const egp = Math.round(acTop.cur === 'USD' ? v * acRate() : v);
   if (!(egp >= ACW_MIN_EGP)) { toast(hx(`أقل مبلغ للشحن ${acMoney(ACW_MIN_EGP)}`, `The minimum top-up is ${acMoney(ACW_MIN_EGP)}`), 'error'); return; }
   if (egp > ACW_MAX_EGP) { toast(hx(`أقصى مبلغ للشحن ${acMoney(ACW_MAX_EGP)}`, `The maximum top-up is ${acMoney(ACW_MAX_EGP)}`), 'error'); return; }
   acTop.egp = egp;
@@ -10765,7 +10776,7 @@ function acwTopContinue(){
 function acwSetCur(cur){
   if (!acTop) return;
   const v = Number(document.getElementById('acwAmt')?.value || 0);
-  if (v > 0) acTop.egp = Math.round(acTop.cur === 'USD' ? v * exchangeRate : v);
+  if (v > 0) acTop.egp = Math.round(acTop.cur === 'USD' ? v * acRate() : v);
   acTop.cur = cur === 'USD' ? 'USD' : 'EGP';
   renderAcwTopup();
 }
@@ -10911,7 +10922,7 @@ async function acInvoice(key, btn){
 
 /* ── Academic Tools: checkout (Order details → Payment → Done) ─────────────── */
 let acCk = null;
-const acUsd = egp => (Math.ceil(Number(egp || 0) / exchangeRate * 100) / 100).toFixed(2);
+const acUsd = egp => (Math.ceil(Number(egp || 0) / acRate() * 100) / 100).toFixed(2);
 
 function acOpenCheckout(planId){
   const plan = acS.plans.find(x => x.id === planId);
