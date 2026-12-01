@@ -1482,7 +1482,9 @@
     background:rgba(12,18,40,.5); backdrop-filter:blur(8px); -webkit-backdrop-filter:blur(8px); opacity:0; transition:opacity .3s; }
   .aiu-ov.open{ opacity:1; }
   body.aiu-open .chat-bubble{ display:none !important; }
-  .aiu-prev-btn{ margin-inline-start:auto; padding:5px 12px; border-radius:999px; border:1px dashed #d4930a; background:rgba(245,197,66,.10); color:#b45309;
+  .aiu-prev{ margin-inline-start:auto; display:inline-flex; gap:6px; flex-wrap:wrap; }
+  .aiu-prev[hidden]{ display:none; }
+  .aiu-prev-btn{ padding:5px 12px; border-radius:999px; border:1px dashed #d4930a; background:rgba(245,197,66,.10); color:#b45309;
     font:inherit; font-size:12px; font-weight:800; cursor:pointer; }
   .aiu-prev-btn:hover{ background:rgba(245,197,66,.2); }
   .aiu{ position:relative; width:100%; max-width:600px; max-height:calc(100vh - 32px); overflow:auto; border-radius:24px;
@@ -3244,7 +3246,7 @@ if (new URLSearchParams(location.search).has('preview')) {
         <div class="my-files-title">
           <svg data-icon-key="my_files_title_icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg>
           <b data-i18n="mf_title">ملفاتي</b>
-          <button type="button" id="aiuPreviewBtn" class="aiu-prev-btn" hidden onclick="pkPreviewAiUpsell(67)">👁 معاينة بوب أب الذكاء الاصطناعي</button>
+          <span id="aiuPreviewBtn" class="aiu-prev" hidden><button type="button" class="aiu-prev-btn" onclick="aiuPreview('ai')">👁 بوب أب الذكاء الاصطناعي</button><button type="button" class="aiu-prev-btn" onclick="aiuPreview('sim')">👁 بوب أب الاقتباس</button></span>
         </div>
         <div class="mf-cols-head">
           <span data-i18n="mf_col_doc">الملف</span>
@@ -10391,7 +10393,7 @@ async function loadAcademic(){
   acSub(acS.view);
   if (acPendingCheckout) { const id = acPendingCheckout; acPendingCheckout = null; acOpenCheckout(id); }
 }
-var acPendingCheckout = null;
+var acPendingCheckout = null, acPendingUpsell = null;
 
 /* Banner slider: the interval comes from the admin settings */
 function renderAcBanner(){
@@ -11045,7 +11047,9 @@ function acOpenCheckout(planId){
   const prod = plan && acS.prods.find(x => x.id === plan.product_id);
   if (!plan || !prod) { toast(hx('الباقة دي مش متاحة دلوقتي', 'This plan is not available now'), 'error'); return; }
   acUnmountPayBlock();
-  acCk = { plan, prod, step: 'details', coupon: '', pct: 0, cpDisc: 0, cpLabel: '', couponMsg: '', orderId: null, total: Number(plan.price_egp), discount: 0, busy: false };
+  acCk = { plan, prod, step: 'details', coupon: '', pct: 0, cpDisc: 0, cpLabel: '', couponMsg: '', orderId: null, total: Number(plan.price_egp), discount: 0, busy: false,
+    upsell: acPendingUpsell && acPendingUpsell.productId === prod.id ? acPendingUpsell : null };
+  acPendingUpsell = null;
   // Meta pixel (only with cookie consent): the customer opened the store checkout for this plan.
   if (typeof pkTrack === 'function') pkTrack('InitiateCheckout', {
     value: Number(plan.price_egp) || 0, currency: 'EGP', content_ids: [String(plan.id)], content_type: 'product',
@@ -11171,6 +11175,7 @@ async function acCkContinue(){
     return;
   }
   acCk.orderId = data.order_id;
+  if (acCk.upsell) aiuLog(acCk.upsell.kind, 'order', acCk.upsell.productId, data.order_id);   // counted once the order is paid
   acCk.total = Number(data.total);
   acCk.discount = Number(data.discount);
   if (acCk.total <= 0) { await acCkPayWallet(); return; }
@@ -13733,22 +13738,35 @@ var AIU_MIN = 20;
 var AIU_KEY = 'pk-aiu-shown';
 var aiuPrev = null;
 function aiuShownList(){ try { return JSON.parse(localStorage.getItem(AIU_KEY) || '[]'); } catch { return []; } }
+// AI score above 20% -> the AI popup; otherwise a similarity above 20% -> the similarity popup.
+function aiuKindOf(f){
+  if (f.status !== 'completed') return null;
+  if (Number(f.ai_score) > AIU_MIN) return 'ai';
+  if (Number(f.similarity_score) > AIU_MIN) return 'sim';
+  return null;
+}
 function aiuWatch(files){
   const seen = aiuPrev;
-  aiuPrev = Object.fromEntries(files.map(f => [f.id, f.status + ':' + (f.ai_score ?? '')]));
+  const sig = f => f.status + ':' + (f.ai_score ?? '') + ':' + (f.similarity_score ?? '');
+  aiuPrev = Object.fromEntries(files.map(f => [f.id, sig(f)]));
   if (!(AIU_LIVE || PK_TESTER)) return;
   const shown = aiuShownList();
-  const high = f => f.status === 'completed' && Number(f.ai_score) > AIU_MIN && !shown.includes(f.id);
+  const high = f => aiuKindOf(f) && !shown.includes(f.id);
   // While the page is open: a report that just arrived. On opening the page: one finished in the last 24 hours.
   const hit = seen
-    ? files.find(f => high(f) && seen[f.id] !== undefined && seen[f.id] !== f.status + ':' + (f.ai_score ?? ''))
+    ? files.find(f => high(f) && seen[f.id] !== undefined && seen[f.id] !== sig(f))
     : files.find(f => high(f) && f.completed_at && Date.now() - new Date(f.completed_at).getTime() < 24 * 3600 * 1000);
   if (!hit) return;
   try { localStorage.setItem(AIU_KEY, JSON.stringify([...shown, hit.id].slice(-100))); } catch {}
-  setTimeout(() => aiuOpen(hit), 3000);
+  setTimeout(() => aiuOpen(hit, aiuKindOf(hit)), 3000);
 }
 // The store's products and plans, loaded quietly when the store was not opened yet.
+var aiuPick = null;   // { ai: product id, sim: product id } from the store settings
 async function aiuEnsureStore(){
+  if (!aiuPick) {
+    const { data } = await supabaseClient.from('store_settings').select('upsell_ai_product_id, upsell_sim_product_id').eq('id', 1).maybeSingle();
+    aiuPick = { ai: data?.upsell_ai_product_id || null, sim: data?.upsell_sim_product_id || null };
+  }
   if (acS.prods.length && acS.plans.length) return;
   const [, p, pl, st] = await Promise.all([
     acLoadFx(),
@@ -13760,15 +13778,21 @@ async function aiuEnsureStore(){
   acS.prods = p.data || []; acS.plans = pl.data || [];
   acS.stock = {}; (st.data || []).forEach(x => { acS.stock[x.plan_id] = x.available; });
 }
-function aiuProduct(){
-  return acS.prods.find(p => /quill\s*bot/i.test((p.name_en || '') + ' ' + (p.name_ar || '')) && acPlansOf(p.id).length) || null;
+function aiuProduct(kind){
+  const id = aiuPick && aiuPick[kind];
+  return (id && acS.prods.find(p => p.id === id && acPlansOf(p.id).length)) || null;
 }
-async function aiuOpen(f){
+function aiuLog(kind, event, productId, orderId){
+  if (!kind || !productId) return;
+  supabaseClient.rpc('upsell_log', { p_kind: kind, p_event: event, p_product_id: productId, p_order_id: orderId || null }).then(() => {}, () => {});
+}
+async function aiuOpen(f, kind = 'ai'){
   if (document.getElementById('aiuOv')) return;
   await aiuEnsureStore();
-  const prod = aiuProduct();
-  if (!prod) return;   // no QuillBot product in the store: nothing to offer
-  const pct = Math.round(Number(f.ai_score) || 0);
+  const prod = aiuProduct(kind);
+  if (!prod) return;   // the admin chose no product for this popup: nothing to offer
+  const sim = kind === 'sim';
+  const pct = Math.round(Number(sim ? f.similarity_score : f.ai_score) || 0);
   const r = Math.max(0, Math.min(5, Number(prod.rating || 0)));
   const instant = prod.delivery_type === 'instant';
   const tags = [];
@@ -13780,13 +13804,17 @@ async function aiuOpen(f){
   ov.innerHTML = `<div class="aiu" role="dialog" aria-modal="true" aria-labelledby="aiuTitle">
     <button type="button" class="aiu-x" onclick="aiuClose()" aria-label="${hx('إغلاق', 'Close')}">✕</button>
     <div class="aiu-top">
-      <div class="aiu-ring" style="--p:${Math.min(100, pct)}"><b>${pct}%</b><small>AI</small></div>
-      <h3 id="aiuTitle">${hx('نسبة الذكاء الاصطناعي في تقرير Turnitin مرتفعة', 'Your Turnitin AI score is high')}</h3>
-      <p>${hx(`صنّفت <b>Turnitin</b> نسبة <b>${pct}%</b> من ملف <span class="aiu-file" dir="auto">${escapeHtml(f.file_name || '')}</span> كمحتوى مُولَّد بالذكاء الاصطناعي.<span class="aiu-more"> راجع الأجزاء المظلّلة في تقرير Turnitin وأعد صياغتها بأسلوبك قبل التسليم.</span>`,
+      <div class="aiu-ring" style="--p:${Math.min(100, pct)}"><b>${pct}%</b><small>${sim ? hx('تشابه', 'SIM') : 'AI'}</small></div>
+      <h3 id="aiuTitle">${sim ? hx('نسبة التشابه في تقرير Turnitin مرتفعة', 'Your Turnitin similarity score is high')
+                              : hx('نسبة الذكاء الاصطناعي في تقرير Turnitin مرتفعة', 'Your Turnitin AI score is high')}</h3>
+      <p>${sim
+        ? hx(`طابقت <b>Turnitin</b> نسبة <b>${pct}%</b> من ملف <span class="aiu-file" dir="auto">${escapeHtml(f.file_name || '')}</span> مع مصادر أخرى.<span class="aiu-more"> راجع الأجزاء الملوّنة في التقرير، وأضف المرجع لكل اقتباس، وأعد صياغة الباقي بأسلوبك.</span>`,
+             `<b>Turnitin</b> matched <b>${pct}%</b> of <span class="aiu-file" dir="auto">${escapeHtml(f.file_name || '')}</span> to other sources.<span class="aiu-more"> Review the coloured parts of the report, cite each quotation and rewrite the rest in your own words.</span>`)
+        : hx(`صنّفت <b>Turnitin</b> نسبة <b>${pct}%</b> من ملف <span class="aiu-file" dir="auto">${escapeHtml(f.file_name || '')}</span> كمحتوى مُولَّد بالذكاء الاصطناعي.<span class="aiu-more"> راجع الأجزاء المظلّلة في تقرير Turnitin وأعد صياغتها بأسلوبك قبل التسليم.</span>`,
                `<b>Turnitin</b> classified <b>${pct}%</b> of <span class="aiu-file" dir="auto">${escapeHtml(f.file_name || '')}</span> as AI-generated.<span class="aiu-more"> Review the highlighted parts of the Turnitin report and rewrite them in your own words before you submit.</span>`)}</p>
     </div>
     <div class="aiu-main">
-      <div class="aiu-rec">✦ ${hx('أداة نرشّحها لإعادة الصياغة', 'A tool we recommend for rewriting')}</div>
+      <div class="aiu-rec">✦ ${sim ? hx('أداة نرشّحها لتوثيق المصادر وإعادة الصياغة', 'A tool we recommend for citing and rewriting') : hx('أداة نرشّحها لإعادة الصياغة', 'A tool we recommend for rewriting')}</div>
       <div class="aiu-prod">
         <div class="aiu-logo">${acLogo(prod)}</div>
         <div class="aiu-pn"><b>${escapeHtml(acName(prod))}</b><span>${escapeHtml(acDesc(prod))}</span></div>
@@ -13802,12 +13830,13 @@ async function aiuOpen(f){
   ov.addEventListener('click', e => { if (e.target === ov) aiuClose(); });
   document.body.appendChild(ov);
   const avail = acPlansOf(prod.id).filter(x => prod.delivery_type !== 'instant' || (acS.stock[x.id] || 0) > 0);
-  aiuState = { prod, sel: (avail[0] || {}).id };
+  aiuState = { prod, sel: (avail[0] || {}).id, kind, preview: f.id === 'preview' };
+  if (!aiuState.preview) aiuLog(kind, 'shown', prod.id);
   aiuPaintPlans();
   requestAnimationFrame(() => ov.classList.add('open'));
   document.body.classList.add('aiu-open');
   document.addEventListener('keydown', aiuEsc);
-  if (typeof pkTrack === 'function') pkTrack('ViewContent', { content_name: 'AI upsell: ' + (prod.name_en || prod.name_ar), content_category: 'Academic Tools' });
+  if (typeof pkTrack === 'function') pkTrack('ViewContent', { content_name: (sim ? 'Similarity' : 'AI') + ' upsell: ' + (prod.name_en || prod.name_ar), content_category: 'Academic Tools' });
 }
 var aiuState = null;
 function aiuPaintPlans(){
@@ -13839,6 +13868,12 @@ function aiuPaintPlans(){
     + (cur ? hx(`اشترك الآن · ${acMoney(cur.price_egp)}`, `Subscribe now · ${acMoney(cur.price_egp)}`) : hx('اختر المدة', 'Choose a length'));
 }
 function aiuBuyNow(){ if (aiuState && aiuState.sel) aiuBuy(aiuState.sel); }
+// Testing accounts: preview either popup; says so when no product is chosen for it.
+async function aiuPreview(kind){
+  aiuPick = null; await aiuEnsureStore();
+  if (!aiuProduct(kind)) { toast(hx('مفيش منتج مختار للبوب أب ده من إعدادات المتجر في الأدمن', 'No product is chosen for this popup in the admin store settings'), 'error'); return; }
+  pkPreviewAiUpsell(kind === 'sim' ? 34 : 67, kind);
+}
 function aiuEsc(e){ if (e.key === 'Escape') aiuClose(); }
 function aiuClose(){
   const ov = document.getElementById('aiuOv'); if (!ov) return;
@@ -13848,12 +13883,15 @@ function aiuClose(){
   setTimeout(() => ov.remove(), 300);
 }
 function aiuBuy(planId){
+  const st = aiuState;
+  if (st && !st.preview) aiuLog(st.kind, 'click', st.prod.id);
+  acPendingUpsell = st && !st.preview ? { kind: st.kind, productId: st.prod.id } : null;
   aiuClose();
   acPendingCheckout = planId;
   goTab('academic');
 }
 // Preview from the console: pkPreviewAiUpsell(67)
-window.pkPreviewAiUpsell = (pct = 67) => aiuOpen({ id: 'preview', file_name: 'Thesis_Chapter_2.docx', ai_score: pct });
+window.pkPreviewAiUpsell = (pct = 67, kind = 'ai') => aiuOpen({ id: 'preview', file_name: 'Thesis_Chapter_2.docx', ai_score: pct, similarity_score: pct }, kind);
 
 function mfStatusCell(f){
   if (f.status === 'completed') {
