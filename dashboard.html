@@ -1844,6 +1844,15 @@
   .wplan-custom .wplan-tick{stroke:#d99401;}
   .wplan-buy.wplan-custom-btn{background:linear-gradient(135deg,#e6a514,#d99401);text-decoration:none;}
   .wplan-buy.wplan-custom-btn:hover{background:#b97e00;}
+  /* Wallet packages follow the mouse: tilt, lift and gold shine (as on the Reviews tab and the home page). */
+  .wplan-pack.tilt, .paycard.tilt, .aco-card.tilt{ transform:perspective(900px) rotateX(var(--rx,0deg)) rotateY(var(--ry,0deg)) translateY(-4px);
+    transition:transform .12s ease-out, box-shadow .25s, border-color .25s; border-color:#f0c265 !important; box-shadow:0 18px 36px -18px rgba(212,147,10,.55) !important;
+    background-image:radial-gradient(220px circle at var(--mx,50%) var(--my,50%), rgba(245,190,60,.22), rgba(245,190,60,.07) 40%, transparent 70%); }
+  .wplan-pack.wplan-custom.tilt{ background-image:radial-gradient(220px circle at var(--mx,50%) var(--my,50%), rgba(245,190,60,.26), transparent 70%), linear-gradient(180deg,rgba(217,148,1,.08),var(--paper) 55%); }
+  [data-theme="dark"] .wplan-pack.tilt, [data-theme="dark"] .paycard.tilt, [data-theme="dark"] .aco-card.tilt{ border-color:rgba(240,194,101,.6) !important; }
+  @media (prefers-reduced-motion:reduce){ .wplan-pack.tilt, .paycard.tilt, .aco-card.tilt{ transform:none; } }
+  .aco-card{ transition:transform .2s, box-shadow .25s, border-color .25s; }
+  .paycard{ transition:transform .2s, box-shadow .25s, border-color .25s; }
   [data-theme="dark"] .wplan-pack.wplan-custom{background:linear-gradient(180deg,rgba(217,148,1,.16),rgba(15,20,36,.80) 55%);border-color:#d99401;}
   [data-theme="dark"] .wplan-custom .wplan-price{color:#f5c04a !important;}
   [data-theme="dark"] .wplan-custom .wplan-files, [data-theme="dark"] .wplan-custom .wplan-custom-deal, [data-theme="dark"] .wplan-custom .wplan-valid{color:#f5c04a;background:rgba(217,148,1,.14);border-color:rgba(217,148,1,.45);}
@@ -6600,7 +6609,8 @@ async function rvSaveMine(){
   if (!window.matchMedia || !matchMedia('(hover:hover) and (pointer:fine)').matches) return;
   let cur = null;
   document.addEventListener('mousemove', e => {
-    const c = e.target.closest && e.target.closest('#rvRoot .rvp-card:not(.rvp-edit), #rvRoot .rvp-stat, #acGrid .acp-card');
+    let c = e.target.closest && e.target.closest('#rvRoot .rvp-card:not(.rvp-edit), #rvRoot .rvp-stat, #acGrid .acp-card, .wplan-pack, .paycard, #acoGrid .aco-card');
+    if (c && c.closest('.wplan-grid.dragging')) c = null;
     if (cur && cur !== c) { cur.classList.remove('tilt'); cur.style.removeProperty('--rx'); cur.style.removeProperty('--ry'); }
     cur = c;
     if (!c) return;
