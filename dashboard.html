@@ -1482,6 +1482,9 @@
     background:rgba(12,18,40,.5); backdrop-filter:blur(8px); -webkit-backdrop-filter:blur(8px); opacity:0; transition:opacity .3s; }
   .aiu-ov.open{ opacity:1; }
   body.aiu-open .chat-bubble{ display:none !important; }
+  .aiu-prev-btn{ margin-inline-start:auto; padding:5px 12px; border-radius:999px; border:1px dashed #d4930a; background:rgba(245,197,66,.10); color:#b45309;
+    font:inherit; font-size:12px; font-weight:800; cursor:pointer; }
+  .aiu-prev-btn:hover{ background:rgba(245,197,66,.2); }
   .aiu{ position:relative; width:100%; max-width:600px; max-height:calc(100vh - 32px); overflow:auto; border-radius:24px;
     background:var(--paper); color:var(--ink); font-family:'Cairo',sans-serif;
     box-shadow:0 30px 70px -28px rgba(12,18,40,.6), 0 0 0 1px rgba(212,147,10,.22);
@@ -3235,6 +3238,7 @@ if (new URLSearchParams(location.search).has('preview')) {
         <div class="my-files-title">
           <svg data-icon-key="my_files_title_icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg>
           <b data-i18n="mf_title">ملفاتي</b>
+          <button type="button" id="aiuPreviewBtn" class="aiu-prev-btn" hidden onclick="pkPreviewAiUpsell(67)">👁 معاينة بوب أب الذكاء الاصطناعي</button>
         </div>
         <div class="mf-cols-head">
           <span data-i18n="mf_col_doc">الملف</span>
@@ -13716,9 +13720,9 @@ async function loadMyFiles(){
 
 /* ── AI score upsell ──────────────────────────────────────────────────────────
    3 seconds after a check is delivered with an AI score above 20%, a popup offers the store's QuillBot
-   product (its own store card: plans, price, buy). Once per order. For now only testing accounts
-   (PK001) see it on their own; AIU_LIVE = true turns it on for every customer. */
-var AIU_LIVE = false;
+   product (its own store card: plans, price, buy). Once per order. Testing accounts
+   (PK001) saw it first; AIU_LIVE = true shows it to every customer. */
+var AIU_LIVE = true;
 var AIU_MIN = 20;
 var AIU_KEY = 'pk-aiu-shown';
 var aiuPrev = null;
@@ -13726,10 +13730,13 @@ function aiuShownList(){ try { return JSON.parse(localStorage.getItem(AIU_KEY) |
 function aiuWatch(files){
   const seen = aiuPrev;
   aiuPrev = Object.fromEntries(files.map(f => [f.id, f.status + ':' + (f.ai_score ?? '')]));
-  if (!seen || !(AIU_LIVE || PK_TESTER)) return;
+  if (!(AIU_LIVE || PK_TESTER)) return;
   const shown = aiuShownList();
-  const hit = files.find(f => f.status === 'completed' && Number(f.ai_score) > AIU_MIN && seen[f.id] !== undefined
-    && seen[f.id] !== f.status + ':' + (f.ai_score ?? '') && !shown.includes(f.id));
+  const high = f => f.status === 'completed' && Number(f.ai_score) > AIU_MIN && !shown.includes(f.id);
+  // While the page is open: a report that just arrived. On opening the page: one finished in the last 24 hours.
+  const hit = seen
+    ? files.find(f => high(f) && seen[f.id] !== undefined && seen[f.id] !== f.status + ':' + (f.ai_score ?? ''))
+    : files.find(f => high(f) && f.completed_at && Date.now() - new Date(f.completed_at).getTime() < 24 * 3600 * 1000);
   if (!hit) return;
   try { localStorage.setItem(AIU_KEY, JSON.stringify([...shown, hit.id].slice(-100))); } catch {}
   setTimeout(() => aiuOpen(hit), 3000);
@@ -14189,6 +14196,7 @@ async function loadTesterFlag(){
     const { data } = await supabaseClient.from('tester_accounts').select('user_id').eq('user_id', PROKEYS_USER_ID).maybeSingle();
     const was = PK_TESTER;
     PK_TESTER = !!data;
+    const aiuBtn = document.getElementById('aiuPreviewBtn'); if (aiuBtn) aiuBtn.hidden = !PK_TESTER;
     if (PK_TESTER !== was && typeof renderFailAlerts === 'function') renderFailAlerts();
   } catch (e) { /* not a tester */ }
   if (typeof showDevApiNav === 'function') showDevApiNav();
