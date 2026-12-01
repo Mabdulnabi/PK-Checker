@@ -154,12 +154,15 @@ Deno.serve(async (req: Request) => {
         .eq("id", body.order_id)
         .maybeSingle();
       if (!order || order.user_id !== userData.user.id) return json({ success: false, error: "Not found" }, 404);
-      if (order.purged_at) return json({ success: true, alreadyDeleted: true });
+      // Remembered so the file stays out of My Files (testing accounts still list auto-removed ones).
+      const markDeleted = () => admin.from("orders").update({ customer_deleted_at: new Date().toISOString() }).eq("id", order.id);
+      if (order.purged_at) { await markDeleted(); return json({ success: true, alreadyDeleted: true }); }
       if (!FINAL_STATUSES.includes(order.status)) {
         return json({ success: false, code: "STILL_PROCESSING" }, 409);
       }
 
       await purgeOrder(admin, order.id);
+      await markDeleted();
       // The customer deleted it: the copy at TurniScan goes too (best effort, never blocks the delete).
       if (order.external_order_id && !order.provider_deleted_at && TURNISCAN_API_KEY) {
         if (await deleteAtProvider(order.external_order_id)) {
