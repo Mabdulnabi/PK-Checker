@@ -1426,7 +1426,8 @@
   .rvp-card{ background:var(--paper); border:1px solid var(--paper-line); border-radius:18px; padding:16px 16px 14px; display:flex; flex-direction:column; gap:8px; box-shadow:0 6px 18px -16px rgba(27,37,86,.5); }
   .rvp-head{ display:flex; align-items:center; gap:10px; }
   .rvp-av{ width:44px; height:44px; border-radius:50%; flex:none; display:flex; align-items:center; justify-content:center; font-weight:900; color:#fff; background:linear-gradient(135deg,#2563eb,#7c3aed); overflow:hidden; border:2px solid #60a5fa; box-sizing:border-box; }
-  .rvp-av img{ width:100%; height:100%; object-fit:cover; }
+  .rvp-av img{ width:100%; height:100%; object-fit:cover; border-radius:50%; display:block; }
+  .rvp-av:has(img){ background:var(--paper); }
   .rvp-who{ min-width:0; flex:1; }
   .rvp-name{ font-weight:900; font-size:14px; color:var(--navy); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
   .rvp-ver{ display:inline-flex; align-items:center; gap:4px; margin-top:3px; padding:2px 9px 2px 5px; border-radius:999px; font-size:10.5px; font-weight:900; color:#fff;
@@ -1463,16 +1464,19 @@
   .rvp-edit textarea{ width:100%; box-sizing:border-box; min-height:80px; padding:10px 12px; border-radius:12px; border:1px solid var(--paper-line); background:var(--paper); color:var(--ink); font:inherit; font-size:13px; resize:vertical; }
   .rvp-edit-acts{ display:flex; gap:8px; }
   [data-theme="dark"] .rvp-mine{ background:rgba(37,99,235,.10); border-color:rgba(147,197,253,.35); }
-  /* Review cards follow the mouse: a slight tilt, a lift and a soft light under the pointer (mouse only). */
-  .rvp-card{ position:relative; overflow:hidden; }
-  .rvp-card::before{ content:''; position:absolute; inset:0; pointer-events:none; opacity:0; transition:opacity .25s;
-    background:radial-gradient(260px circle at var(--mx,50%) var(--my,50%), rgba(37,99,235,.10), transparent 65%); }
-  .rvp-card.tilt::before{ opacity:1; }
-  .rvp-card.rv-aos.in.tilt{ transform:perspective(900px) rotateX(var(--rx,0deg)) rotateY(var(--ry,0deg)) translateY(-4px);
+  /* Review and stat cards follow the mouse: a slight tilt, a lift and a gold shine under the pointer (mouse only). */
+  .rvp-card, .rvp-stat{ position:relative; overflow:hidden; isolation:isolate; }
+  .rvp-card::before, .rvp-stat::before{ content:''; position:absolute; inset:0; pointer-events:none; opacity:0; transition:opacity .25s; z-index:-1;
+    background:radial-gradient(240px circle at var(--mx,50%) var(--my,50%), rgba(245,190,60,.26), rgba(245,190,60,.08) 40%, transparent 70%); }
+  .rvp-card::after, .rvp-stat::after{ content:''; position:absolute; inset:0; border-radius:inherit; pointer-events:none; opacity:0; transition:opacity .25s;
+    padding:1.5px; background:radial-gradient(180px circle at var(--mx,50%) var(--my,50%), #f5c542, #d4930a 45%, transparent 75%);
+    -webkit-mask:linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite:xor; mask-composite:exclude; }
+  .rvp-card.tilt::before, .rvp-stat.tilt::before, .rvp-card.tilt::after, .rvp-stat.tilt::after{ opacity:1; }
+  .rvp-card.rv-aos.in.tilt, .rvp-stat.rv-aos.in.tilt{ transform:perspective(900px) rotateX(var(--rx,0deg)) rotateY(var(--ry,0deg)) translateY(-4px);
     transition:transform .12s ease-out, box-shadow .25s, border-color .25s; transition-delay:0ms;
-    border-color:#93c5fd; box-shadow:0 18px 36px -18px rgba(37,99,235,.45); }
-  [data-theme="dark"] .rvp-card.tilt{ border-color:rgba(147,197,253,.45); }
-  @media (prefers-reduced-motion: reduce){ .rvp-card.rv-aos.in.tilt{ transform:none; } }
+    border-color:#f0c265; box-shadow:0 18px 36px -18px rgba(212,147,10,.55); }
+  [data-theme="dark"] .rvp-card.tilt, [data-theme="dark"] .rvp-stat.tilt{ border-color:rgba(240,194,101,.55); }
+  @media (prefers-reduced-motion: reduce){ .rvp-card.rv-aos.in.tilt, .rvp-stat.rv-aos.in.tilt{ transform:none; } }
   .rv-aos{ opacity:0; transform:translateY(34px); transition:opacity .65s cubic-bezier(.33,1,.68,1), transform .65s cubic-bezier(.33,1,.68,1); transition-delay:var(--d,0ms); }
   .rv-aos.zoom{ transform:scale(.94); }
   .rv-aos.in{ opacity:1; transform:none; }
@@ -6456,7 +6460,7 @@ async function rvSaveMine(){
   if (!window.matchMedia || !matchMedia('(hover:hover) and (pointer:fine)').matches) return;
   let cur = null;
   document.addEventListener('mousemove', e => {
-    const c = e.target.closest && e.target.closest('#rvRoot .rvp-card:not(.rvp-edit)');
+    const c = e.target.closest && e.target.closest('#rvRoot .rvp-card:not(.rvp-edit), #rvRoot .rvp-stat');
     if (cur && cur !== c) { cur.classList.remove('tilt'); cur.style.removeProperty('--rx'); cur.style.removeProperty('--ry'); }
     cur = c;
     if (!c) return;
