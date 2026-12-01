@@ -288,7 +288,7 @@
   .rvs-row .n{ text-align:end; color:var(--muted); font-variant-numeric:tabular-nums; }
   .rvs-side{ display:flex; flex-direction:column; align-items:center; gap:10px; text-align:center; }
   .rvs-badge{ display:flex; align-items:center; justify-content:center; color:#2563eb; }
-  .rvs-badge svg{ width:58px; height:58px; filter:drop-shadow(0 8px 14px rgba(37,99,235,.35)); }
+  .rvs-badge svg{ width:58px; height:58px; }
   [data-theme="dark"] .rvs-badge{ color:#3b82f6; }
   .rvs-side b{ font-size:13px; color:var(--navy); }
   .rvs-side a{ font-size:13.5px; font-weight:800; text-decoration:none; }
@@ -304,6 +304,14 @@
   }
   /* ===== CUSTOMER REVIEWS (chosen by the admin) ===== */
   .reviews-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:20px;}
+  /* More reviews than fit: an endless slider (3 in view, 2 on tablets, 1 on phones) */
+  .rv-window{ position:relative; }
+  .rv-window.on{ overflow:hidden; padding:8px 4px 22px; margin:-8px -4px -10px; touch-action:pan-y; }
+  .reviews-grid.slide{ display:flex; gap:20px; transition:transform .65s cubic-bezier(.65,0,.35,1); will-change:transform; }
+  .reviews-grid.slide > .review-card{ flex:0 0 calc((100% - (var(--rv-n) - 1) * 20px) / var(--rv-n)); min-width:0; }
+  .reviews-grid.slide.jump{ transition:none; }
+  .rv-nav{ margin-top:18px; }
+  @media (prefers-reduced-motion:reduce){ .reviews-grid.slide{ transition:none; } }
   /* Fewer than 3 reviews: centred under the summary card */
   .reviews-grid.n1{grid-template-columns:minmax(0,380px);justify-content:center;}
   .reviews-grid.n2{grid-template-columns:repeat(2,minmax(0,380px));justify-content:center;}
@@ -825,7 +833,12 @@ if (new URLSearchParams(location.search).has('preview')) {
       <p data-i18n="reviews_sub">آراء حقيقية من باحثي الماجستير والدكتوراه وأعضاء هيئة التدريس والطلاب الذين استخدموا خدماتنا.</p>
     </div>
     <div class="rvs-card" id="reviewsSummary" data-aos="fade-up"></div>
-    <div class="reviews-grid" id="reviewsGrid"></div>
+    <div class="rv-window" id="rvWindow"><div class="reviews-grid" id="reviewsGrid"></div></div>
+    <div class="plans-nav rv-nav" id="rvNav" hidden>
+      <button type="button" class="plans-arrow" id="rvPrev" aria-label="Previous"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg></button>
+      <div class="plans-dots" id="rvDots" role="tablist"></div>
+      <button type="button" class="plans-arrow" id="rvNext" aria-label="Next"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18l6-6-6-6"/></svg></button>
+    </div>
   </div>
 </section>
 
@@ -1188,8 +1201,7 @@ function renderLandingReviews(){
   const STAR = '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>';
   const QUOTE = '<svg class="review-quote" viewBox="0 0 24 24" fill="currentColor"><path d="M7.2 6C4.9 7.2 3.5 9.5 3.5 12.3V18h6.2v-6.1H6.8c0-1.6.8-2.9 2.3-3.7zm10 0c-2.3 1.2-3.7 3.5-3.7 6.3V18h6.2v-6.1h-2.9c0-1.6.8-2.9 2.3-3.7z"/></svg>';
   const CHECK = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5L20 7"/></svg>';
-  grid.className = 'reviews-grid' + (landingReviews.length < 3 ? ' n' + landingReviews.length : '');
-  grid.innerHTML = landingReviews.map((r, i) => {
+  rvCardsHtml = landingReviews.map((r, i) => {
     const n = Math.max(0, Math.min(5, Math.round(Number(r.rating) || 0)));
     const name = (r.full_name || '').trim() || (ar ? 'عميل' : 'Customer');
     const pic = /^https:\/\//i.test(r.avatar_url || '') ? r.avatar_url : (/^https:\/\//i.test(landingReviewAvatar) ? landingReviewAvatar : '');
@@ -1203,8 +1215,89 @@ function renderLandingReviews(){
         <div><div class="review-name"><bdi>${esc(name)}</bdi></div><div class="review-tag">${CHECK} ${ar ? 'عميل موثّق' : 'Verified customer'}</div></div></div>
       ${(r.admin_reply || '').trim() ? `<div class="review-reply"><b>${ar ? 'رد فريق PK Checker' : 'Reply from PK Checker'}</b><p dir="auto">${esc(r.admin_reply.trim())}</p></div>` : ''}
     </div>`;
-  }).join('');
+  });
+  rvLayout(true);
   if (window.AOS) AOS.refreshHard();
+}
+
+/* Reviews slider: endless loop. The first cards are copied after the last, so after the last real card it
+   slides on to the copies and then jumps back to the start without a visible jump. */
+var rvCardsHtml = [];
+var rvS = { idx: 0, n: 0, per: 3, timer: null, paused: false, wired: false };
+function rvPerView(){ const w = window.innerWidth; return w <= 700 ? 1 : (w <= 1100 ? 2 : 3); }
+function rvLayout(force){
+  const grid = document.getElementById('reviewsGrid'), win = document.getElementById('rvWindow'), nav = document.getElementById('rvNav');
+  if (!grid || !win) return;
+  const per = rvPerView(), n = rvCardsHtml.length, slide = n > per;
+  if (!force && slide === win.classList.contains('on') && per === rvS.per && n === rvS.n) { rvApply(false); return; }
+  rvS.per = per; rvS.n = n; rvS.idx = 0;
+  clearInterval(rvS.timer);
+  win.classList.toggle('on', slide);
+  nav.hidden = !slide;
+  if (!slide) {
+    grid.className = 'reviews-grid' + (n < 3 ? ' n' + n : '');
+    grid.style.transform = ''; grid.style.removeProperty('--rv-n');
+    grid.innerHTML = rvCardsHtml.join('');
+    return;
+  }
+  grid.className = 'reviews-grid slide';
+  grid.style.setProperty('--rv-n', per);
+  // Copies for the loop are not animated in again and are hidden from screen readers.
+  grid.innerHTML = rvCardsHtml.join('') + rvCardsHtml.slice(0, per).map(h => h.replace('<div class="review-card"', '<div class="review-card rv-clone" aria-hidden="true"').replace(/ data-aos="[^"]*"| data-aos-delay="[^"]*"/g, '')).join('');
+  document.getElementById('rvDots').innerHTML = rvCardsHtml.map((_, i) => `<button type="button" role="tab" aria-label="${i + 1}"></button>`).join('');
+  [...document.getElementById('rvDots').children].forEach((b, i) => b.onclick = () => { rvGo(i); rvRestart(); });
+  rvApply(false);
+  rvWire();
+  rvRestart();
+}
+function rvApply(animate){
+  const grid = document.getElementById('reviewsGrid'); if (!grid) return;
+  const first = grid.children[0], second = grid.children[1];
+  if (!first) return;
+  const step = second ? Math.abs(second.getBoundingClientRect().left - first.getBoundingClientRect().left) : first.offsetWidth;
+  const rtl = getComputedStyle(grid).direction === 'rtl';
+  grid.classList.toggle('jump', !animate);
+  grid.style.transform = `translateX(${(rtl ? 1 : -1) * rvS.idx * step}px)`;
+  if (!animate) { void grid.offsetWidth; grid.classList.remove('jump'); }
+  [...document.getElementById('rvDots').children].forEach((b, i) => b.classList.toggle('on', i === rvS.idx % rvS.n));
+}
+function rvGo(i){
+  if (!rvS.n) return;
+  if (i < 0) { rvS.idx = rvS.n; rvApply(false); i = rvS.n - 1; }   // before the first: from the copies at the end
+  rvS.idx = i; rvApply(true);
+}
+function rvNext(){ rvGo(rvS.idx + 1); }
+function rvRestart(){
+  clearInterval(rvS.timer);
+  if (window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  rvS.timer = setInterval(() => { if (!rvS.paused && !document.hidden) rvNext(); }, 4500);
+}
+function rvWire(){
+  if (rvS.wired) return;
+  rvS.wired = true;
+  const grid = document.getElementById('reviewsGrid'), win = document.getElementById('rvWindow');
+  // At the copies: jump back to the real first card (same picture, no visible jump).
+  grid.addEventListener('transitionend', e => { if (e.target === grid && rvS.idx >= rvS.n) { rvS.idx = rvS.idx - rvS.n; rvApply(false); } });
+  document.getElementById('rvNext').onclick = () => { rvNext(); rvRestart(); };
+  document.getElementById('rvPrev').onclick = () => { rvGo(rvS.idx - 1); rvRestart(); };
+  win.addEventListener('mouseenter', () => { rvS.paused = true; });
+  win.addEventListener('mouseleave', () => { rvS.paused = false; });
+  win.addEventListener('focusin', () => { rvS.paused = true; });
+  win.addEventListener('focusout', () => { rvS.paused = false; });
+  // Swipe on touch screens.
+  let x0 = null, y0 = null;
+  win.addEventListener('touchstart', e => { x0 = e.touches[0].clientX; y0 = e.touches[0].clientY; rvS.paused = true; }, { passive: true });
+  win.addEventListener('touchend', e => {
+    rvS.paused = false;
+    if (x0 === null) return;
+    const dx = e.changedTouches[0].clientX - x0, dy = e.changedTouches[0].clientY - y0; x0 = null;
+    if (Math.abs(dx) < 40 || Math.abs(dx) < Math.abs(dy)) return;
+    const rtl = getComputedStyle(grid).direction === 'rtl';
+    (dx < 0) !== rtl ? rvNext() : rvGo(rvS.idx - 1);
+    rvRestart();
+  });
+  let rz = 0;
+  window.addEventListener('resize', () => { cancelAnimationFrame(rz); rz = requestAnimationFrame(() => rvLayout(false)); });
 }
 
 function renderLandingReviewStats(stats, ar){
