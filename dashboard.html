@@ -1479,50 +1479,78 @@
   @media (prefers-reduced-motion: reduce){ .rvp-card.rv-aos.in.tilt, .rvp-stat.rv-aos.in.tilt, .acp-card.rv-aos.in.tilt{ transform:none; } }
   /* ── AI score upsell: shown 3 seconds after a report with an AI score above 20% arrives ── */
   .aiu-ov{ position:fixed; inset:0; z-index:10050; display:flex; align-items:center; justify-content:center; padding:16px;
-    background:rgba(10,15,35,.55); backdrop-filter:blur(6px); -webkit-backdrop-filter:blur(6px); opacity:0; transition:opacity .3s; }
+    background:rgba(12,18,40,.5); backdrop-filter:blur(8px); -webkit-backdrop-filter:blur(8px); opacity:0; transition:opacity .3s; }
   .aiu-ov.open{ opacity:1; }
-  .aiu{ --ac-gold:#d4930a; --ac-gold2:#e8a317; --ac-card:#fff; --ac-line:#eceef3; --ac-ink:#111827; --ac-sub:#6b7280;
-    position:relative; width:100%; max-width:760px; max-height:calc(100vh - 32px); overflow:auto; border-radius:26px; background:var(--paper);
-    box-shadow:0 40px 90px -30px rgba(10,15,35,.75), 0 0 0 1px rgba(232,163,23,.35); transform:translateY(24px) scale(.97);
-    transition:transform .45s cubic-bezier(.22,1.2,.36,1); font-family:'Cairo',sans-serif; }
-  .aiu-ov.open .aiu{ transform:none; }
-  [data-theme="dark"] .aiu{ --ac-card:#141c2f; --ac-line:rgba(255,255,255,.08); --ac-ink:#f3f4f6; --ac-sub:#9ca3af; background:#0f1629; }
-  .aiu-x{ position:absolute; top:14px; inset-inline-end:14px; z-index:3; width:34px; height:34px; border-radius:50%; border:none; cursor:pointer;
-    background:rgba(255,255,255,.14); color:#fff; font-size:16px; display:flex; align-items:center; justify-content:center; }
-  .aiu-x:hover{ background:rgba(255,255,255,.26); }
-  .aiu-head{ position:relative; overflow:hidden; padding:28px 28px 26px; color:#fff; display:flex; gap:22px; align-items:center;
-    background:radial-gradient(420px 200px at 90% -20%, rgba(232,163,23,.35), transparent 70%), linear-gradient(135deg,#1B2556 0%,#24306e 55%,#2a3a8f 100%); }
-  .aiu-head::after{ content:''; position:absolute; inset-inline-start:-80px; bottom:-120px; width:280px; height:280px; border-radius:50%; background:rgba(255,255,255,.06); }
-  .aiu-gauge{ position:relative; z-index:1; flex:none; width:112px; height:112px; border-radius:50%; display:flex; align-items:center; justify-content:center;
-    background:conic-gradient(#f59e0b 0, #ef4444 calc(var(--p) * 1%), rgba(255,255,255,.14) 0); box-shadow:0 0 0 6px rgba(255,255,255,.06), 0 12px 30px -10px rgba(239,68,68,.6); }
-  .aiu-gauge::before{ content:''; position:absolute; inset:10px; border-radius:50%; background:#1d2861; }
-  .aiu-gauge b{ position:relative; font-family:'Space Grotesk','Cairo',sans-serif; font-size:30px; font-weight:800; line-height:1; color:#fff !important; }
-  .aiu-gauge small{ position:absolute; bottom:24px; font-size:10px; font-weight:800; letter-spacing:.8px; opacity:.8; }
-  .aiu-ht{ position:relative; z-index:1; min-width:0; }
-  .aiu-pill{ display:inline-flex; align-items:center; gap:6px; padding:3px 12px; border-radius:999px; font-size:11px; font-weight:900; letter-spacing:.3px;
-    background:linear-gradient(135deg,#f5c542,#d4930a); color:#1B2556; box-shadow:0 6px 16px -8px rgba(232,163,23,.9); }
-  .aiu-ht h3{ margin:10px 0 6px; font-size:21px; font-weight:900; color:#fff !important; line-height:1.4; }
-  .aiu-ht p{ margin:0; font-size:13px; line-height:1.85; opacity:.9; }
-  .aiu-file{ display:inline-block; max-width:100%; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; vertical-align:bottom; font-weight:800; color:#fde68a; }
-  .aiu-body{ display:grid; grid-template-columns:minmax(0,1fr) 300px; gap:22px; padding:24px 26px 22px; align-items:start; }
-  .aiu-why h4{ margin:0 0 10px; font-size:15px; font-weight:900; color:var(--navy); }
-  .aiu-why ul{ margin:0 0 14px; padding:0; list-style:none; display:flex; flex-direction:column; gap:10px; }
-  .aiu-why li{ display:flex; gap:10px; font-size:13px; line-height:1.7; color:var(--ink-soft); }
-  .aiu-why li i{ flex:none; width:22px; height:22px; border-radius:50%; display:flex; align-items:center; justify-content:center; font-style:normal; font-size:12px; font-weight:900;
-    background:linear-gradient(135deg,#f5c542,#d4930a); color:#1B2556; margin-top:2px; }
-  .aiu-note{ font-size:11.5px; color:var(--muted); line-height:1.7; padding:10px 12px; border-radius:12px; background:var(--paper-soft); border:1px solid var(--paper-line); }
-  .aiu .acp-card{ border-top-width:3px; box-shadow:0 18px 40px -22px rgba(212,147,10,.55); }
-  .aiu-later{ display:block; width:100%; margin-top:10px; padding:10px; border-radius:12px; border:1px solid var(--paper-line); background:transparent;
-    color:var(--ink-soft); font:inherit; font-size:13px; font-weight:800; cursor:pointer; }
-  .aiu-later:hover{ background:var(--paper-soft); }
   body.aiu-open .chat-bubble{ display:none !important; }
-  @media (max-width:720px){
-    .aiu-body{ grid-template-columns:minmax(0,1fr); padding:18px 16px; }
-    .aiu-body > .aiu-why{ order:2; } .aiu-body > :last-child{ order:1; }
-    .aiu-head{ flex-direction:column; text-align:center; padding:26px 18px 22px; gap:14px; }
-    .aiu-gauge{ width:96px; height:96px; } .aiu-gauge b{ font-size:26px; }
-    .aiu-ht h3{ font-size:18px; }
-  }
+  .aiu{ position:relative; width:100%; max-width:440px; max-height:calc(100vh - 32px); overflow:auto; border-radius:24px;
+    background:var(--paper); color:var(--ink); font-family:'Cairo',sans-serif;
+    box-shadow:0 30px 70px -28px rgba(12,18,40,.6), 0 0 0 1px rgba(212,147,10,.22);
+    transform:translateY(18px) scale(.98); transition:transform .45s cubic-bezier(.22,1.2,.36,1); scrollbar-width:thin; }
+  .aiu-ov.open .aiu{ transform:none; }
+  .aiu-x{ position:absolute; top:12px; inset-inline-end:12px; z-index:2; width:32px; height:32px; border-radius:50%; border:none; cursor:pointer;
+    background:rgba(27,37,86,.06); color:var(--ink-soft); font-size:14px; display:flex; align-items:center; justify-content:center; transition:background .2s; }
+  .aiu-x:hover{ background:rgba(27,37,86,.12); }
+  /* Header: soft, centred */
+  .aiu-top{ padding:26px 24px 18px; text-align:center;
+    background:radial-gradient(320px 140px at 50% 0%, rgba(239,68,68,.10), transparent 70%), linear-gradient(180deg, rgba(37,99,235,.06), transparent); }
+  .aiu-ring{ --p:0; width:84px; height:84px; margin:0 auto 12px; border-radius:50%; display:flex; align-items:center; justify-content:center; position:relative;
+    background:conic-gradient(#f97316 0, #ef4444 calc(var(--p) * 1%), rgba(148,163,184,.22) 0); }
+  .aiu-ring::before{ content:''; position:absolute; inset:7px; border-radius:50%; background:var(--paper); }
+  .aiu-ring b{ position:relative; font-family:'Space Grotesk','Cairo',sans-serif; font-size:23px; font-weight:800; color:#dc2626; line-height:1; }
+  .aiu-ring small{ position:absolute; bottom:17px; font-size:9px; font-weight:800; letter-spacing:1px; color:var(--muted); }
+  .aiu-top h3{ margin:0 0 6px; font-size:18px; font-weight:900; color:var(--navy); line-height:1.45; }
+  .aiu-top p{ margin:0 auto; max-width:360px; font-size:12.8px; line-height:1.8; color:var(--ink-soft); }
+  .aiu-top p b{ color:var(--ink); }
+  .aiu-file{ display:inline-block; max-width:180px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; vertical-align:bottom; font-weight:800; color:var(--blue, #2563eb); }
+  /* Product */
+  .aiu-main{ padding:4px 20px 20px; }
+  .aiu-rec{ display:flex; align-items:center; gap:8px; margin:0 0 10px; font-size:11.5px; font-weight:800; color:#b45309; }
+  .aiu-rec::before, .aiu-rec::after{ content:''; flex:1; height:1px; background:linear-gradient(90deg, transparent, rgba(212,147,10,.35), transparent); }
+  .aiu-prod{ display:flex; align-items:center; gap:12px; padding:12px; border-radius:16px; background:var(--paper-soft); border:1px solid var(--paper-line); }
+  .aiu-logo{ width:48px; height:48px; flex:none; border-radius:12px; background:var(--paper); border:1px solid var(--paper-line); display:flex; align-items:center; justify-content:center;
+    font-weight:900; color:var(--muted); overflow:hidden; }
+  .aiu-logo img{ width:100%; height:100%; object-fit:contain; }
+  .aiu-pn{ min-width:0; flex:1; }
+  .aiu-pn b{ display:block; font-size:15px; font-weight:900; color:var(--ink); }
+  .aiu-pn span{ display:block; font-size:11.5px; color:var(--muted); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .aiu-rate{ font-size:11.5px; color:var(--muted); white-space:nowrap; }
+  .aiu-rate i{ font-style:normal; color:#f59e0b; letter-spacing:1px; }
+  .aiu-tags{ display:flex; flex-wrap:wrap; gap:6px; margin:10px 0 2px; }
+  .aiu-tag{ display:inline-flex; align-items:center; gap:4px; padding:3px 9px; border-radius:999px; font-size:10.5px; font-weight:800; border:1px solid var(--paper-line); color:var(--ink-soft); background:var(--paper); }
+  .aiu-tag.hot{ color:#fff; border-color:transparent; }
+  /* Plans */
+  .aiu-plans{ display:flex; flex-direction:column; gap:8px; margin:12px 0 14px; }
+  .aiu-plan{ display:flex; align-items:center; gap:10px; width:100%; padding:11px 14px; border-radius:14px; border:1.5px solid var(--paper-line); background:var(--paper);
+    font:inherit; color:var(--ink); cursor:pointer; text-align:start; transition:border-color .2s, background .2s, box-shadow .2s; }
+  .aiu-plan:hover{ border-color:rgba(212,147,10,.45); }
+  .aiu-plan.on{ border-color:#d4930a; background:linear-gradient(180deg, rgba(245,197,66,.10), rgba(245,197,66,.03)); box-shadow:0 8px 20px -14px rgba(212,147,10,.8); }
+  .aiu-plan:disabled{ opacity:.5; cursor:not-allowed; }
+  .aiu-dot{ width:18px; height:18px; flex:none; border-radius:50%; border:2px solid var(--paper-line); position:relative; }
+  .aiu-plan.on .aiu-dot{ border-color:#d4930a; }
+  .aiu-plan.on .aiu-dot::after{ content:''; position:absolute; inset:3px; border-radius:50%; background:#d4930a; }
+  .aiu-pl{ flex:1; min-width:0; }
+  .aiu-pl b{ display:block; font-size:13.5px; font-weight:800; }
+  .aiu-pl small{ font-size:11px; color:var(--muted); }
+  .aiu-save{ font-size:10.5px; font-weight:900; color:#047857; background:#ecfdf5; border:1px solid #a7f3d0; padding:1px 8px; border-radius:999px; white-space:nowrap; }
+  .aiu-pp{ text-align:end; white-space:nowrap; }
+  .aiu-pp b{ display:block; font-family:'Space Grotesk','Cairo',sans-serif; font-size:15px; font-weight:800; color:var(--ink); }
+  .aiu-pp s{ font-size:11px; color:var(--muted); }
+  .aiu-buy{ width:100%; padding:13px 16px; border:none; border-radius:14px; cursor:pointer; font:inherit; font-size:15px; font-weight:900; color:#fff;
+    background:linear-gradient(135deg,#e8a317,#d4930a); box-shadow:0 12px 24px -12px rgba(212,147,10,.9); display:flex; align-items:center; justify-content:center; gap:8px;
+    transition:transform .15s, box-shadow .2s; }
+  .aiu-buy:hover{ transform:translateY(-1px); box-shadow:0 16px 28px -12px rgba(212,147,10,.95); }
+  .aiu-buy:disabled{ opacity:.55; cursor:not-allowed; transform:none; }
+  .aiu-later{ display:block; margin:10px auto 0; padding:6px 12px; border:none; background:none; font:inherit; font-size:12.5px; font-weight:700; color:var(--muted); cursor:pointer; }
+  .aiu-later:hover{ color:var(--ink); text-decoration:underline; }
+  .aiu-hint{ margin-top:14px; padding-top:12px; border-top:1px dashed var(--paper-line); font-size:11.5px; line-height:1.75; color:var(--muted); text-align:center; }
+  [data-theme="dark"] .aiu{ background:#111a30; box-shadow:0 30px 70px -28px rgba(0,0,0,.8), 0 0 0 1px rgba(232,163,23,.25); }
+  [data-theme="dark"] .aiu-ring::before{ background:#111a30; }
+  [data-theme="dark"] .aiu-top h3{ color:#e5e7eb; }
+  [data-theme="dark"] .aiu-x{ background:rgba(255,255,255,.08); color:#cbd5e1; }
+  [data-theme="dark"] .aiu-prod, [data-theme="dark"] .aiu-plan, [data-theme="dark"] .aiu-logo, [data-theme="dark"] .aiu-tag{ background:rgba(255,255,255,.04); border-color:rgba(255,255,255,.09); }
+  [data-theme="dark"] .aiu-plan.on{ border-color:#e8a317; background:rgba(232,163,23,.10); }
+  [data-theme="dark"] .aiu-save{ background:rgba(16,185,129,.12); border-color:rgba(16,185,129,.35); color:#6ee7b7; }
+  @media (max-width:480px){ .aiu{ border-radius:20px; } .aiu-top{ padding:22px 18px 14px; } .aiu-main{ padding:2px 14px 16px; } }
   .rv-aos{ opacity:0; transform:translateY(34px); transition:opacity .65s cubic-bezier(.33,1,.68,1), transform .65s cubic-bezier(.33,1,.68,1); transition-delay:var(--d,0ms); }
   .rv-aos.zoom{ transform:scale(.94); }
   .rv-aos.in{ opacity:1; transform:none; }
@@ -13700,52 +13728,73 @@ async function aiuOpen(f){
   const prod = aiuProduct();
   if (!prod) return;   // no QuillBot product in the store: nothing to offer
   const pct = Math.round(Number(f.ai_score) || 0);
+  const r = Math.max(0, Math.min(5, Number(prod.rating || 0)));
+  const instant = prod.delivery_type === 'instant';
+  const tags = [];
+  if (prod.custom_badge_text) tags.push(`<span class="aiu-tag hot" style="background:${acSafeColor(prod.custom_badge_color)}">${escapeHtml(currentLang === 'en' && (prod.custom_badge_text_en || '').trim() ? prod.custom_badge_text_en : prod.custom_badge_text)}</span>`);
+  if (prod.show_delivery) tags.push(`<span class="aiu-tag">${instant ? '⚡ ' + hx('تسليم فوري', 'Instant delivery') : '🕒 ' + hx('تسليم بالطلب', 'Delivered on request')}</span>`);
+  if (prod.show_account_type !== false && prod.account_type) tags.push(`<span class="aiu-tag">${prod.account_type === 'shared' ? '👥 ' + hx('حساب مشترك', 'Shared account') : '🔒 ' + hx('حساب خاص', 'Private account')}</span>`);
   const ov = document.createElement('div');
   ov.className = 'aiu-ov'; ov.id = 'aiuOv';
   ov.innerHTML = `<div class="aiu" role="dialog" aria-modal="true" aria-labelledby="aiuTitle">
     <button type="button" class="aiu-x" onclick="aiuClose()" aria-label="${hx('إغلاق', 'Close')}">✕</button>
-    <div class="aiu-head">
-      <div class="aiu-gauge" style="--p:${Math.min(100, pct)}"><b>${pct}%</b><small>AI</small></div>
-      <div class="aiu-ht">
-        <span class="aiu-pill">✦ ${hx('توصية من PK Checker', 'A PK Checker recommendation')}</span>
-        <h3 id="aiuTitle">${hx('تقرير الذكاء الاصطناعي يُظهر نسبة مرتفعة', 'Your AI report shows a high score')}</h3>
-        <p>${hx(`أظهر فحص <span class="aiu-file" dir="auto">${escapeHtml(f.file_name || '')}</span> أن <b>${pct}%</b> من النص صُنِّف كمحتوى مُولَّد بالذكاء الاصطناعي، وهي نسبة أعلى من ${AIU_MIN}%.`,
-                 `The check of <span class="aiu-file" dir="auto">${escapeHtml(f.file_name || '')}</span> classified <b>${pct}%</b> of the text as AI-generated, above ${AIU_MIN}%.`)}</p>
-      </div>
+    <div class="aiu-top">
+      <div class="aiu-ring" style="--p:${Math.min(100, pct)}"><b>${pct}%</b><small>AI</small></div>
+      <h3 id="aiuTitle">${hx('نسبة الذكاء الاصطناعي في تقريرك مرتفعة', 'Your AI score is high')}</h3>
+      <p>${hx(`صُنِّف <b>${pct}%</b> من ملف <span class="aiu-file" dir="auto">${escapeHtml(f.file_name || '')}</span> كمحتوى مُولَّد بالذكاء الاصطناعي. راجع الأجزاء المظلّلة في التقرير وأعد صياغتها بأسلوبك قبل التسليم.`,
+               `<b>${pct}%</b> of <span class="aiu-file" dir="auto">${escapeHtml(f.file_name || '')}</span> was classified as AI-generated. Review the highlighted parts of the report and rewrite them in your own words before you submit.`)}</p>
     </div>
-    <div class="aiu-body">
-      <div class="aiu-why">
-        <h4>${hx('خطوتك التالية قبل التسليم', 'Your next step before submitting')}</h4>
-        <ul>
-          <li><i>1</i><span>${hx('راجع الأجزاء المظلّلة في تقرير الذكاء الاصطناعي، فهي الأجزاء التي تحتاج إلى مراجعة.', 'Review the highlighted parts of the AI report: they are the ones that need your attention.')}</span></li>
-          <li><i>2</i><span>${hx('أعد كتابتها بأسلوبك الخاص. أداة <b>QuillBot Premium</b> تساعدك على إعادة الصياغة وتحسين الأسلوب والقواعد بسرعة واحترافية.', 'Rewrite them in your own words. <b>QuillBot Premium</b> helps you paraphrase and polish style and grammar quickly and professionally.')}</span></li>
-          <li><i>3</i><span>${hx('افحص الملف مرة أخرى للتأكد من النتيجة قبل التسليم.', 'Check the file again to confirm the result before you submit.')}</span></li>
-        </ul>
-        <div class="aiu-note">${hx('الاشتراك يُسلَّم من متجر الأدوات الأكاديمية، ويمكنك اختيار المدة المناسبة لك من الكارت.', 'The subscription is delivered from the Academic Tools store; choose the length that suits you on the card.')}</div>
+    <div class="aiu-main">
+      <div class="aiu-rec">✦ ${hx('أداة نرشّحها لإعادة الصياغة', 'A tool we recommend for rewriting')}</div>
+      <div class="aiu-prod">
+        <div class="aiu-logo">${acLogo(prod)}</div>
+        <div class="aiu-pn"><b>${escapeHtml(acName(prod))}</b><span>${escapeHtml(acDesc(prod))}</span></div>
+        <div class="aiu-rate"><i>★</i> ${r.toFixed(1)} <small>(${prod.rating_count || 0})</small></div>
       </div>
-      <div>
-        ${acCardHtml(prod)}
-        <button type="button" class="aiu-later" onclick="aiuClose()">${hx('لاحقًا', 'Later')}</button>
-      </div>
+      ${tags.length ? `<div class="aiu-tags">${tags.join('')}</div>` : ''}
+      <div class="aiu-plans" id="aiuPlans"></div>
+      <button type="button" class="aiu-buy" id="aiuBuy" onclick="aiuBuyNow()"></button>
+      <button type="button" class="aiu-later" onclick="aiuClose()">${hx('لاحقًا', 'Maybe later')}</button>
+      <div class="aiu-hint">${hx('بعد إعادة الصياغة، افحص الملف مرة أخرى للتأكد من النتيجة.', 'After rewriting, check the file again to confirm the result.')}</div>
     </div>
   </div>`;
   ov.addEventListener('click', e => { if (e.target === ov) aiuClose(); });
-  // The card's Buy button goes straight to the checkout of the chosen plan.
-  ov.addEventListener('click', e => {
-    if (!e.target.closest('.acp-buy')) return;
-    e.preventDefault(); e.stopPropagation();
-    const pl = acSelPlan(prod);
-    if (pl) aiuBuy(pl.id);
-  }, true);
   document.body.appendChild(ov);
-  ov.querySelectorAll('.acp-card').forEach(c => c.classList.add('in'));
-  acKeyBadges(ov);
-  acApplyIcons();
+  const avail = acPlansOf(prod.id).filter(x => prod.delivery_type !== 'instant' || (acS.stock[x.id] || 0) > 0);
+  aiuState = { prod, sel: (avail[0] || {}).id };
+  aiuPaintPlans();
   requestAnimationFrame(() => ov.classList.add('open'));
   document.body.classList.add('aiu-open');
   document.addEventListener('keydown', aiuEsc);
   if (typeof pkTrack === 'function') pkTrack('ViewContent', { content_name: 'AI upsell: ' + (prod.name_en || prod.name_ar), content_category: 'Academic Tools' });
 }
+var aiuState = null;
+function aiuPaintPlans(){
+  const st = aiuState; if (!st) return;
+  const p = st.prod, plans = acPlansOf(p.id), instant = p.delivery_type === 'instant';
+  document.getElementById('aiuPlans').innerHTML = plans.map(pl => {
+    const left = instant ? (acS.stock[pl.id] || 0) : null;
+    const sold = instant && left <= 0;
+    const old = pl.old_price_egp && Number(pl.old_price_egp) > Number(pl.price_egp) ? Number(pl.old_price_egp) : null;
+    const off = old ? Math.round((1 - Number(pl.price_egp) / old) * 100) : 0;
+    const monthly = acMoney(Number(pl.price_egp) / Math.max(1, pl.duration_days) * 30);
+    const parts = [pl.duration_days > 31 ? hx(`≈ ${monthly} شهريًا`, `≈ ${monthly} / month`) : hx('اشتراك شهري', 'Monthly plan')];
+    if (instant && p.show_stock && left > 0 && left <= 5) parts.push(`<span style="color:#ea580c;font-weight:800;">${hx(`متبقي ${left}`, `${left} left`)}</span>`);
+    const sub = sold ? hx('نفدت الكمية', 'Sold out') : parts.join(' · ');
+    return `<button type="button" class="aiu-plan${pl.id === st.sel ? ' on' : ''}" ${sold ? 'disabled' : ''} onclick="aiuState.sel='${pl.id}';aiuPaintPlans()">
+      <span class="aiu-dot"></span>
+      <span class="aiu-pl"><b>${acDur(pl.duration_days, p.duration_unit)}</b><small>${sub}</small></span>
+      ${off && p.show_discount ? `<span class="aiu-save">${hx(`وفّر ${off}%`, `Save ${off}%`)}</span>` : ''}
+      <span class="aiu-pp"><b>${acMoney(pl.price_egp)}</b>${old ? `<s>${acMoney(old)}</s>` : ''}</span>
+    </button>`;
+  }).join('');
+  const cur = plans.find(x => x.id === st.sel);
+  const btn = document.getElementById('aiuBuy');
+  btn.disabled = !cur;
+  btn.innerHTML = `<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="9" cy="20" r="1.5"/><circle cx="18" cy="20" r="1.5"/><path d="M3 4h2l2.4 11.2a2 2 0 0 0 2 1.6h7.7a2 2 0 0 0 2-1.5L21 8H6"/></svg>`
+    + (cur ? hx(`اشترك الآن · ${acMoney(cur.price_egp)}`, `Subscribe now · ${acMoney(cur.price_egp)}`) : hx('اختر المدة', 'Choose a length'));
+}
+function aiuBuyNow(){ if (aiuState && aiuState.sel) aiuBuy(aiuState.sel); }
 function aiuEsc(e){ if (e.key === 'Escape') aiuClose(); }
 function aiuClose(){
   const ov = document.getElementById('aiuOv'); if (!ov) return;
