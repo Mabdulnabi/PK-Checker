@@ -3742,6 +3742,7 @@ if (new URLSearchParams(location.search).has('preview')) {
       .aco-rate-send:disabled{ opacity:.6; cursor:default; }
       .aco-rate-later{ border:none; background:none; color:var(--ac-sub); font:inherit; font-size:12.5px; font-weight:700; cursor:pointer; }
       .aco-rate-more{ font-size:11.5px; color:var(--ac-sub); }
+      .aco-rate-hint{ font-size:11.5px; color:var(--ac-sub); margin-inline-start:auto; }
       .aco-rate-btn{ width:100%; padding:8px 12px; border-radius:11px; border:1px dashed var(--ac-gold2); background:rgba(245,197,66,.08); color:#b45309; font:inherit; font-size:12.5px; font-weight:800; cursor:pointer; }
       .aco-rate-btn:hover{ background:rgba(245,197,66,.16); }
       .aco-rated{ font-size:12px; font-weight:700; color:#047857; text-align:center; }
@@ -11356,9 +11357,10 @@ function renderAcoRate(){
     <div class="aco-rate-stars" onmouseleave="acoRatePaint(acoRateStars)">${[1, 2, 3, 4, 5].map(k =>
       `<button type="button" data-k="${k}" class="${k <= acoRateStars ? 'on' : ''}" onmouseenter="acoRatePaint(${k})" onclick="acoRateStars=${k};renderAcoRate()" aria-label="${k}">★</button>`).join('')}
       <em id="acoRateLbl">${labels[acoRateStars] || ''}</em></div>
-    ${acoRateStars ? `<textarea id="acoRateText" maxlength="1500" dir="auto" placeholder="${hx('اكتب رأيك في المنتج وفي تجربة الشراء (اختياري)…', 'Tell us about the product and your purchase (optional)…')}">${escapeHtml(document.getElementById('acoRateText')?.value || '')}</textarea>
-    <div class="aco-rate-acts"><button type="button" class="aco-rate-send" id="acoRateSend" onclick="acoRateSend()">${hx('إرسال التقييم', 'Send review')}</button>
-      <button type="button" class="aco-rate-later" onclick="acoRateLater('${o.id}')">${hx('لاحقًا', 'Later')}</button></div>` : ''}
+    <textarea id="acoRateText" maxlength="1500" dir="auto" placeholder="${hx('اكتب رأيك في المنتج وفي تجربة الشراء…', 'Tell us about the product and your purchase…')}">${escapeHtml(document.getElementById('acoRateText')?.value || '')}</textarea>
+    <div class="aco-rate-acts"><button type="button" class="aco-rate-send" id="acoRateSend" onclick="acoRateSend()" ${acoRateStars ? '' : 'disabled'}>${hx('إرسال التقييم', 'Send review')}</button>
+      <button type="button" class="aco-rate-later" onclick="acoRateLater('${o.id}')">${hx('لاحقًا', 'Later')}</button>
+      ${acoRateStars ? '' : `<small class="aco-rate-hint">${hx('اختار عدد النجوم الأول', 'Choose the stars first')}</small>`}</div>
     ${more > 0 ? `<div class="aco-rate-more">${hx(`و${more} ${more === 1 ? 'طلب تاني مستني' : 'طلبات تانية مستنية'} تقييمك`, `${more} more order${more === 1 ? '' : 's'} waiting for your review`)}</div>` : ''}
   </div>`;
 }
