@@ -1519,22 +1519,6 @@
   .aiu-tag{ display:inline-flex; align-items:center; gap:4px; padding:3px 9px; border-radius:999px; font-size:10.5px; font-weight:800; border:1px solid var(--paper-line); color:var(--ink-soft); background:var(--paper); }
   .aiu-tag.hot{ color:#fff; border-color:transparent; }
   /* Plans */
-  .aiu-plans{ display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:10px; margin:14px 0 16px; }
-  .aiu-plan{ position:relative; display:grid; grid-template-columns:auto minmax(0,1fr) auto; grid-template-areas:"dot pl pl" "sv sv pp"; align-items:center; column-gap:10px; row-gap:8px; width:100%; padding:12px 14px; border-radius:14px; border:1.5px solid var(--paper-line); background:var(--paper);
-    font:inherit; color:var(--ink); cursor:pointer; text-align:start; transition:border-color .2s, background .2s, box-shadow .2s; }
-  .aiu-plan:hover{ border-color:rgba(212,147,10,.45); }
-  .aiu-plan.on{ border-color:#d4930a; background:linear-gradient(180deg, rgba(245,197,66,.10), rgba(245,197,66,.03)); box-shadow:0 8px 20px -14px rgba(212,147,10,.8); }
-  .aiu-plan:disabled{ opacity:.5; cursor:not-allowed; }
-  .aiu-dot{ grid-area:dot; width:18px; height:18px; flex:none; border-radius:50%; border:2px solid var(--paper-line); position:relative; }
-  .aiu-plan.on .aiu-dot{ border-color:#d4930a; }
-  .aiu-plan.on .aiu-dot::after{ content:''; position:absolute; inset:3px; border-radius:50%; background:#d4930a; }
-  .aiu-pl{ grid-area:pl; min-width:0; }
-  .aiu-pl b{ display:block; font-size:13.5px; font-weight:800; }
-  .aiu-pl small{ font-size:11px; color:var(--muted); }
-  .aiu-save{ grid-area:sv; justify-self:start; font-size:10.5px; font-weight:900; color:#047857; background:#ecfdf5; border:1px solid #a7f3d0; padding:1px 8px; border-radius:999px; white-space:nowrap; }
-  .aiu-pp{ grid-area:pp; text-align:end; white-space:nowrap; display:flex; align-items:baseline; gap:6px; }
-  .aiu-pp b{ display:block; font-family:'Space Grotesk','Cairo',sans-serif; font-size:15px; font-weight:800; color:var(--ink); }
-  .aiu-pp s{ font-size:11px; color:var(--muted); }
   .aiu-buy{ width:100%; padding:13px 16px; border:none; border-radius:14px; cursor:pointer; font:inherit; font-size:15px; font-weight:900; color:#fff;
     background:linear-gradient(135deg,#e8a317,#d4930a); box-shadow:0 12px 24px -12px rgba(212,147,10,.9); display:flex; align-items:center; justify-content:center; gap:8px;
     transition:transform .15s, box-shadow .2s; }
@@ -1548,14 +1532,31 @@
   [data-theme="dark"] .aiu-top h3{ color:#e5e7eb; }
   [data-theme="dark"] .aiu-x{ background:rgba(255,255,255,.08); color:#cbd5e1; }
   [data-theme="dark"] .aiu-prod, [data-theme="dark"] .aiu-plan, [data-theme="dark"] .aiu-logo, [data-theme="dark"] .aiu-tag{ background:rgba(255,255,255,.04); border-color:rgba(255,255,255,.09); }
-  [data-theme="dark"] .aiu-plan.on{ border-color:#e8a317; background:rgba(232,163,23,.10); }
-  [data-theme="dark"] .aiu-save{ background:rgba(16,185,129,.12); border-color:rgba(16,185,129,.35); color:#6ee7b7; }
-  .aiu-plan.best::before{ content:attr(data-best); position:absolute; top:-9px; inset-inline-end:12px; padding:1px 9px; border-radius:999px;
+  /* Plan cards: vertical price cards, one row on wide screens, 2 x 2 on phones */
+  .aiu-plans{ display:grid; grid-template-columns:repeat(var(--n,4),minmax(0,1fr)); gap:10px; margin:18px 0 16px; }
+  .aiu-plan{ position:relative; display:flex; flex-direction:column; align-items:center; gap:2px; padding:24px 8px 12px; border-radius:16px;
+    border:1.5px solid var(--paper-line); background:var(--paper); font:inherit; color:var(--ink); cursor:pointer; text-align:center;
+    transition:border-color .2s, background .2s, box-shadow .2s, transform .2s; }
+  .aiu-plan:hover{ border-color:rgba(212,147,10,.5); transform:translateY(-2px); }
+  .aiu-plan.on{ border-color:#d4930a; background:linear-gradient(180deg, rgba(245,197,66,.14), rgba(245,197,66,.03)); box-shadow:0 12px 24px -16px rgba(212,147,10,.9); }
+  .aiu-plan:disabled{ opacity:.45; cursor:not-allowed; transform:none; }
+  .aiu-ck{ position:absolute; top:8px; inset-inline-start:8px; width:18px; height:18px; border-radius:50%; border:1.5px solid var(--paper-line);
+    display:flex; align-items:center; justify-content:center; font-size:11px; font-weight:900; color:transparent; }
+  .aiu-plan.on .aiu-ck{ background:#d4930a; border-color:#d4930a; color:#fff; }
+  .aiu-dur{ font-size:13px; font-weight:800; color:var(--ink-soft); }
+  .aiu-price{ margin-top:4px; font-family:'Space Grotesk','Cairo',sans-serif; font-size:19px; font-weight:800; color:var(--ink); line-height:1.2; white-space:nowrap; }
+  .aiu-plan.on .aiu-price{ color:#b45309; }
+  .aiu-old{ font-size:11px; color:var(--muted); text-decoration:line-through; white-space:nowrap; min-height:16px; }
+  .aiu-save{ margin-top:6px; font-size:10.5px; font-weight:900; color:#047857; background:#ecfdf5; border:1px solid #a7f3d0; padding:1px 9px; border-radius:999px; white-space:nowrap; }
+  .aiu-mo{ margin-top:6px; font-size:10.5px; color:var(--muted); white-space:nowrap; min-height:15px; }
+  .aiu-left{ font-size:10.5px; font-weight:800; color:#ea580c; min-height:15px; }
+  .aiu-plan.best::before{ content:attr(data-best); position:absolute; top:-10px; left:50%; transform:translateX(-50%); padding:1px 10px; border-radius:999px; white-space:nowrap;
     font-size:10px; font-weight:900; color:#1B2556; background:linear-gradient(135deg,#f5c542,#d4930a); box-shadow:0 4px 10px -6px rgba(212,147,10,.9); }
-  @media (max-width:520px){
-    .aiu-plans{ gap:8px; } .aiu-plan{ padding:11px 10px; column-gap:7px; }
-    .aiu-pl small{ font-size:10.5px; } .aiu-pp{ flex-direction:column; align-items:flex-end; gap:0; } .aiu-pp b{ font-size:14px; }
-  }
+  [data-theme="dark"] .aiu-plan{ background:rgba(255,255,255,.04); border-color:rgba(255,255,255,.09); }
+  [data-theme="dark"] .aiu-plan.on{ border-color:#e8a317; background:rgba(232,163,23,.12); }
+  [data-theme="dark"] .aiu-plan.on .aiu-price{ color:#fbbf24; }
+  [data-theme="dark"] .aiu-save{ background:rgba(16,185,129,.12); border-color:rgba(16,185,129,.35); color:#6ee7b7; }
+  @media (max-width:560px){ .aiu-plans{ grid-template-columns:repeat(2,minmax(0,1fr)); gap:12px 10px; } }
   @media (max-width:480px){ .aiu{ border-radius:20px; } .aiu-top{ padding:22px 18px 14px; } .aiu-main{ padding:2px 14px 16px; } }
   .rv-aos{ opacity:0; transform:translateY(34px); transition:opacity .65s cubic-bezier(.33,1,.68,1), transform .65s cubic-bezier(.33,1,.68,1); transition-delay:var(--d,0ms); }
   .rv-aos.zoom{ transform:scale(.94); }
@@ -13780,20 +13781,22 @@ function aiuPaintPlans(){
   const p = st.prod, plans = acPlansOf(p.id), instant = p.delivery_type === 'instant';
   const perMonth = pl => Number(pl.price_egp) / Math.max(1, pl.duration_days) * 30;
   const best = plans.length > 1 ? plans.reduce((a, b) => (perMonth(b) < perMonth(a) ? b : a)) : null;
-  document.getElementById('aiuPlans').innerHTML = plans.map(pl => {
+  const box = document.getElementById('aiuPlans');
+  box.style.setProperty('--n', Math.min(4, Math.max(1, plans.length)));
+  box.innerHTML = plans.map(pl => {
     const left = instant ? (acS.stock[pl.id] || 0) : null;
     const sold = instant && left <= 0;
     const old = pl.old_price_egp && Number(pl.old_price_egp) > Number(pl.price_egp) ? Number(pl.old_price_egp) : null;
     const off = old ? Math.round((1 - Number(pl.price_egp) / old) * 100) : 0;
     const monthly = acMoney(Number(pl.price_egp) / Math.max(1, pl.duration_days) * 30);
-    const parts = [pl.duration_days > 31 ? hx(`≈ ${monthly} شهريًا`, `≈ ${monthly} / month`) : hx('اشتراك شهري', 'Monthly plan')];
-    if (instant && p.show_stock && left > 0 && left <= 5) parts.push(`<span style="color:#ea580c;font-weight:800;">${hx(`متبقي ${left}`, `${left} left`)}</span>`);
-    const sub = sold ? hx('نفدت الكمية', 'Sold out') : parts.join(' · ');
     return `<button type="button" class="aiu-plan${pl.id === st.sel ? ' on' : ''}${best && pl.id === best.id ? ' best' : ''}" data-best="${hx('أفضل قيمة', 'Best value')}" ${sold ? 'disabled' : ''} onclick="aiuState.sel='${pl.id}';aiuPaintPlans()">
-      <span class="aiu-dot"></span>
-      <span class="aiu-pl"><b>${acDur(pl.duration_days, p.duration_unit)}</b><small>${sub}</small></span>
+      <span class="aiu-ck">✓</span>
+      <span class="aiu-dur">${acDur(pl.duration_days, p.duration_unit)}</span>
+      <span class="aiu-price">${acMoney(pl.price_egp)}</span>
+      <span class="aiu-old">${old ? acMoney(old) : ''}</span>
       ${off && p.show_discount ? `<span class="aiu-save">${hx(`وفّر ${off}%`, `Save ${off}%`)}</span>` : ''}
-      <span class="aiu-pp"><b>${acMoney(pl.price_egp)}</b>${old ? `<s>${acMoney(old)}</s>` : ''}</span>
+      <span class="aiu-mo">${pl.duration_days > 31 ? hx(`≈ ${monthly} / شهر`, `≈ ${monthly} / mo`) : ''}</span>
+      <span class="aiu-left">${sold ? hx('نفدت', 'Sold out') : (instant && p.show_stock && left > 0 && left <= 5 ? hx(`متبقي ${left}`, `${left} left`) : '')}</span>
     </button>`;
   }).join('');
   const cur = plans.find(x => x.id === st.sel);
