@@ -1425,7 +1425,7 @@
   .rvp-grid{ display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:14px; align-items:stretch; }
   .rvp-card{ background:var(--paper); border:1px solid var(--paper-line); border-radius:18px; padding:16px 16px 14px; display:flex; flex-direction:column; gap:8px; box-shadow:0 6px 18px -16px rgba(27,37,86,.5); }
   .rvp-head{ display:flex; align-items:center; gap:10px; }
-  .rvp-av{ width:44px; height:44px; border-radius:50%; flex:none; display:flex; align-items:center; justify-content:center; font-weight:900; color:#fff; background:linear-gradient(135deg,#2563eb,#7c3aed); overflow:hidden; border:2.5px solid #2563eb; box-shadow:0 0 0 2px var(--paper), 0 0 0 3.5px #93c5fd; box-sizing:border-box; }
+  .rvp-av{ width:44px; height:44px; border-radius:50%; flex:none; display:flex; align-items:center; justify-content:center; font-weight:900; color:#fff; background:linear-gradient(135deg,#2563eb,#7c3aed); overflow:hidden; border:2px solid #60a5fa; box-sizing:border-box; }
   .rvp-av img{ width:100%; height:100%; object-fit:cover; }
   .rvp-who{ min-width:0; flex:1; }
   .rvp-name{ font-weight:900; font-size:14px; color:var(--navy); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
@@ -1463,6 +1463,16 @@
   .rvp-edit textarea{ width:100%; box-sizing:border-box; min-height:80px; padding:10px 12px; border-radius:12px; border:1px solid var(--paper-line); background:var(--paper); color:var(--ink); font:inherit; font-size:13px; resize:vertical; }
   .rvp-edit-acts{ display:flex; gap:8px; }
   [data-theme="dark"] .rvp-mine{ background:rgba(37,99,235,.10); border-color:rgba(147,197,253,.35); }
+  /* Review cards follow the mouse: a slight tilt, a lift and a soft light under the pointer (mouse only). */
+  .rvp-card{ position:relative; overflow:hidden; }
+  .rvp-card::before{ content:''; position:absolute; inset:0; pointer-events:none; opacity:0; transition:opacity .25s;
+    background:radial-gradient(260px circle at var(--mx,50%) var(--my,50%), rgba(37,99,235,.10), transparent 65%); }
+  .rvp-card.tilt::before{ opacity:1; }
+  .rvp-card.rv-aos.in.tilt{ transform:perspective(900px) rotateX(var(--rx,0deg)) rotateY(var(--ry,0deg)) translateY(-4px);
+    transition:transform .12s ease-out, box-shadow .25s, border-color .25s; transition-delay:0ms;
+    border-color:#93c5fd; box-shadow:0 18px 36px -18px rgba(37,99,235,.45); }
+  [data-theme="dark"] .rvp-card.tilt{ border-color:rgba(147,197,253,.45); }
+  @media (prefers-reduced-motion: reduce){ .rvp-card.rv-aos.in.tilt{ transform:none; } }
   .rv-aos{ opacity:0; transform:translateY(34px); transition:opacity .65s cubic-bezier(.33,1,.68,1), transform .65s cubic-bezier(.33,1,.68,1); transition-delay:var(--d,0ms); }
   .rv-aos.zoom{ transform:scale(.94); }
   .rv-aos.in{ opacity:1; transform:none; }
@@ -6441,6 +6451,21 @@ async function rvSaveMine(){
   toast(approved ? hx('✓ اتحفظ التعديل، وهيظهر بعد موافقة الإدارة', '✓ Saved. It will show once approved') : hx('✓ اتحفظ التعديل', '✓ Saved'), 'success');
   await loadReviewsFeed(); renderReviewsPane();
 }
+// Mouse tilt on the review cards (desktop pointers only).
+(function rvTilt(){
+  if (!window.matchMedia || !matchMedia('(hover:hover) and (pointer:fine)').matches) return;
+  let cur = null;
+  document.addEventListener('mousemove', e => {
+    const c = e.target.closest && e.target.closest('#rvRoot .rvp-card:not(.rvp-edit)');
+    if (cur && cur !== c) { cur.classList.remove('tilt'); cur.style.removeProperty('--rx'); cur.style.removeProperty('--ry'); }
+    cur = c;
+    if (!c) return;
+    const r = c.getBoundingClientRect(), x = (e.clientX - r.left) / r.width, y = (e.clientY - r.top) / r.height;
+    c.style.setProperty('--mx', (x * 100).toFixed(1) + '%'); c.style.setProperty('--my', (y * 100).toFixed(1) + '%');
+    c.style.setProperty('--ry', ((x - .5) * 6).toFixed(2) + 'deg'); c.style.setProperty('--rx', ((.5 - y) * 6).toFixed(2) + 'deg');
+    c.classList.add('tilt');
+  }, { passive: true });
+})();
 let rvIO = null;
 function rvWatchScroll(root){
   const els = root.querySelectorAll('.rv-aos');
@@ -10335,7 +10360,7 @@ function acCardHtml(p){
                          : `<span class="acp-badge left${left <= 3 ? ' low' : ''}"><span class="acp-bi" data-icon-key="badge_stock">📦</span> ${hx(`${left} متبقي`, `${left} left`)}</span>`;
   }
   if (p.custom_badge_text) badges.push(`<span class="acp-badge custom" style="background:${acSafeColor(p.custom_badge_color)}">${p.custom_badge_icon
-    ? `<img class="acp-bi" src="${escapeHtml(p.custom_badge_icon)}" alt="">` : ''}${escapeHtml(p.custom_badge_text)}</span>`);
+    ? `<img class="acp-bi" src="${escapeHtml(p.custom_badge_icon)}" alt="">` : ''}${escapeHtml(currentLang === 'en' && (p.custom_badge_text_en || '').trim() ? p.custom_badge_text_en : p.custom_badge_text)}</span>`);
   const r = Math.max(0, Math.min(5, Number(p.rating || 0)));
   const stars = '★'.repeat(Math.round(r)) + '☆'.repeat(5 - Math.round(r));
   const planLabel = x => (plans.filter(y => y.duration_days === x.duration_days).length > 1 ? escapeHtml(acName(x)) : acDur(x.duration_days, p.duration_unit));
@@ -13517,10 +13542,12 @@ function mfDuration(sec){
   return `${Math.floor(sec / 3600)}h ${Math.floor((sec % 3600) / 60)}m`;
 }
 
+// Files deleted in this visit stay out of the list even if a refresh started before the delete finished.
+var mfDeletedIds = new Set();
 async function loadMyFiles(){
   const { data, error } = await supabaseClient.rpc('my_checked_files');
   if (error) { console.error('loadMyFiles failed:', error); return; }
-  myFiles = Array.isArray(data) ? data : [];
+  myFiles = (Array.isArray(data) ? data : []).filter(f => !mfDeletedIds.has(f.id));
   renderMyFiles();
 }
 
@@ -13712,6 +13739,10 @@ async function deleteMyFile(orderId){
     ],
   });
   if (!yes) return;
+  const before = myFiles;
+  mfDeletedIds.add(orderId);
+  myFiles = myFiles.filter(x => x.id !== orderId);
+  renderMyFiles();
   const { data: { session } } = await supabaseClient.auth.getSession();
   const res = await fetch(`${FN_BASE}/manage-files`, {
     method: 'POST',
@@ -13720,10 +13751,12 @@ async function deleteMyFile(orderId){
   });
   const json = await res.json().catch(() => ({}));
   if (!res.ok || !json.success) {
+    mfDeletedIds.delete(orderId);
+    myFiles = before; renderMyFiles();
     await appAlert(t('mf_err_delete'), {icon:'error'});
     return;
   }
-  await loadMyFiles();
+  await Promise.all([loadMyFiles(), typeof loadMyHistory === 'function' ? loadMyHistory() : null, typeof loadOrders === 'function' ? loadOrders() : null]);
 }
 
 function renderKpis(){
@@ -15464,6 +15497,10 @@ function maybeShowOnboarding(profileData){
   let stars = 0;
 
   function isAr(){ return typeof currentLang !== 'undefined' && currentLang === 'ar'; }
+  function prcSubHtml(){
+    return isAr() ? 'تقييمك هيظهر في تاب «التقييمات» وعلى صفحتنا الرئيسية،<br>ورأيك ممكن يساعد باحثين تانيين يثقوا في الخدمة'
+                  : 'Your review will appear in the Reviews tab and on our homepage,<br>and it could help other researchers trust the service';
+  }
 
   window.checkAndShowReviewPrompt = async function(){
     if (!PROKEYS_USER_ID) return;
@@ -15521,7 +15558,7 @@ function maybeShowOnboarding(profileData){
     card.innerHTML = `
       <button type="button" class="prc-close" id="prcCloseBtn" aria-label="close">✕</button>
       <h3 id="prcTitle">${isAr() ? 'شاركنا تقييمك 🌟' : 'Share your review 🌟'}</h3>
-      <p id="prcSub">${isAr() ? 'بعد موافقة الإدارة، تقييمك هيظهر في تاب «التقييمات» وعلى صفحتنا الرئيسية، ورأيك ممكن يساعد باحثين تانيين يثقوا في الخدمة' : 'Once approved by our team, your review will appear in the Reviews tab and on our homepage, and it could help other researchers trust the service'}</p>
+      <p id="prcSub">${prcSubHtml()}</p>
       <div id="prcStars">
         <i data-val="1">${STAR_SVG_PRC}</i><i data-val="2">${STAR_SVG_PRC}</i><i data-val="3">${STAR_SVG_PRC}</i><i data-val="4">${STAR_SVG_PRC}</i><i data-val="5">${STAR_SVG_PRC}</i>
       </div>
@@ -15563,7 +15600,7 @@ function maybeShowOnboarding(profileData){
     const skipBtn = card.querySelector('#prcSkip');
     const submitBtn = card.querySelector('#prcSubmit');
     if (titleEl) titleEl.textContent = isAr() ? 'شاركنا تقييمك 🌟' : 'Share your review 🌟';
-    if (subEl) subEl.textContent = isAr() ? 'بعد موافقة الإدارة، تقييمك هيظهر في تاب «التقييمات» وعلى صفحتنا الرئيسية، ورأيك ممكن يساعد باحثين تانيين يثقوا في الخدمة' : 'Once approved by our team, your review will appear in the Reviews tab and on our homepage, and it could help other researchers trust the service';
+    if (subEl) subEl.innerHTML = prcSubHtml();
     if (commentEl) commentEl.placeholder = isAr() ? 'اكتب تعليقك هنا (اختياري)...' : 'Write a comment (optional)...';
     if (skipBtn) skipBtn.textContent = isAr() ? 'لأ، شكرًا' : 'No thanks';
     if (submitBtn && !submitBtn.disabled) submitBtn.textContent = isAr() ? 'أرسل تقييمي' : 'Submit my review';
