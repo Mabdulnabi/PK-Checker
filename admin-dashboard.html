@@ -8093,7 +8093,7 @@ function renderStoreStock(){
       <td>${av ? stBadge('badge-ok', 'متاح') : stBadge('badge-wait', 'اتسلم')}</td>
       <td>${stEsc(i.assigned_name || '—')}</td>
       <td class="st-muted">${fmtDateTime(i.sold_at || i.created_at)}</td>
-      <td>${av ? `<span class="st-acts"><button type="button" class="msg-btn" onclick="stStockEdit('${i.id}')">تعديل</button><button type="button" class="msg-btn" style="color:var(--danger);" onclick="deleteStoreStock('${i.id}')">حذف</button></span>` : '—'}</td>
+      <td>${av ? `<span class="st-acts"><button type="button" class="msg-btn" onclick="stStockEdit('${i.id}')">تعديل</button><button type="button" class="msg-btn" onclick="stStockCopyOpen('${i.id}')">نسخ</button><button type="button" class="msg-btn" style="color:var(--danger);" onclick="deleteStoreStock('${i.id}')">حذف</button></span>` : '—'}</td>
     </tr>`;
   }).join('') : stEmptyRow(9, items.length ? 'مفيش عناصر بالفلاتر دي.' : (plans.length ? 'المخزون فاضي. ابدأ بزرار "+ إضافة للمخزون" أو "استيراد CSV".' : 'مفيش باقات توصيل فوري لسه. ضيف منتج فوري وباقة له من تاب المنتجات.'));
   renderPaginationBar('storeStock', 'stStockPager', list.length);
@@ -8113,7 +8113,7 @@ function stItemFields(editing, it){
       <span class="chip" role="button" tabindex="0" data-t="account" onclick="stItType('account')">حساب (إيميل وباسورد)</span>
       <span class="chip" role="button" tabindex="0" data-t="key" onclick="stItType('key')">مفتاح / كود</span></div></div>
     <div id="stItAcc">${stField('stItEmail', 'الإيميل أو اسم المستخدم', { value: it?.email, dir: 'ltr' })}
-      <div class="cr-field" id="stItPwdWrap"><label for="stItPwd">${editing ? 'باسورد جديد' : 'الباسورد'}${editing ? ' <span class="cr-optional">(فاضي = يفضل القديم)</span>' : ''}</label><div class="st-pw"><input id="stItPwd" type="password" dir="ltr" autocomplete="new-password"><button type="button" class="btn btn-outline" onclick="stPwToggle('stItPwd', this)">إظهار</button></div><div class="st-err" id="stItPwdErr"></div></div></div>
+      <div class="cr-field" id="stItPwdWrap"><label for="stItPwd">الباسورد${editing ? ' <span class="cr-optional">(اضغط «إظهار» تشوف الحالي أو اكتب جديد)</span>' : ''}</label><div class="st-pw"><input id="stItPwd" type="password" dir="ltr" autocomplete="new-password"><button type="button" class="btn btn-outline" onclick="${editing ? `stItPwShow('${it?.id || ''}', this)` : `stPwToggle('stItPwd', this)`}">إظهار</button></div><div class="st-err" id="stItPwdErr"></div></div></div>
     <div id="stItKeyBox">${stField('stItKey', 'المفتاح أو الكود', { value: it?.item_key, dir: 'ltr' })}</div>
     ${stField('stItNote', 'ملاحظة بتظهر للعميل مع البيانات', { value: it?.note, optional: true })}`;
 }
@@ -8159,9 +8159,42 @@ function stStockEdit(id){
   const it = stS.items.find(i => i.id === id);
   if (!it || it.status !== 'available') return;
   stS.modal = { kind: 'editItem', id, type: it.item_type === 'key' ? 'key' : 'account' };
-  stModalOpen(`<h3>تعديل عنصر</h3><p class="st-msub">${stEsc(stPlanLabel(it.plan_id))}</p>${stItemFields(true, it)}
+  stModalOpen(`<h3>تعديل عنصر</h3><p class="st-msub">${stEsc(stPlanLabel(it.plan_id))}</p>
+    ${stField('stItPlan', 'المنتج والباقة', { options: stPlanOptions(it.plan_id) })}
+    ${stItemFields(true, it)}
     <div class="st-foot"><button type="button" class="btn btn-outline" onclick="stModalClose()">إلغاء</button><button type="button" class="btn btn-primary" onclick="stStockEditSave()">حفظ التعديل</button></div>`);
   stItType(stS.modal.type);
+}
+async function stItPwShow(id, btn){
+  const i = document.getElementById('stItPwd'); if (!i) return;
+  if (i.type === 'password' && !i.value && id) {
+    btn.disabled = true;
+    const { data, error } = await supabaseClient.rpc('store_admin_stock_secret', { p_item_id: id });
+    btn.disabled = false;
+    if (error) return adminAlert('تعذر قراءة الباسورد: ' + error.message, {icon:'❌', danger:true});
+    i.value = data || '';
+  }
+  stPwToggle('stItPwd', btn);
+}
+// Copy an item (same data) into the same or another plan, one or more times.
+function stStockCopyOpen(id){
+  const it = stS.items.find(x => x.id === id); if (!it) return;
+  stS.modal = { kind: 'copyItem', id };
+  stModalOpen(`<h3>نسخ عنصر</h3><p class="st-msub">${stEsc(it.email || it.item_key || '')} · ${stEsc(stPlanLabel(it.plan_id))}</p>
+    ${stField('stCpPlan', 'انسخه في المنتج والباقة', { options: stPlanOptions(it.plan_id) })}
+    ${stField('stCpCount', 'عدد النسخ', { type: 'number', value: 1, min: 1, max: 100, step: 1 })}
+    <p class="st-msub" style="margin-top:-4px;">كل نسخة بتبقى عنصر متاح لوحده بنفس البيانات (الإيميل والباسورد أو المفتاح والملاحظة).</p>
+    <div class="st-foot"><button type="button" class="btn btn-outline" onclick="stModalClose()">إلغاء</button><button type="button" class="btn btn-primary" onclick="stStockCopySave()">نسخ</button></div>`);
+}
+async function stStockCopySave(){
+  stClearBad();
+  const m = stS.modal; if (!m || m.kind !== 'copyItem') return;
+  const n = Math.round(Number(stVal('stCpCount')));
+  if (!(n >= 1 && n <= 100)) return stBad('stCpCount', 'من 1 لـ 100');
+  const { error } = await supabaseClient.rpc('store_admin_copy_stock', { p_item_id: m.id, p_plan_id: stVal('stCpPlan'), p_count: n });
+  if (error) return adminAlert('فشل النسخ: ' + error.message, {icon:'❌', danger:true});
+  await logAdminActivity('setting_change', null, '', `نسخ عنصر في مخزون المتجر (${n})`);
+  stModalClose(); toast(`اتنسخ ${n} ${n === 1 ? 'عنصر' : 'عناصر'}`); loadStoreItems();
 }
 async function stStockEditSave(){
   stClearBad();
@@ -8176,6 +8209,11 @@ async function stStockEditSave(){
   }
   const { error } = await supabaseClient.rpc('store_admin_update_stock', { p_item_id: m.id, p_item: p });
   if (error) return adminAlert('فشل التعديل: ' + error.message, {icon:'❌', danger:true});
+  const newPlan = stVal('stItPlan');
+  if (newPlan && it && newPlan !== it.plan_id) {
+    const mv = await supabaseClient.rpc('store_admin_move_stock', { p_item_id: m.id, p_plan_id: newPlan });
+    if (mv.error) return adminAlert('اتحفظ التعديل بس فشل النقل للباقة التانية: ' + mv.error.message, {icon:'❌', danger:true});
+  }
   await logAdminActivity('setting_change', null, '', 'تعديل عنصر في مخزون المتجر');
   stModalClose(); toast('اتحفظ التعديل'); loadStoreItems();
 }

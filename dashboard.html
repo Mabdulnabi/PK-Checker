@@ -1465,18 +1465,18 @@
   .rvp-edit-acts{ display:flex; gap:8px; }
   [data-theme="dark"] .rvp-mine{ background:rgba(37,99,235,.10); border-color:rgba(147,197,253,.35); }
   /* Review and stat cards follow the mouse: a slight tilt, a lift and a gold shine under the pointer (mouse only). */
-  .rvp-card, .rvp-stat{ position:relative; overflow:hidden; isolation:isolate; }
-  .rvp-card::before, .rvp-stat::before{ content:''; position:absolute; inset:0; pointer-events:none; opacity:0; transition:opacity .25s; z-index:-1;
+  .rvp-card, .rvp-stat, .acp-card{ position:relative; overflow:hidden; isolation:isolate; }
+  .rvp-card::before, .rvp-stat::before, .acp-card::before{ content:''; position:absolute; inset:0; pointer-events:none; opacity:0; transition:opacity .25s; z-index:-1;
     background:radial-gradient(240px circle at var(--mx,50%) var(--my,50%), rgba(245,190,60,.26), rgba(245,190,60,.08) 40%, transparent 70%); }
-  .rvp-card::after, .rvp-stat::after{ content:''; position:absolute; inset:0; border-radius:inherit; pointer-events:none; opacity:0; transition:opacity .25s;
+  .rvp-card::after, .rvp-stat::after, .acp-card::after{ content:''; position:absolute; inset:0; border-radius:inherit; pointer-events:none; opacity:0; transition:opacity .25s;
     padding:1.5px; background:radial-gradient(180px circle at var(--mx,50%) var(--my,50%), #f5c542, #d4930a 45%, transparent 75%);
     -webkit-mask:linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite:xor; mask-composite:exclude; }
-  .rvp-card.tilt::before, .rvp-stat.tilt::before, .rvp-card.tilt::after, .rvp-stat.tilt::after{ opacity:1; }
-  .rvp-card.rv-aos.in.tilt, .rvp-stat.rv-aos.in.tilt{ transform:perspective(900px) rotateX(var(--rx,0deg)) rotateY(var(--ry,0deg)) translateY(-4px);
+  .rvp-card.tilt::before, .rvp-stat.tilt::before, .rvp-card.tilt::after, .rvp-stat.tilt::after, .acp-card.tilt::before, .acp-card.tilt::after{ opacity:1; }
+  .rvp-card.rv-aos.in.tilt, .rvp-stat.rv-aos.in.tilt, .acp-card.rv-aos.in.tilt{ transform:perspective(900px) rotateX(var(--rx,0deg)) rotateY(var(--ry,0deg)) translateY(-4px);
     transition:transform .12s ease-out, box-shadow .25s, border-color .25s; transition-delay:0ms;
     border-color:#f0c265; box-shadow:0 18px 36px -18px rgba(212,147,10,.55); }
-  [data-theme="dark"] .rvp-card.tilt, [data-theme="dark"] .rvp-stat.tilt{ border-color:rgba(240,194,101,.55); }
-  @media (prefers-reduced-motion: reduce){ .rvp-card.rv-aos.in.tilt, .rvp-stat.rv-aos.in.tilt{ transform:none; } }
+  [data-theme="dark"] .rvp-card.tilt, [data-theme="dark"] .rvp-stat.tilt, [data-theme="dark"] .acp-card.tilt{ border-color:rgba(240,194,101,.55); }
+  @media (prefers-reduced-motion: reduce){ .rvp-card.rv-aos.in.tilt, .rvp-stat.rv-aos.in.tilt, .acp-card.rv-aos.in.tilt{ transform:none; } }
   .rv-aos{ opacity:0; transform:translateY(34px); transition:opacity .65s cubic-bezier(.33,1,.68,1), transform .65s cubic-bezier(.33,1,.68,1); transition-delay:var(--d,0ms); }
   .rv-aos.zoom{ transform:scale(.94); }
   .rv-aos.in{ opacity:1; transform:none; }
@@ -2836,7 +2836,7 @@ if (new URLSearchParams(location.search).has('preview')) {
         </div>
         <span data-i18n="nav_focus">Focus mode</span>
       </div>
-      <div class="navtab sidebar-item" data-tab="dev-api" style="display:none;">
+      <div class="navtab sidebar-item" data-tab="dev-api">
         <div class="sid-chip sid-violet">
           <svg data-icon-key="tab_dev_api" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="24" height="24"><path d="M8 9l-4 3 4 3M16 9l4 3-4 3M13.5 6l-3 12"/></svg>
         </div>
@@ -3528,7 +3528,7 @@ if (new URLSearchParams(location.search).has('preview')) {
       @media (max-width:1100px){ .acp-grid{ grid-template-columns:repeat(2,minmax(0,1fr)); } }
       @media (max-width:640px){ .acp-grid{ grid-template-columns:1fr; } }
       .acp-card{ background:var(--ac-card); border:1px solid var(--ac-line); border-top:3px solid var(--ac-gold2); border-radius:18px; padding:18px 20px 20px; display:flex; flex-direction:column; box-shadow:0 2px 10px rgba(17,24,39,.04); transition:box-shadow .2s, transform .2s; }
-      .acp-card:hover{ box-shadow:0 10px 30px rgba(17,24,39,.08); transform:translateY(-2px); }
+      .acp-card:hover{ box-shadow:0 10px 30px rgba(17,24,39,.08); }
       .acp-badges{ display:flex; justify-content:flex-end; gap:6px; flex-wrap:wrap; min-height:24px; }
       .acp-badge{ display:inline-flex; align-items:center; gap:4px; padding:3px 10px; border-radius:999px; color:#fff; font-size:10.5px; font-weight:800; letter-spacing:.3px; text-transform:uppercase; white-space:nowrap; font-family:'Space Grotesk','Cairo',sans-serif; }
       .acp-badge.off{ background:linear-gradient(135deg,#ef4444,#dc2626); }
@@ -6460,7 +6460,7 @@ async function rvSaveMine(){
   if (!window.matchMedia || !matchMedia('(hover:hover) and (pointer:fine)').matches) return;
   let cur = null;
   document.addEventListener('mousemove', e => {
-    const c = e.target.closest && e.target.closest('#rvRoot .rvp-card:not(.rvp-edit), #rvRoot .rvp-stat');
+    const c = e.target.closest && e.target.closest('#rvRoot .rvp-card:not(.rvp-edit), #rvRoot .rvp-stat, #acGrid .acp-card');
     if (cur && cur !== c) { cur.classList.remove('tilt'); cur.style.removeProperty('--rx'); cur.style.removeProperty('--ry'); }
     cur = c;
     if (!c) return;
@@ -10317,7 +10317,16 @@ function acSetSort(k){ acS.sort = k; renderAcShell(); renderAcGrid(); }
 /* Product cards */
 function acPlansOf(pid){ return acS.plans.filter(p => p.product_id === pid).sort((a, b) => Number(a.price_egp) - Number(b.price_egp)); }
 function acSelPlan(p){ const plans = acPlansOf(p.id); return plans.find(x => x.id === acS.sel[p.id]) || plans[0] || null; }
-function acPickPlan(pid, plid){ acS.sel[pid] = plid; renderAcGrid(); }
+function acPickPlan(pid, plid){
+  acS.sel[pid] = plid;
+  const card = document.querySelector(`#acGrid .acp-card[data-pid="${pid}"]`), p = acS.prods.find(x => x.id === pid);
+  if (!card || !p) { renderAcGrid(); return; }
+  const t = document.createElement('div'); t.innerHTML = acCardHtml(p);
+  const fresh = t.firstElementChild;
+  acKeyBadges(fresh);
+  acMorph(card, fresh);
+  acApplyIcons();
+}
 
 function renderAcGrid(){
   const q = (document.getElementById('acSearch').value || '').trim().toLowerCase();
@@ -10328,10 +10337,41 @@ function renderAcGrid(){
   if (acS.sort === 'low') list.sort((a, b) => (minPrice(a) ?? 1e12) - (minPrice(b) ?? 1e12));
   if (acS.sort === 'high') list.sort((a, b) => (minPrice(b) ?? -1) - (minPrice(a) ?? -1));
   if (acS.sort === 'new') list.sort((a, b) => new Date(b.created_at) - new Date(a.created_at));
-  document.getElementById('acGrid').innerHTML = list.length
+  acCardIdx = 0;
+  const grid = document.getElementById('acGrid');
+  grid.innerHTML = list.length
     ? list.map(acCardHtml).join('')
     : `<div class="ac-empty">${hx('مفيش منتجات', 'No products found')}</div>`;
+  acKeyBadges(grid);
   acApplyIcons();
+  if (typeof rvWatchScroll === 'function') rvWatchScroll(grid);
+}
+var acCardIdx = 0;
+// Each badge remembers what it showed when rendered (before custom icons are filled in).
+function acKeyBadges(root){
+  root.querySelectorAll('.acp-badge').forEach(b => {
+    let h = 0; const str = b.outerHTML;
+    for (let i = 0; i < str.length; i++) h = (h * 31 + str.charCodeAt(i)) | 0;
+    b.dataset.k = String(h);
+  });
+}
+// Plan switch: only the parts of that card that changed are replaced, so badges that stay the same
+// do not play their entrance animation again.
+function acMorph(a, b){
+  if (a.nodeType !== b.nodeType || a.nodeName !== b.nodeName) { a.replaceWith(b); return; }
+  if (a.nodeType === 3) { if (a.nodeValue !== b.nodeValue) a.nodeValue = b.nodeValue; return; }
+  if (a.nodeType !== 1) return;
+  if (a.classList.contains('acp-badge') && b.classList.contains('acp-badge')) {
+    if (a.dataset.k !== b.dataset.k) a.replaceWith(b);
+    return;
+  }
+  const keep = ['in', 'tilt'].filter(c => a.classList.contains(c));
+  for (const at of [...a.attributes]) if (!b.hasAttribute(at.name) && at.name !== 'style') a.removeAttribute(at.name);
+  for (const at of [...b.attributes]) if (a.getAttribute(at.name) !== at.value && at.name !== 'style') a.setAttribute(at.name, at.value);
+  keep.forEach(c => a.classList.add(c));
+  const ak = [...a.childNodes], bk = [...b.childNodes];
+  if (ak.length !== bk.length) { a.replaceChildren(...bk); return; }
+  ak.forEach((n, i) => acMorph(n, bk[i]));
 }
 
 function acCardHtml(p){
@@ -10368,7 +10408,7 @@ function acCardHtml(p){
   const r = Math.max(0, Math.min(5, Number(p.rating || 0)));
   const stars = '★'.repeat(Math.round(r)) + '☆'.repeat(5 - Math.round(r));
   const planLabel = x => (plans.filter(y => y.duration_days === x.duration_days).length > 1 ? escapeHtml(acName(x)) : acDur(x.duration_days, p.duration_unit));
-  return `<div class="acp-card">
+  return `<div class="acp-card rv-aos" data-pid="${p.id}" style="--d:${(acCardIdx++ % 3) * 90}ms">
     <div class="acp-badges">${badges.join('')}${deliveryBadge}</div>
     <div class="acp-logo">${acLogo(p)}</div>
     <div class="acp-name">${escapeHtml(acName(p))}</div>
@@ -15705,7 +15745,7 @@ function maybeShowOnboarding(profileData){
     </div>
     <span class="mob-label" data-i18n="nav_focus">وضع التركيز</span>
   </div>
-  <div class="mob-nav-item" data-tab="dev-api" onclick="goTab('dev-api')" style="display:none;">
+  <div class="mob-nav-item" data-tab="dev-api" onclick="goTab('dev-api')">
     <div class="mob-icon" data-icon-key="tab_dev_api">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="22" height="22"><path d="M8 9l-4 3 4 3M16 9l4 3-4 3M13.5 6l-3 12"/></svg>
     </div>
