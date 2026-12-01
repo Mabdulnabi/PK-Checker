@@ -302,11 +302,21 @@
     .rvs-side{ flex-direction:row; flex-wrap:wrap; justify-content:center; }
     .rvs-side .rvs-badge, .rvs-side b{ display:none; }
   }
+  /* Cards follow the mouse: a slight tilt, a lift and a gold shine under the pointer (as on the Reviews tab). */
+  .feature-card.tilt, .plan-card.tilt, .pricing-card.tilt, .review-card.tilt, .rvs-card.tilt{
+    transform:perspective(900px) rotateX(var(--rx,0deg)) rotateY(var(--ry,0deg)) translateY(-4px) !important;
+    transition:transform .12s ease-out, box-shadow .25s, border-color .25s !important;
+    border-color:#f0c265 !important; box-shadow:0 18px 36px -18px rgba(212,147,10,.55) !important;
+    background-image:radial-gradient(240px circle at var(--mx,50%) var(--my,50%), rgba(245,190,60,.22), rgba(245,190,60,.07) 40%, transparent 70%); }
+  .rvs-card.tilt{ transform:perspective(1400px) rotateX(calc(var(--rx,0deg) / 3)) rotateY(calc(var(--ry,0deg) / 3)) translateY(-3px) !important; }
+  [data-theme="dark"] .feature-card.tilt, [data-theme="dark"] .plan-card.tilt, [data-theme="dark"] .pricing-card.tilt,
+  [data-theme="dark"] .review-card.tilt, [data-theme="dark"] .rvs-card.tilt{ border-color:rgba(240,194,101,.55) !important; }
+  @media (prefers-reduced-motion:reduce){ .feature-card.tilt, .plan-card.tilt, .pricing-card.tilt, .review-card.tilt, .rvs-card.tilt{ transform:none !important; } }
   /* ===== CUSTOMER REVIEWS (chosen by the admin) ===== */
   .reviews-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:20px;}
   /* More reviews than fit: an endless slider (3 in view, 2 on tablets, 1 on phones) */
   .rv-window{ position:relative; }
-  .rv-window.on{ overflow:hidden; padding:8px 4px 22px; margin:-8px -4px -10px; touch-action:pan-y; }
+  .rv-window.on{ overflow:hidden; padding:12px 10px 22px; margin:-12px -10px -10px; touch-action:pan-y; }
   .reviews-grid.slide{ display:flex; gap:20px; transition:transform .65s cubic-bezier(.65,0,.35,1); will-change:transform; }
   .reviews-grid.slide > .review-card{ flex:0 0 calc((100% - (var(--rv-n) - 1) * 20px) / var(--rv-n)); min-width:0; }
   .reviews-grid.slide.jump{ transition:none; }
@@ -325,7 +335,8 @@
   .review-text{font-size:15px;line-height:1.85;color:var(--ink-soft);margin:0;flex:1;overflow-wrap:anywhere;}
   .review-text.muted{color:var(--muted);font-style:italic;}
   .review-reply{background:var(--paper-soft,#f5f8fc);border-inline-start:3px solid var(--blue,#2563eb);border-radius:10px;padding:10px 12px;font-size:13px;}
-  .review-reply b{display:block;font-size:12px;color:var(--blue-deep,#1d4ed8);margin-bottom:3px;}
+  .review-reply b{display:flex;align-items:center;gap:6px;font-size:12.5px;color:var(--blue-deep,#1d4ed8);margin-bottom:4px;}
+  .review-reply .rr-seal{width:16px;height:16px;flex:none;color:#2563eb;}
   .review-reply p{margin:0;line-height:1.7;color:var(--ink-soft);overflow-wrap:anywhere;white-space:pre-wrap;}
   .review-who{display:flex;align-items:center;gap:12px;padding-top:14px;border-top:1px solid var(--paper-line);}
   .review-av{width:44px;height:44px;border-radius:50%;flex:none;display:flex;align-items:center;justify-content:center;background:linear-gradient(135deg,var(--blue),var(--cyan));color:#fff;font-weight:800;font-size:17px;overflow:hidden;border:2px solid #60a5fa;box-sizing:border-box;}
@@ -1201,6 +1212,7 @@ function renderLandingReviews(){
   const STAR = '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>';
   const QUOTE = '<svg class="review-quote" viewBox="0 0 24 24" fill="currentColor"><path d="M7.2 6C4.9 7.2 3.5 9.5 3.5 12.3V18h6.2v-6.1H6.8c0-1.6.8-2.9 2.3-3.7zm10 0c-2.3 1.2-3.7 3.5-3.7 6.3V18h6.2v-6.1h-2.9c0-1.6.8-2.9 2.3-3.7z"/></svg>';
   const CHECK = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5L20 7"/></svg>';
+  const SEAL = '<svg class="rr-seal" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M3.85 8.62a4 4 0 0 1 4.78-4.77 4 4 0 0 1 6.74 0 4 4 0 0 1 4.78 4.78 4 4 0 0 1 0 6.74 4 4 0 0 1-4.77 4.78 4 4 0 0 1-6.75 0 4 4 0 0 1-4.78-4.77 4 4 0 0 1 0-6.76Z"/><path d="m8.5 12 2.4 2.4 4.6-4.8" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
   rvCardsHtml = landingReviews.map((r, i) => {
     const n = Math.max(0, Math.min(5, Math.round(Number(r.rating) || 0)));
     const name = (r.full_name || '').trim() || (ar ? 'عميل' : 'Customer');
@@ -1213,7 +1225,7 @@ function renderLandingReviews(){
       <p class="review-text${text ? '' : ' muted'}" dir="auto">${text ? esc(text) : (ar ? `قيّم الخدمة ${n} من 5` : `Rated the service ${n} out of 5`)}</p>
       <div class="review-who"><div class="review-av">${av}</div>
         <div><div class="review-name"><bdi>${esc(name)}</bdi></div><div class="review-tag">${CHECK} ${ar ? 'عميل موثّق' : 'Verified customer'}</div></div></div>
-      ${(r.admin_reply || '').trim() ? `<div class="review-reply"><b>${ar ? 'رد فريق PK Checker' : 'Reply from PK Checker'}</b><p dir="auto">${esc(r.admin_reply.trim())}</p></div>` : ''}
+      ${(r.admin_reply || '').trim() ? `<div class="review-reply"><b>${SEAL}${ar ? 'رد PK Checker' : 'PK Checker replied'}</b><p dir="auto">${esc(r.admin_reply.trim())}</p></div>` : ''}
     </div>`;
   });
   rvLayout(true);
@@ -1327,6 +1339,26 @@ function renderLandingReviewStats(stats, ar){
     io.observe(box);
   } else fill();
 }
+
+// Mouse tilt and gold shine on the cards (desktop pointers only).
+(function cardTilt(){
+  if (!window.matchMedia || !matchMedia('(hover:hover) and (pointer:fine)').matches) return;
+  const SEL = '.feature-card, .plan-card, .pricing-card, .review-card, .rvs-card';
+  let cur = null;
+  const clear = c => { c.classList.remove('tilt'); c.style.removeProperty('--rx'); c.style.removeProperty('--ry'); };
+  document.addEventListener('mousemove', e => {
+    let c = e.target.closest && e.target.closest(SEL);
+    if (c && c.closest('.plans-grid.dragging')) c = null;
+    if (cur && cur !== c) clear(cur);
+    cur = c;
+    if (!c) return;
+    const r = c.getBoundingClientRect(), x = (e.clientX - r.left) / r.width, y = (e.clientY - r.top) / r.height;
+    c.style.setProperty('--mx', (x * 100).toFixed(1) + '%'); c.style.setProperty('--my', (y * 100).toFixed(1) + '%');
+    c.style.setProperty('--ry', ((x - .5) * 6).toFixed(2) + 'deg'); c.style.setProperty('--rx', ((.5 - y) * 6).toFixed(2) + 'deg');
+    c.classList.add('tilt');
+  }, { passive: true });
+  document.addEventListener('mouseleave', () => { if (cur) { clear(cur); cur = null; } });
+})();
 
 function applyLang(){
   PK.translateDom(currentLang, t);
