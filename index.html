@@ -1059,30 +1059,51 @@ function landingCustomPlan(ar, CK){
       <a class="plan-custom-btn" href="${href}" target="_blank" rel="noopener">${ar ? 'تواصل مع الأدمن' : 'Contact admin'}</a>
     </div>`;
 }
-const plansSlider = { wired: false, moved: false };
-function plansCards(){ return [...document.querySelectorAll('#plansGrid > .plan-card')]; }
+const plansSlider = { wired: false, moved: false, timer: null, paused: false, per: 0 };
+// Real package cards (the copies at the end, used for the endless loop, are not counted).
+function plansCards(){ return [...document.querySelectorAll('#plansGrid > .plan-card:not(.plan-clone)')]; }
 // How many cards fit, which one is first in view, and how many positions there are.
+// Endless loop (more packages than fit): one position per package, and the first cards are copied after the last.
 function plansState(){
   const grid = document.getElementById('plansGrid'), cards = plansCards();
   if (!grid || !cards.length) return null;
+  const all = [...grid.querySelectorAll(':scope > .plan-card')];
   const g = grid.getBoundingClientRect(), rtl = getComputedStyle(grid).direction === 'rtl';
   const step = cards.length > 1 ? Math.abs(cards[1].getBoundingClientRect().left - cards[0].getBoundingClientRect().left) : cards[0].offsetWidth;
   const perView = Math.max(1, Math.round((g.width - 12) / step));
   const startEdge = c => { const r = c.getBoundingClientRect(); return rtl ? g.right - r.right : r.left - g.left; };
-  let first = 0, best = Infinity;
-  cards.forEach((c, i) => { const d = Math.abs(startEdge(c) - 6); if (d < best) { best = d; first = i; } });
-  const positions = Math.max(1, cards.length - perView + 1);
-  return { grid, cards, g, rtl, perView, positions, first: Math.min(first, positions - 1) };
+  let firstAll = 0, best = Infinity;
+  all.forEach((c, i) => { const d = Math.abs(startEdge(c) - 6); if (d < best) { best = d; firstAll = i; } });
+  const loop = all.length > cards.length;
+  const positions = loop ? cards.length : Math.max(1, cards.length - perView + 1);
+  const first = loop ? firstAll % cards.length : Math.min(firstAll, positions - 1);
+  return { grid, cards, all, g, rtl, perView, positions, first, firstAll, loop };
 }
 function plansGoTo(i, smooth = true){
   const st = plansState(); if (!st) return;
-  const idx = Math.max(0, Math.min(i, st.positions - 1));
+  const idx = st.loop ? Math.max(0, Math.min(i, st.all.length - 1)) : Math.max(0, Math.min(i, st.positions - 1));
   plansSlider.target = idx; plansSlider.targetAt = Date.now();
-  const r = st.cards[idx].getBoundingClientRect();
+  const r = (st.loop ? st.all : st.cards)[idx].getBoundingClientRect();
   const centered = st.perView === 1;
   const delta = centered ? (r.left + r.width / 2) - (st.g.left + st.g.width / 2)
     : st.rtl ? r.right - (st.g.right - 6) : r.left - (st.g.left + 6);
-  st.grid.scrollBy({ left: delta, behavior: smooth ? 'smooth' : 'auto' });
+  st.grid.scrollBy({ left: delta, behavior: smooth ? 'smooth' : 'instant' });
+}
+// Copies of the first cards after the last, when there are more packages than fit.
+function plansSyncClones(){
+  const grid = document.getElementById('plansGrid'); if (!grid) return;
+  grid.querySelectorAll(':scope > .plan-clone').forEach(c => c.remove());
+  const st = plansState(); if (!st) return;
+  plansSlider.per = st.perView;
+  if (st.cards.length <= st.perView) return;
+  st.cards.slice(0, st.perView).forEach(c => {
+    const k = c.cloneNode(true);
+    k.classList.add('plan-clone'); k.classList.remove('tilt');
+    k.setAttribute('aria-hidden', 'true');
+    k.removeAttribute('data-aos'); k.removeAttribute('data-aos-delay'); k.classList.remove('aos-init', 'aos-animate');
+    k.querySelectorAll('a,button,[tabindex]').forEach(x => x.setAttribute('tabindex', '-1'));
+    grid.appendChild(k);
+  });
 }
 function plansPaint(){
   const st = plansState(); const nav = document.getElementById('plansNav');
@@ -1091,33 +1112,71 @@ function plansPaint(){
   const dots = document.getElementById('plansDots');
   if (dots.children.length !== st.positions) {
     dots.innerHTML = Array.from({ length: st.positions }, (_, i) => `<button type="button" role="tab" aria-label="${i + 1}"></button>`).join('');
-    [...dots.children].forEach((b, i) => b.onclick = () => { plansSlider.moved = true; plansGoTo(i); });
+    [...dots.children].forEach((b, i) => b.onclick = () => { plansSlider.moved = true; plansGoTo(i); plansAutoRestart(); });
   }
   [...dots.children].forEach((b, i) => { b.classList.toggle('on', i === st.first); b.setAttribute('aria-selected', i === st.first); });
-  document.getElementById('plansPrev').disabled = st.first <= 0;
-  document.getElementById('plansNext').disabled = st.first >= st.positions - 1;
+  document.getElementById('plansPrev').disabled = !st.loop && st.first <= 0;
+  document.getElementById('plansNext').disabled = !st.loop && st.first >= st.positions - 1;
   // Fades on the sides that still have cards.
-  const left = st.cards.some(c => c.getBoundingClientRect().left < st.g.left - 2);
-  const right = st.cards.some(c => c.getBoundingClientRect().right > st.g.right + 2);
+  const left = st.all.some(c => c.getBoundingClientRect().left < st.g.left - 2);
+  const right = st.all.some(c => c.getBoundingClientRect().right > st.g.right + 2);
   st.grid.classList.toggle('fade-l', left); st.grid.classList.toggle('fade-r', right);
 }
+// One step forward or back; in the endless loop it wraps around without a visible jump.
+function plansStep(dir){
+  const st = plansState(); if (!st) return;
+  const from = plansSlider.target != null && Date.now() - plansSlider.targetAt < 700 ? plansSlider.target : (st.loop ? st.firstAll : st.first);
+  if (st.loop && dir < 0 && from <= 0) { plansGoTo(st.cards.length, false); plansGoTo(st.cards.length - 1); return; }
+  plansGoTo(from + dir);
+}
+// After a slide ends on the copies: back to the same real cards, instantly (looks the same).
+function plansSettle(){
+  const st = plansState(); if (!st || !st.loop || st.grid.classList.contains('dragging')) return;
+  if (st.firstAll >= st.cards.length) plansGoTo(st.firstAll - st.cards.length, false);
+}
+function plansAutoRestart(){
+  clearInterval(plansSlider.timer);
+  if (window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  plansSlider.timer = setInterval(() => {
+    const st = plansState(); if (!st || !st.loop) return;
+    if (plansSlider.paused || document.hidden || st.grid.classList.contains('dragging')) return;
+    const r = st.grid.getBoundingClientRect(); if (r.bottom < 0 || r.top > innerHeight) return;   // only while in view
+    plansStep(1);
+  }, 4500);
+}
 function plansSliderInit(){
+  plansSyncClones();
   plansPaint();
+  plansAutoRestart();
   if (plansSlider.wired) return;
   const grid = document.getElementById('plansGrid'); if (!grid) return;
   plansSlider.wired = true;
-  let raf = 0;
-  grid.addEventListener('scroll', () => { cancelAnimationFrame(raf); raf = requestAnimationFrame(plansPaint); }, { passive: true });
-  window.addEventListener('resize', () => { cancelAnimationFrame(raf); raf = requestAnimationFrame(plansPaint); });
+  let raf = 0, settle = 0;
+  grid.addEventListener('scroll', () => {
+    cancelAnimationFrame(raf); raf = requestAnimationFrame(plansPaint);
+    clearTimeout(settle); settle = setTimeout(plansSettle, 160);
+  }, { passive: true });
+  let rz = 0;
+  window.addEventListener('resize', () => {
+    cancelAnimationFrame(rz);
+    rz = requestAnimationFrame(() => {
+      const st = plansState();
+      if (st && st.perView !== plansSlider.per) { plansSyncClones(); plansGoTo(0, false); }
+      plansPaint();
+    });
+  });
   // Quick clicks add up: while a slide is still moving, the next step counts from where it is heading.
-  const step = dir => {
-    const st = plansState(); if (!st) return;
-    plansSlider.moved = true;
-    const from = plansSlider.target != null && Date.now() - plansSlider.targetAt < 700 ? plansSlider.target : st.first;
-    plansGoTo(from + dir);
-  };
+  const step = dir => { plansSlider.moved = true; plansStep(dir); plansAutoRestart(); };
   document.getElementById('plansPrev').onclick = () => step(-1);
   document.getElementById('plansNext').onclick = () => step(1);
+  // Autoplay pauses while the pointer is on the packages or a finger is on them.
+  const wrap = grid.closest('.plans-slider') || grid;
+  wrap.addEventListener('mouseenter', () => { plansSlider.paused = true; });
+  wrap.addEventListener('mouseleave', () => { plansSlider.paused = false; });
+  grid.addEventListener('touchstart', () => { plansSlider.paused = true; }, { passive: true });
+  grid.addEventListener('touchend', () => { plansSlider.paused = false; plansAutoRestart(); }, { passive: true });
+  grid.addEventListener('focusin', () => { plansSlider.paused = true; });
+  grid.addEventListener('focusout', () => { plansSlider.paused = false; });
   grid.addEventListener('keydown', e => {
     if (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') return;
     e.preventDefault();
@@ -1139,7 +1198,8 @@ function plansSliderInit(){
     const was = down.moved; down = null;
     if (!was) return;
     grid.classList.remove('dragging');
-    const st = plansState(); if (st) plansGoTo(st.first);
+    const st = plansState(); if (st) plansGoTo(st.loop ? st.firstAll : st.first);
+    plansAutoRestart();
   });
 }
 function renderLandingPlans(){
@@ -1181,7 +1241,7 @@ function renderLandingPlans(){
   requestAnimationFrame(() => {
     const f = grid.querySelector('.plan-card.featured'); if (!f || plansSlider.moved) return;
     const r = f.getBoundingClientRect(), gr = grid.getBoundingClientRect();
-    if (r.left < gr.left - 2 || r.right > gr.right + 2) plansGoTo([...grid.children].indexOf(f), false);
+    if (r.left < gr.left - 2 || r.right > gr.right + 2) plansGoTo(plansCards().indexOf(f), false);
   });
 }
 
