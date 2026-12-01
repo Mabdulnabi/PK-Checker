@@ -1477,6 +1477,52 @@
     border-color:#f0c265; box-shadow:0 18px 36px -18px rgba(212,147,10,.55); }
   [data-theme="dark"] .rvp-card.tilt, [data-theme="dark"] .rvp-stat.tilt, [data-theme="dark"] .acp-card.tilt{ border-color:rgba(240,194,101,.55); }
   @media (prefers-reduced-motion: reduce){ .rvp-card.rv-aos.in.tilt, .rvp-stat.rv-aos.in.tilt, .acp-card.rv-aos.in.tilt{ transform:none; } }
+  /* ── AI score upsell: shown 3 seconds after a report with an AI score above 20% arrives ── */
+  .aiu-ov{ position:fixed; inset:0; z-index:10050; display:flex; align-items:center; justify-content:center; padding:16px;
+    background:rgba(10,15,35,.55); backdrop-filter:blur(6px); -webkit-backdrop-filter:blur(6px); opacity:0; transition:opacity .3s; }
+  .aiu-ov.open{ opacity:1; }
+  .aiu{ --ac-gold:#d4930a; --ac-gold2:#e8a317; --ac-card:#fff; --ac-line:#eceef3; --ac-ink:#111827; --ac-sub:#6b7280;
+    position:relative; width:100%; max-width:760px; max-height:calc(100vh - 32px); overflow:auto; border-radius:26px; background:var(--paper);
+    box-shadow:0 40px 90px -30px rgba(10,15,35,.75), 0 0 0 1px rgba(232,163,23,.35); transform:translateY(24px) scale(.97);
+    transition:transform .45s cubic-bezier(.22,1.2,.36,1); font-family:'Cairo',sans-serif; }
+  .aiu-ov.open .aiu{ transform:none; }
+  [data-theme="dark"] .aiu{ --ac-card:#141c2f; --ac-line:rgba(255,255,255,.08); --ac-ink:#f3f4f6; --ac-sub:#9ca3af; background:#0f1629; }
+  .aiu-x{ position:absolute; top:14px; inset-inline-end:14px; z-index:3; width:34px; height:34px; border-radius:50%; border:none; cursor:pointer;
+    background:rgba(255,255,255,.14); color:#fff; font-size:16px; display:flex; align-items:center; justify-content:center; }
+  .aiu-x:hover{ background:rgba(255,255,255,.26); }
+  .aiu-head{ position:relative; overflow:hidden; padding:28px 28px 26px; color:#fff; display:flex; gap:22px; align-items:center;
+    background:radial-gradient(420px 200px at 90% -20%, rgba(232,163,23,.35), transparent 70%), linear-gradient(135deg,#1B2556 0%,#24306e 55%,#2a3a8f 100%); }
+  .aiu-head::after{ content:''; position:absolute; inset-inline-start:-80px; bottom:-120px; width:280px; height:280px; border-radius:50%; background:rgba(255,255,255,.06); }
+  .aiu-gauge{ position:relative; z-index:1; flex:none; width:112px; height:112px; border-radius:50%; display:flex; align-items:center; justify-content:center;
+    background:conic-gradient(#f59e0b 0, #ef4444 calc(var(--p) * 1%), rgba(255,255,255,.14) 0); box-shadow:0 0 0 6px rgba(255,255,255,.06), 0 12px 30px -10px rgba(239,68,68,.6); }
+  .aiu-gauge::before{ content:''; position:absolute; inset:10px; border-radius:50%; background:#1d2861; }
+  .aiu-gauge b{ position:relative; font-family:'Space Grotesk','Cairo',sans-serif; font-size:30px; font-weight:800; line-height:1; color:#fff !important; }
+  .aiu-gauge small{ position:absolute; bottom:24px; font-size:10px; font-weight:800; letter-spacing:.8px; opacity:.8; }
+  .aiu-ht{ position:relative; z-index:1; min-width:0; }
+  .aiu-pill{ display:inline-flex; align-items:center; gap:6px; padding:3px 12px; border-radius:999px; font-size:11px; font-weight:900; letter-spacing:.3px;
+    background:linear-gradient(135deg,#f5c542,#d4930a); color:#1B2556; box-shadow:0 6px 16px -8px rgba(232,163,23,.9); }
+  .aiu-ht h3{ margin:10px 0 6px; font-size:21px; font-weight:900; color:#fff !important; line-height:1.4; }
+  .aiu-ht p{ margin:0; font-size:13px; line-height:1.85; opacity:.9; }
+  .aiu-file{ display:inline-block; max-width:100%; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; vertical-align:bottom; font-weight:800; color:#fde68a; }
+  .aiu-body{ display:grid; grid-template-columns:minmax(0,1fr) 300px; gap:22px; padding:24px 26px 22px; align-items:start; }
+  .aiu-why h4{ margin:0 0 10px; font-size:15px; font-weight:900; color:var(--navy); }
+  .aiu-why ul{ margin:0 0 14px; padding:0; list-style:none; display:flex; flex-direction:column; gap:10px; }
+  .aiu-why li{ display:flex; gap:10px; font-size:13px; line-height:1.7; color:var(--ink-soft); }
+  .aiu-why li i{ flex:none; width:22px; height:22px; border-radius:50%; display:flex; align-items:center; justify-content:center; font-style:normal; font-size:12px; font-weight:900;
+    background:linear-gradient(135deg,#f5c542,#d4930a); color:#1B2556; margin-top:2px; }
+  .aiu-note{ font-size:11.5px; color:var(--muted); line-height:1.7; padding:10px 12px; border-radius:12px; background:var(--paper-soft); border:1px solid var(--paper-line); }
+  .aiu .acp-card{ border-top-width:3px; box-shadow:0 18px 40px -22px rgba(212,147,10,.55); }
+  .aiu-later{ display:block; width:100%; margin-top:10px; padding:10px; border-radius:12px; border:1px solid var(--paper-line); background:transparent;
+    color:var(--ink-soft); font:inherit; font-size:13px; font-weight:800; cursor:pointer; }
+  .aiu-later:hover{ background:var(--paper-soft); }
+  body.aiu-open .chat-bubble{ display:none !important; }
+  @media (max-width:720px){
+    .aiu-body{ grid-template-columns:minmax(0,1fr); padding:18px 16px; }
+    .aiu-body > .aiu-why{ order:2; } .aiu-body > :last-child{ order:1; }
+    .aiu-head{ flex-direction:column; text-align:center; padding:26px 18px 22px; gap:14px; }
+    .aiu-gauge{ width:96px; height:96px; } .aiu-gauge b{ font-size:26px; }
+    .aiu-ht h3{ font-size:18px; }
+  }
   .rv-aos{ opacity:0; transform:translateY(34px); transition:opacity .65s cubic-bezier(.33,1,.68,1), transform .65s cubic-bezier(.33,1,.68,1); transition-delay:var(--d,0ms); }
   .rv-aos.zoom{ transform:scale(.94); }
   .rv-aos.in{ opacity:1; transform:none; }
@@ -10277,7 +10323,9 @@ async function loadAcademic(){
   renderAcCats();
   renderAcGrid();
   acSub(acS.view);
+  if (acPendingCheckout) { const id = acPendingCheckout; acPendingCheckout = null; acOpenCheckout(id); }
 }
+var acPendingCheckout = null;
 
 /* Banner slider: the interval comes from the admin settings */
 function renderAcBanner(){
@@ -10330,12 +10378,14 @@ function acPlansOf(pid){ return acS.plans.filter(p => p.product_id === pid).sort
 function acSelPlan(p){ const plans = acPlansOf(p.id); return plans.find(x => x.id === acS.sel[p.id]) || plans[0] || null; }
 function acPickPlan(pid, plid){
   acS.sel[pid] = plid;
-  const card = document.querySelector(`#acGrid .acp-card[data-pid="${pid}"]`), p = acS.prods.find(x => x.id === pid);
-  if (!card || !p) { renderAcGrid(); return; }
-  const t = document.createElement('div'); t.innerHTML = acCardHtml(p);
-  const fresh = t.firstElementChild;
-  acKeyBadges(fresh);
-  acMorph(card, fresh);
+  const cards = document.querySelectorAll(`.acp-card[data-pid="${pid}"]`), p = acS.prods.find(x => x.id === pid);
+  if (!cards.length || !p) { renderAcGrid(); return; }
+  cards.forEach(card => {
+    const t = document.createElement('div'); t.innerHTML = acCardHtml(p);
+    const fresh = t.firstElementChild;
+    acKeyBadges(fresh);
+    acMorph(card, fresh);
+  });
   acApplyIcons();
 }
 
@@ -13603,8 +13653,114 @@ async function loadMyFiles(){
   const { data, error } = await supabaseClient.rpc('my_checked_files');
   if (error) { console.error('loadMyFiles failed:', error); return; }
   myFiles = (Array.isArray(data) ? data : []).filter(f => !mfDeletedIds.has(f.id));
+  try { aiuWatch(myFiles); } catch (e) { console.error('aiuWatch', e); }
   renderMyFiles();
 }
+
+
+/* ── AI score upsell ──────────────────────────────────────────────────────────
+   3 seconds after a check is delivered with an AI score above 20%, a popup offers the store's QuillBot
+   product (its own store card: plans, price, buy). Once per order. For now only testing accounts
+   (PK001) see it on their own; AIU_LIVE = true turns it on for every customer. */
+var AIU_LIVE = false;
+var AIU_MIN = 20;
+var AIU_KEY = 'pk-aiu-shown';
+var aiuPrev = null;
+function aiuShownList(){ try { return JSON.parse(localStorage.getItem(AIU_KEY) || '[]'); } catch { return []; } }
+function aiuWatch(files){
+  const seen = aiuPrev;
+  aiuPrev = Object.fromEntries(files.map(f => [f.id, f.status + ':' + (f.ai_score ?? '')]));
+  if (!seen || !(AIU_LIVE || PK_TESTER)) return;
+  const shown = aiuShownList();
+  const hit = files.find(f => f.status === 'completed' && Number(f.ai_score) > AIU_MIN && seen[f.id] !== undefined
+    && seen[f.id] !== f.status + ':' + (f.ai_score ?? '') && !shown.includes(f.id));
+  if (!hit) return;
+  try { localStorage.setItem(AIU_KEY, JSON.stringify([...shown, hit.id].slice(-100))); } catch {}
+  setTimeout(() => aiuOpen(hit), 3000);
+}
+// The store's products and plans, loaded quietly when the store was not opened yet.
+async function aiuEnsureStore(){
+  if (acS.prods.length && acS.plans.length) return;
+  const [, p, pl, st] = await Promise.all([
+    acLoadFx(),
+    supabaseClient.from('store_products').select('*').eq('active', true).order('sort_order'),
+    supabaseClient.from('store_plans').select('*').eq('active', true).order('sort_order'),
+    supabaseClient.rpc('store_plan_stock'),
+  ]);
+  if (p.error || pl.error) return;
+  acS.prods = p.data || []; acS.plans = pl.data || [];
+  acS.stock = {}; (st.data || []).forEach(x => { acS.stock[x.plan_id] = x.available; });
+}
+function aiuProduct(){
+  return acS.prods.find(p => /quill\s*bot/i.test((p.name_en || '') + ' ' + (p.name_ar || '')) && acPlansOf(p.id).length) || null;
+}
+async function aiuOpen(f){
+  if (document.getElementById('aiuOv')) return;
+  await aiuEnsureStore();
+  const prod = aiuProduct();
+  if (!prod) return;   // no QuillBot product in the store: nothing to offer
+  const pct = Math.round(Number(f.ai_score) || 0);
+  const ov = document.createElement('div');
+  ov.className = 'aiu-ov'; ov.id = 'aiuOv';
+  ov.innerHTML = `<div class="aiu" role="dialog" aria-modal="true" aria-labelledby="aiuTitle">
+    <button type="button" class="aiu-x" onclick="aiuClose()" aria-label="${hx('إغلاق', 'Close')}">✕</button>
+    <div class="aiu-head">
+      <div class="aiu-gauge" style="--p:${Math.min(100, pct)}"><b>${pct}%</b><small>AI</small></div>
+      <div class="aiu-ht">
+        <span class="aiu-pill">✦ ${hx('توصية من PK Checker', 'A PK Checker recommendation')}</span>
+        <h3 id="aiuTitle">${hx('تقرير الذكاء الاصطناعي يُظهر نسبة مرتفعة', 'Your AI report shows a high score')}</h3>
+        <p>${hx(`أظهر فحص <span class="aiu-file" dir="auto">${escapeHtml(f.file_name || '')}</span> أن <b>${pct}%</b> من النص صُنِّف كمحتوى مُولَّد بالذكاء الاصطناعي، وهي نسبة أعلى من ${AIU_MIN}%.`,
+                 `The check of <span class="aiu-file" dir="auto">${escapeHtml(f.file_name || '')}</span> classified <b>${pct}%</b> of the text as AI-generated, above ${AIU_MIN}%.`)}</p>
+      </div>
+    </div>
+    <div class="aiu-body">
+      <div class="aiu-why">
+        <h4>${hx('خطوتك التالية قبل التسليم', 'Your next step before submitting')}</h4>
+        <ul>
+          <li><i>1</i><span>${hx('راجع الأجزاء المظلّلة في تقرير الذكاء الاصطناعي، فهي الأجزاء التي تحتاج إلى مراجعة.', 'Review the highlighted parts of the AI report: they are the ones that need your attention.')}</span></li>
+          <li><i>2</i><span>${hx('أعد كتابتها بأسلوبك الخاص. أداة <b>QuillBot Premium</b> تساعدك على إعادة الصياغة وتحسين الأسلوب والقواعد بسرعة واحترافية.', 'Rewrite them in your own words. <b>QuillBot Premium</b> helps you paraphrase and polish style and grammar quickly and professionally.')}</span></li>
+          <li><i>3</i><span>${hx('افحص الملف مرة أخرى للتأكد من النتيجة قبل التسليم.', 'Check the file again to confirm the result before you submit.')}</span></li>
+        </ul>
+        <div class="aiu-note">${hx('الاشتراك يُسلَّم من متجر الأدوات الأكاديمية، ويمكنك اختيار المدة المناسبة لك من الكارت.', 'The subscription is delivered from the Academic Tools store; choose the length that suits you on the card.')}</div>
+      </div>
+      <div>
+        ${acCardHtml(prod)}
+        <button type="button" class="aiu-later" onclick="aiuClose()">${hx('لاحقًا', 'Later')}</button>
+      </div>
+    </div>
+  </div>`;
+  ov.addEventListener('click', e => { if (e.target === ov) aiuClose(); });
+  // The card's Buy button goes straight to the checkout of the chosen plan.
+  ov.addEventListener('click', e => {
+    if (!e.target.closest('.acp-buy')) return;
+    e.preventDefault(); e.stopPropagation();
+    const pl = acSelPlan(prod);
+    if (pl) aiuBuy(pl.id);
+  }, true);
+  document.body.appendChild(ov);
+  ov.querySelectorAll('.acp-card').forEach(c => c.classList.add('in'));
+  acKeyBadges(ov);
+  acApplyIcons();
+  requestAnimationFrame(() => ov.classList.add('open'));
+  document.body.classList.add('aiu-open');
+  document.addEventListener('keydown', aiuEsc);
+  if (typeof pkTrack === 'function') pkTrack('ViewContent', { content_name: 'AI upsell: ' + (prod.name_en || prod.name_ar), content_category: 'Academic Tools' });
+}
+function aiuEsc(e){ if (e.key === 'Escape') aiuClose(); }
+function aiuClose(){
+  const ov = document.getElementById('aiuOv'); if (!ov) return;
+  document.removeEventListener('keydown', aiuEsc);
+  document.body.classList.remove('aiu-open');
+  ov.classList.remove('open');
+  setTimeout(() => ov.remove(), 300);
+}
+function aiuBuy(planId){
+  aiuClose();
+  acPendingCheckout = planId;
+  goTab('academic');
+}
+// Preview from the console: pkPreviewAiUpsell(67)
+window.pkPreviewAiUpsell = (pct = 67) => aiuOpen({ id: 'preview', file_name: 'Thesis_Chapter_2.docx', ai_score: pct });
 
 function mfStatusCell(f){
   if (f.status === 'completed') {
