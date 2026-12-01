@@ -5204,6 +5204,8 @@ var PK_DOCS = /^\/api-docs\/?$/.test(location.pathname) || new URLSearchParams(l
   // Came from the public API docs, then signed in: back to the API tab once.
   try { const back = localStorage.getItem('pk-after-login-tab'); if (back) { localStorage.removeItem('pk-after-login-tab'); if (!PK_DOCS) savedTab = back; } } catch (e) {}
   if (PK_DOCS) savedTab = 'dev-api';
+  // A link can open a tab (e.g. the home page's "See all reviews": ?tab=reviews).
+  try { const q = new URLSearchParams(location.search); if (!q.has('preview') && q.get('tab') === 'reviews') savedTab = 'reviews'; } catch (e) {}
   if (!document.getElementById('pane-' + savedTab)) savedTab = 'new-check';
   localStorage.setItem('prokeys-active-tab', savedTab);
   document.querySelectorAll('.navtab[data-tab]').forEach(el => {

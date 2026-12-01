@@ -266,8 +266,47 @@
   [data-theme="dark"] .plan-custom .plan-price b{color:#f5c04a !important;}
   [data-theme="dark"] .plan-custom-files{color:#f5c04a;background:rgba(217,148,1,.14);border-color:rgba(217,148,1,.45);}
   @media (max-width:1100px){ .plans-grid > .plan-card, .plans-grid > .plan-skel{flex-basis:calc((100% - 20px) / 2);} }
+  /* Reviews summary: average, stars, count, and the split by stars */
+  .rvs-pill{ background:var(--paper-soft,#f1f5f9); color:var(--ink-soft); border:1px solid var(--paper-line); text-transform:none; }
+  .rvs-pill svg{ width:14px; height:14px; color:var(--gold); }
+  .rvs-card{ display:grid; grid-template-columns:200px minmax(0,1fr) 220px; align-items:center; gap:28px; margin:0 auto 28px; max-width:1040px;
+    padding:26px 30px; border-radius:20px; background:var(--paper); border:1.5px solid var(--paper-line); box-shadow:0 18px 40px -30px rgba(27,37,86,.35);
+    position:relative; overflow:hidden; }
+  .rvs-card::before{ content:''; position:absolute; inset-inline:0; top:0; height:4px; background:linear-gradient(90deg,var(--blue),var(--gold)); }
+  .rvs-card[hidden]{ display:none; }
+  .rvs-score{ text-align:center; padding-inline-end:24px; border-inline-end:1px solid var(--paper-line); }
+  .rvs-score b{ display:block; font-family:'Space Grotesk','Cairo',sans-serif; font-size:52px; font-weight:800; line-height:1; color:var(--navy); }
+  .rvs-stars{ position:relative; display:inline-block; margin:10px 0 6px; font-size:24px; letter-spacing:2px; line-height:1; direction:ltr; color:var(--paper-line); }
+  .rvs-stars i{ position:absolute; inset:0 auto 0 0; overflow:hidden; white-space:nowrap; font-style:normal; color:var(--gold); }
+  .rvs-score small{ display:block; font-size:13px; color:var(--muted); font-weight:600; }
+  .rvs-bars{ display:flex; flex-direction:column; gap:9px; }
+  .rvs-row{ display:grid; grid-template-columns:28px minmax(0,1fr) 40px; align-items:center; gap:12px; font-size:13px; color:var(--ink-soft); font-weight:700; }
+  .rvs-row span:first-child{ display:flex; align-items:center; gap:3px; direction:ltr; justify-content:flex-start; }
+  .rvs-row span:first-child em{ font-style:normal; color:var(--gold); font-size:11px; }
+  .rvs-track{ height:9px; border-radius:99px; background:var(--paper-soft,#eef2f7); overflow:hidden; }
+  .rvs-track i{ display:block; height:100%; border-radius:99px; background:linear-gradient(90deg,var(--gold-deep),var(--gold)); width:0; transition:width 1s cubic-bezier(.22,1,.36,1); }
+  .rvs-row .n{ text-align:end; color:var(--muted); font-variant-numeric:tabular-nums; }
+  .rvs-side{ display:flex; flex-direction:column; align-items:center; gap:10px; text-align:center; }
+  .rvs-badge{ width:52px; height:52px; border-radius:16px; display:flex; align-items:center; justify-content:center; background:linear-gradient(135deg,var(--blue),var(--blue-deep)); color:#fff;
+    box-shadow:0 12px 24px -12px rgba(37,99,235,.8); }
+  .rvs-badge svg{ width:28px; height:28px; }
+  .rvs-side b{ font-size:13px; color:var(--navy); }
+  .rvs-side a{ font-size:13.5px; font-weight:800; text-decoration:none; }
+  .rvs-all{ color:var(--blue) !important; }
+  .rvs-all:hover{ text-decoration:underline; }
+  .rvs-write{ padding:8px 16px; border-radius:10px; border:1.5px solid var(--paper-line); color:var(--ink) !important; transition:border-color .2s, background .2s; }
+  .rvs-write:hover{ border-color:var(--blue); background:var(--blue-wash); }
+  @media (max-width:860px){
+    .rvs-card{ grid-template-columns:1fr; gap:20px; padding:24px 20px; }
+    .rvs-score{ padding:0 0 18px; border-inline-end:none; border-bottom:1px solid var(--paper-line); }
+    .rvs-side{ flex-direction:row; flex-wrap:wrap; justify-content:center; }
+    .rvs-side .rvs-badge, .rvs-side b{ display:none; }
+  }
   /* ===== CUSTOMER REVIEWS (chosen by the admin) ===== */
   .reviews-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:20px;}
+  /* Fewer than 3 reviews: centred under the summary card */
+  .reviews-grid.n1{grid-template-columns:minmax(0,380px);justify-content:center;}
+  .reviews-grid.n2{grid-template-columns:repeat(2,minmax(0,380px));justify-content:center;}
   .review-card{position:relative;display:flex;flex-direction:column;gap:14px;background:var(--paper);border:1.5px solid var(--paper-line);border-radius:18px;padding:26px 24px 22px;transition:transform .2s,box-shadow .2s,border-color .2s;}
   .review-card:hover{transform:translateY(-4px);box-shadow:0 18px 36px -14px rgba(27,37,86,.18);border-color:var(--blue-wash);}
   .review-quote{position:absolute;top:18px;inset-inline-end:20px;width:34px;height:34px;color:var(--blue-wash);}
@@ -286,14 +325,14 @@
   .review-name{font-weight:800;color:var(--navy);font-size:14.5px;}
   .review-tag{font-size:12px;color:var(--muted);font-weight:600;display:flex;align-items:center;gap:5px;}
   .review-tag svg{width:13px;height:13px;color:var(--ok);}
-  @media (max-width:1100px){ .reviews-grid{grid-template-columns:repeat(2,1fr);} }
+  @media (max-width:1100px){ .reviews-grid, .reviews-grid.n2{grid-template-columns:repeat(2,1fr);} }
 
   @media (max-width:860px){
     .hero-grid{grid-template-columns:1fr;}
     .plans-grid{gap:14px;}
     .plans-grid > .plan-card, .plans-grid > .plan-skel{flex-basis:84%;scroll-snap-align:center;}
     .plans-arrow{width:40px;height:40px;}
-    .reviews-grid{grid-template-columns:1fr;}
+    .reviews-grid, .reviews-grid.n1, .reviews-grid.n2{grid-template-columns:1fr;}
     .plans-tab{padding:10px 14px;font-size:13px;}
     .hero h1{font-size:28px;}
     .features-grid{grid-template-columns:1fr;}
@@ -781,10 +820,11 @@ if (new URLSearchParams(location.search).has('preview')) {
 <section class="features-bg" id="reviews" style="display:none;">
   <div class="wrap">
     <div class="section-head" data-aos="fade-up">
-      <span class="eyebrow"><span class="dot"></span> <span data-i18n="reviews_eyebrow">آراء العملاء</span></span>
-      <h2 class="why-title"><span data-i18n="reviews_title_1">عملاؤنا</span> <span class="grad-text" data-i18n="reviews_title_2">بيقولوا إيه؟</span></h2>
-      <p data-i18n="reviews_sub">تقييمات حقيقية من عملاء استخدموا الخدمة.</p>
+      <span class="eyebrow rvs-pill"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2.5l2.9 6.1 6.6.8-4.9 4.6 1.3 6.6L12 17.3l-5.9 3.3 1.3-6.6L2.5 9.4l6.6-.8z"/></svg> <span data-i18n="reviews_eyebrow">تقييمات موثّقة من عملائنا</span></span>
+      <h2 class="why-title"><span data-i18n="reviews_title_1">ماذا يقول</span> <span class="grad-text" data-i18n="reviews_title_2">الباحثون والطلاب</span></h2>
+      <p data-i18n="reviews_sub">آراء حقيقية من باحثي الماجستير والدكتوراه وأعضاء هيئة التدريس والطلاب الذين استخدموا خدماتنا.</p>
     </div>
+    <div class="rvs-card" id="reviewsSummary" data-aos="fade-up"></div>
     <div class="reviews-grid" id="reviewsGrid"></div>
   </div>
 </section>
@@ -827,7 +867,7 @@ const LANG_DICT = {
     idx_nav_features:"المميزات", idx_nav_services:"الخدمات المتاحة", idx_nav_how:"إزاي بيشتغل", idx_nav_faq:"أسئلة شائعة",
     plans_eyebrow:"الباقات", plans_title_1:"اختار", plans_title_2:"باقة الفحص", plans_sub:"اختار عدد الفحوصات اللي يناسبك، وكل فحص بيطلعلك تقرير اقتباس وذكاء اصطناعي كامل.",
     plans_tab_ai:"اقتباس + ذكاء اصطناعي", plans_tab_plag:"اقتباس فقط", plans_soon:"قريبًا",
-    reviews_eyebrow:"آراء العملاء", reviews_title_1:"عملاؤنا", reviews_title_2:"بيقولوا إيه؟", reviews_sub:"تقييمات حقيقية من عملاء استخدموا الخدمة.",
+    reviews_eyebrow:"تقييمات موثّقة من عملائنا", reviews_title_1:"ماذا يقول", reviews_title_2:"الباحثون والطلاب", reviews_sub:"آراء حقيقية من باحثي الماجستير والدكتوراه وأعضاء هيئة التدريس والطلاب الذين استخدموا خدماتنا.",
     idx_store_btn:"متجر Pro Keys", idx_signin_btn:"تسجيل الدخول",
     hero_badge:"تكامل رسمي مع Turnitin Instructor API",
     hero_title_1:"تقارير الاقتباس و AI", hero_title_2:"في دقائق",
@@ -868,7 +908,7 @@ const LANG_DICT = {
     idx_nav_features:"Features", idx_nav_services:"Services", idx_nav_how:"How it works", idx_nav_faq:"FAQ",
     plans_eyebrow:"Packages", plans_title_1:"Choose your", plans_title_2:"check package", plans_sub:"Pick the number of checks that suits you. Each check gives you a full plagiarism and AI report.",
     plans_tab_ai:"Plag + AI Report", plans_tab_plag:"Only Plag Report", plans_soon:"Soon",
-    reviews_eyebrow:"Customer reviews", reviews_title_1:"What our", reviews_title_2:"customers say", reviews_sub:"Real reviews from customers who used the service.",
+    reviews_eyebrow:"Verified customer reviews", reviews_title_1:"What Researchers &", reviews_title_2:"Students Say", reviews_sub:"Real feedback from Master's and Ph.D. researchers, university faculty and students who used our services.",
     idx_store_btn:"Pro Keys Store", idx_signin_btn:"Sign in",
     hero_badge:"Official Turnitin Instructor API Integration",
     hero_title_1:"Plagiarism & AI Reports", hero_title_2:"in minutes",
@@ -1122,13 +1162,15 @@ function renderLandingPlans(){
 }
 
 // Customer reviews: only the ones an admin chose (public_reviews.show_on_landing). Hidden when there are none.
-let landingReviews = [], landingReviewAvatar = '';
+let landingReviews = [], landingReviewAvatar = '', landingReviewStats = null;
 async function loadLandingReviews(){
-  const [{ data, error }, st] = await Promise.all([
+  const [{ data, error }, st, feed] = await Promise.all([
     supabaseClient.from('public_reviews')
       .select('id, full_name, avatar_url, rating, comment, created_at, admin_reply')
       .eq('show_on_landing', true).order('created_at', { ascending: false }).limit(12),
-    supabaseClient.from('review_settings').select('default_avatar').eq('id', 1).maybeSingle()]);
+    supabaseClient.from('review_settings').select('default_avatar').eq('id', 1).maybeSingle(),
+    supabaseClient.rpc('reviews_feed')]);
+  landingReviewStats = feed && !feed.error && feed.data ? feed.data : null;
   if (error) { console.error('loadLandingReviews failed:', error); return; }
   landingReviewAvatar = st?.data?.default_avatar || '';
   landingReviews = data || [];
@@ -1137,13 +1179,16 @@ async function loadLandingReviews(){
 function renderLandingReviews(){
   const sec = document.getElementById('reviews'), grid = document.getElementById('reviewsGrid');
   if (!sec || !grid) return;
-  if (!landingReviews.length) { sec.style.display = 'none'; return; }
-  sec.style.display = '';
   const ar = currentLang === 'ar';
+  const stats = landingReviewStats, total = Number(stats?.count || 0);
+  if (!landingReviews.length && !total) { sec.style.display = 'none'; return; }
+  sec.style.display = '';
+  renderLandingReviewStats(stats, ar);
   const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   const STAR = '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>';
   const QUOTE = '<svg class="review-quote" viewBox="0 0 24 24" fill="currentColor"><path d="M7.2 6C4.9 7.2 3.5 9.5 3.5 12.3V18h6.2v-6.1H6.8c0-1.6.8-2.9 2.3-3.7zm10 0c-2.3 1.2-3.7 3.5-3.7 6.3V18h6.2v-6.1h-2.9c0-1.6.8-2.9 2.3-3.7z"/></svg>';
   const CHECK = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5L20 7"/></svg>';
+  grid.className = 'reviews-grid' + (landingReviews.length < 3 ? ' n' + landingReviews.length : '');
   grid.innerHTML = landingReviews.map((r, i) => {
     const n = Math.max(0, Math.min(5, Math.round(Number(r.rating) || 0)));
     const name = (r.full_name || '').trim() || (ar ? 'عميل' : 'Customer');
@@ -1160,6 +1205,34 @@ function renderLandingReviews(){
     </div>`;
   }).join('');
   if (window.AOS) AOS.refreshHard();
+}
+
+function renderLandingReviewStats(stats, ar){
+  const box = document.getElementById('reviewsSummary'); if (!box) return;
+  const total = Number(stats?.count || 0);
+  if (!total) { box.hidden = true; return; }
+  box.hidden = false;
+  const avg = Number(stats.avg || 0), dist = stats.dist || {};
+  const fmt = v => Number(v).toLocaleString('en-US');
+  box.innerHTML = `<div class="rvs-score"><b>${avg.toFixed(1)}</b>
+      <span class="rvs-stars" aria-label="${avg.toFixed(1)} / 5">★★★★★<i style="width:${Math.max(0, Math.min(100, avg / 5 * 100))}%">★★★★★</i></span>
+      <small>${ar ? `${fmt(total)} تقييم موثّق` : `${fmt(total)} verified review${total === 1 ? '' : 's'}`}</small></div>
+    <div class="rvs-bars">${[5, 4, 3, 2, 1].map(k => {
+      const n = Number(dist[k] || 0), pct = total ? n / total * 100 : 0;
+      return `<div class="rvs-row"><span>${k}<em>★</em></span><div class="rvs-track"><i data-w="${pct.toFixed(1)}"></i></div><span class="n">${fmt(n)}</span></div>`;
+    }).join('')}</div>
+    <div class="rvs-side">
+      <div class="rvs-badge"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2l2.4 1.8 3-.2.9 2.9 2.5 1.7-.9 2.9.9 2.9-2.5 1.7-.9 2.9-3-.2L12 22l-2.4-1.8-3 .2-.9-2.9-2.5-1.7.9-2.9-.9-2.9 2.5-1.7.9-2.9 3 .2z"/><path d="M8.5 12.2l2.3 2.3 4.7-4.8"/></svg></div>
+      <b>${ar ? 'تقييمات عملاء PK Checker' : 'PK Checker customer reviews'}</b>
+      <a class="rvs-all" href="/dashboard.html?tab=reviews">${ar ? 'عرض كل التقييمات' : 'See all reviews'}</a>
+      <a class="rvs-write" href="/dashboard.html?tab=reviews">${ar ? 'اكتب تقييمك' : 'Write a review'}</a>
+    </div>`;
+  // Bars fill in when the card comes into view.
+  const fill = () => box.querySelectorAll('.rvs-track i').forEach(i => { i.style.width = i.dataset.w + '%'; });
+  if ('IntersectionObserver' in window) {
+    const io = new IntersectionObserver(es => { if (es.some(e => e.isIntersecting)) { fill(); io.disconnect(); } }, { threshold: 0.3 });
+    io.observe(box);
+  } else fill();
 }
 
 function applyLang(){
