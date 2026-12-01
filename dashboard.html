@@ -1482,7 +1482,7 @@
     background:rgba(12,18,40,.5); backdrop-filter:blur(8px); -webkit-backdrop-filter:blur(8px); opacity:0; transition:opacity .3s; }
   .aiu-ov.open{ opacity:1; }
   body.aiu-open .chat-bubble{ display:none !important; }
-  .aiu{ position:relative; width:100%; max-width:440px; max-height:calc(100vh - 32px); overflow:auto; border-radius:24px;
+  .aiu{ position:relative; width:100%; max-width:600px; max-height:calc(100vh - 32px); overflow:auto; border-radius:24px;
     background:var(--paper); color:var(--ink); font-family:'Cairo',sans-serif;
     box-shadow:0 30px 70px -28px rgba(12,18,40,.6), 0 0 0 1px rgba(212,147,10,.22);
     transform:translateY(18px) scale(.98); transition:transform .45s cubic-bezier(.22,1.2,.36,1); scrollbar-width:thin; }
@@ -1499,11 +1499,11 @@
   .aiu-ring b{ position:relative; font-family:'Space Grotesk','Cairo',sans-serif; font-size:23px; font-weight:800; color:#dc2626; line-height:1; }
   .aiu-ring small{ position:absolute; bottom:17px; font-size:9px; font-weight:800; letter-spacing:1px; color:var(--muted); }
   .aiu-top h3{ margin:0 0 6px; font-size:18px; font-weight:900; color:var(--navy); line-height:1.45; }
-  .aiu-top p{ margin:0 auto; max-width:360px; font-size:12.8px; line-height:1.8; color:var(--ink-soft); }
+  .aiu-top p{ margin:0 auto; max-width:470px; font-size:12.8px; line-height:1.8; color:var(--ink-soft); }
   .aiu-top p b{ color:var(--ink); }
   .aiu-file{ display:inline-block; max-width:180px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; vertical-align:bottom; font-weight:800; color:var(--blue, #2563eb); }
   /* Product */
-  .aiu-main{ padding:4px 20px 20px; }
+  .aiu-main{ padding:4px 26px 22px; }
   .aiu-rec{ display:flex; align-items:center; gap:8px; margin:0 0 10px; font-size:11.5px; font-weight:800; color:#b45309; }
   .aiu-rec::before, .aiu-rec::after{ content:''; flex:1; height:1px; background:linear-gradient(90deg, transparent, rgba(212,147,10,.35), transparent); }
   .aiu-prod{ display:flex; align-items:center; gap:12px; padding:12px; border-radius:16px; background:var(--paper-soft); border:1px solid var(--paper-line); }
@@ -1519,20 +1519,20 @@
   .aiu-tag{ display:inline-flex; align-items:center; gap:4px; padding:3px 9px; border-radius:999px; font-size:10.5px; font-weight:800; border:1px solid var(--paper-line); color:var(--ink-soft); background:var(--paper); }
   .aiu-tag.hot{ color:#fff; border-color:transparent; }
   /* Plans */
-  .aiu-plans{ display:flex; flex-direction:column; gap:8px; margin:12px 0 14px; }
-  .aiu-plan{ display:flex; align-items:center; gap:10px; width:100%; padding:11px 14px; border-radius:14px; border:1.5px solid var(--paper-line); background:var(--paper);
+  .aiu-plans{ display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:10px; margin:14px 0 16px; }
+  .aiu-plan{ position:relative; display:grid; grid-template-columns:auto minmax(0,1fr) auto; grid-template-areas:"dot pl pl" "sv sv pp"; align-items:center; column-gap:10px; row-gap:8px; width:100%; padding:12px 14px; border-radius:14px; border:1.5px solid var(--paper-line); background:var(--paper);
     font:inherit; color:var(--ink); cursor:pointer; text-align:start; transition:border-color .2s, background .2s, box-shadow .2s; }
   .aiu-plan:hover{ border-color:rgba(212,147,10,.45); }
   .aiu-plan.on{ border-color:#d4930a; background:linear-gradient(180deg, rgba(245,197,66,.10), rgba(245,197,66,.03)); box-shadow:0 8px 20px -14px rgba(212,147,10,.8); }
   .aiu-plan:disabled{ opacity:.5; cursor:not-allowed; }
-  .aiu-dot{ width:18px; height:18px; flex:none; border-radius:50%; border:2px solid var(--paper-line); position:relative; }
+  .aiu-dot{ grid-area:dot; width:18px; height:18px; flex:none; border-radius:50%; border:2px solid var(--paper-line); position:relative; }
   .aiu-plan.on .aiu-dot{ border-color:#d4930a; }
   .aiu-plan.on .aiu-dot::after{ content:''; position:absolute; inset:3px; border-radius:50%; background:#d4930a; }
-  .aiu-pl{ flex:1; min-width:0; }
+  .aiu-pl{ grid-area:pl; min-width:0; }
   .aiu-pl b{ display:block; font-size:13.5px; font-weight:800; }
   .aiu-pl small{ font-size:11px; color:var(--muted); }
-  .aiu-save{ font-size:10.5px; font-weight:900; color:#047857; background:#ecfdf5; border:1px solid #a7f3d0; padding:1px 8px; border-radius:999px; white-space:nowrap; }
-  .aiu-pp{ text-align:end; white-space:nowrap; }
+  .aiu-save{ grid-area:sv; justify-self:start; font-size:10.5px; font-weight:900; color:#047857; background:#ecfdf5; border:1px solid #a7f3d0; padding:1px 8px; border-radius:999px; white-space:nowrap; }
+  .aiu-pp{ grid-area:pp; text-align:end; white-space:nowrap; display:flex; align-items:baseline; gap:6px; }
   .aiu-pp b{ display:block; font-family:'Space Grotesk','Cairo',sans-serif; font-size:15px; font-weight:800; color:var(--ink); }
   .aiu-pp s{ font-size:11px; color:var(--muted); }
   .aiu-buy{ width:100%; padding:13px 16px; border:none; border-radius:14px; cursor:pointer; font:inherit; font-size:15px; font-weight:900; color:#fff;
@@ -1550,6 +1550,12 @@
   [data-theme="dark"] .aiu-prod, [data-theme="dark"] .aiu-plan, [data-theme="dark"] .aiu-logo, [data-theme="dark"] .aiu-tag{ background:rgba(255,255,255,.04); border-color:rgba(255,255,255,.09); }
   [data-theme="dark"] .aiu-plan.on{ border-color:#e8a317; background:rgba(232,163,23,.10); }
   [data-theme="dark"] .aiu-save{ background:rgba(16,185,129,.12); border-color:rgba(16,185,129,.35); color:#6ee7b7; }
+  .aiu-plan.best::before{ content:attr(data-best); position:absolute; top:-9px; inset-inline-end:12px; padding:1px 9px; border-radius:999px;
+    font-size:10px; font-weight:900; color:#1B2556; background:linear-gradient(135deg,#f5c542,#d4930a); box-shadow:0 4px 10px -6px rgba(212,147,10,.9); }
+  @media (max-width:520px){
+    .aiu-plans{ gap:8px; } .aiu-plan{ padding:11px 10px; column-gap:7px; }
+    .aiu-pl small{ font-size:10.5px; } .aiu-pp{ flex-direction:column; align-items:flex-end; gap:0; } .aiu-pp b{ font-size:14px; }
+  }
   @media (max-width:480px){ .aiu{ border-radius:20px; } .aiu-top{ padding:22px 18px 14px; } .aiu-main{ padding:2px 14px 16px; } }
   .rv-aos{ opacity:0; transform:translateY(34px); transition:opacity .65s cubic-bezier(.33,1,.68,1), transform .65s cubic-bezier(.33,1,.68,1); transition-delay:var(--d,0ms); }
   .rv-aos.zoom{ transform:scale(.94); }
@@ -13740,9 +13746,9 @@ async function aiuOpen(f){
     <button type="button" class="aiu-x" onclick="aiuClose()" aria-label="${hx('إغلاق', 'Close')}">✕</button>
     <div class="aiu-top">
       <div class="aiu-ring" style="--p:${Math.min(100, pct)}"><b>${pct}%</b><small>AI</small></div>
-      <h3 id="aiuTitle">${hx('نسبة الذكاء الاصطناعي في تقريرك مرتفعة', 'Your AI score is high')}</h3>
-      <p>${hx(`صُنِّف <b>${pct}%</b> من ملف <span class="aiu-file" dir="auto">${escapeHtml(f.file_name || '')}</span> كمحتوى مُولَّد بالذكاء الاصطناعي. راجع الأجزاء المظلّلة في التقرير وأعد صياغتها بأسلوبك قبل التسليم.`,
-               `<b>${pct}%</b> of <span class="aiu-file" dir="auto">${escapeHtml(f.file_name || '')}</span> was classified as AI-generated. Review the highlighted parts of the report and rewrite them in your own words before you submit.`)}</p>
+      <h3 id="aiuTitle">${hx('نسبة الذكاء الاصطناعي في تقرير Turnitin مرتفعة', 'Your Turnitin AI score is high')}</h3>
+      <p>${hx(`صنّفت <b>Turnitin</b> نسبة <b>${pct}%</b> من ملف <span class="aiu-file" dir="auto">${escapeHtml(f.file_name || '')}</span> كمحتوى مُولَّد بالذكاء الاصطناعي. راجع الأجزاء المظلّلة في تقرير Turnitin وأعد صياغتها بأسلوبك قبل التسليم.`,
+               `<b>Turnitin</b> classified <b>${pct}%</b> of <span class="aiu-file" dir="auto">${escapeHtml(f.file_name || '')}</span> as AI-generated. Review the highlighted parts of the Turnitin report and rewrite them in your own words before you submit.`)}</p>
     </div>
     <div class="aiu-main">
       <div class="aiu-rec">✦ ${hx('أداة نرشّحها لإعادة الصياغة', 'A tool we recommend for rewriting')}</div>
@@ -13755,7 +13761,7 @@ async function aiuOpen(f){
       <div class="aiu-plans" id="aiuPlans"></div>
       <button type="button" class="aiu-buy" id="aiuBuy" onclick="aiuBuyNow()"></button>
       <button type="button" class="aiu-later" onclick="aiuClose()">${hx('لاحقًا', 'Maybe later')}</button>
-      <div class="aiu-hint">${hx('بعد إعادة الصياغة، افحص الملف مرة أخرى للتأكد من النتيجة.', 'After rewriting, check the file again to confirm the result.')}</div>
+      <div class="aiu-hint">${hx('بعد إعادة الصياغة، افحص الملف مرة أخرى على Turnitin للتأكد من النتيجة.', 'After rewriting, check the file again on Turnitin to confirm the result.')}</div>
     </div>
   </div>`;
   ov.addEventListener('click', e => { if (e.target === ov) aiuClose(); });
@@ -13772,6 +13778,8 @@ var aiuState = null;
 function aiuPaintPlans(){
   const st = aiuState; if (!st) return;
   const p = st.prod, plans = acPlansOf(p.id), instant = p.delivery_type === 'instant';
+  const perMonth = pl => Number(pl.price_egp) / Math.max(1, pl.duration_days) * 30;
+  const best = plans.length > 1 ? plans.reduce((a, b) => (perMonth(b) < perMonth(a) ? b : a)) : null;
   document.getElementById('aiuPlans').innerHTML = plans.map(pl => {
     const left = instant ? (acS.stock[pl.id] || 0) : null;
     const sold = instant && left <= 0;
@@ -13781,7 +13789,7 @@ function aiuPaintPlans(){
     const parts = [pl.duration_days > 31 ? hx(`≈ ${monthly} شهريًا`, `≈ ${monthly} / month`) : hx('اشتراك شهري', 'Monthly plan')];
     if (instant && p.show_stock && left > 0 && left <= 5) parts.push(`<span style="color:#ea580c;font-weight:800;">${hx(`متبقي ${left}`, `${left} left`)}</span>`);
     const sub = sold ? hx('نفدت الكمية', 'Sold out') : parts.join(' · ');
-    return `<button type="button" class="aiu-plan${pl.id === st.sel ? ' on' : ''}" ${sold ? 'disabled' : ''} onclick="aiuState.sel='${pl.id}';aiuPaintPlans()">
+    return `<button type="button" class="aiu-plan${pl.id === st.sel ? ' on' : ''}${best && pl.id === best.id ? ' best' : ''}" data-best="${hx('أفضل قيمة', 'Best value')}" ${sold ? 'disabled' : ''} onclick="aiuState.sel='${pl.id}';aiuPaintPlans()">
       <span class="aiu-dot"></span>
       <span class="aiu-pl"><b>${acDur(pl.duration_days, p.duration_unit)}</b><small>${sub}</small></span>
       ${off && p.show_discount ? `<span class="aiu-save">${hx(`وفّر ${off}%`, `Save ${off}%`)}</span>` : ''}
