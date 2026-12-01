@@ -8743,7 +8743,7 @@ function renderReviewsTab(){
       <div class="rv-stars">${rvStars(r.rating)}</div>
       ${waitBox}
       ${(r.title || '').trim() ? `<div class="rv-title2" dir="auto">${escapeHtml(r.title)}</div>` : ''}
-      ${(r.about || '').trim() ? `<div class="rv-about">عن: <b dir="auto">${escapeHtml(r.about)}</b></div>` : ''}
+      ${(r.about || '').trim() ? `<div class="rv-about">${r.store_order_id ? '🛒 ' : ''}عن: <b dir="auto">${escapeHtml(r.about)}</b>${(r.about_en || '').trim() && r.about_en !== r.about ? ` <span dir="ltr">/ ${escapeHtml(r.about_en)}</span>` : ''}</div>` : ''}
       ${editable ? `<div class="rv-acts"><button type="button" onclick="rvOpenForm('${r.id}')">✏️ تعديل</button><button type="button" class="del" onclick="rvDelete('${r.id}')">🗑 حذف</button></div>` : ''}
       <div class="rv-comment${(r.comment || '').trim() ? '' : ' empty'}">${(r.comment || '').trim() ? escapeHtml(r.comment) : 'من غير تعليق'}</div>
       <div class="rv-reply">
@@ -8781,6 +8781,7 @@ function rvOpenForm(id){
     <label>العنوان (اختياري)</label><input id="rvfTitle" maxlength="120" value="${escapeHtml(r?.title || '')}" dir="auto">
     <label>التعليق</label><textarea id="rvfComment" rows="4" maxlength="1500" dir="auto">${escapeHtml(r?.comment || '')}</textarea>
     <label>عن (الخدمة أو الاشتراك، اختياري)</label><input id="rvfAbout" maxlength="120" value="${escapeHtml(r?.about || '')}" dir="auto" placeholder="مثلاً: فحص Turnitin (اقتباس + ذكاء اصطناعي)">
+    <label>عن (بالإنجليزي، اختياري)</label><input id="rvfAboutEn" maxlength="120" value="${escapeHtml(r?.about_en || '')}" dir="ltr" placeholder="e.g. Turnitin check (Plag + AI)">
     <label>التاريخ</label><input id="rvfAt" type="datetime-local" value="${local}">
     <label class="rv-check"><input type="checkbox" id="rvfVerified" ${r?.verified_buyer ? 'checked' : ''}> ✔ مشترٍ موثّق <span>(عميل اشترى منك فعلاً، حتى لو برة المنصة)</span></label>
     ${r && r.source === 'demo' ? '<div class="hint">🧪 ده مثال: بيفضل ظاهر لـ PK001 ومعاينة الأدمن بس.</div>' : '<div class="hint">بيظهر لكل العملاء في صفحة التقييمات وبيتحسب في التقييم الكلي.</div>'}
@@ -8834,7 +8835,7 @@ async function rvSaveForm(id){
   if (!comment) return adminAlert('اكتب التعليق', {icon:'⚠️'});
   const at = document.getElementById('rvfAt').value;
   const row = { full_name: name, rating: Number(document.getElementById('rvfRating').value), title: document.getElementById('rvfTitle').value.trim() || null,
-    comment, about: document.getElementById('rvfAbout').value.trim() || null, verified_buyer: document.getElementById('rvfVerified').checked, avatar_url: /^https:\/\//i.test(document.getElementById('rvfAvatar').value.trim()) ? document.getElementById('rvfAvatar').value.trim() : null, created_at: at ? new Date(at).toISOString() : new Date().toISOString() };
+    comment, about: document.getElementById('rvfAbout').value.trim() || null, about_en: document.getElementById('rvfAboutEn').value.trim() || null, verified_buyer: document.getElementById('rvfVerified').checked, avatar_url: /^https:\/\//i.test(document.getElementById('rvfAvatar').value.trim()) ? document.getElementById('rvfAvatar').value.trim() : null, created_at: at ? new Date(at).toISOString() : new Date().toISOString() };
   const q = id ? supabaseClient.from('public_reviews').update(row).eq('id', id)
                : supabaseClient.from('public_reviews').insert({ ...row, source: 'admin', approved: true, show_on_landing: false });
   const { error } = await q;

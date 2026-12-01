@@ -3715,6 +3715,29 @@ if (new URLSearchParams(location.search).has('preview')) {
       .aco-grid{ display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:18px; }
       @media (max-width:1100px){ .aco-grid{ grid-template-columns:repeat(2,minmax(0,1fr)); } }
       @media (max-width:640px){ .aco-grid{ grid-template-columns:1fr; } .aco-kpis{ grid-template-columns:1fr; } }
+      .aco-rate{ position:relative; margin:12px 0 16px; padding:16px 18px; border-radius:18px; background:var(--ac-card); border:1px solid var(--ac-line);
+        border-inline-start:4px solid var(--ac-gold2); box-shadow:0 10px 28px -20px rgba(212,147,10,.8); display:flex; flex-direction:column; gap:10px; }
+      .aco-rate-x{ position:absolute; top:8px; inset-inline-end:10px; border:none; background:none; font-size:20px; line-height:1; color:var(--ac-sub); cursor:pointer; }
+      .aco-rate-head{ display:flex; align-items:center; gap:12px; padding-inline-end:22px; }
+      .aco-rate-head .acp-logo{ width:44px; height:44px; flex:none; margin:0; }
+      .aco-rate-head b{ display:block; font-size:15px; font-weight:900; color:var(--ac-ink); }
+      .aco-rate-head span{ display:block; font-size:12.5px; color:var(--ac-sub); line-height:1.7; }
+      .aco-rate-stars{ display:flex; align-items:center; gap:4px; }
+      .aco-rate-stars button{ border:none; background:none; font-size:30px; line-height:1; padding:0 2px; cursor:pointer; color:#e5e7eb; transition:transform .12s, color .12s; }
+      .aco-rate-stars button.on{ color:#f59e0b; }
+      .aco-rate-stars button:hover{ transform:scale(1.12); }
+      .aco-rate-stars em{ font-style:normal; font-size:12.5px; font-weight:800; color:#b45309; margin:0 8px; }
+      .aco-rate textarea{ width:100%; box-sizing:border-box; min-height:74px; padding:10px 12px; border-radius:12px; border:1px solid var(--ac-line); background:var(--ac-card); color:var(--ac-ink); font:inherit; font-size:13px; resize:vertical; }
+      .aco-rate-acts{ display:flex; gap:8px; align-items:center; }
+      .aco-rate-send{ padding:9px 20px; border:none; border-radius:11px; background:linear-gradient(135deg,#e8a317,#d4930a); color:#fff; font:inherit; font-weight:900; font-size:13px; cursor:pointer; }
+      .aco-rate-send:disabled{ opacity:.6; cursor:default; }
+      .aco-rate-later{ border:none; background:none; color:var(--ac-sub); font:inherit; font-size:12.5px; font-weight:700; cursor:pointer; }
+      .aco-rate-more{ font-size:11.5px; color:var(--ac-sub); }
+      .aco-rate-btn{ width:100%; padding:8px 12px; border-radius:11px; border:1px dashed var(--ac-gold2); background:rgba(245,197,66,.08); color:#b45309; font:inherit; font-size:12.5px; font-weight:800; cursor:pointer; }
+      .aco-rate-btn:hover{ background:rgba(245,197,66,.16); }
+      .aco-rated{ font-size:12px; font-weight:700; color:#047857; text-align:center; }
+      .aco-rated span{ color:#f59e0b; letter-spacing:1px; }
+      [data-theme="dark"] .aco-rate-stars button{ color:rgba(255,255,255,.18); } [data-theme="dark"] .aco-rate-stars button.on{ color:#f59e0b; }
       .aco-card{ background:var(--ac-card); border:1px solid var(--ac-line); border-top:4px solid var(--ac-gold2); border-radius:18px; padding:18px 20px; display:flex; flex-direction:column; gap:10px; }
       .aco-top{ display:flex; justify-content:space-between; align-items:flex-start; }
       .aco-top .acp-logo{ margin-top:0; }
@@ -3938,6 +3961,7 @@ if (new URLSearchParams(location.search).has('preview')) {
       <div id="acViewOrders" style="display:none;">
         <div class="aco-kpis" id="acoKpis"></div>
         <div id="acoNotice"></div>
+        <div id="acoRate"></div>
         <div class="aco-head"><h3 id="acoTitle"></h3><span id="acoCount"></span></div>
         <div class="ac-filterbar" style="margin-top:0;">
           <div class="ac-search">
@@ -6522,7 +6546,7 @@ function renderReviewsPane(){
         <div class="rvp-stars">${rvStarsHtml(r.rating)}</div>
         ${(r.title || '').trim() ? `<div class="rvp-title" dir="auto">${escapeHtml(r.title)}</div>` : ''}
         ${(r.comment || '').trim() ? `<div class="rvp-text" dir="auto">${escapeHtml(r.comment)}</div>` : ''}
-        ${(r.about || '').trim() ? `<div class="rvp-about">${hx('عن:', 'About:')} <b dir="auto">${escapeHtml(r.about)}</b></div>` : ''}
+        ${(r.about || r.about_en || '').trim() ? `<div class="rvp-about">${hx('عن:', 'About:')} <b dir="auto">${escapeHtml(currentLang === 'en' ? (r.about_en || r.about) : (r.about || r.about_en))}</b></div>` : ''}
         ${(r.reply || '').trim() ? `<div class="rvp-reply"><div class="rvp-reply-h">${RV_BADGE}${hx('رد PK Checker', 'PK Checker replied')}</div><p dir="auto">${escapeHtml(r.reply)}</p></div>` : ''}
       </div>`;
     }).join('')}</div>` : `<div class="rvp-empty rv-aos">${n ? hx('مفيش تقييمات بالفلتر ده', 'No reviews with this filter') : hx('لسه مفيش تقييمات. كن أول من يقيّم بعد أول فحص ليك ✨', 'No reviews yet. Be the first after your first check ✨')}</div>`}`;
@@ -10584,6 +10608,12 @@ async function loadAcOrders(){
   const { data, error } = await supabaseClient.from('store_orders').select('*').order('created_at', { ascending: false });
   if (error) { toast(hx('تعذر تحميل الطلبات', 'Could not load orders'), 'error'); return; }
   acOrders = (data || []).filter(o => o.status !== 'pending_payment');
+  // The customer's reviews of their store orders
+  acoReviewed = {};
+  if (PROKEYS_USER_ID) {
+    const { data: rv } = await supabaseClient.from('public_reviews').select('store_order_id, rating, approved').eq('user_id', PROKEYS_USER_ID).not('store_order_id', 'is', null);
+    (rv || []).forEach(x => { acoReviewed[x.store_order_id] = x; });
+  }
   acOrderProds = {};
   acS.prods.forEach(p => { acOrderProds[p.id] = p; });
   const missing = [...new Set(acOrders.map(o => o.product_id).filter(id => id && !acOrderProds[id]))];
@@ -10646,6 +10676,7 @@ function renderAcKpis(){
 function renderAcOrders(){
   renderAcKpis();
   renderAcNotice();
+  renderAcoRate();
   const q = (document.getElementById('acoSearch').value || '').trim().toLowerCase();
   const chips = [['all', hx('الكل', 'All')], ['shared', hx('مشترك', 'Shared')], ['private', hx('خاص', 'Private')],
                  ['soon', hx('قرب ينتهي', 'Expiring Soon')], ['expired', hx('منتهي', 'Expired')]];
@@ -10688,6 +10719,8 @@ function acoCardHtml(o){
       : `<div class="aco-dates"><span>🕒 ${hx('التاريخ بيتحدد عند التسليم', 'Dates are set on delivery')}</span></div>`}
     <div class="aco-bar"><i style="width:${pct}%;background:${barColor}"></i></div>
     ${stateBtn}
+    ${acoCanRate(o) ? `<button class="aco-rate-btn" onclick="acoRateOpen('${o.id}')">⭐ ${hx('قيّم المنتج وتجربة الشراء', 'Rate the product and your purchase')}</button>`
+      : (acoReviewed[o.id] ? `<div class="aco-rated">✓ ${hx('قيّمته', 'You rated it')} <span>${'★'.repeat(acoReviewed[o.id].rating || 0)}</span>${acoReviewed[o.id].approved ? '' : ` · ${hx('بانتظار موافقة الإدارة', 'waiting for approval')}`}</div>` : '')}
     <div class="aco-actions">
       <button class="aco-btn outline" onclick="acoDetails('${o.id}')">${hx('التفاصيل', 'View Details')} ›</button>
       <button class="aco-btn cred" ${canCreds ? '' : 'disabled'} onclick="acoCreds('${o.id}')">👁 ${hx('عرض البيانات', 'View Credentials')}</button>
@@ -11281,6 +11314,77 @@ function renderAcNotice(){
     ${ordered ? '' : `<button class="aco-notice-view" onclick="acoCreds('${o.id}')">${hx('عرض ←', 'View →')}</button>`}
     <button class="aco-notice-x" onclick="acoDismissNotice('${o.id}')" aria-label="Close">×</button>
   </div>`;
+}
+
+/* Rating a store purchase: shown in My Orders for orders the customer actually received. The review
+   (product + buying experience) shows in the Reviews tab once an admin approves it. */
+var acoReviewed = {}, acoRateId = null, acoRateStars = 0;
+const ACO_RATE_SKIP = 'pk-aco-rate-later';
+function acoCanRate(o){ return ['delivered', 'active', 'renew'].includes(acOrderState(o)) && !acoReviewed[o.id]; }
+function acoRateSkipped(){ try { return JSON.parse(localStorage.getItem(ACO_RATE_SKIP) || '[]'); } catch { return []; } }
+function renderAcoRate(){
+  const box = document.getElementById('acoRate'); if (!box) return;
+  const skipped = acoRateSkipped();
+  const due = acOrders.filter(acoCanRate);
+  let o = acoRateId ? due.find(x => x.id === acoRateId) : null;
+  if (!o) o = due.find(x => !skipped.includes(x.id));
+  if (!o) { box.innerHTML = ''; acoRateId = null; return; }
+  if (acoRateId !== o.id) { acoRateId = o.id; acoRateStars = 0; }
+  const p = acOrderProds[o.product_id];
+  const name = p ? acName(p) : o.product_name;
+  const more = due.length - 1;
+  const labels = ['', hx('سيئ', 'Poor'), hx('مقبول', 'Fair'), hx('جيد', 'Good'), hx('جيد جدًا', 'Very good'), hx('ممتاز', 'Excellent')];
+  box.innerHTML = `<div class="aco-rate">
+    <button class="aco-rate-x" onclick="acoRateLater('${o.id}')" aria-label="${hx('لاحقًا', 'Later')}">×</button>
+    <div class="aco-rate-head">
+      <div class="acp-logo">${acLogo(p || { name_en: o.product_name })}</div>
+      <div><b>${hx(`ما رأيك في ${escapeHtml(name)}؟`, `How was ${escapeHtml(name)}?`)}</b>
+        <span>${hx('قيّم المنتج وتجربة الشراء. رأيك بيظهر في تاب «التقييمات» ويساعد عملاء تانيين.', 'Rate the product and your buying experience. Your review appears in the Reviews tab and helps other customers.')}</span></div>
+    </div>
+    <div class="aco-rate-stars" onmouseleave="acoRatePaint(acoRateStars)">${[1, 2, 3, 4, 5].map(k =>
+      `<button type="button" data-k="${k}" class="${k <= acoRateStars ? 'on' : ''}" onmouseenter="acoRatePaint(${k})" onclick="acoRateStars=${k};renderAcoRate()" aria-label="${k}">★</button>`).join('')}
+      <em id="acoRateLbl">${labels[acoRateStars] || ''}</em></div>
+    ${acoRateStars ? `<textarea id="acoRateText" maxlength="1500" dir="auto" placeholder="${hx('اكتب رأيك في المنتج وفي تجربة الشراء (اختياري)…', 'Tell us about the product and your purchase (optional)…')}">${escapeHtml(document.getElementById('acoRateText')?.value || '')}</textarea>
+    <div class="aco-rate-acts"><button type="button" class="aco-rate-send" id="acoRateSend" onclick="acoRateSend()">${hx('إرسال التقييم', 'Send review')}</button>
+      <button type="button" class="aco-rate-later" onclick="acoRateLater('${o.id}')">${hx('لاحقًا', 'Later')}</button></div>` : ''}
+    ${more > 0 ? `<div class="aco-rate-more">${hx(`و${more} ${more === 1 ? 'طلب تاني مستني' : 'طلبات تانية مستنية'} تقييمك`, `${more} more order${more === 1 ? '' : 's'} waiting for your review`)}</div>` : ''}
+  </div>`;
+}
+function acoRatePaint(k){
+  const labels = ['', hx('سيئ', 'Poor'), hx('مقبول', 'Fair'), hx('جيد', 'Good'), hx('جيد جدًا', 'Very good'), hx('ممتاز', 'Excellent')];
+  document.querySelectorAll('#acoRate .aco-rate-stars button').forEach(b => b.classList.toggle('on', Number(b.dataset.k) <= k));
+  const l = document.getElementById('acoRateLbl'); if (l) l.textContent = labels[k] || '';
+}
+function acoRateOpen(id){
+  acoRateId = id; acoRateStars = 0;
+  const skipped = acoRateSkipped().filter(x => x !== id);
+  try { localStorage.setItem(ACO_RATE_SKIP, JSON.stringify(skipped)); } catch {}
+  renderAcoRate();
+  document.getElementById('acoRate')?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+}
+function acoRateLater(id){
+  const list = acoRateSkipped(); if (!list.includes(id)) list.push(id);
+  try { localStorage.setItem(ACO_RATE_SKIP, JSON.stringify(list.slice(-100))); } catch {}
+  acoRateId = null; renderAcoRate();
+}
+async function acoRateSend(){
+  const o = acOrders.find(x => x.id === acoRateId);
+  if (!o || !acoRateStars) return;
+  const btn = document.getElementById('acoRateSend'); if (btn) { btn.disabled = true; btn.textContent = hx('جاري الإرسال…', 'Sending…'); }
+  const comment = (document.getElementById('acoRateText')?.value || '').trim();
+  const { error } = await supabaseClient.from('public_reviews').insert({
+    user_id: PROKEYS_USER_ID, store_order_id: o.id, rating: acoRateStars, comment: comment || null,
+    full_name: currentUser?.name || null, avatar_url: currentUser?.avatarUrl || null,
+  });
+  if (error) {
+    toast(hx('تعذر إرسال التقييم', 'Could not send your review'), 'error');
+    if (btn) { btn.disabled = false; btn.textContent = hx('إرسال التقييم', 'Send review'); }
+    return;
+  }
+  acoReviewed[o.id] = { store_order_id: o.id, rating: acoRateStars, approved: false };
+  acoRateId = null; acoRateStars = 0;
+  toast(hx('شكرًا لتقييمك ✓ هيظهر في تاب «التقييمات» بعد موافقة الإدارة', 'Thanks for your review ✓ It will appear in the Reviews tab once approved'), 'success');
+  renderAcOrders();
 }
 function acoDismissNotice(id){
   let d = [];
@@ -15858,6 +15962,7 @@ function maybeShowOnboarding(profileData){
         .from('public_reviews')
         .select('id')
         .eq('user_id', PROKEYS_USER_ID)
+        .is('store_order_id', null)
         .maybeSingle();
       if (error) throw error;
       if (data) { localStorage.setItem(DISMISS_KEY, '1'); return; } // already submitted, before this browser's flag was set
