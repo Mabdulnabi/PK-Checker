@@ -13358,28 +13358,37 @@ async function sfConfirmOverAiLimit(words){
 // Words in a PDF or DOCX, counted in the browser (the file is not uploaded for this).
 // Stops once it is past the limit. null = the text could not be read (e.g. a scanned PDF).
 function pkCountWords(text){ const m = String(text || '').match(/[\p{L}\p{N}][\p{L}\p{N}'’\-]*/gu); return m ? m.length : 0; }
-async function pkDocxXml(file){
+// Several parts of a .docx at once: { 'word/document.xml': '<xml>', ... } (a missing part is left out).
+// null = not a readable .docx.
+async function pkDocxParts(file, names){
   const buf = new Uint8Array(await file.arrayBuffer()), dv = new DataView(buf.buffer);
   let eocd = -1;
   for (let i = buf.length - 22; i >= Math.max(0, buf.length - 65557); i--) if (dv.getUint32(i, true) === 0x06054b50) { eocd = i; break; }
   if (eocd < 0) return null;
   let off = dv.getUint32(eocd + 16, true);
   const count = dv.getUint16(eocd + 10, true);
+  const out = {};
   for (let k = 0; k < count; k++) {
     if (dv.getUint32(off, true) !== 0x02014b50) return null;
     const method = dv.getUint16(off + 10, true), csize = dv.getUint32(off + 20, true);
     const nlen = dv.getUint16(off + 28, true), elen = dv.getUint16(off + 30, true), clen = dv.getUint16(off + 32, true), lho = dv.getUint32(off + 42, true);
     const name = new TextDecoder().decode(buf.subarray(off + 46, off + 46 + nlen));
-    if (name === 'word/document.xml') {
+    if (names.includes(name)) {
       const start = lho + 30 + dv.getUint16(lho + 26, true) + dv.getUint16(lho + 28, true);
       const data = buf.subarray(start, start + csize);
-      if (method === 0) return new TextDecoder().decode(data);
-      if (method === 8 && 'DecompressionStream' in window) return await new Response(new Blob([data]).stream().pipeThrough(new DecompressionStream('deflate-raw'))).text();
-      return null;
+      if (method === 0) out[name] = new TextDecoder().decode(data);
+      else if (method === 8 && 'DecompressionStream' in window) out[name] = await new Response(new Blob([data]).stream().pipeThrough(new DecompressionStream('deflate-raw'))).text();
+      else if (name === 'word/document.xml') return null;
     }
     off += 46 + nlen + elen + clen;
   }
-  return null;
+  return 'word/document.xml' in out ? out : null;
+}
+// Text deleted with Track Changes that is still kept in the file (w:delText). Turnitin counts it, so it
+// counts toward the word limit (a revised thesis with tracked changes can come out at twice its size).
+function pkDocxDeletedText(xml){
+  return (String(xml || '').match(/<w:delText\b[^>]*>[\s\S]*?<\/w:delText>/g) || [])
+    .map(x => x.replace(/<[^>]+>/g, '')).join(' ');
 }
 // The text Word shows, from word/document.xml. Not counted: field codes (TOC, links, page refs),
 // deleted text (track changes), and the second copy Word keeps of text boxes (mc:Fallback).
@@ -13470,11 +13479,16 @@ async function pkFileWordCount(file, limit){
   pkLastLang = null;
   try {
     if (/\.docx$/i.test(file.name)) {
-      const xml = await pkDocxXml(file);
-      if (xml == null) return null;
-      const text = pkDocxText(xml);
-      pkLastLang = pkDetectLang(text);
-      return pkCountWords(text);
+      // Counted as Turnitin counts: the body, footnotes and endnotes, and text deleted with Track
+      // Changes that the file still keeps.
+      const parts = await pkDocxParts(file, ['word/document.xml', 'word/footnotes.xml', 'word/endnotes.xml']);
+      if (!parts) return null;
+      const body = pkDocxText(parts['word/document.xml']);
+      pkLastLang = pkDetectLang(body);
+      let n = pkCountWords(body);
+      for (const name of ['word/footnotes.xml', 'word/endnotes.xml']) if (parts[name]) n += pkCountWords(pkDocxText(parts[name]));
+      for (const xml of Object.values(parts)) n += pkCountWords(pkDocxDeletedText(xml));
+      return n;
     }
     if (/\.pdf$/i.test(file.name) && window.pdfjsLib) {
       if (!pdfjsLib.GlobalWorkerOptions.workerSrc) pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/legacy/build/pdf.worker.min.js';
