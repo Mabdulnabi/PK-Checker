@@ -178,11 +178,25 @@ async function sendToProvider(form: FormData): Promise<SubmitResult> {
   }
 }
 
-// A refusal that only means "busy, try again" (e.g. "temporary database concurrency ... Your scan credit
-// was NOT deducted ... Please retry", "database is locked", HTTP 5xx). Such files wait in the queue.
+// A refusal about the file itself (too many words, unsupported, password...) is final: never queued.
+// TurniScan adds "Your scan credit was not deducted" to those too, so that phrase alone means nothing.
+const FILE_REFUSAL = /maximum|words allowed|too (large|long|big|many)|exceed|unsupported|not supported|invalid file|corrupt|password|encrypted|empty (file|document)|no text/i;
+// A refusal that only means "busy, try again" (e.g. DATABASE_BUSY "temporary database concurrency ...
+// Please retry", "database is locked", HTTP 5xx). Such files wait in the queue.
 function isTemporaryRefusal(r: SubmitResult): boolean {
   if (r.ok || r.ambiguous) return false;
-  return r.unavailable || /concurren|database is locked|temporar|try again|please retry|not deducted|preserved|unavailable|overload|busy/i.test(r.providerMessage);
+  if (FILE_REFUSAL.test(r.providerMessage)) return false;
+  return r.unavailable || /database_busy|concurren|database is locked|temporar|try again|please retry|unavailable|overload|busy/i.test(r.providerMessage);
+}
+// What the customer reads when the file was refused. Word limit: the maximum first (the site's
+// advice reads the first "<number> words"), then the document's own count.
+function refusalMessage(providerMessage: string): string {
+  if (/maximum[\s\S]*words|words allowed/i.test(providerMessage)) {
+    const max = (providerMessage.match(/maximum\s+([\d,]+)/i) || [])[1];
+    const has = (providerMessage.match(/has\s+([\d,]+)\s+words/i) || [])[1];
+    if (max) return `Maximum ${max} words per file${has ? ` (this document has ${has} words)` : ""}. Please split it into two parts and submit each one. Your check was not used.`;
+  }
+  return "The file could not be submitted for checking. Please try again later.";
 }
 
 // Keeps a copy of the file so the queue can send it again later (safe storage name).
@@ -267,7 +281,7 @@ async function processQueue(admin: any) {
       out.push({ order: o.id, result: "still busy" });
       break;
     }
-    const errMsg = "The file could not be submitted for checking. Please try again later.";
+    const errMsg = refusalMessage(r.providerMessage);
     await admin.from("orders").update({ status: "error", error_reason: errMsg, completed_at: new Date().toISOString() }).eq("id", o.id);
     await saveProviderError(admin, o.id, r.providerMessage);
     out.push({ order: o.id, result: "refused" });
@@ -458,7 +472,7 @@ Deno.serve(async (req: Request) => {
         await saveProviderError(admin, orderId, result.providerMessage);
         return cors_json({ success: false, code: "PROVIDER_UNAVAILABLE", error: unavailableMsg }, 503);
       }
-      const errMsg = "The file could not be submitted for checking. Please try again later.";
+      const errMsg = refusalMessage(result.providerMessage);
       await admin.from("orders").update({ status: "error", error_reason: errMsg, completed_at: new Date().toISOString() }).eq("id", orderId);
       await saveProviderError(admin, orderId, result.providerMessage);
       return cors_json({ success: false, error: errMsg }, 422);
