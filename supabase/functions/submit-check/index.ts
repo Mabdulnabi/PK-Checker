@@ -188,16 +188,6 @@ function isTemporaryRefusal(r: SubmitResult): boolean {
   if (FILE_REFUSAL.test(r.providerMessage)) return false;
   return r.unavailable || /database_busy|concurren|database is locked|temporar|try again|please retry|unavailable|overload|busy/i.test(r.providerMessage);
 }
-// What the customer reads when the file was refused. Word limit: the maximum first (the site's
-// advice reads the first "<number> words"), then the document's own count.
-function refusalMessage(providerMessage: string): string {
-  if (/maximum[\s\S]*words|words allowed/i.test(providerMessage)) {
-    const max = (providerMessage.match(/maximum\s+([\d,]+)/i) || [])[1];
-    const has = (providerMessage.match(/has\s+([\d,]+)\s+words/i) || [])[1];
-    if (max) return `Maximum ${max} words per file${has ? ` (this document has ${has} words)` : ""}. Please split it into two parts and submit each one. Your check was not used.`;
-  }
-  return "The file could not be submitted for checking. Please try again later.";
-}
 
 // Keeps a copy of the file so the queue can send it again later (safe storage name).
 // deno-lint-ignore no-explicit-any
@@ -281,7 +271,7 @@ async function processQueue(admin: any) {
       out.push({ order: o.id, result: "still busy" });
       break;
     }
-    const errMsg = refusalMessage(r.providerMessage);
+    const errMsg = "The file could not be submitted for checking. Please try again later.";
     await admin.from("orders").update({ status: "error", error_reason: errMsg, completed_at: new Date().toISOString() }).eq("id", o.id);
     await saveProviderError(admin, o.id, r.providerMessage);
     out.push({ order: o.id, result: "refused" });
@@ -472,7 +462,7 @@ Deno.serve(async (req: Request) => {
         await saveProviderError(admin, orderId, result.providerMessage);
         return cors_json({ success: false, code: "PROVIDER_UNAVAILABLE", error: unavailableMsg }, 503);
       }
-      const errMsg = refusalMessage(result.providerMessage);
+      const errMsg = "The file could not be submitted for checking. Please try again later.";
       await admin.from("orders").update({ status: "error", error_reason: errMsg, completed_at: new Date().toISOString() }).eq("id", orderId);
       await saveProviderError(admin, orderId, result.providerMessage);
       return cors_json({ success: false, error: errMsg }, 422);
