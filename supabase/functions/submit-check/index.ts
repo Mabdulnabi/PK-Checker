@@ -188,6 +188,17 @@ function isTemporaryRefusal(r: SubmitResult): boolean {
   if (FILE_REFUSAL.test(r.providerMessage)) return false;
   return r.unavailable || /database_busy|concurren|database is locked|temporar|try again|please retry|unavailable|overload|busy/i.test(r.providerMessage);
 }
+// What the customer reads when the file was refused. Over the word limit: "Exceeded 50,000 words limit
+// (63,053 words)." — the form the site's failure notice reads (it shows the limit, the file's count and
+// the word-limit advice, in Arabic too). Anything else: the usual message.
+function refusalMessage(providerMessage: string): string {
+  if (/maximum[\s\S]*words|words allowed/i.test(providerMessage)) {
+    const max = (providerMessage.match(/maximum\s+([\d,]+)/i) || [])[1];
+    const has = (providerMessage.match(/has\s+([\d,]+)\s+words/i) || [])[1];
+    if (max) return `Exceeded ${max} words limit${has ? ` (${has} words)` : ""}.`;
+  }
+  return "The file could not be submitted for checking. Please try again later.";
+}
 
 // Keeps a copy of the file so the queue can send it again later (safe storage name).
 // deno-lint-ignore no-explicit-any
@@ -271,7 +282,7 @@ async function processQueue(admin: any) {
       out.push({ order: o.id, result: "still busy" });
       break;
     }
-    const errMsg = "The file could not be submitted for checking. Please try again later.";
+    const errMsg = refusalMessage(r.providerMessage);
     await admin.from("orders").update({ status: "error", error_reason: errMsg, completed_at: new Date().toISOString() }).eq("id", o.id);
     await saveProviderError(admin, o.id, r.providerMessage);
     out.push({ order: o.id, result: "refused" });
@@ -462,7 +473,7 @@ Deno.serve(async (req: Request) => {
         await saveProviderError(admin, orderId, result.providerMessage);
         return cors_json({ success: false, code: "PROVIDER_UNAVAILABLE", error: unavailableMsg }, 503);
       }
-      const errMsg = "The file could not be submitted for checking. Please try again later.";
+      const errMsg = refusalMessage(result.providerMessage);
       await admin.from("orders").update({ status: "error", error_reason: errMsg, completed_at: new Date().toISOString() }).eq("id", orderId);
       await saveProviderError(admin, orderId, result.providerMessage);
       return cors_json({ success: false, error: errMsg }, 422);
