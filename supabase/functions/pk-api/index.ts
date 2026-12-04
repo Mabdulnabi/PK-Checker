@@ -8,7 +8,8 @@
 // Served at https://www.pkchecker.com/v1/... (Vercel rewrite) and at
 // https://<project>.supabase.co/functions/v1/pk-api/v1/....
 // Auth: "Authorization: Bearer pk_live_..." (a key the customer creates on the site; only its hash is
-// stored). 60 requests a minute per key. While in testing only testing accounts can use it.
+// stored). 60 requests a minute per key unless the admin set another limit for the customer; a key
+// the admin paused answers 403. Every request is logged for the admin (api_requests, 30 days).
 // A submitted file becomes a normal order of the key's owner and goes through submit-check exactly
 // like a file sent from the site (slot, queue when TurniScan is busy, refunds, reports).
 import { createClient } from "jsr:@supabase/supabase-js@2";
@@ -257,32 +258,76 @@ async function removeFile(req: Request, url: URL, db: Db, userId: string) {
     deleted_at: o.purged_at ? Math.floor(new Date(o.purged_at).getTime() / 1000) : Math.floor(Date.now() / 1000) });
 }
 
+// Every request is logged (api_requests, kept 30 days) after it is answered, for the admin Dev API tab:
+// customer, key, endpoint, answer code, time taken, error, IP and file. Never stores the key itself.
+type Ctx = { userId: string | null; keyId: string | null; keyPrefix: string | null; path: string };
+
+async function handle(req: Request, ctx: Ctx): Promise<Response> {
+  const url = new URL(req.url);
+  const path = (url.pathname.replace(/^.*?\/pk-api/, "") || "/").replace(/\/+$/, "");
+  ctx.path = path || "/";
+
+  const key = (req.headers.get("authorization") || "").replace(/^Bearer\s+/i, "").trim();
+  if (!key) return fail(401, "Missing or invalid Bearer API key");
+  ctx.keyPrefix = key.slice(0, 14);
+  const db = createClient(SUPABASE_URL, SERVICE_KEY);
+  const { data: chk } = await db.rpc("api_key_check", { p_key: key });
+  if (!chk) return fail(401, "Missing or invalid Bearer API key");
+  ctx.userId = String(chk.user_id); ctx.keyId = String(chk.key_id);
+  if (chk.paused) return fail(403, "This API key is paused. Please contact support.");
+  if (chk.rate) return fail(429, `Too many requests. Your limit is ${Number(chk.limit) || 60} req/min`);
+  const userId = String(chk.user_id), keyId = String(chk.key_id);
+
+  if (path === "/v1/account/balance" && req.method === "GET") {
+    const b = await balanceOf(db, userId);
+    return json({ success: true, status: "Active", available_credits: b.available_credits ?? 0,
+      total_credits: b.total_credits ?? 0, used_credits: b.used_credits ?? 0 });
+  }
+  if (path === "/v1/scan/submit" && req.method === "POST") return await submit(req, db, userId, keyId);
+  if (path === "/v1/scan/status" && req.method === "GET") return await status(url, db, userId);
+  if (path === "/v1/scan/download" && req.method === "GET") return await download(url, db, userId);
+  if (path === "/v1/scan/delete" && (req.method === "POST" || req.method === "DELETE")) return await removeFile(req, url, db, userId);
+  return fail(404, "Unknown endpoint.");
+}
+
+async function logRequest(req: Request, ctx: Ctx, res: Response, ms: number) {
+  try {
+    let error: string | null = null, fileId: string | null = null, customId: string | null = null;
+    if ((res.headers.get("content-type") || "").includes("application/json")) {
+      const body = await res.clone().json().catch(() => null) as Record<string, unknown> | null;
+      if (body) {
+        if (body.success === false && body.error) error = String(body.error).slice(0, 300);
+        if (body.file_id) fileId = String(body.file_id).slice(0, 60);
+        if (body.custom_id) customId = String(body.custom_id).slice(0, 100);
+      }
+    }
+    const url = new URL(req.url);
+    if (!fileId && url.searchParams.get("file_id")) fileId = String(url.searchParams.get("file_id")).slice(0, 60);
+    const ip = (req.headers.get("x-forwarded-for") || req.headers.get("cf-connecting-ip") || "").split(",")[0].trim() || null;
+    const db = createClient(SUPABASE_URL, SERVICE_KEY);
+    const { error: insErr } = await db.from("api_requests").insert({
+      user_id: ctx.userId, key_id: ctx.keyId, key_prefix: ctx.keyPrefix, method: req.method,
+      endpoint: ctx.path.slice(0, 80), status: res.status, ms: Math.round(ms), error, ip, file_id: fileId, custom_id: customId,
+    });
+    if (insErr) console.error("pk-api: request log failed", insErr.message);
+  } catch (e) { console.error("pk-api: request log failed", String(e)); }
+}
+
 Deno.serve(async (req) => {
   if (req.method === "OPTIONS") return new Response("ok", { headers: CORS });
+  const t0 = performance.now();
+  const ctx: Ctx = { userId: null, keyId: null, keyPrefix: null, path: "/" };
+  let res: Response;
   try {
-    const url = new URL(req.url);
-    const path = (url.pathname.replace(/^.*?\/pk-api/, "") || "/").replace(/\/+$/, "");
-
-    const key = (req.headers.get("authorization") || "").replace(/^Bearer\s+/i, "").trim();
-    if (!key) return fail(401, "Missing or invalid Bearer API key");
-    const db = createClient(SUPABASE_URL, SERVICE_KEY);
-    const { data: chk } = await db.rpc("api_key_check", { p_key: key });
-    if (!chk) return fail(401, "Missing or invalid Bearer API key");
-    if (chk.rate) return fail(429, "Too many requests. Standard limit is 60 req/min");
-    const userId = String(chk.user_id), keyId = String(chk.key_id);
-
-    if (path === "/v1/account/balance" && req.method === "GET") {
-      const b = await balanceOf(db, userId);
-      return json({ success: true, status: "Active", available_credits: b.available_credits ?? 0,
-        total_credits: b.total_credits ?? 0, used_credits: b.used_credits ?? 0 });
-    }
-    if (path === "/v1/scan/submit" && req.method === "POST") return await submit(req, db, userId, keyId);
-    if (path === "/v1/scan/status" && req.method === "GET") return await status(url, db, userId);
-    if (path === "/v1/scan/download" && req.method === "GET") return await download(url, db, userId);
-    if (path === "/v1/scan/delete" && (req.method === "POST" || req.method === "DELETE")) return await removeFile(req, url, db, userId);
-    return fail(404, "Unknown endpoint.");
+    res = await handle(req, ctx);
   } catch (e) {
     console.error("pk-api error", e);
-    return fail(500, "Internal server error");
+    res = fail(500, "Internal server error");
   }
+  // Logged after the answer is ready; the customer does not wait for it.
+  const job = logRequest(req, ctx, res, performance.now() - t0);
+  // deno-lint-ignore no-explicit-any
+  const rt = (globalThis as any).EdgeRuntime;
+  if (rt && typeof rt.waitUntil === "function") rt.waitUntil(job); else await job;
+  return res;
 });
