@@ -1913,39 +1913,50 @@
           #tab-devapi .da-filters select,#tab-devapi .da-filters input{font:inherit;font-size:12.5px;padding:6px 9px;border:1px solid var(--paper-line);border-radius:9px;background:var(--paper);color:var(--ink);min-width:120px;}
           #tab-devapi .da-pager{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:10px 14px;font-size:12.5px;color:var(--muted);font-weight:700;}
           #tab-devapi .da-err{font-size:11.5px;color:#be123c;max-width:280px;}
-          #daModal{position:fixed;inset:0;background:rgba(15,23,42,.55);display:none;align-items:flex-start;justify-content:center;z-index:9000;padding:28px 14px;overflow:auto;}
-          #daModal.open{display:flex;}
-          #daModal .da-box{background:var(--paper);color:var(--ink);border-radius:18px;width:min(1050px,100%);padding:20px 22px;box-shadow:0 30px 80px rgba(0,0,0,.35);position:relative;}
-          #daModal .da-x{position:absolute;top:12px;inset-inline-end:14px;border:0;background:transparent;font-size:22px;cursor:pointer;color:var(--muted);}
-          #daModal h3{margin:0 0 4px;font-size:18px;}
-          #daModal h4{margin:18px 0 8px;font-size:14px;}
-          #daModal .da-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px;}
-          #daModal .da-kpi{background:var(--paper);border:1px solid var(--paper-line);border-radius:12px;padding:10px 12px;border-inline-start:4px solid var(--k,#9333ea);}
-          #daModal .da-kpi small{display:block;font-size:11.5px;color:var(--muted);font-weight:700;}
-          #daModal .da-kpi b{font-size:18px;}
-          #daModal .da-chart{border:1px solid var(--paper-line);border-radius:12px;padding:10px;}
-          #daModal .da-chart svg{width:100%;height:150px;display:block;}
-          #daModal .da-legend{display:flex;gap:14px;font-size:12px;color:var(--muted);font-weight:700;margin-top:6px;}
-          #daModal .da-legend i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-inline-end:5px;vertical-align:middle;}
-          #daModal .da-limit{display:flex;flex-wrap:wrap;gap:8px;align-items:center;}
-          #daModal .da-limit input{width:110px;font:inherit;padding:6px 9px;border:1px solid var(--paper-line);border-radius:9px;background:var(--paper);color:var(--ink);}
-          #daModal .da-key,#daModal .da-url{font-family:'IBM Plex Mono',monospace;font-size:11.5px;direction:ltr;unicode-bidi:isolate;}
-          #daModal .da-url{max-width:260px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;display:inline-block;vertical-align:middle;}
-          #daModal .da-pill{display:inline-block;padding:1px 8px;border-radius:999px;font-size:11px;font-weight:800;}
-          #daModal .da-pill.ok{background:#05966918;color:#047857;border:1px solid #05966940;}
-          #daModal .da-pill.off{background:#94a3b81f;color:#475569;border:1px solid #94a3b855;}
-          #daModal .da-pill.bad{background:#e11d4815;color:#be123c;border:1px solid #e11d4840;}
-          #daModal .da-pill.warn{background:#f59e0b1a;color:#b45309;border:1px solid #f59e0b55;}
-          #daModal .da-btn{padding:5px 10px;border-radius:9px;border:1px solid #F5C2CB;background:var(--paper);color:var(--danger,#e11d48);font:inherit;font-size:12px;font-weight:800;cursor:pointer;}
-          #daModal .da-btn.blue{border-color:#bfdbfe;color:#1d4ed8;}
-          #daModal .da-btn.green{border-color:#a7f3d0;color:#047857;}
-          #daModal .da-btn.amber{border-color:#fde68a;color:#b45309;}
-          #daModal .da-empty{text-align:center;color:var(--muted);padding:14px;font-weight:700;}
-          #daModal .da-tw{overflow-x:auto;border:1px solid var(--paper-line);border-radius:12px;}
+          #tab-devapi .da-search{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:12px 14px;border-bottom:1px solid var(--paper-line);}
+          #tab-devapi .da-search input{flex:1;min-width:220px;max-width:420px;font:inherit;font-size:13.5px;padding:9px 12px;border:1px solid var(--paper-line);border-radius:10px;background:var(--paper);color:var(--ink);}
+          #tab-devapi .da-search input:focus{outline:none;border-color:#93c5fd;box-shadow:0 0 0 3px #bfdbfe66;}
+          #tab-devapi .da-search small{color:var(--muted);font-weight:700;font-size:12px;}
+          #tab-devapi tr.da-sel td{background:#eff6ff;}
+          #daCust{display:none;position:relative;margin:4px 14px 14px;padding:18px 20px;border:1px solid #bfdbfe;border-radius:16px;background:var(--paper);color:var(--ink);box-shadow:0 10px 30px -18px rgba(29,78,216,.45);}
+          #daCust.open{display:block;}
+          #daCust .da-x{position:absolute;top:12px;inset-inline-end:14px;border:0;background:transparent;font-size:22px;cursor:pointer;color:var(--muted);}
+          #daCust h3{margin:0 0 4px;font-size:18px;}
+          #daCust h4{margin:18px 0 8px;font-size:14px;}
+          #daCust .da-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px;}
+          #daCust .da-kpi{background:var(--paper);border:1px solid var(--paper-line);border-radius:12px;padding:10px 12px;border-inline-start:4px solid var(--k,#9333ea);}
+          #daCust .da-kpi small{display:block;font-size:11.5px;color:var(--muted);font-weight:700;}
+          #daCust .da-kpi b{font-size:18px;}
+          #daCust .da-chart{border:1px solid var(--paper-line);border-radius:12px;padding:10px;}
+          #daCust .da-chart svg{width:100%;height:150px;display:block;}
+          #daCust .da-legend{display:flex;gap:14px;font-size:12px;color:var(--muted);font-weight:700;margin-top:6px;}
+          #daCust .da-legend i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-inline-end:5px;vertical-align:middle;}
+          #daCust .da-limit{display:flex;flex-wrap:wrap;gap:8px;align-items:center;}
+          #daCust .da-limit input{width:110px;font:inherit;padding:6px 9px;border:1px solid var(--paper-line);border-radius:9px;background:var(--paper);color:var(--ink);}
+          #daCust .da-key,#daCust .da-url{font-family:'IBM Plex Mono',monospace;font-size:11.5px;direction:ltr;unicode-bidi:isolate;}
+          #daCust .da-url{max-width:260px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;display:inline-block;vertical-align:middle;}
+          #daCust .da-pill{display:inline-block;padding:1px 8px;border-radius:999px;font-size:11px;font-weight:800;}
+          #daCust .da-pill.ok{background:#05966918;color:#047857;border:1px solid #05966940;}
+          #daCust .da-pill.off{background:#94a3b81f;color:#475569;border:1px solid #94a3b855;}
+          #daCust .da-pill.bad{background:#e11d4815;color:#be123c;border:1px solid #e11d4840;}
+          #daCust .da-pill.warn{background:#f59e0b1a;color:#b45309;border:1px solid #f59e0b55;}
+          #daCust .da-btn{padding:5px 10px;border-radius:9px;border:1px solid #F5C2CB;background:var(--paper);color:var(--danger,#e11d48);font:inherit;font-size:12px;font-weight:800;cursor:pointer;}
+          #daCust .da-btn.blue{border-color:#bfdbfe;color:#1d4ed8;}
+          #daCust .da-btn.green{border-color:#a7f3d0;color:#047857;}
+          #daCust .da-btn.amber{border-color:#fde68a;color:#b45309;}
+          #daCust .da-empty{text-align:center;color:var(--muted);padding:14px;font-weight:700;}
+          #daCust .da-tw{overflow-x:auto;border:1px solid var(--paper-line);border-radius:12px;}
         </style>
         <div class="da-kpis" id="daKpis"></div>
         <div class="section-title"><span data-i18n="da_accounts_title">حسابات الـ API</span></div>
-        <div class="panel"><div style="overflow-x:auto;"><table class="tbl" id="daAccounts"></table></div></div>
+        <div class="panel">
+          <div class="da-search">
+            <input type="search" id="daSearch" dir="auto" autocomplete="off" oninput="daSearch()" placeholder="اكتب كود العميل (مثال PK1) أو الاسم أو الإيميل" data-i18n-ph="da_search_ph">
+            <small id="daSearchInfo"></small>
+          </div>
+          <div style="overflow-x:auto;"><table class="tbl" id="daAccounts"></table></div>
+          <div id="daCust"></div>
+        </div>
         <div class="section-title"><span data-i18n="da_failed_title">Webhooks فشلت (آخر 7 أيام)</span></div>
         <div class="panel"><div style="overflow-x:auto;"><table class="tbl" id="daFailed"></table></div></div>
         <div class="section-title"><span data-i18n="da_log_title">سجل الطلبات (آخر 30 يوم)</span></div>
@@ -1954,7 +1965,6 @@
           <div style="overflow-x:auto;"><table class="tbl" id="daLog"></table></div>
           <div class="da-pager" id="daLogPager"></div>
         </div>
-        <div id="daModal" onclick="if(event.target===this)daCloseCustomer()"><div class="da-box" id="daModalBox"></div></div>
       </div>
 
       <div class="tabpane" id="tab-heatmap">
@@ -8699,16 +8709,8 @@ async function loadDevApiTab(){
     + kpi(ar ? 'إجمالي الطلبات' : 'Total calls', n(sum('total_calls')), '#2563eb')
     + kpi(ar ? 'ملفات API (30 يوم)' : 'API files (30 days)', n(sum('files_30d')), '#0891b2')
     + kpi(ar ? 'Webhooks فشلت (7 أيام)' : 'Failed webhooks (7 days)', n(bad.length), bad.length ? '#e11d48' : '#94a3b8');
-  const head = ar ? ['العميل', 'المفتاح', 'آخر استخدام', 'النهارده / الإجمالي', 'ملفات 30 يوم', 'Webhook', ''] : ['Customer', 'Key', 'Last used', 'Today / Total', 'Files (30d)', 'Webhook', ''];
-  acc.innerHTML = `<thead><tr>${head.map(h => `<th>${h}</th>`).join('')}</tr></thead><tbody>${list.length ? list.map(r => `<tr>
-      <td class="da-who" onclick="daOpenCustomer('${r.user_id}')" title="${ar ? 'صفحة العميل' : 'Customer page'}"><b>PK${escapeHtml(String(r.pk_number ?? '—'))}</b> · ${escapeHtml(r.full_name || '')}<div style="font-size:11px;color:var(--muted);direction:ltr;unicode-bidi:isolate;">${escapeHtml(r.email || '')}</div>${r.allowed ? '' : `<span class="da-pill off">${ar ? 'الـ API مقفول للحساب' : 'API not allowed'}</span>`}</td>
-      <td>${r.key_id ? `<span class="da-key">${escapeHtml(r.key_prefix)}…</span><div style="font-size:11px;color:var(--muted);">${escapeHtml(fmtDate(r.key_created))}</div>` : `<span class="da-pill off">${ar ? 'لا يوجد مفتاح' : 'No key'}</span>`}</td>
-      <td>${r.last_used ? escapeHtml(fmtDateTime(r.last_used)) : '—'}</td>
-      <td><b>${n(r.today_calls)}</b> / ${n(r.total_calls)}</td>
-      <td>${n(r.files_30d)}</td>
-      <td>${r.webhook_url ? `<span class="da-url" title="${escapeHtml(r.webhook_url)}">${escapeHtml(r.webhook_url)}</span>` : '—'}${Number(r.failed_webhooks_7d) ? ` <span class="da-pill bad">${n(r.failed_webhooks_7d)} ${ar ? 'فشل' : 'failed'}</span>` : ''}</td>
-      <td><button type="button" class="da-btn blue" onclick="daOpenCustomer('${r.user_id}')">${ar ? 'التفاصيل والتحكم' : 'Details & controls'}</button></td>
-    </tr>`).join('') : `<tr><td colspan="7" class="da-empty">${ar ? 'مفيش عملاء عملوا مفتاح API لسه' : 'No customer has created an API key yet'}</td></tr>`}</tbody>`;
+  daS.list = list;
+  daPaintAccounts();
   const fhead = ar ? ['الطلب', 'العميل', 'الحالة', 'رد السيرفر', 'المحاولات', 'آخر محاولة', 'العنوان'] : ['Order', 'Customer', 'Status', 'Server answer', 'Tries', 'Last try', 'URL'];
   fl.innerHTML = `<thead><tr>${fhead.map(h => `<th>${h}</th>`).join('')}</tr></thead><tbody>${bad.length ? bad.map(r => `<tr>
       <td><b>${escapeHtml(r.display_id)}</b>${r.custom_id ? `<div class="da-key" style="color:var(--muted);">${escapeHtml(r.custom_id)}</div>` : ''}</td>
@@ -8724,6 +8726,47 @@ async function loadDevApiTab(){
   daPaintLogFilters();
   daLoadLog(0);
 }
+
+/* Accounts table + search: type a customer code (PK1, pk001, 1), a name or an email. An exact code
+   opens that customer's details right under the table (no popup). */
+function daMatch(r, q){
+  if (!q) return true;
+  const code = q.replace(/^pk/i, '').replace(/^0+(?=\d)/, '');
+  if (/^\d+$/.test(code) && String(r.pk_number ?? '').startsWith(code)) return true;
+  return [r.full_name, r.email].some(v => String(v || '').toLowerCase().includes(q));
+}
+function daExact(q){
+  const code = q.replace(/^pk/i, '').replace(/^0+(?=\d)/, '');
+  if (!/^\d+$/.test(code)) return null;
+  return (daS.list || []).find(r => String(r.pk_number ?? '') === code) || null;
+}
+function daPaintAccounts(){
+  const ar = currentLang === 'ar', acc = document.getElementById('daAccounts');
+  if (!acc) return;
+  const n = v => Number(v || 0).toLocaleString('en-US');
+  const list = daS.list || [];
+  const q = (document.getElementById('daSearch')?.value || '').trim().toLowerCase();
+  const shown = list.filter(r => daMatch(r, q));
+  const info = document.getElementById('daSearchInfo');
+  if (info) info.textContent = q ? (ar ? `${shown.length} من ${list.length}` : `${shown.length} of ${list.length}`) : '';
+  const head = ar ? ['العميل', 'المفتاح', 'آخر استخدام', 'النهارده / الإجمالي', 'ملفات 30 يوم', 'Webhook', ''] : ['Customer', 'Key', 'Last used', 'Today / Total', 'Files (30d)', 'Webhook', ''];
+  acc.innerHTML = `<thead><tr>${head.map(h => `<th>${h}</th>`).join('')}</tr></thead><tbody>${shown.length ? shown.map(r => `<tr${r.user_id === daS.cur ? ' class="da-sel"' : ''}>
+      <td class="da-who" onclick="daOpenCustomer('${r.user_id}')" title="${ar ? 'تفاصيل العميل' : 'Customer details'}"><b>PK${escapeHtml(String(r.pk_number ?? '—'))}</b> · ${escapeHtml(r.full_name || '')}<div style="font-size:11px;color:var(--muted);direction:ltr;unicode-bidi:isolate;">${escapeHtml(r.email || '')}</div>${r.allowed ? '' : `<span class="da-pill off">${ar ? 'الـ API مقفول للحساب' : 'API not allowed'}</span>`}</td>
+      <td>${r.key_id ? `<span class="da-key">${escapeHtml(r.key_prefix)}…</span><div style="font-size:11px;color:var(--muted);">${escapeHtml(fmtDate(r.key_created))}</div>` : `<span class="da-pill off">${ar ? 'لا يوجد مفتاح' : 'No key'}</span>`}</td>
+      <td>${r.last_used ? escapeHtml(fmtDateTime(r.last_used)) : '—'}</td>
+      <td><b>${n(r.today_calls)}</b> / ${n(r.total_calls)}</td>
+      <td>${n(r.files_30d)}</td>
+      <td>${r.webhook_url ? `<span class="da-url" title="${escapeHtml(r.webhook_url)}">${escapeHtml(r.webhook_url)}</span>` : '—'}${Number(r.failed_webhooks_7d) ? ` <span class="da-pill bad">${n(r.failed_webhooks_7d)} ${ar ? 'فشل' : 'failed'}</span>` : ''}</td>
+      <td><button type="button" class="da-btn blue" onclick="daToggleCustomer('${r.user_id}')">${r.user_id === daS.cur ? (ar ? 'إخفاء التفاصيل' : 'Hide details') : (ar ? 'التفاصيل والتحكم' : 'Details & controls')}</button></td>
+    </tr>`).join('') : `<tr><td colspan="7" class="da-empty">${list.length ? (ar ? 'مفيش عميل بالكود أو الاسم ده' : 'No customer matches this code or name') : (ar ? 'مفيش عملاء عملوا مفتاح API لسه' : 'No customer has created an API key yet')}</td></tr>`}</tbody>`;
+}
+function daSearch(){
+  daPaintAccounts();
+  const q = (document.getElementById('daSearch')?.value || '').trim().toLowerCase();
+  const hit = q ? daExact(q) : null;
+  if (hit && hit.user_id !== daS.cur) daOpenCustomer(hit.user_id, true);
+}
+function daToggleCustomer(userId){ if (daS.cur === userId) daCloseCustomer(); else daOpenCustomer(userId); }
 
 /* Request log: every API request of the last 30 days (api_requests, written by pk-api). */
 const daS = { people: {}, page: 0, per: 50, f: { user: '', status: '', endpoint: '', from: '', to: '', q: '' }, cur: null };
@@ -8776,7 +8819,7 @@ async function daLoadLog(page){
       const cls = r.status < 400 ? 'ok' : r.status === 429 || r.status === 402 ? 'warn' : 'bad';
       return `<tr>
       <td style="white-space:nowrap;">${escapeHtml(fmtDateTime(r.at))}</td>
-      <td>${r.user_id ? `<span class="da-who" onclick="daOpenCustomer('${r.user_id}')"><b>PK${escapeHtml(String(who?.pk_number ?? '—'))}</b> ${escapeHtml(who?.full_name || '')}</span>` : `<span class="da-pill off">${ar ? 'مفتاح غير صالح' : 'Invalid key'}</span>`}</td>
+      <td>${r.user_id ? `<span class="da-who" onclick="daOpenCustomer('${r.user_id}')" title="${ar ? 'تفاصيل العميل' : 'Customer details'}"><b>PK${escapeHtml(String(who?.pk_number ?? '—'))}</b> ${escapeHtml(who?.full_name || '')}</span>` : `<span class="da-pill off">${ar ? 'مفتاح غير صالح' : 'Invalid key'}</span>`}</td>
       <td><span class="da-key">${escapeHtml(r.method || '')} ${escapeHtml(r.endpoint || '')}</span></td>
       <td><span class="da-pill ${cls}">${escapeHtml(String(r.status ?? '—'))}</span></td>
       <td><span dir="ltr">${r.ms != null ? Number(r.ms).toLocaleString('en-US') + ' ms' : '—'}</span></td>
@@ -8793,19 +8836,21 @@ async function daLoadLog(page){
 
 /* Customer page: usage, endpoints, files with their webhook, keys, balance, and the controls
    (pause / resume / revoke a key, the customer's own request limit). */
-async function daOpenCustomer(userId){
+async function daOpenCustomer(userId, fromSearch){
   const ar = currentLang === 'ar';
+  const first = daS.cur !== userId;
   daS.cur = userId;
-  const box = document.getElementById('daModalBox');
-  box.innerHTML = `<div class="da-empty">${ar ? 'جاري التحميل...' : 'Loading...'}</div>`;
-  document.getElementById('daModal').classList.add('open');
+  daPaintAccounts();
+  const box = document.getElementById('daCust');
+  if (first) box.innerHTML = `<div class="da-empty">${ar ? 'جاري التحميل...' : 'Loading...'}</div>`;
+  box.classList.add('open');
+  if (first && !fromSearch) box.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
   const { data, error } = await supabaseClient.rpc('admin_api_customer', { p_user: userId });
   if (daS.cur !== userId) return;
   if (error || !data) { box.innerHTML = `<button type="button" class="da-x" onclick="daCloseCustomer()">×</button><div class="da-empty">${ar ? 'تعذّر التحميل' : 'Could not load'}</div>`; return; }
   daPaintCustomer(data);
 }
-function daCloseCustomer(){ document.getElementById('daModal')?.classList.remove('open'); daS.cur = null; }
-document.addEventListener('keydown', e => { if (e.key === 'Escape' && document.getElementById('daModal')?.classList.contains('open')) daCloseCustomer(); });
+function daCloseCustomer(){ const b = document.getElementById('daCust'); if (b) { b.classList.remove('open'); b.innerHTML = ''; } daS.cur = null; daPaintAccounts(); }
 function daChart(daily){
   const days = daily || [], W = 600, H = 150, pad = 18, bw = (W - 8) / Math.max(1, days.length);
   const max = Math.max(1, ...days.map(d => Number(d.ok) + Number(d.fail)));
@@ -8833,7 +8878,7 @@ function daPaintCustomer(d){
   const hook = f => !f.webhook_attempts ? '<span class="da-pill off">—</span>'
     : (f.webhook_status >= 200 && f.webhook_status < 300) ? `<span class="da-pill ok">HTTP ${escapeHtml(String(f.webhook_status))}</span>`
     : `<span class="da-pill bad">${f.webhook_status ? 'HTTP ' + escapeHtml(String(f.webhook_status)) : (ar ? 'لا رد' : 'No answer')}</span>`;
-  document.getElementById('daModalBox').innerHTML = `
+  document.getElementById('daCust').innerHTML = `
     <button type="button" class="da-x" onclick="daCloseCustomer()" aria-label="close">×</button>
     <h3>PK${escapeHtml(String(pr.pk_number ?? '—'))} · ${escapeHtml(pr.full_name || '')}</h3>
     <div style="font-size:12.5px;color:var(--muted);direction:ltr;unicode-bidi:isolate;text-align:start;">${escapeHtml(pr.email || '')}</div>
@@ -8878,7 +8923,7 @@ function daPaintCustomer(d){
         <td>${hook(f)}</td><td>${n(f.webhook_attempts)}</td></tr>`).join('')
         : `<tr><td colspan="7" class="da-empty">${ar ? 'مفيش ملفات API' : 'No API files'}</td></tr>`}
     </tbody></table></div>
-    <div style="margin-top:14px;"><button type="button" class="da-btn blue" onclick="daS.f.user='${daS.cur}';daPaintLogFilters();daCloseCustomer();daLoadLog(0);document.getElementById('daLog')?.scrollIntoView({behavior:'smooth',block:'start'})">${ar ? 'عرض سجل طلبات العميل ده' : 'Show this customer\'s request log'}</button></div>`;
+    <div style="margin-top:14px;"><button type="button" class="da-btn blue" onclick="daS.f.user='${daS.cur}';daPaintLogFilters();daLoadLog(0);document.getElementById('daLog')?.scrollIntoView({behavior:'smooth',block:'start'})">${ar ? 'عرض سجل طلبات العميل ده' : 'Show this customer\'s request log'}</button></div>`;
 }
 async function daKeyAction(keyId, action){
   const ar = currentLang === 'ar';
@@ -11421,12 +11466,12 @@ registerAdminSW().then(refreshPushMenu);
    ================================================================ */
 Object.assign(I18N.ar, {
   refresh_now: 'تحديث الآن', ov_visitors: 'الزيارات', act_toasts_lbl: 'تنبيهات النشاط',
-  nav_store: 'المتجر', nav_reviews: 'التقييمات', nav_devapi: 'Developer API', da_accounts_title: 'حسابات الـ API', da_failed_title: 'Webhooks فشلت (آخر 7 أيام)', da_log_title: 'سجل الطلبات (آخر 30 يوم)', nav_customer_site: 'واجهة العميل', nav_customer_site_title: 'فتح واجهة العميل في تاب جديد',
+  nav_store: 'المتجر', nav_reviews: 'التقييمات', nav_devapi: 'Developer API', da_accounts_title: 'حسابات الـ API', da_failed_title: 'Webhooks فشلت (آخر 7 أيام)', da_log_title: 'سجل الطلبات (آخر 30 يوم)', da_search_ph: 'اكتب كود العميل (مثال PK1) أو الاسم أو الإيميل', nav_customer_site: 'واجهة العميل', nav_customer_site_title: 'فتح واجهة العميل في تاب جديد',
   chat_float_sub: 'رسايل العملاء', chat_float_full: 'فتح صفحة الشات', chat_float_close: 'إغلاق',
 });
 Object.assign(I18N.en, {
   refresh_now: 'Refresh now', ov_visitors: 'Visits', act_toasts_lbl: 'Activity alerts',
-  nav_store: 'Store', nav_reviews: 'Reviews', nav_devapi: 'Developer API', da_accounts_title: 'API accounts', da_failed_title: 'Failed webhooks (last 7 days)', da_log_title: 'Request log (last 30 days)', nav_customer_site: 'Customer site', nav_customer_site_title: 'Open the customer site in a new tab',
+  nav_store: 'Store', nav_reviews: 'Reviews', nav_devapi: 'Developer API', da_accounts_title: 'API accounts', da_failed_title: 'Failed webhooks (last 7 days)', da_log_title: 'Request log (last 30 days)', da_search_ph: 'Type the customer code (e.g. PK1), name or email', nav_customer_site: 'Customer site', nav_customer_site_title: 'Open the customer site in a new tab',
   chat_float_sub: 'Customer messages', chat_float_full: 'Open the chat page', chat_float_close: 'Close',
 });
 const admAr = () => currentLang === 'ar';
