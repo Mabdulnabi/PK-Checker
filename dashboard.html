@@ -15,13 +15,13 @@
 <meta property="og:site_name" content="Pro Keys Checker">
 <meta property="og:title" content="Pro Keys Checker — Professional Turnitin File Checker">
 <meta property="og:description" content="Check your files on Turnitin quickly and securely. Top up your slots and start checking instantly.">
-<meta property="og:image" content="https://ixpgqhwausnfjphitsty.supabase.co/storage/v1/object/public/Logo/Meta.png">
+<meta property="og:image" content="https://www.pkchecker.com/media/Logo/Meta.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="Pro Keys Checker — Professional Turnitin File Checker">
 <meta name="twitter:description" content="Check your files on Turnitin quickly and securely. Top up your slots and start checking instantly.">
-<meta name="twitter:image" content="https://ixpgqhwausnfjphitsty.supabase.co/storage/v1/object/public/Logo/Meta.png">
+<meta name="twitter:image" content="https://www.pkchecker.com/media/Logo/Meta.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="preconnect" href="https://www.paypal.com">
@@ -5372,6 +5372,30 @@ function pkSetTabHash(tab){
 const SUPABASE_URL = 'https://ixpgqhwausnfjphitsty.supabase.co';
 const SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Iml4cGdxaHdhdXNuZmpwaGl0c3R5Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODIxNTk4NTgsImV4cCI6MjA5NzczNTg1OH0.m8ZLubDuxiSRIEXSa4pEgZiwDtXImUhEH_jI6GWP990';
 const supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+
+// Storage links are served from our own domain (pkchecker.com/media and /files, see vercel.json),
+// so the database project address never shows in pages, saved links or downloads.
+const PK_MEDIA_BASE = 'https://www.pkchecker.com';
+function pkSbHide(u){
+  return typeof u === 'string'
+    ? u.split(SUPABASE_URL + '/storage/v1/object/public/').join(PK_MEDIA_BASE + '/media/')
+       .split(SUPABASE_URL + '/storage/v1/object/sign/').join(PK_MEDIA_BASE + '/files/')
+    : u;
+}
+(function(){
+  // supabase-js builds a new storage client on every .storage access, so the shared prototype is patched.
+  const proto = Object.getPrototypeOf(supabaseClient.storage);
+  if (!proto || typeof proto.from !== 'function' || proto.__pkHide) return;
+  const from = proto.from;
+  proto.__pkHide = true;
+  proto.from = function(bucket){
+    const api = from.call(this, bucket);
+    const gp = api.getPublicUrl.bind(api), cs = api.createSignedUrl.bind(api);
+    api.getPublicUrl = function(){ const r = gp.apply(null, arguments); if (r && r.data && r.data.publicUrl) r.data.publicUrl = pkSbHide(r.data.publicUrl); return r; };
+    api.createSignedUrl = async function(){ const r = await cs.apply(null, arguments); if (r && r.data && r.data.signedUrl) r.data.signedUrl = pkSbHide(r.data.signedUrl); return r; };
+    return api;
+  };
+})();
 
 // Guard: if there's no logged-in user, bounce to index.html. We deliberately do
 // NOT throw here — throwing would abort this whole inline script and leave
@@ -17155,7 +17179,7 @@ if(typeof PK !== 'undefined'){
 })();
 
 // ---- Push notifications in My Account ----
-const PUSH_KEY_FN = 'https://ixpgqhwausnfjphitsty.supabase.co/functions/v1/admin-push';
+const PUSH_KEY_FN = '/api/fn/admin-push';
 const PUSH_SUPPORTED = 'serviceWorker' in navigator && 'PushManager' in window && 'Notification' in window;
 const PUSH_IOS = /iPhone|iPad|iPod/i.test(navigator.userAgent);
 const PUSH_STANDALONE = window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true;

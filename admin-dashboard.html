@@ -2559,6 +2559,30 @@ const adminAuthStorage = {
 const ADMIN_CLIENT_OPTIONS = { auth: { storageKey: ADMIN_STORAGE_KEY, storage: adminAuthStorage, persistSession: true, autoRefreshToken: true } };
 const supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY, ADMIN_CLIENT_OPTIONS);
 
+// Storage links are served from our own domain (pkchecker.com/media and /files, see vercel.json),
+// so the database project address never shows in pages, saved links or downloads.
+const PK_MEDIA_BASE = 'https://www.pkchecker.com';
+function pkSbHide(u){
+  return typeof u === 'string'
+    ? u.split(SUPABASE_URL + '/storage/v1/object/public/').join(PK_MEDIA_BASE + '/media/')
+       .split(SUPABASE_URL + '/storage/v1/object/sign/').join(PK_MEDIA_BASE + '/files/')
+    : u;
+}
+(function(){
+  // supabase-js builds a new storage client on every .storage access, so the shared prototype is patched.
+  const proto = Object.getPrototypeOf(supabaseClient.storage);
+  if (!proto || typeof proto.from !== 'function' || proto.__pkHide) return;
+  const from = proto.from;
+  proto.__pkHide = true;
+  proto.from = function(bucket){
+    const api = from.call(this, bucket);
+    const gp = api.getPublicUrl.bind(api), cs = api.createSignedUrl.bind(api);
+    api.getPublicUrl = function(){ const r = gp.apply(null, arguments); if (r && r.data && r.data.publicUrl) r.data.publicUrl = pkSbHide(r.data.publicUrl); return r; };
+    api.createSignedUrl = async function(){ const r = await cs.apply(null, arguments); if (r && r.data && r.data.signedUrl) r.data.signedUrl = pkSbHide(r.data.signedUrl); return r; };
+    return api;
+  };
+})();
+
 const EGP_PER_CREDIT = 5; // 1 USD = 50 EGP = 10 credits -> 1 credit = 5 EGP
 
 let currentAdmin = null;
@@ -11817,7 +11841,7 @@ function toggleDarkMode(){
 })();
 
 /* ================ ADMIN PUSH NOTIFICATIONS (PWA) ================ */
-const ADMIN_PUSH_FN = 'https://ixpgqhwausnfjphitsty.supabase.co/functions/v1/admin-push';
+const ADMIN_PUSH_FN = '/api/fn/admin-push';
 const ADMIN_PUSH_SUPPORTED = 'serviceWorker' in navigator && 'PushManager' in window && 'Notification' in window;
 let adminSWReg = null;
 
