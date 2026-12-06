@@ -3,7 +3,7 @@
    - [data-pkv-num] shows the visitors, [data-pkv-files] the checked files. Both refresh every 20 seconds
      (only while the page is visible). Digits roll to the new value, and a green "+N" floats up when a number grows.
    - The icons move gently (the eye blinks, the check mark draws itself) and pop when a number grows.
-   - The full wording is the badge's tooltip (and what screen readers read), in the page's language.
+   - Hovering (or tapping, on phones) a badge shows what it counts, in the page's language; screen readers read it with the number.
    - Loaded at the end of the page, after the page's supabaseClient is created. */
 (function () {
   var DAY_KEY = 'pk-visit-day';
@@ -50,6 +50,15 @@
       '@keyframes pkvPlus{0%{opacity:0;transform:translateY(8px) scale(.8);}15%{opacity:1;transform:translateY(0) scale(1.1);}',
       '70%{opacity:1;transform:translateY(-14px) scale(1);}100%{opacity:0;transform:translateY(-24px) scale(.95);}}',
       '.pkv-badge.pkv-bump{border-color:rgba(14,159,110,.55);box-shadow:0 0 0 4px rgba(14,159,110,.14),0 8px 24px -10px rgba(14,159,110,.55);}',
+      '.pkv-badge::after{content:attr(data-tip);position:absolute;bottom:calc(100% + 9px);left:50%;transform:translate(-50%,4px);',
+      'padding:5px 11px;border-radius:9px;background:#1B2556;color:#fff;font:700 12px "Cairo",sans-serif;white-space:nowrap;',
+      'box-shadow:0 8px 20px -8px rgba(27,37,86,.6);opacity:0;pointer-events:none;transition:opacity .18s,transform .18s;z-index:5;}',
+      '.pkv-badge::before{content:"";position:absolute;bottom:calc(100% + 3px);left:50%;transform:translate(-50%,4px);border:6px solid transparent;',
+      'border-top-color:#1B2556;border-bottom-width:0;opacity:0;pointer-events:none;transition:opacity .18s,transform .18s;z-index:5;}',
+      '.pkv-badge:hover::after,.pkv-badge:hover::before,.pkv-badge:focus-visible::after,.pkv-badge:focus-visible::before,',
+      '.pkv-badge.pkv-tip::after,.pkv-badge.pkv-tip::before{opacity:1;transform:translate(-50%,0);}',
+      '.pkv-badge:focus{outline:none;}.pkv-badge:focus-visible{outline:2px solid #2563EB;outline-offset:2px;}',
+      '[data-theme="dark"] .pkv-badge::after{background:#e8eff5;color:#1B2556;}[data-theme="dark"] .pkv-badge::before{border-top-color:#e8eff5;}',
       '.pkv-copy{display:block;}',
       '.pkv-side{display:flex;justify-content:center;margin:0 0 10px;}',
       '.pkv-title{text-align:center;font-family:"Cairo",sans-serif;font-size:13.5px;font-weight:700;color:#1B2556;padding:4px 0 2px;}',
@@ -80,8 +89,10 @@
       document.querySelectorAll(sel).forEach(function (el) {
         var badge = el.closest('.pkv-badge') || el;
         var txt = LABELS[k][lang] + (shown[k] != null ? ': ' + Number(shown[k]).toLocaleString('en-US') : '');
-        badge.setAttribute('title', txt);
+        badge.removeAttribute('title');            // the styled tip below replaces the browser's slow tooltip
+        badge.setAttribute('data-tip', LABELS[k][lang]);
         badge.setAttribute('aria-label', txt);
+        if (!badge.hasAttribute('tabindex')) badge.setAttribute('tabindex', '0');
       });
     });
   }
@@ -173,6 +184,13 @@
     if (!client || !document.querySelector('[data-pkv-num],[data-pkv-files]')) return;
     injectStyle();
     label();
+    document.querySelectorAll('.pkv-badge').forEach(function (b) {
+      b.addEventListener('click', function () {
+        b.classList.add('pkv-tip');
+        clearTimeout(b._pkvTip);
+        b._pkvTip = setTimeout(function () { b.classList.remove('pkv-tip'); }, 2000);
+      });
+    });
     hitOncePerDay(client).then(function () { refresh(client); });
     setInterval(function () { if (!document.hidden) refresh(client); }, REFRESH_MS);
     document.addEventListener('visibilitychange', function () { if (!document.hidden) refresh(client); });

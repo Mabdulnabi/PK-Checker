@@ -1403,10 +1403,26 @@
   @media (max-width:640px){ .rv-topbar, .rv-topbar[hidden]{ display:none !important; } }
 
   .rvp{ display:flex; flex-direction:column; gap:16px; max-width:1100px; margin:0 auto; }
-  .rvp-hero{ position:relative; overflow:hidden; border-radius:24px; padding:34px 22px 30px; text-align:center; color:#fff; background:linear-gradient(135deg,#1B2556 0%,#2a3a8f 50%,#2563eb 100%); box-shadow:0 20px 44px -26px rgba(27,37,86,.9); }
+  .rvp-hero{ position:relative; overflow:hidden; border-radius:24px; padding:34px 22px 30px; text-align:center; display:flex; flex-direction:column; align-items:center; gap:18px; color:#fff; background:linear-gradient(135deg,#1B2556 0%,#2a3a8f 50%,#2563eb 100%); box-shadow:0 20px 44px -26px rgba(27,37,86,.9); }
   .rvp-hero::after{ content:''; position:absolute; inset-inline-start:-60px; bottom:-90px; width:260px; height:260px; border-radius:50%; background:rgba(255,255,255,.08); }
   .rvp-hero h2{ margin:0 0 8px; font-size:28px; font-weight:900; color:#fff !important; }
-  .rvp-hero p{ margin:0 auto 18px; max-width:620px; font-size:13.5px; opacity:.88; line-height:1.8; }
+  .rvp-hero p{ margin:0 auto; max-width:620px; font-size:14px; opacity:.9; line-height:1.85; }
+  .rvp-hero-txt, .rvp-hero-side{ position:relative; z-index:1; }
+  .rvp-hero-side{ display:flex; flex-direction:column; align-items:center; gap:14px; width:100%; max-width:420px; }
+  .rvp-dist{ display:flex; flex-direction:column; gap:7px; width:100%; }
+  .rvp-dist-row{ display:grid; grid-template-columns:34px minmax(0,1fr) 34px; align-items:center; gap:10px; font:800 12.5px 'Space Grotesk','Cairo',sans-serif; }
+  .rvp-dist-row span{ direction:ltr; display:flex; align-items:center; justify-content:center; gap:3px; }
+  .rvp-dist-row em{ font-style:normal; color:#fbbf24; font-size:12px; }
+  .rvp-dist-row small{ text-align:center; opacity:.85; font-size:12px; font-variant-numeric:tabular-nums; }
+  .rvp-dist-track{ height:8px; border-radius:99px; background:rgba(255,255,255,.16); overflow:hidden; }
+  .rvp-dist-track i{ display:block; height:100%; border-radius:99px; background:linear-gradient(90deg,#f59e0b,#fbbf24); }
+  @media (min-width:900px){
+    .rvp-hero{ display:grid; grid-template-columns:minmax(0,1.25fr) minmax(300px,1fr); align-items:center; gap:40px; padding:36px 44px; text-align:start; }
+    .rvp-hero h2{ font-size:32px; margin-bottom:10px; }
+    .rvp-hero p{ margin:0; max-width:none; font-size:15px; }
+    .rvp-hero-side{ max-width:none; padding:18px 20px; border-radius:18px; background:rgba(255,255,255,.08); border:1px solid rgba(255,255,255,.16); }
+    .rvp-hero-side .rvp-score{ background:none; border:none; padding:0; }
+  }
   .rvp-score{ position:relative; z-index:1; display:inline-flex; align-items:center; gap:18px; padding:12px 22px; border-radius:16px; background:rgba(255,255,255,.12); border:1px solid rgba(255,255,255,.2); }
   .rvp-score b{ font-family:'Space Grotesk','Cairo',sans-serif; font-size:40px; font-weight:800; line-height:1; color:#fff !important; }
   .rvp-score .st{ color:#fbbf24; font-size:20px; letter-spacing:2px; direction:ltr; }
@@ -1414,7 +1430,7 @@
   .rvp-stats{ display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:12px; }
   .rvp-stat{ background:var(--paper); border:1px solid var(--paper-line); border-radius:16px; padding:14px; text-align:center; }
   .rvp-stat b{ display:block; font-family:'Space Grotesk','Cairo',sans-serif; font-size:22px; font-weight:800; color:#2563eb; }
-  .rvp-stat span{ font-size:12.5px; color:var(--muted); font-weight:700; }
+  .rvp-stat span{ font-size:13px; color:var(--muted); font-weight:700; }
   .rvp-chips{ display:flex; gap:8px; flex-wrap:wrap; }
   .rvp-chip{ padding:7px 16px; border-radius:999px; border:1px solid var(--paper-line); background:var(--paper); color:var(--ink-soft); font-family:inherit; font-weight:800; font-size:12.5px; cursor:pointer; display:inline-flex; align-items:center; gap:5px; transition:background .15s, color .15s, border-color .15s; }
   .rvp-chip:hover{ border-color:#93c5fd; }
@@ -1429,7 +1445,7 @@
   .rvp-av img{ width:100%; height:100%; object-fit:cover; border-radius:50%; display:block; }
   .rvp-av:has(img){ background:var(--paper); }
   .rvp-who{ min-width:0; flex:1; }
-  .rvp-name{ font-weight:900; font-size:14px; color:var(--navy); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .rvp-name{ font-weight:900; font-size:15px; color:var(--navy); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
   .rvp-ver{ display:inline-flex; align-items:center; gap:4px; margin-top:3px; padding:2px 9px 2px 5px; border-radius:999px; font-size:10.5px; font-weight:900; color:#fff;
     background:linear-gradient(135deg,#2563eb,#1d4ed8); box-shadow:0 4px 10px -6px rgba(37,99,235,.9); white-space:nowrap; }
   [dir="rtl"] .rvp-ver{ padding:2px 5px 2px 9px; }
@@ -1440,7 +1456,7 @@
   .rvp-date{ font-size:11.5px; color:var(--muted); white-space:nowrap; direction:ltr; }
   .rvp-stars{ color:#f59e0b; font-size:15px; letter-spacing:2px; direction:ltr; text-align:end; }
   .rvp-stars i{ font-style:normal; color:#e2e8f0; }
-  .rvp-title{ font-weight:900; font-size:14.5px; color:var(--navy); }
+  .rvp-title{ font-weight:900; font-size:15.5px; line-height:1.5; color:var(--navy); }
   .rvp-tr{ display:inline-flex; align-items:center; gap:5px; align-self:flex-start; margin-top:2px; padding:3px 9px; border-radius:20px; border:1px solid #c7d7fe; background:#eef4ff; color:#2563eb; font:700 11px 'Cairo',sans-serif; cursor:pointer; }
   .rvp-tr svg{ width:13px; height:13px; flex:none; }
   .rvp-tr u{ text-decoration:none; color:var(--muted); font-weight:600; padding-inline-start:5px; border-inline-start:1px solid #c7d7fe; }
@@ -1449,13 +1465,13 @@
   .rvp-edit-title{ width:100%; box-sizing:border-box; border:1.5px solid var(--paper-line); border-radius:10px; padding:9px 12px; font:700 13px 'Cairo',sans-serif; margin-bottom:8px; background:var(--paper); color:var(--navy); }
   .rvp-anon{ display:flex; align-items:center; gap:7px; font-size:12px; color:var(--muted); margin:8px 0 4px; cursor:pointer; }
   .rvp-anon input{ width:15px; height:15px; accent-color:#E8A020; margin:0; }
-  .rvp-text{ font-size:13px; color:var(--ink-soft); line-height:1.75; white-space:pre-wrap; overflow-wrap:anywhere; }
-  .rvp-about{ font-size:12px; color:var(--muted); }
+  .rvp-text{ font-size:14px; color:var(--ink-soft); line-height:1.85; white-space:pre-wrap; overflow-wrap:anywhere; }
+  .rvp-about{ font-size:12.5px; color:var(--muted); line-height:1.6; }
   .rvp-about b{ color:#2563eb; font-weight:800; }
   .rvp-reply{ margin-top:4px; border-radius:12px; padding:10px 12px; background:#eff6ff; border-inline-start:3px solid #2563eb; }
   .rvp-reply-h{ display:flex; align-items:center; gap:6px; font-size:12px; font-weight:900; color:#1d4ed8; margin-bottom:4px; }
   .rvp-reply-h svg{ width:14px; height:14px; }
-  .rvp-reply p{ margin:0; font-size:12.5px; color:var(--ink-soft); line-height:1.7; white-space:pre-wrap; }
+  .rvp-reply p{ margin:0; font-size:13px; color:var(--ink-soft); line-height:1.7; white-space:pre-wrap; }
   .rvp-mine{ border:1.5px solid #93c5fd; background:linear-gradient(180deg,#eff6ff,var(--paper)); }
   .rvp-mine-h{ display:flex; align-items:center; justify-content:space-between; gap:8px; flex-wrap:wrap; }
   .rvp-mine-h h3{ margin:0; font-size:15px; font-weight:900; color:#1d4ed8; }
@@ -1604,7 +1620,7 @@
   @media (prefers-reduced-motion: reduce){ .rv-aos{ opacity:1; transform:none; transition:none; } }
   .rvp-empty{ text-align:center; padding:40px 16px; color:var(--muted); font-weight:700; background:var(--paper); border:1px dashed var(--paper-line); border-radius:18px; }
   @media (max-width:1100px){ .rvp-grid{ grid-template-columns:repeat(2,minmax(0,1fr)); } }
-  @media (max-width:640px){ .rvp-grid{ grid-template-columns:minmax(0,1fr); } .rvp-hero h2{ font-size:22px; } .rvp-score b{ font-size:32px; } .rvp-stat b{ font-size:18px; } }
+  @media (max-width:640px){ .rvp-grid{ grid-template-columns:minmax(0,1fr); } .rvp-hero{ padding:26px 16px 22px; gap:14px; } .rvp-hero h2{ font-size:23px; } .rvp-hero p{ font-size:13px; line-height:1.8; } .rvp-score b{ font-size:32px; } .rvp-stats{ gap:8px; } .rvp-stat{ padding:12px 6px; } .rvp-stat b{ font-size:18px; } .rvp-stat span{ font-size:11.5px; } .rvp-card{ padding:14px; } .rvp-text{ font-size:13.5px; line-height:1.8; } .rvp-title{ font-size:15px; } .rvp-chips{ gap:6px; } .rvp-chip{ padding:6px 12px; font-size:12px; } }
   [data-theme="dark"] .rvp-stat, [data-theme="dark"] .rvp-card, [data-theme="dark"] .rvp-chip, [data-theme="dark"] .rvp-empty{ background:rgba(15,20,36,.72); border-color:rgba(255,255,255,.08); }
   [data-theme="dark"] .rvp-stat b{ color:#93c5fd; }
   [data-theme="dark"] .rvp-chip.on{ background:#2563eb; border-color:#2563eb; }
@@ -4929,7 +4945,7 @@ scanDocument();</pre>
   <footer class="site-footer">
     <p class="site-footer-disclaimer" data-i18n="footer_disclaimer">Disclaimer: Pkchecker.com is an independent service provider not affiliated with or endorsed by Turnitin, LLC. All product names and trademarks belong to their respective owners.</p>
     <p class="site-footer-rights" data-i18n="footer_rights">Pro Keys Checker © 2026 — All rights reserved</p>
-    <div class="pkv-wrap"><div class="pkv-badge pkv-b-v" title="زوار الموقع"><svg class="pkv-ic pkv-ic-v" viewBox="0 0 24 24" aria-hidden="true"><g class="pkv-eye"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle class="pkv-pupil" cx="12" cy="12" r="3"/></g></svg><span class="pkv-num" data-pkv-num>—</span></div><div class="pkv-badge pkv-b-f" title="ملفات فُحصت"><svg class="pkv-ic pkv-ic-f" viewBox="0 0 24 24" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/><path class="pkv-chk" d="M9 15l2 2 4-4"/></svg><span class="pkv-num" data-pkv-files>—</span></div></div>
+    <div class="pkv-wrap"><div class="pkv-badge pkv-b-v" data-tip="زوار الموقع"><svg class="pkv-ic pkv-ic-v" viewBox="0 0 24 24" aria-hidden="true"><g class="pkv-eye"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle class="pkv-pupil" cx="12" cy="12" r="3"/></g></svg><span class="pkv-num" data-pkv-num>—</span></div><div class="pkv-badge pkv-b-f" data-tip="ملفات فُحصت"><svg class="pkv-ic pkv-ic-f" viewBox="0 0 24 24" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/><path class="pkv-chk" d="M9 15l2 2 4-4"/></svg><span class="pkv-num" data-pkv-files>—</span></div></div>
   </footer>
 
   </div>
@@ -6618,15 +6634,20 @@ function renderReviewsPane(){
   const date = iso => new Date(iso).toLocaleDateString(loc, { day: '2-digit', month: '2-digit', year: 'numeric' });
   root.innerHTML = `
     <div class="rvp-hero rv-aos zoom">
-      <h2>${hx('آراء عملائنا', 'What our customers say')}</h2>
-      <p>${hx('آراء عملائنا كما كتبوها. علامة «مشترٍ موثّق» تعني أن التقييم من عميل اشترى خدماتنا بالفعل.', 'Our customers’ reviews, as they wrote them. “Verified buyer” means the review comes from a customer who actually bought from us.')}</p>
-      <div class="rvp-score"><b>${avg}</b><div><div class="st">${rvStarsHtml(n ? rvFeed.avg : 0).replace(/<i>.*<\/i>/, m => m)}</div><small>${hx(`من ${fmt(n)} تقييم`, `from ${fmt(n)} reviews`)}</small></div></div>
+      <div class="rvp-hero-txt">
+        <h2>${hx('آراء عملائنا', 'What our customers say')}</h2>
+        <p>${hx('آراء عملائنا كما كتبوها. علامة «مشترٍ موثّق» تعني أن التقييم من عميل اشترى خدماتنا بالفعل.', 'Our customers’ reviews, as they wrote them. “Verified buyer” means the review comes from a customer who actually bought from us.')}</p>
+      </div>
+      <div class="rvp-hero-side">
+        <div class="rvp-score"><b>${avg}</b><div><div class="st">${rvStarsHtml(n ? rvFeed.avg : 0).replace(/<i>.*<\/i>/, m => m)}</div><small>${hx(`من ${fmt(n)} تقييم`, `from ${fmt(n)} reviews`)}</small></div></div>
+        <div class="rvp-dist">${[5, 4, 3, 2, 1].map(k => `<div class="rvp-dist-row"><span>${k} <em>★</em></span><div class="rvp-dist-track"><i style="width:${n ? Math.round((dist[k] || 0) / n * 100) : 0}%"></i></div><small>${fmt(dist[k] || 0)}</small></div>`).join('')}</div>
+      </div>
     </div>
     ${mine ? rvMineHtml(mine) : ''}
     <div class="rvp-stats">
       <div class="rvp-stat rv-aos" style="--d:0ms"><b>${fmt(n)}</b><span>${hx('تقييم منشور', 'Published reviews')}</span></div>
       <div class="rvp-stat rv-aos" style="--d:90ms"><b>${fmt(rvFeed.verified || 0)}</b><span>${hx('مشترٍ موثّق', 'Verified buyers')}</span></div>
-      <div class="rvp-stat rv-aos" style="--d:180ms"><b>${avg} / 5</b><span>${hx('متوسط التقييم', 'Average rating')}</span></div>
+      <div class="rvp-stat rv-aos" style="--d:180ms"><b><bdi dir="ltr">${avg} / 5</bdi></b><span>${hx('متوسط التقييم', 'Average rating')}</span></div>
     </div>
     <div class="rvp-chips rv-aos">${chips.map(([k, l, c]) => `<button type="button" class="rvp-chip${rvFilter === k ? ' on' : ''}" onclick="rvFilter='${k}';renderReviewsPane()">${l} <small>${fmt(c)}</small></button>`).join('')}</div>
     ${list.length ? `<div class="rvp-grid">${list.map((r, i) => {
