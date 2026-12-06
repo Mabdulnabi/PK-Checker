@@ -314,7 +314,9 @@
   .mf-dl:disabled{opacity:.55;cursor:not-allowed;}
   .mf-dl.mf-dl-high{background:#E0445B;box-shadow:0 6px 14px -8px rgba(224,68,91,.6);}
   /* AI Highlights report (under the AI report, when TurniScan delivered it) */
-  .mf-dl.mf-dl-hl{background:#2563eb;min-width:62px;}
+  .mf-dl.mf-dl-hl{background:#2563eb;}
+  /* AI report + AI Highlights: one grid so both buttons are always the same width and height */
+  .mf-dl-pair{display:inline-grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:5px;}
   .mf-dl.mf-dl-hl svg{width:14px;height:14px;}
   .link-cell a{color:var(--blue-deep);text-decoration:none;font-size:11px;}
   .edit-link-btn{border:none;background:none;cursor:pointer;color:var(--muted);font-size:12px;padding:2px;}
@@ -1284,6 +1286,7 @@
     table.tbl.orders-tbl tbody tr td.oc-sim .link-cell, table.tbl.orders-tbl tbody tr td.oc-ai .link-cell{justify-content:center;gap:4px;}
     table.tbl.orders-tbl tbody tr td .mf-dl{flex:1;padding:12px 8px;font-size:15px;border-radius:12px;gap:7px;}
     table.tbl.orders-tbl tbody tr td .mf-dl svg{width:15px;height:15px;}
+    table.tbl.orders-tbl tbody tr td .mf-dl-pair{flex:1 0 auto;gap:4px;}
     table.tbl.orders-tbl tbody tr td .source-none{display:block;padding:10px 0;}
     [data-theme="dark"] table.tbl.orders-tbl tbody tr{background:rgba(15,20,36,.72);}
   }
@@ -5566,8 +5569,8 @@ function reportButton(o, kind){
   }
   const dlIcon = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11M7 10l5 5 5-5"/><path d="M5 20h14"/></svg>';
   return `<div class="link-cell" style="flex-wrap:nowrap;">
-    <button class="mf-dl${high ? ' mf-dl-high' : ''}" type="button" ${url ? `data-a="${escapeHtml(url)}" onclick="runWithData(this, adminOpenReport)"` : 'disabled'}>${label} ${dlIcon}</button>
-    ${kind === 'ai' && o.ai_highlights_url ? `<button class="mf-dl mf-dl-hl" type="button" data-a="${escapeHtml(o.ai_highlights_url)}" onclick="runWithData(this, adminOpenReport)" title="${escapeHtml(t('adm_hl_tip'))}" aria-label="${escapeHtml(t('adm_hl_tip'))}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 11-6 6v3h9l3-3"/><path d="m22 12-4.6 4.6a2 2 0 0 1-2.8 0l-5.2-5.2a2 2 0 0 1 0-2.8L14 4"/></svg></button>` : ''}
+    ${kind === 'ai' && o.ai_highlights_url ? '<span class="mf-dl-pair">' : ''}<button class="mf-dl${high ? ' mf-dl-high' : ''}" type="button" ${url ? `data-a="${escapeHtml(url)}" onclick="runWithData(this, adminOpenReport)"` : 'disabled'}>${label} ${dlIcon}</button>
+    ${kind === 'ai' && o.ai_highlights_url ? `<button class="mf-dl mf-dl-hl" type="button" data-a="${escapeHtml(o.ai_highlights_url)}" onclick="runWithData(this, adminOpenReport)" title="${escapeHtml(t('adm_hl_tip'))}" aria-label="${escapeHtml(t('adm_hl_tip'))}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 11-6 6v3h9l3-3"/><path d="m22 12-4.6 4.6a2 2 0 0 1-2.8 0l-5.2-5.2a2 2 0 0 1 0-2.8L14 4"/></svg></button></span>` : ''}
     <button class="edit-link-btn" onclick="editOrderLink('${o.id}','${field}')" title="${t('edit_link')}">✎</button>
   </div>`;
 }
