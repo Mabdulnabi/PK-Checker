@@ -52,6 +52,20 @@ async function downloadHighlights(fileId: string): Promise<ArrayBuffer | null> {
   }
 }
 
+// Asks TurniScan to make (or retry) the AI Highlights report (POST /v1/scan/highlights). TurniScan makes it
+// for completed checks whose AI score is *% or 1-19% and that are under 22,000 words; the sweep then polls.
+async function requestHighlights(fileId: string): Promise<void> {
+  try {
+    const res = await fetch(`${TURNISCAN_BASE}/scan/highlights`, {
+      method: "POST", headers: { Authorization: `Bearer ${TURNISCAN_API_KEY}` }, body: new URLSearchParams({ file_id: fileId }),
+      signal: AbortSignal.timeout(20000),
+    });
+    console.log("highlights: requested", fileId, res.status, (await res.text()).slice(0, 200));
+  } catch (e) {
+    console.error("highlights: request failed", fileId, String(e));
+  }
+}
+
 // deno-lint-ignore no-explicit-any
 async function storedBytes(supabase: any, stored: string | null | undefined): Promise<ArrayBuffer | null> {
   if (!stored || !stored.startsWith("/storage/")) return null;
@@ -67,7 +81,12 @@ async function fetchAndStoreHighlights(supabase: any, orderId: string, fileId: s
   // TurniScan's status names the highlights report when it exists; without it, the download endpoint
   // answers with another report, so nothing is fetched.
   const st = await fetchScanStatus(fileId);
-  if (!st || !st.ai_highlights_url) { console.log("highlights: none yet", orderId); return null; }
+  if (!st || !st.ai_highlights_url) {
+    // Not made yet: ask TurniScan for it (the first try, then every other try), the sweep checks again later.
+    if (st && Number(row?.ai_highlights_tries ?? 0) % 2 === 0) await requestHighlights(fileId);
+    console.log("highlights: none yet", orderId);
+    return null;
+  }
   const bytes = await downloadHighlights(fileId);
   if (!bytes) return null;
   const hash = await sha256(bytes);
@@ -378,7 +397,7 @@ async function handleProviderResult(supabase: any, fileId: string, customId: str
   // AI Highlights: asked for, AI part checked and the AI score not above 20%. Never blocks the order.
   if (!error && internalStatus === "completed" && order.ai_highlights && !order.ai_highlights_url && order.check_type !== "sim_only") {
     const score = "ai_score" in updates ? updates.ai_score as number | null : order.ai_score as number | null;
-    if (score == null || score <= 20) {
+    if (score == null || (score >= 1 && score <= 19)) {   // TurniScan makes it for *% (null here) or 1-19%
       try {
         const simB = simBytesKept ?? await storedBytes(supabase, order.report_url as string | null);
         const aiB = aiBytesKept ?? await storedBytes(supabase, order.ai_report_url as string | null);

@@ -149,11 +149,12 @@ function buildProviderForm(file: File, orderId: string, service: ServiceKey, o: 
 
 // TurniScan sometimes answers with an HTML error page instead of JSON. That means the provider
 // is unavailable, not that the file was refused, so it is reported separately (never sent twice).
-async function sendToProvider(form: FormData): Promise<SubmitResult> {
+async function sendToProvider(form: FormData, sandbox = false): Promise<SubmitResult> {
   try {
     const tsRes = await fetch(`${TURNISCAN_BASE}/scan/submit`, {
       method: "POST",
-      headers: { Authorization: `Bearer ${TURNISCAN_API_KEY}` },
+      // Sandbox (X-Sandbox: 1): TurniScan tests the request without using a credit.
+      headers: sandbox ? { Authorization: `Bearer ${TURNISCAN_API_KEY}`, "X-Sandbox": "1" } : { Authorization: `Bearer ${TURNISCAN_API_KEY}` },
       body: form,
       signal: AbortSignal.timeout(90000),
     });
@@ -209,6 +210,18 @@ async function saveSourceCopy(client: any, orderId: string, file: File): Promise
   if (error) { console.error("submit-check: source copy failed", orderId, error.message); return null; }
   await client.from("orders").update({ source_file_path: path }).eq("id", orderId);
   return path;
+}
+
+// Sandbox mode for test accounts: when the admin turns on check_settings.sandbox_testers, files from
+// accounts in tester_accounts are sent to TurniScan in sandbox mode (no credit used). Customers never are.
+// deno-lint-ignore no-explicit-any
+async function useSandbox(admin: any, userId: string): Promise<boolean> {
+  try {
+    const { data: cs } = await admin.from("check_settings").select("sandbox_testers").order("id").limit(1).maybeSingle();
+    if (!cs?.sandbox_testers) return false;
+    const { data: t } = await admin.from("tester_accounts").select("user_id").eq("user_id", userId).maybeSingle();
+    return !!t;
+  } catch { return false; }
 }
 
 const QUEUE_MAX_HOURS = 12;   // a queued file still not accepted after this fails (slot returned)
@@ -270,10 +283,11 @@ async function sendQueuedOrder(admin: any, o: any): Promise<string | null> {
   // Cancelled meanwhile (by the customer or an admin): not sent.
   const { data: now } = await admin.from("orders").select("status").eq("id", o.id).maybeSingle();
   if (!now || now.status !== "queued") return "cancelled before send";
+  const sandbox = o.user_id ? await useSandbox(admin, o.user_id) : false;
   const before = await providerBalance();
-  const r = await sendToProvider(form);
+  const r = await sendToProvider(form, sandbox);
   const after = await providerBalance();
-  await logApiCredit(admin, o.id, "submit", before, after, r.ok ? "accepted (from queue)" : (isTemporaryRefusal(r) ? "still busy (queue)" : "provider refused (queue)"));
+  await logApiCredit(admin, o.id, "submit", before, after, (sandbox ? "[sandbox] " : "") + (r.ok ? "accepted (from queue)" : (isTemporaryRefusal(r) ? "still busy (queue)" : "provider refused (queue)")));
 
   if (r.ok) {
     // Accepted: "Checking" starts now (sent_at is set when the status becomes 'run').
@@ -334,7 +348,7 @@ Deno.serve(async (req: Request) => {
       const { data: isAdm } = await admin.from("admins").select("id").eq("id", user.id).maybeSingle();
       if (!isAdm) return cors_json({ success: false, error: "Forbidden" }, 403);
       const { data: o } = await admin.from("orders")
-        .select("id, status, external_order_id, file_name, check_type, source_file_path, exclude_quotes, exclude_bibliography, exclude_small_matches_word_limit, ai_highlights, exclude_citations")
+        .select("id, user_id, status, external_order_id, file_name, check_type, source_file_path, exclude_quotes, exclude_bibliography, exclude_small_matches_word_limit, ai_highlights, exclude_citations")
         .eq("id", body.order_id).maybeSingle();
       if (!o) return cors_json({ success: false, error: "Order not found" }, 404);
       if (o.status !== "queued" || o.external_order_id) return cors_json({ success: false, code: "NOT_QUEUED", error: "This order is no longer queued." }, 409);
@@ -454,13 +468,14 @@ Deno.serve(async (req: Request) => {
     const tsForm = buildProviderForm(file, orderId, service, { exQuotes, exBiblio, exCit, exSmallLim, aiHighlights: !!order.ai_highlights });
 
     // One send only: a second send could create a second check at the provider.
+    const sandbox = await useSandbox(admin, ownerId);
     const apiBefore = await providerBalance();
-    const result = await sendToProvider(tsForm);
+    const result = await sendToProvider(tsForm, sandbox);
     const apiAfter = await providerBalance();
-    const apiNote = result.ok ? "accepted"
+    const apiNote = (sandbox ? "[sandbox] " : "") + (result.ok ? "accepted"
       : result.ambiguous ? "outcome unknown"
       : result.unavailable ? "provider unavailable"
-      : "provider refused";
+      : "provider refused");
     await logApiCredit(admin, orderId, "submit", apiBefore, apiAfter, apiNote);
 
     if (!result.ok && result.ambiguous) {

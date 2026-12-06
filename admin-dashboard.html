@@ -1357,6 +1357,14 @@
             <span class="side-toggle-slider"></span>
           </label>
         </div>
+        <!-- Sandbox for test accounts: their files go to TurniScan with X-Sandbox (no credit used) -->
+        <div class="side-toggle-row" title="ملفات حسابات التست بتتبعت لـ TurniScan في وضع التجربة من غير ما يتخصم كريديت. العملاء مش بيتأثروا.">
+          <span data-i18n="cs_toggle_sandbox">Sandbox لحسابات التست</span>
+          <label class="side-toggle-sw">
+            <input type="checkbox" id="csSandbox" onchange="onCsToggle()">
+            <span class="side-toggle-slider"></span>
+          </label>
+        </div>
         <!-- Slot validity: ON = packages expire by their days; OFF = lifetime for packages bought from now on -->
         <div class="side-toggle-row" id="slotValiditySideRow" title="">
           <span data-i18n="side_lifetime_validity">صلاحية مدى الحياة</span>
@@ -2681,7 +2689,7 @@ const I18N = {
     chat_pick_conv:'اختر محادثة من القائمة', chat_end_btn:'إنهاء المحادثة', reply_input_ph:'اكتب ردك...',
     ticket_pick:'اختر تذكرة من القائمة', ticket_close_btn:'إغلاق التذكرة',
     usr_delete_title:'حذف الحساب',
-    cs_toggle_service:'الخدمة مفعلة', cs_toggle_api:'API مفعل', cs_toggle_sim:'اقتباس فقط',
+    cs_toggle_service:'الخدمة مفعلة', cs_toggle_api:'API مفعل', cs_toggle_sim:'اقتباس فقط', cs_toggle_sandbox:'Sandbox لحسابات التست',
   },
   en: {
     nav_overview:'Dashboard', nav_orders:'Orders', nav_chat:'Live Chat', nav_tickets:'Support Tickets', nav_uidesign:'UI Design', nav_checksettings:'Check Settings',
@@ -2800,7 +2808,7 @@ const I18N = {
     chat_pick_conv:'Select a conversation from the list', chat_end_btn:'End conversation', reply_input_ph:'Type your reply...',
     ticket_pick:'Select a ticket from the list', ticket_close_btn:'Close ticket',
     usr_delete_title:'Delete account',
-    cs_toggle_service:'Service enabled', cs_toggle_api:'API enabled', cs_toggle_sim:'Similarity only',
+    cs_toggle_service:'Service enabled', cs_toggle_api:'API enabled', cs_toggle_sim:'Similarity only', cs_toggle_sandbox:'Sandbox for test accounts',
   },
 };
 // ── Text switcher ────────────────────────────────────────────────────────────
@@ -6781,7 +6789,7 @@ function filterUIKeys(q){
 /* ================================================================
    CHECK SETTINGS TAB
    ================================================================ */
-let csState = { service_enabled:true, api_mode_enabled:true, sim_only_visible:true,
+let csState = { service_enabled:true, api_mode_enabled:true, sim_only_visible:true, sandbox_testers:false,
                 service_off_msg_ar:'', service_off_msg_en:'' };
 let csLoaded = false;
 
@@ -6794,6 +6802,7 @@ async function loadCsStateBackground(){
       service_enabled:    data.service_enabled,
       api_mode_enabled:   data.api_mode_enabled,
       sim_only_visible:   data.sim_only_visible,
+      sandbox_testers:    !!data.sandbox_testers,
       service_off_msg_ar: data.service_off_msg_ar || '',
       service_off_msg_en: data.service_off_msg_en || '',
     };
@@ -6809,6 +6818,7 @@ async function initCheckSettings(){
       service_enabled:   data.service_enabled,
       api_mode_enabled:  data.api_mode_enabled,
       sim_only_visible:  data.sim_only_visible,
+      sandbox_testers:   !!data.sandbox_testers,
       service_off_msg_ar: data.service_off_msg_ar || '',
       service_off_msg_en: data.service_off_msg_en || '',
     };
@@ -6822,8 +6832,9 @@ function renderCheckSettings(){
   document.getElementById('csServiceEnabled').checked = csState.service_enabled;
   document.getElementById('csApiEnabled').checked     = csState.api_mode_enabled;
   document.getElementById('csSimOnly').checked        = csState.sim_only_visible;
+  const sbx = document.getElementById('csSandbox'); if (sbx) sbx.checked = !!csState.sandbox_testers;
   if (!_lastLoggedCsState) {
-    _lastLoggedCsState = { service_enabled: csState.service_enabled, api_mode_enabled: csState.api_mode_enabled, sim_only_visible: csState.sim_only_visible };
+    _lastLoggedCsState = { service_enabled: csState.service_enabled, api_mode_enabled: csState.api_mode_enabled, sim_only_visible: csState.sim_only_visible, sandbox_testers: csState.sandbox_testers };
   }
   updateCsStatusBadges();
 }
@@ -6841,20 +6852,21 @@ async function saveCheckSettings(){
       service_enabled:    csState.service_enabled,
       api_mode_enabled:   csState.api_mode_enabled,
       sim_only_visible:   csState.sim_only_visible,
+      sandbox_testers:    !!csState.sandbox_testers,
       updated_at: new Date().toISOString(),
     }).eq('id', 1);
     if (error) throw error;
     csLoaded = true;
     // Log exactly which toggle changed and its new value, not just "settings saved".
     if (_lastLoggedCsState) {
-      const labels = { service_enabled: 'الخدمة مفعلة', api_mode_enabled: 'API مفعل', sim_only_visible: 'اقتباس فقط' };
+      const labels = { service_enabled: 'الخدمة مفعلة', api_mode_enabled: 'API مفعل', sim_only_visible: 'اقتباس فقط', sandbox_testers: 'Sandbox لحسابات التست' };
       Object.keys(labels).forEach(key => {
         if (_lastLoggedCsState[key] !== csState[key]) {
           logAdminActivity('setting_change', null, '', `تغيير إعداد "${labels[key]}" إلى ${csState[key] ? 'مفعل' : 'موقوف'}`);
         }
       });
     }
-    _lastLoggedCsState = { service_enabled: csState.service_enabled, api_mode_enabled: csState.api_mode_enabled, sim_only_visible: csState.sim_only_visible };
+    _lastLoggedCsState = { service_enabled: csState.service_enabled, api_mode_enabled: csState.api_mode_enabled, sim_only_visible: csState.sim_only_visible, sandbox_testers: csState.sandbox_testers };
   } catch(err) {
     console.error('saveCheckSettings failed:', err);
     await adminAlert((currentLang==='ar'?'❌ فشل حفظ الإعدادات: ':'❌ Failed to save settings: ') + err.message, {icon:'❌', danger:true});
@@ -7010,6 +7022,7 @@ async function onCsToggle(){
   csState.service_enabled  = document.getElementById('csServiceEnabled').checked;
   csState.api_mode_enabled = document.getElementById('csApiEnabled').checked;
   csState.sim_only_visible = document.getElementById('csSimOnly').checked;
+  const sbxEl = document.getElementById('csSandbox'); if (sbxEl) csState.sandbox_testers = sbxEl.checked;
   updateCsStatusBadges();
   clearTimeout(_csSaveTimer);
   _csSaveTimer = setTimeout(saveCheckSettings, 800);
