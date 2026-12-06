@@ -1128,7 +1128,7 @@
   }
 
   /* ===== Orders + Today orders on mobile: one labelled card per order ===== */
-  td.oc-mcode{display:none;}
+  td.oc-mcode,.oc-mapi{display:none;}
   @media (max-width:860px){
     table.tbl.orders-tbl thead{display:none;}
     table.tbl.orders-tbl, table.tbl.orders-tbl tbody{display:block;width:100%;min-width:0;}
@@ -1158,8 +1158,16 @@
     table.tbl.orders-tbl tbody tr td.oc-file{grid-area:file;padding-top:0 !important;border-top:none !important;padding-inline-end:104px !important;font-size:12px;}
     table.tbl.orders-tbl tbody tr td.oc-file .file-link, table.tbl.orders-tbl tbody tr td.oc-file > :first-child{font-size:15px;font-weight:800;line-height:1.35;}
     table.tbl.orders-tbl tbody tr td.oc-file .badge{margin-top:8px;font-size:11.5px !important;padding:4px 10px !important;}
-    table.tbl.orders-tbl tbody tr td.oc-mcode{grid-area:mcode;display:flex !important;flex-direction:row !important;flex-wrap:wrap;align-items:center !important;justify-content:flex-start !important;gap:7px;}
-    .oc-mchip{display:inline-flex;align-items:center;gap:5px;padding:5px 10px;border-radius:9px;background:var(--paper-soft);border:1px solid var(--paper-line);font:800 12px 'IBM Plex Mono',monospace;direction:ltr;color:var(--navy);}
+    table.tbl.orders-tbl tbody tr td.oc-mcode{grid-area:mcode;display:flex !important;flex-direction:row !important;flex-wrap:nowrap;align-items:center !important;justify-content:flex-start !important;gap:7px;}
+    .oc-mchip{display:inline-flex;align-items:center;gap:4px;padding:4px 6px 4px 8px;border-radius:9px;background:var(--paper-soft);border:1px solid var(--paper-line);font:800 11.5px 'IBM Plex Mono',monospace;direction:ltr;color:var(--navy);min-width:0;flex:0 1 auto;white-space:nowrap;}
+    /* Both codes stay on one line: the TurniScan id gives way first (ellipsis), copy buttons stay whole */
+    .oc-mchip .oc-mlink,.oc-mchip .oc-mtxt{min-width:0;overflow:hidden;text-overflow:ellipsis;}
+    .oc-mchip.ts{flex:0 1000 auto;}
+    .oc-mapi{display:inline;}
+    .oc-mapi .api-row-tag{margin-inline-end:6px;vertical-align:middle;}
+    .oc-mchip .oc-mlink{padding-bottom:2px;}
+    .oc-mchip .cp-ic{width:24px;height:24px;min-width:24px;padding:0;flex-shrink:0;}
+    .oc-mchip .cp-ic svg{width:13px;height:13px;}
     .oc-mchip .oc-mlink{color:var(--blue-deep);text-decoration:underline;text-underline-offset:3px;}
     .oc-mchip.ts{font-weight:600;color:var(--muted);}
     .oc-mchip.ts i{font-style:normal;font-weight:800;color:#7c3aed;font-family:'Cairo',sans-serif;font-size:10.5px;}
@@ -4903,12 +4911,12 @@ function buildAdminOrderRow(o){
   const codeLink = p
     ? `<a href="#" class="oc-mlink" onclick="event.preventDefault();openProfilePopup('${o.user_id}','PK${formatPkNumber(p.pk_number)}')" title="${currentLang === 'ar' ? 'عرض ملف العميل' : 'Open the customer profile'}">${escapeHtml(code)}</a>`
     : `<b class="oc-mlink">${escapeHtml(code)}</b>`;
-  const mCodeCell = `<td class="oc-mcode"><span class="oc-mchip">${codeLink}${cpBtn(code)}</span>${o.external_order_id ? `<span class="oc-mchip ts"><i>TS</i> ${escapeHtml(o.external_order_id)}${cpBtn(o.external_order_id)}</span>` : ''}${apiTag}</td>`;
+  const mCodeCell = `<td class="oc-mcode"><span class="oc-mchip">${codeLink}${cpBtn(code)}</span>${o.external_order_id ? `<span class="oc-mchip ts"><i>TS</i><span class="oc-mtxt">${escapeHtml(o.external_order_id)}</span>${cpBtn(o.external_order_id)}</span>` : ''}</td>`;
   const lblAi = currentLang === 'ar' ? 'كشف الذكاء الاصطناعي' : 'AI detection', lblSim = currentLang === 'ar' ? 'التشابه' : 'Similarity';
   return `<tr class="${rowCls}${o.source === 'api' ? ' row-api' : ''}">
     <td class="mono oc-order" style="font-size:11px;">${escapeHtml(o.display_id || o.id.slice(0,8))}${apiTag} ${cpBtn(o.display_id || o.id.slice(0,8))}${o.external_order_id ? `<div class="ts-id" title="${currentLang === 'ar' ? 'رقم الملف عند TurniScan' : 'TurniScan file id'}"><span>TS</span> <b>${escapeHtml(o.external_order_id)}</b>${cpBtn(o.external_order_id)}</div>` : ''}</td>
     <td class="u-cell oc-user">${userCell}</td>
-    <td class="file-col oc-file">${fileCell}<br>${checkTypeBadge(o.check_type)}${filterBadges(o)}</td>
+    <td class="file-col oc-file">${fileCell}<br>${apiTag ? `<span class="oc-mapi">${apiTag}</span>` : ''}${checkTypeBadge(o.check_type)}${filterBadges(o)}</td>
     ${mCodeCell}
     <td class="oc-sim" data-l="${escapeHtml(t('th_sim'))}" data-ml="${escapeHtml(lblSim)}" style="white-space:nowrap;padding:6px 8px;">${reportButton(o, 'sim')}</td>
     <td class="oc-ai" data-l="${escapeHtml(t('th_ai'))}" data-ml="${escapeHtml(lblAi)}" style="white-space:nowrap;padding:6px 8px;">${reportButton(o, 'ai')}</td>
@@ -5523,12 +5531,11 @@ async function editOrderLink(orderId, field){
 async function openSourceFile(orderId){
   const order = allOrders.find(o => o.id === orderId);
   if (!order || !order.source_file_path) { await adminAlert('الملف غير متاح (اتحذف بعد 24 ساعة أو لسه بيترفع).', {icon:'⚠️'}); return; }
-  // The new tab is opened right away, on the click itself: a tab opened after waiting for the link is
-  // blocked by Safari (iPhone/iPad) and by some browsers' popup blockers, so the file never opened.
-  const win = window.open('', '_blank');
+  // No new tab: on phones a blank tab opened first takes focus, the dashboard is paused in the
+  // background, and the link is never filled in. The link below is a download (attachment), so
+  // following it in this tab saves the file without leaving the dashboard.
   const { data, error } = await supabaseClient.storage.from('order-source-files')
     .createSignedUrl(order.source_file_path, 300, { download: order.file_name || true });
-  if (error && win) win.close();
   if (error) {
     // "Object not found" means the file is already gone from storage (e.g.
     // deleted by the 24h cleanup job or manually) but this order's DB row
@@ -5544,7 +5551,9 @@ async function openSourceFile(orderId){
     await adminAlert('تعذر فتح الملف: ' + error.message, {icon:'❌'});
     return;
   }
-  if (win) win.location.href = data.signedUrl; else window.location.href = data.signedUrl;
+  const a = document.createElement('a');
+  a.href = data.signedUrl; a.rel = 'noopener';
+  document.body.appendChild(a); a.click(); a.remove();
 }
 
 /* ---------------- HELPERS ---------------- */
