@@ -73,17 +73,18 @@ async function storedBytes(supabase: any, stored: string | null | undefined): Pr
   return data ? await data.arrayBuffer() : null;
 }
 
-// Tries once; returns the stored path, or null (and counts the try).
+// Tries once; returns the stored path, or null. The sweep counts its tries and asks TurniScan again;
+// the customer's page only looks (quiet = no count, no new request).
 // deno-lint-ignore no-explicit-any
-async function fetchAndStoreHighlights(supabase: any, orderId: string, fileId: string, others: (ArrayBuffer | null)[]): Promise<string | null> {
+async function fetchAndStoreHighlights(supabase: any, orderId: string, fileId: string, others: (ArrayBuffer | null)[], quiet = false): Promise<string | null> {
   const { data: row } = await supabase.from("orders").select("ai_highlights_tries").eq("id", orderId).maybeSingle();
-  await supabase.from("orders").update({ ai_highlights_tries: Number(row?.ai_highlights_tries ?? 0) + 1 }).eq("id", orderId);
+  if (!quiet) await supabase.from("orders").update({ ai_highlights_tries: Number(row?.ai_highlights_tries ?? 0) + 1 }).eq("id", orderId);
   // TurniScan's status names the highlights report when it exists; without it, the download endpoint
   // answers with another report, so nothing is fetched.
   const st = await fetchScanStatus(fileId);
   if (!st || !st.ai_highlights_url) {
     // Not made yet: ask TurniScan for it (the first try, then every other try), the sweep checks again later.
-    if (st && Number(row?.ai_highlights_tries ?? 0) % 2 === 0) await requestHighlights(fileId);
+    if (!quiet && st && Number(row?.ai_highlights_tries ?? 0) % 2 === 0) await requestHighlights(fileId);
     console.log("highlights: none yet", orderId);
     return null;
   }
@@ -431,6 +432,7 @@ async function handleProviderResult(supabase: any, fileId: string, customId: str
 }
 
 Deno.serve(async (req: Request) => {
+  if (req.method === "OPTIONS") return new Response("ok", { headers: { "Access-Control-Allow-Origin": "*", "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type" } });
   if (req.method !== "POST") return new Response("Method Not Allowed", { status: 405 });
 
   let payload: Record<string, unknown>;
@@ -451,7 +453,8 @@ Deno.serve(async (req: Request) => {
       const others = [await storedBytes(supabase, o?.report_url), await storedBytes(supabase, o?.ai_report_url)];
       if (await fetchAndStoreHighlights(supabase, r.id, r.external_order_id, others)) stored++;
     }
-    // Completed checks whose reports are stored here: removed from TurniScan (privacy).
+    // Removal from TurniScan after delivery is off (orders_due_provider_delete returns nothing): the copy stays
+    // there so AI Highlights can still be generated; it goes when the customer deletes the file, or TurniScan's own 24 hours.
     const { data: toDelete } = await supabase.rpc("orders_due_provider_delete");
     let deleted = 0;
     for (const r of (toDelete ?? []) as { id: string; external_order_id: string }[]) {
@@ -489,6 +492,37 @@ Deno.serve(async (req: Request) => {
     for (const r of (first ?? []) as { id: string }[]) await deliverCustomerWebhook(supabase, r.id);
     return new Response(JSON.stringify({ success: true, checked: (due ?? []).length, stored, deleted, timed_out: timedOut,
       webhook_retries: (retry ?? []).length, webhook_first: (first ?? []).length }), { headers: { "Content-Type": "application/json" } });
+  }
+
+  // The customer's "Generate" button for AI Highlights (My Files), and its check while it is being made.
+  // Signed-in customer only, on their own completed order that TurniScan can still make the report for.
+  if (payload.action === "highlights_generate" || payload.action === "highlights_check") {
+    const cors = { "Access-Control-Allow-Origin": "*", "Content-Type": "application/json" };
+    const out = (b: unknown, status = 200) => new Response(JSON.stringify(b), { status, headers: cors });
+    const supabase = createClient(SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY);
+    const token = (req.headers.get("Authorization") || "").replace(/^Bearer\s+/i, "");
+    const { data: u } = token ? await supabase.auth.getUser(token) : { data: { user: null } };
+    if (!u?.user) return out({ success: false, error: "Unauthorized" }, 401);
+    const orderId = typeof payload.order_id === "string" ? payload.order_id : "";
+    const { data: o } = await supabase.from("orders")
+      .select("id, user_id, external_order_id, ai_highlights_url, report_url, ai_report_url, ai_highlights_requested_at")
+      .eq("id", orderId).maybeSingle();
+    if (!o || o.user_id !== u.user.id) return out({ success: false, error: "Not found" }, 404);
+    if (o.ai_highlights_url) return out({ success: true, ready: true });
+    const { data: can } = await supabase.rpc("order_can_generate_highlights_by_id", { p_order_id: o.id });
+    if (!can) return out({ success: false, code: "NOT_ELIGIBLE" }, 409);
+    if (payload.action === "highlights_generate") {
+      // Asked again within 5 minutes: TurniScan is already making it, nothing new is sent.
+      const last = o.ai_highlights_requested_at ? Date.parse(o.ai_highlights_requested_at) : 0;
+      if (Date.now() - last < 5 * 60 * 1000) return out({ success: true, ready: false });
+      // tries = 1: the sweep's next try only looks (it asks TurniScan again on the try after).
+      await supabase.from("orders").update({ ai_highlights: true, ai_highlights_tries: 1, ai_highlights_requested_at: new Date().toISOString() }).eq("id", o.id);
+      await requestHighlights(o.external_order_id);
+      return out({ success: true, ready: false });
+    }
+    const others = [await storedBytes(supabase, o.report_url), await storedBytes(supabase, o.ai_report_url)];
+    const url = await fetchAndStoreHighlights(supabase, o.id, o.external_order_id, others, true);
+    return out({ success: true, ready: !!url });
   }
 
   const fileId   = typeof payload.file_id === "string" ? payload.file_id : undefined;
