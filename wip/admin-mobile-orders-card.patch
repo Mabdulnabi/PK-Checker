@@ -1,0 +1,66 @@
+diff --git a/admin-dashboard.html b/admin-dashboard.html
+index f038e92..0e0bdab 100644
+--- a/admin-dashboard.html
++++ b/admin-dashboard.html
+@@ -1128,6 +1128,7 @@
+   }
+ 
+   /* ===== Orders + Today orders on mobile: one labelled card per order ===== */
++  td.oc-mcode{display:none;}
+   @media (max-width:860px){
+     table.tbl.orders-tbl thead{display:none;}
+     table.tbl.orders-tbl, table.tbl.orders-tbl tbody{display:block;width:100%;min-width:0;}
+@@ -1148,6 +1149,31 @@
+     table.tbl.orders-tbl tbody tr td[data-l]::before{content:attr(data-l);display:block;font-size:10px;font-weight:700;color:var(--muted);margin-bottom:4px;}
+     table.tbl.orders-tbl tbody tr td.oc-sim, table.tbl.orders-tbl tbody tr td.oc-ai{background:var(--paper-soft) !important;border-radius:9px;padding:7px 8px !important;}
+     table.tbl.orders-tbl tbody tr:has(> td[colspan]){display:block;}
++    /* Same card as the customer's My Files: file name (link to the source file) with the status badge in
++       the corner, the check type and filters under it, then the order number (opens the customer's
++       profile) and the TurniScan number, the date with the delivery time, and the two reports. */
++    table.tbl.orders-tbl tbody tr{position:relative;grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-areas:"file file" "mcode mcode" "sent sent" "ai sim" "act act";gap:12px;padding:16px 14px;border-radius:18px;}
++    table.tbl.orders-tbl tbody tr td.oc-order, table.tbl.orders-tbl tbody tr td.oc-user{display:none;}
++    table.tbl.orders-tbl tbody tr td.oc-status{position:absolute;top:14px;inset-inline-end:12px;}
++    table.tbl.orders-tbl tbody tr td.oc-file{grid-area:file;padding-top:0 !important;border-top:none !important;padding-inline-end:104px !important;font-size:12px;}
++    table.tbl.orders-tbl tbody tr td.oc-file .file-link, table.tbl.orders-tbl tbody tr td.oc-file > :first-child{font-size:15px;font-weight:800;line-height:1.35;}
++    table.tbl.orders-tbl tbody tr td.oc-file .badge{margin-top:8px;font-size:11.5px !important;padding:4px 10px !important;}
++    table.tbl.orders-tbl tbody tr td.oc-mcode{grid-area:mcode;display:flex !important;flex-wrap:wrap;align-items:center;gap:7px;}
++    .oc-mchip{display:inline-flex;align-items:center;gap:5px;padding:5px 10px;border-radius:9px;background:var(--paper-soft);border:1px solid var(--paper-line);font:800 12px 'IBM Plex Mono',monospace;direction:ltr;color:var(--navy);}
++    .oc-mchip .oc-mlink{color:var(--blue-deep);text-decoration:underline;text-underline-offset:3px;}
++    .oc-mchip.ts{font-weight:600;color:var(--muted);}
++    .oc-mchip.ts i{font-style:normal;font-weight:800;color:#7c3aed;font-family:'Cairo',sans-serif;font-size:10.5px;}
++    table.tbl.orders-tbl tbody tr td.oc-sent{grid-area:sent;justify-self:stretch;display:flex !important;justify-content:space-between;align-items:center;gap:8px;text-align:start !important;font-size:13px !important;color:var(--navy) !important;font-weight:600;}
++    table.tbl.orders-tbl tbody tr td.oc-sent > div{margin-top:0 !important;}
++    table.tbl.orders-tbl tbody tr td.oc-sent .badge{font-size:12px;padding:5px 10px;border-radius:12px;}
++    table.tbl.orders-tbl tbody tr td.oc-sim, table.tbl.orders-tbl tbody tr td.oc-ai{background:transparent !important;padding:0 !important;text-align:center !important;}
++    table.tbl.orders-tbl tbody tr td.oc-sim{grid-area:sim;}
++    table.tbl.orders-tbl tbody tr td.oc-ai{grid-area:ai;}
++    table.tbl.orders-tbl tbody tr td[data-ml]::before{content:attr(data-ml);font:800 11px 'Cairo',sans-serif;letter-spacing:.6px;text-transform:uppercase;color:var(--muted);margin-bottom:8px;text-align:center;}
++    table.tbl.orders-tbl tbody tr td.oc-sim .link-cell, table.tbl.orders-tbl tbody tr td.oc-ai .link-cell{justify-content:center;gap:4px;}
++    table.tbl.orders-tbl tbody tr td .mf-dl{flex:1;padding:12px 8px;font-size:15px;border-radius:12px;gap:7px;}
++    table.tbl.orders-tbl tbody tr td .mf-dl svg{width:15px;height:15px;}
++    table.tbl.orders-tbl tbody tr td .source-none{display:block;padding:10px 0;}
+     [data-theme="dark"] table.tbl.orders-tbl tbody tr{background:rgba(15,20,36,.72);}
+   }
+ </style>
+@@ -4873,12 +4899,19 @@ function buildAdminOrderRow(o){
+     : ['error','rejected','failed_invalid'].includes(o.status) ? 'row-bad'
+     : ['run','processing','pending','checking','uploading','floating','queued'].includes(o.status) ? 'row-run' : '';
+   const apiTag = o.source === 'api' ? `<span class="api-row-tag" title="${currentLang === 'ar' ? 'طلب عن طريق الـ API' : 'Sent through the Developer API'}">API</span>` : '';
++  const code = o.display_id || o.id.slice(0, 8);
++  const codeLink = p
++    ? `<a href="#" class="oc-mlink" onclick="event.preventDefault();openProfilePopup('${o.user_id}','PK${formatPkNumber(p.pk_number)}')" title="${currentLang === 'ar' ? 'عرض ملف العميل' : 'Open the customer profile'}">${escapeHtml(code)}</a>`
++    : `<b class="oc-mlink">${escapeHtml(code)}</b>`;
++  const mCodeCell = `<td class="oc-mcode"><span class="oc-mchip">${codeLink}${cpBtn(code)}</span>${o.external_order_id ? `<span class="oc-mchip ts"><i>TS</i> ${escapeHtml(o.external_order_id)}${cpBtn(o.external_order_id)}</span>` : ''}${apiTag}</td>`;
++  const lblAi = currentLang === 'ar' ? 'كشف الذكاء الاصطناعي' : 'AI detection', lblSim = currentLang === 'ar' ? 'التشابه' : 'Similarity';
+   return `<tr class="${rowCls}${o.source === 'api' ? ' row-api' : ''}">
+     <td class="mono oc-order" style="font-size:11px;">${escapeHtml(o.display_id || o.id.slice(0,8))}${apiTag} ${cpBtn(o.display_id || o.id.slice(0,8))}${o.external_order_id ? `<div class="ts-id" title="${currentLang === 'ar' ? 'رقم الملف عند TurniScan' : 'TurniScan file id'}"><span>TS</span> <b>${escapeHtml(o.external_order_id)}</b>${cpBtn(o.external_order_id)}</div>` : ''}</td>
+     <td class="u-cell oc-user">${userCell}</td>
+     <td class="file-col oc-file">${fileCell}<br>${checkTypeBadge(o.check_type)}${filterBadges(o)}</td>
+-    <td class="oc-sim" data-l="${escapeHtml(t('th_sim'))}" style="white-space:nowrap;padding:6px 8px;">${reportButton(o, 'sim')}</td>
+-    <td class="oc-ai" data-l="${escapeHtml(t('th_ai'))}" style="white-space:nowrap;padding:6px 8px;">${reportButton(o, 'ai')}</td>
++    ${mCodeCell}
++    <td class="oc-sim" data-l="${escapeHtml(t('th_sim'))}" data-ml="${escapeHtml(lblSim)}" style="white-space:nowrap;padding:6px 8px;">${reportButton(o, 'sim')}</td>
++    <td class="oc-ai" data-l="${escapeHtml(t('th_ai'))}" data-ml="${escapeHtml(lblAi)}" style="white-space:nowrap;padding:6px 8px;">${reportButton(o, 'ai')}</td>
+     <td class="oc-status"><span class="badge ${badgeClass}"><span class="dot"></span>${badgeLabel}</span></td>
+     <td class="oc-sent" style="font-size:11px;color:var(--muted);">${submittedCell}</td>
+     <td class="oc-act"><div style="display:flex;flex-wrap:wrap;gap:6px;">
