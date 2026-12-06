@@ -1166,9 +1166,6 @@
   .dx-btn.dx-mode.prod{background:#dcfce7;border-color:#bbf7d0;color:#15803d;}
   .dx-btn.dx-mode.sbx{background:#fef3c7;border-color:#fcd34d;color:#92400e;}
   .dx-btn.dx-mode:disabled{opacity:.6;cursor:wait;}
-  .dx-modebox{display:flex;flex-direction:column;align-items:flex-end;gap:6px;}
-  .dx-modehint{font-size:11px;font-weight:600;color:var(--dx-faint);}
-  @media (max-width:640px){ .dx-modebox{align-items:flex-start;} }
   .dx-sbxnote{display:flex;gap:8px;align-items:center;margin-top:12px;padding:9px 12px;border-radius:12px;background:#fffbeb;border:1px solid #fde68a;color:#92400e;font-size:12.5px;font-weight:600;}
   .dx-sbxnote svg{width:15px;height:15px;flex:none;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;}
   [data-theme="dark"] .dvx .dx-btn.dx-mode.prod{background:rgba(34,197,94,.14);border-color:rgba(34,197,94,.35);color:#86efac;}
@@ -15185,13 +15182,13 @@ async function renderDevApi(keepShown){
     <div class="dx-cardhead">
       <div class="t"><div class="dx-badgeic">${KEY_SVG}</div>
         <div><h3>Production Secret API Key</h3><p>Bearer authentication header required for all requests.</p></div></div>
-      <div class="dx-modebox"><div style="display:flex;gap:8px;flex-wrap:wrap;">
+      <div style="display:flex;gap:8px;flex-wrap:wrap;">
         <button type="button" class="dx-btn dx-mode ${_dxSandbox ? 'sbx' : 'prod'}" id="dx-modeBtn" onclick="dvxToggleSandbox(this)" title="Toggle between Sandbox (0 credits test mode) and Production mode">${_dxSandbox ? DX_ICON_FLASK + 'Sandbox Mode (ON)' : 'Production Mode'}</button>
         ${_dxHasKey ? `<button type="button" class="dx-btn ghost" onclick="dvxRegenerate()">${REGEN_SVG}Regenerate</button>` : ''}
         <button type="button" class="dx-btn soft" onclick="dvxTab('console');document.getElementById('dx-tabs').scrollIntoView({behavior:'smooth',block:'start'})">${TERM_SVG}Test Console</button>
-      </div><div class="dx-modehint">Sandbox applies to API requests only. Files uploaded on the website are always real checks.</div></div>
+      </div>
     </div>
-    ${_dxSandbox ? `<div class="dx-sbxnote" role="note">${DX_ICON_FLASK}<span>Sandbox mode is on: files you send are not checked and use no credits. You get sample results and sample PDF reports to test your integration.</span></div>` : ''}
+    ${_dxSandbox ? `<div class="dx-sbxnote" role="note">${DX_ICON_FLASK}<span>Sandbox mode is on: files you send are not checked and use no credits. You get sample results and sample PDF reports to test your integration. Sandbox applies to API requests only. Files uploaded on the website are always real checks.</span></div>` : ''}
     ${keyBlock}
     <div class="dx-hook">
       <div style="flex:1;min-width:260px;">
