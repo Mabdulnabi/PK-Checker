@@ -180,15 +180,22 @@
   .lx-dots span{margin-inline-start:10px;font:600 12px 'IBM Plex Mono',monospace;color:#94a3b8;}
   .lx-code pre{margin:0;padding:16px 18px;font:500 12.5px/1.7 'IBM Plex Mono',ui-monospace,monospace;white-space:pre;overflow-x:auto;}
   .lx-code .c{color:#38bdf8;} .lx-code .s{color:#86efac;} .lx-code .k{color:#c4b5fd;} .lx-code .v{color:#fbbf24;} .lx-code .m{color:#94a3b8;}
-  .lx-pay{display:grid;grid-template-columns:repeat(4,1fr);gap:18px;}
+  .lx-pay{display:grid;grid-template-columns:repeat(3,1fr);gap:18px;}
   .lx-pg{padding:24px 20px;text-align:center;}
   .lx-pi{width:54px;height:54px;border-radius:16px;margin:0 auto 14px;display:flex;align-items:center;justify-content:center;font-size:26px;background:color-mix(in srgb,var(--c) 13%,transparent);}
   .lx-pg h3{font-size:16px;font-weight:800;color:var(--navy);margin-bottom:12px;}
   .lx-tags{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;}
   .lx-tags span{font-size:12px;font-weight:700;color:var(--muted);border:1px solid var(--paper-line);border-radius:999px;padding:4px 10px;font-family:'Manrope','Cairo',sans-serif;display:inline-flex;align-items:center;gap:6px;}
-  .lx-tags span:has(img){padding:4px 12px 4px 5px;font-size:12.5px;color:var(--ink-soft);background:var(--paper);}
-  [dir="rtl"] .lx-tags span:has(img){padding:4px 5px 4px 12px;}
-  .lx-tags span img{height:26px;width:auto;max-width:58px;border-radius:6px;object-fit:contain;flex:none;}
+  /* Payment methods: same-size square tiles, the logo fitted in a fixed box above the name. */
+  .lx-tags:has(.lx-pm){display:grid;grid-template-columns:repeat(auto-fit,92px);justify-content:center;gap:10px;}
+  .lx-tags span.lx-pm{width:92px;height:92px;box-sizing:border-box;padding:10px 6px 8px;border-radius:14px;background:var(--paper);border:1px solid var(--paper-line);
+    display:flex;flex-direction:column;align-items:center;justify-content:space-between;gap:6px;color:var(--ink-soft);font-size:11.5px;line-height:1.25;text-align:center;
+    transition:border-color .2s, box-shadow .2s, transform .2s;}
+  .lx-tags span.lx-pm:hover{border-color:#f0c265;box-shadow:0 8px 18px -10px rgba(212,147,10,.5);transform:translateY(-2px);}
+  .lx-pm i{flex:none;width:64px;height:42px;display:flex;align-items:center;justify-content:center;font-style:normal;}
+  .lx-pm i img{max-width:100%;max-height:100%;width:auto;height:auto;object-fit:contain;display:block;}
+  .lx-pm.nologo i{width:42px;border-radius:12px;background:color-mix(in srgb,var(--c,#0E7AFE) 13%,transparent);color:var(--navy);font:800 18px 'Manrope','Cairo',sans-serif;}
+  .lx-pm bdi{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;max-width:100%;}
   .lx-pi svg{width:28px;height:28px;fill:none;stroke:var(--c);stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round;}
   .lx-logo.img{background:#fff;border:1px solid var(--paper-line);overflow:hidden;--c:rgba(27,37,86,.35);}
   .lx-logo.img img{width:100%;height:100%;object-fit:cover;display:block;}
@@ -201,7 +208,7 @@
     .lx-list{justify-items:center;}
     .lx-list li{text-align:start;}
     .lx-prod:nth-child(2), .lx-prod:nth-child(4){margin-inline-start:0;}
-    .lx-pay{grid-template-columns:repeat(2,1fr);}
+    .lx-pay{grid-template-columns:1fr;max-width:460px;margin:0 auto;}
     .lx-copy h2{font-size:25px;}
   }
   @media (max-width:520px){ .lx-pay{grid-template-columns:1fr;} }
@@ -374,15 +381,17 @@
     .rvs-side .rvs-badge, .rvs-side b{ display:none; }
   }
   /* Cards follow the mouse: a slight tilt, a lift and a gold shine under the pointer (as on the Reviews tab). */
-  .feature-card.tilt, .plan-card.tilt, .pricing-card.tilt, .review-card.tilt, .rvs-card.tilt{
+  .feature-card.tilt, .plan-card.tilt, .pricing-card.tilt, .review-card.tilt, .rvs-card.tilt, .lx-card.tilt{
     transform:perspective(900px) rotateX(var(--rx,0deg)) rotateY(var(--ry,0deg)) translateY(-4px) !important;
     transition:transform .12s ease-out, box-shadow .25s, border-color .25s !important;
     border-color:#f0c265 !important; box-shadow:0 18px 36px -18px rgba(212,147,10,.55) !important;
     background-image:radial-gradient(240px circle at var(--mx,50%) var(--my,50%), rgba(245,190,60,.22), rgba(245,190,60,.07) 40%, transparent 70%); }
   .rvs-card.tilt{ transform:perspective(1400px) rotateX(calc(var(--rx,0deg) / 3)) rotateY(calc(var(--ry,0deg) / 3)) translateY(-3px) !important; }
   [data-theme="dark"] .feature-card.tilt, [data-theme="dark"] .plan-card.tilt, [data-theme="dark"] .pricing-card.tilt,
-  [data-theme="dark"] .review-card.tilt, [data-theme="dark"] .rvs-card.tilt{ border-color:rgba(240,194,101,.55) !important; }
-  @media (prefers-reduced-motion:reduce){ .feature-card.tilt, .plan-card.tilt, .pricing-card.tilt, .review-card.tilt, .rvs-card.tilt{ transform:none !important; } }
+  [data-theme="dark"] .review-card.tilt, [data-theme="dark"] .rvs-card.tilt, [data-theme="dark"] .lx-card.tilt{ border-color:rgba(240,194,101,.55) !important; }
+  .lx-code.tilt{ background-image:radial-gradient(240px circle at var(--mx,50%) var(--my,50%), rgba(245,190,60,.16), transparent 70%) !important; }
+  .lx-timer.tilt, .lx-code.tilt{ transform:perspective(1200px) rotateX(calc(var(--rx,0deg) / 2)) rotateY(calc(var(--ry,0deg) / 2)) translateY(-4px) !important; }
+  @media (prefers-reduced-motion:reduce){ .feature-card.tilt, .plan-card.tilt, .pricing-card.tilt, .review-card.tilt, .rvs-card.tilt, .lx-card.tilt{ transform:none !important; } }
   /* ===== CUSTOMER REVIEWS (chosen by the admin) ===== */
   .reviews-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:20px;}
   /* More reviews than fit: an endless slider (3 in view, 2 on tablets, 1 on phones) */
@@ -1008,10 +1017,9 @@ if (new URLSearchParams(location.search).has('preview')) {
       <p data-i18n="lx_pay_sub">من مصر أو من أي دولة: محافظ إلكترونية وكروت ودفع دولي وكريبتو.</p>
     </div>
     <div class="lx-pay">
-      <div class="lx-card lx-pg" data-aos="fade-up" data-aos-delay="0"><div class="lx-pi" style="--c:#E0445B;"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7a2 2 0 0 1 2-2h13v4"/><rect x="3" y="7" width="18" height="13" rx="2"/><circle cx="16.5" cy="13.5" r="1"/></svg></div><h3 data-i18n="lx_pay_g1">محافظ إلكترونية</h3><div class="lx-tags" data-pg="wallets"><span>InstaPay</span><span data-i18n="lx_pay_vf">فودافون كاش</span></div></div>
-      <div class="lx-card lx-pg" data-aos="fade-up" data-aos-delay="80"><div class="lx-pi" style="--c:#0E7AFE;"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2.5" y="5" width="19" height="14" rx="2.5"/><path d="M2.5 10h19M6 15h4"/></svg></div><h3 data-i18n="lx_pay_g2">كروت بنكية</h3><div class="lx-tags" data-pg="cards"><span>Visa</span><span>Mastercard</span><span>EasyKash</span></div></div>
-      <div class="lx-card lx-pg" data-aos="fade-up" data-aos-delay="160"><div class="lx-pi" style="--c:#0891B2;"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.6 3.8 5.6 3.8 9s-1.3 6.4-3.8 9c-2.5-2.6-3.8-5.6-3.8-9S9.5 5.6 12 3z"/></svg></div><h3 data-i18n="lx_pay_g3">دفع دولي بالدولار</h3><div class="lx-tags" data-pg="card"><span>PayPal</span><span data-i18n="lx_pay_bank">تحويل بنكي</span></div></div>
-      <div class="lx-card lx-pg" data-aos="fade-up" data-aos-delay="240"><div class="lx-pi" style="--c:#E8A020;"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M9.5 8.5h4a1.75 1.75 0 0 1 0 3.5h-4zM9.5 12h4.5a1.75 1.75 0 0 1 0 3.5H9.5zM10.5 6.5v2M13.5 6.5v2M10.5 15.5v2M13.5 15.5v2"/></svg></div><h3 data-i18n="lx_pay_g4">كريبتو</h3><div class="lx-tags" data-pg="crypto"><span>Binance Pay</span><span>Bybit Pay</span><span>USDT BEP20</span></div></div>
+      <div class="lx-card lx-pg" data-aos="fade-up" data-aos-delay="0"><div class="lx-pi" style="--c:#E0445B;"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7a2 2 0 0 1 2-2h13v4"/><rect x="3" y="7" width="18" height="13" rx="2"/><circle cx="16.5" cy="13.5" r="1"/></svg></div><h3 data-i18n="lx_pay_g1">محافظ إلكترونية</h3><div class="lx-tags" data-pg="wallets"><span>InstaPay</span><span data-i18n="lx_pay_vf">فودافون كاش</span><span>EasyKash</span></div></div>
+      <div class="lx-card lx-pg" data-aos="fade-up" data-aos-delay="80"><div class="lx-pi" style="--c:#0891B2;"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.6 3.8 5.6 3.8 9s-1.3 6.4-3.8 9c-2.5-2.6-3.8-5.6-3.8-9S9.5 5.6 12 3z"/></svg></div><h3 data-i18n="lx_pay_g3">دفع دولي بالدولار</h3><div class="lx-tags" data-pg="card"><span>PayPal</span><span data-i18n="lx_pay_bank">تحويل بنكي</span></div></div>
+      <div class="lx-card lx-pg" data-aos="fade-up" data-aos-delay="160"><div class="lx-pi" style="--c:#E8A020;"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M9.5 8.5h4a1.75 1.75 0 0 1 0 3.5h-4zM9.5 12h4.5a1.75 1.75 0 0 1 0 3.5H9.5zM10.5 6.5v2M13.5 6.5v2M10.5 15.5v2M13.5 15.5v2"/></svg></div><h3 data-i18n="lx_pay_g4">كريبتو</h3><div class="lx-tags" data-pg="crypto"><span>Binance Pay</span><span>Bybit Pay</span><span>USDT BEP20</span></div></div>
     </div>
   </div>
 </section>
@@ -1479,14 +1487,14 @@ function renderLandingStorePay(){
   }
   if (lxPayMethods) {
     const icons = (uiOverrides && uiOverrides.icons) || {};
-    const groups = { wallets: [], cards: [], card: [], crypto: [] };
+    const groups = { wallets: [], card: [], crypto: [] };
     lxPayMethods.forEach(m => {
-      const g = m.key === 'easykash' ? 'cards' : (groups[m.pay_group] ? m.pay_group : 'wallets');
-      const label = m.key === 'vodafone' ? t('lx_pay_vf') : m.key === 'bank_transfer' ? t('lx_pay_bank') : m.key === 'easykash' ? 'EasyKash' : (m.name || m.key);
+      const g = m.key === 'easykash' ? 'wallets' : (groups[m.pay_group] ? m.pay_group : 'wallets');
+      const label = m.key === 'vodafone' ? t('lx_pay_vf') : m.key === 'bank_transfer' ? t('lx_pay_bank') : m.key === 'easykash' ? 'EasyKash' : m.key === 'bep20' ? 'USDT BEP20' : (m.name || m.key);
       const logo = icons['wal_pay_' + m.key] || (/^paypal/.test(m.key) ? icons.wal_pay_paypal : '');
-      groups[g].push(`<span>${/^https:\/\//i.test(logo || '') ? `<img src="${esc(logo)}" alt="" onerror="this.remove()">` : ''}<bdi>${esc(label)}</bdi></span>`);
+      const pic = /^https:\/\//i.test(logo || '') ? `<img src="${esc(logo)}" alt="" onerror="this.parentNode.classList.add('nologo');this.remove()">` : '';
+      groups[g].push(`<span class="lx-pm${pic ? '' : ' nologo'}"><i>${pic || esc(label.charAt(0))}</i><bdi>${esc(label)}</bdi></span>`);
     });
-    groups.cards.unshift('<span><bdi>Visa</bdi></span>', '<span><bdi>Mastercard</bdi></span>');
     document.querySelectorAll('#payments .lx-tags[data-pg]').forEach(el => {
       const list = groups[el.dataset.pg] || [];
       el.closest('.lx-pg').hidden = !list.length;

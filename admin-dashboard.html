@@ -2147,11 +2147,6 @@
           #tab-reviews .rv-stars i{ font-style:normal; color:#E2E6EF; }
           #tab-reviews .rv-comment{ font-size:13px; color:var(--ink-soft); line-height:1.7; white-space:pre-wrap; overflow-wrap:anywhere; }
           #tab-reviews .rv-comment.empty{ color:var(--muted); font-style:italic; }
-          #tab-reviews .rv-tr{ background:#eef4ff; border:1px dashed #c7d7fe; border-radius:10px; padding:8px 10px; font-size:12.5px; color:var(--ink-soft); line-height:1.7; white-space:pre-wrap; overflow-wrap:anywhere; }
-          #tab-reviews .rv-tr b{ display:block; color:var(--ink); }
-          #tab-reviews .rv-tr-h{ font-size:11px; font-weight:800; color:#2563eb; margin-bottom:3px; white-space:normal; }
-          #tab-reviews .rv-tr.pending{ color:var(--muted); font-style:italic; }
-          [data-theme="dark"] #tab-reviews .rv-tr{ background:rgba(37,99,235,.12); border-color:rgba(147,197,253,.3); }
           #tab-reviews .rv-anon{ font-size:11.5px; color:#7c3aed; background:rgba(124,58,237,.08); border-radius:8px; padding:5px 9px; }
           #tab-reviews .rv-foot{ display:flex; align-items:center; justify-content:space-between; gap:8px; border-top:1px dashed var(--paper-line); padding-top:10px; font-size:12.5px; font-weight:700; color:var(--ink-soft); }
           #tab-reviews .rv-switch{ position:relative; width:40px; height:22px; flex:none; }
@@ -2210,7 +2205,7 @@
         <div class="rv-kpis" id="rvKpis"></div>
         <div class="tab-card rv-card">
           <div class="rv-title" data-i18n="rv_card_title">🌟 تقييمات الخدمة</div>
-          <div class="rv-sub" data-i18n="rv_card_sub">التقييمات اللي العملاء بيكتبوها في الكارت الأصفر "شاركنا تقييمك" تحت "ملفاتي". تقييم العميل الجديد (وأي تعديل عليه) مش بيظهر لحد غير لما توافق عليه، وبعد الموافقة بيظهر في تاب التقييمات وفي الصفحة الرئيسية. تقدر تشيله من الصفحة الرئيسية بالزرار. التقييمات بتتترجم تلقائيًا بين العربي والإنجليزي.</div>
+          <div class="rv-sub" data-i18n="rv_card_sub">التقييمات اللي العملاء بيكتبوها في الكارت الأصفر "شاركنا تقييمك" تحت "ملفاتي". تقييم العميل الجديد (وأي تعديل عليه) مش بيظهر لحد غير لما توافق عليه، وبعد الموافقة بيظهر في تاب التقييمات وفي الصفحة الرئيسية. تقدر تشيله من الصفحة الرئيسية بالزرار.</div>
           <div class="rv-tools">
             <button type="button" class="rv-tbtn primary" onclick="rvOpenForm()" data-i18n="rv_add">➕ إضافة تقييم</button>
             <button type="button" class="rv-tbtn" onclick="rvOpenBulk()" data-i18n="rv_bulk">📋 إضافة بالجملة</button>
@@ -9184,7 +9179,6 @@ function renderReviewsTab(){
       ${(r.about || r.about_en || '').trim() ? `<div class="rv-about">${r.store_order_id ? '🛒 ' : ''}${L2('عن:', 'About:')} <b dir="auto">${escapeHtml(L2(r.about || r.about_en, r.about_en || r.about))}</b></div>` : ''}
       ${editable ? `<div class="rv-acts"><button type="button" onclick="rvOpenForm('${r.id}')">${L2('✏️ تعديل', '✏️ Edit')}</button><button type="button" class="del" onclick="rvDelete('${r.id}')">${L2('🗑 حذف', '🗑 Delete')}</button></div>` : ''}
       <div class="rv-comment${(r.comment || '').trim() ? '' : ' empty'}" dir="auto">${(r.comment || '').trim() ? escapeHtml(r.comment) : L2('من غير تعليق', 'No comment')}</div>
-      ${rvTranslationBox(r)}
       <div class="rv-reply">
         ${(r.admin_reply || '').trim()
           ? `<div class="rv-reply-box"><div class="rv-reply-head"><b>↩ ${currentLang === 'ar' ? 'ردك' : 'Your reply'}</b><span>${r.admin_reply_at ? fmtDateTime(r.admin_reply_at) : ''}</span></div>
@@ -9202,16 +9196,6 @@ function renderReviewsTab(){
   }).join('') : `<div class="rv-empty">${all.length ? L2('مفيش تقييمات بالفلتر ده', 'No reviews with this filter') : L2('مفيش تقييمات لسه', 'No reviews yet')}</div>`;
 }
 // The automatic translation under a review (Arabic <-> English), or a note while it is being made.
-function rvTranslationBox(r){
-  const has = (r.title_tr || '').trim() || (r.comment_tr || '').trim();
-  if (has) {
-    const to = r.orig_lang === 'ar' ? 'English' : 'العربية';
-    return `<div class="rv-tr"><div class="rv-tr-h">🌐 ${L2('ترجمة تلقائية', 'Automatic translation')} · ${to}</div>${(r.title_tr || '').trim() ? `<b dir="auto">${escapeHtml(r.title_tr)}</b>` : ''}${(r.comment_tr || '').trim() ? `<div dir="auto">${escapeHtml(r.comment_tr)}</div>` : ''}</div>`;
-  }
-  if (!r.translated_at && ((r.title || '').trim() || (r.comment || '').trim())) return `<div class="rv-tr pending">🌐 ${L2('الترجمة التلقائية جارية…', 'Automatic translation in progress…')}</div>`;
-  return '';
-}
-
 // Add / edit a review by hand (e.g. one received on WhatsApp). It shows without "verified buyer".
 function rvCloseForm(){ document.getElementById('rvOverlay').classList.remove('open'); }
 function rvOpenForm(id){
@@ -9295,7 +9279,7 @@ async function rvSaveForm(id){
   const { error } = await q;
   if (error) return adminAlert(L2('فشل الحفظ: ', 'Save failed: ') + error.message, {icon:'❌', danger:true});
   await logAdminActivity('setting_change', null, '', id ? 'تعديل تقييم' : 'إضافة تقييم يدوي');
-  rvCloseForm(); toast(L2('✅ اتحفظ، والترجمة التلقائية جارية', '✅ Saved; the automatic translation is on its way')); loadReviewsTab();
+  rvCloseForm(); toast(L2('✅ اتحفظ', '✅ Saved')); loadReviewsTab();
   setTimeout(() => { if (document.getElementById('tab-reviews')?.classList.contains('on')) loadReviewsTab(); }, 6000);
 }
 async function rvDelete(id){
@@ -11842,14 +11826,14 @@ Object.assign(I18N.en, {
 // Reviews tab (static labels)
 Object.assign(I18N.ar, {
   rv_h: '⭐ تقييمات العملاء', rv_card_title: '🌟 تقييمات الخدمة',
-  rv_card_sub: 'التقييمات اللي العملاء بيكتبوها في الكارت الأصفر "شاركنا تقييمك" تحت "ملفاتي". تقييم العميل الجديد (وأي تعديل عليه) مش بيظهر لحد غير لما توافق عليه، وبعد الموافقة بيظهر في تاب التقييمات وفي الصفحة الرئيسية. تقدر تشيله من الصفحة الرئيسية بالزرار. التقييمات بتتترجم تلقائيًا بين العربي والإنجليزي.',
+  rv_card_sub: 'التقييمات اللي العملاء بيكتبوها في الكارت الأصفر "شاركنا تقييمك" تحت "ملفاتي". تقييم العميل الجديد (وأي تعديل عليه) مش بيظهر لحد غير لما توافق عليه، وبعد الموافقة بيظهر في تاب التقييمات وفي الصفحة الرئيسية. تقدر تشيله من الصفحة الرئيسية بالزرار.',
   rv_add: '➕ إضافة تقييم', rv_bulk: '📋 إضافة بالجملة', rv_del_demo: '🗑 حذف كل الأمثلة', rv_defav: '🖼 الصورة الافتراضية',
   rv_defav_sub: 'بتظهر لأي تقييم ملوش صورة، في صفحة التقييمات وفي الصفحة الرئيسية. لو مفيش، بيظهر أول حرف من الاسم.',
   rv_upload_pic: '⬆️ رفع صورة', rv_link: '🔗 رابط', rv_remove: 'إزالة', rv_badge_title: 'تقييمات وتعديلات بانتظار موافقتك',
 });
 Object.assign(I18N.en, {
   rv_h: '⭐ Customer reviews', rv_card_title: '🌟 Service reviews',
-  rv_card_sub: 'Reviews customers write in the yellow "Share your review" card under "My files". A new review (and any edit to it) stays hidden until you approve it; once approved it shows in the Reviews tab and on the landing page. You can take it off the landing page with the switch. Reviews are translated automatically between Arabic and English.',
+  rv_card_sub: 'Reviews customers write in the yellow "Share your review" card under "My files". A new review (and any edit to it) stays hidden until you approve it; once approved it shows in the Reviews tab and on the landing page. You can take it off the landing page with the switch.',
   rv_add: '➕ Add a review', rv_bulk: '📋 Add in bulk', rv_del_demo: '🗑 Delete all samples', rv_defav: '🖼 Default picture',
   rv_defav_sub: 'Shown for any review without a picture, on the Reviews page and the landing page. Without one, the first letter of the name is shown.',
   rv_upload_pic: '⬆️ Upload picture', rv_link: '🔗 Link', rv_remove: 'Remove', rv_badge_title: 'Reviews and edits waiting for your approval',
