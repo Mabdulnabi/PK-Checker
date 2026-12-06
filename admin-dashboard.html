@@ -9017,8 +9017,8 @@ function daSearch(){
 function daToggleCustomer(userId){ if (daS.cur === userId) daCloseCustomer(); else daOpenCustomer(userId); }
 
 /* Request log: every API request of the last 30 days (api_requests, written by pk-api). */
-const daS = { people: {}, page: 0, per: 50, f: { user: '', status: '', endpoint: '', from: '', to: '', q: '' }, cur: null };
-const DA_ENDPOINTS = ['/v1/scan/submit', '/v1/scan/status', '/v1/scan/download', '/v1/scan/delete', '/v1/account/balance'];
+const daS = { people: {}, page: 0, per: 50, f: { user: '', status: '', endpoint: '', from: '', to: '', q: '', mode: '' }, cur: null };
+const DA_ENDPOINTS = ['/v1/scan/submit', '/v1/scan/status', '/v1/scan/download', '/v1/scan/highlights', '/v1/scan/delete', '/v1/account/balance'];
 function daPaintLogFilters(){
   const ar = currentLang === 'ar', f = daS.f, box = document.getElementById('daLogFilters');
   if (!box) return;
@@ -9028,17 +9028,18 @@ function daPaintLogFilters(){
     <label>${ar ? 'العميل' : 'Customer'}<select id="daFUser">${opt('', ar ? 'الكل' : 'All', f.user)}${people.map(r => opt(r.user_id, `PK${r.pk_number ?? '—'} · ${r.full_name || ''}`, f.user)).join('')}</select></label>
     <label>${ar ? 'الرد' : 'Answer'}<select id="daFStatus">${[['', ar ? 'الكل' : 'All'], ['ok', ar ? 'ناجح (2xx)' : 'Success (2xx)'], ['fail', ar ? 'فشل (4xx/5xx)' : 'Failed (4xx/5xx)'],
       ['400', '400'], ['401', '401'], ['402', '402'], ['403', '403'], ['404', '404'], ['429', '429'], ['5xx', '5xx']].map(([v, l]) => opt(v, l, f.status)).join('')}</select></label>
+    <label>${ar ? 'الوضع' : 'Mode'}<select id="daFMode">${[['', ar ? 'الكل' : 'All'], ['prod', ar ? 'حقيقي (Production)' : 'Production'], ['sbx', ar ? 'تجربة (Sandbox)' : 'Sandbox']].map(([v, l]) => opt(v, l, f.mode || '')).join('')}</select></label>
     <label>Endpoint<select id="daFEndpoint">${opt('', ar ? 'الكل' : 'All', f.endpoint)}${DA_ENDPOINTS.map(e => opt(e, e, f.endpoint)).join('')}</select></label>
     <label>${ar ? 'من' : 'From'}<input type="date" id="daFFrom" value="${escapeHtml(f.from)}"></label>
     <label>${ar ? 'إلى' : 'To'}<input type="date" id="daFTo" value="${escapeHtml(f.to)}"></label>
     <label>${ar ? 'رقم الملف أو custom_id' : 'File ID or custom_id'}<input type="search" id="daFQ" dir="ltr" value="${escapeHtml(f.q)}" placeholder="PK…"></label>
     <button type="button" class="da-btn blue" onclick="daApplyLogFilters()">${ar ? 'بحث' : 'Search'}</button>
-    <button type="button" class="da-btn" style="border-color:var(--paper-line);color:var(--muted);" onclick="daS.f={user:'',status:'',endpoint:'',from:'',to:'',q:''};daPaintLogFilters();daLoadLog(0)">${ar ? 'مسح الفلاتر' : 'Clear'}</button>`;
+    <button type="button" class="da-btn" style="border-color:var(--paper-line);color:var(--muted);" onclick="daS.f={user:'',status:'',endpoint:'',from:'',to:'',q:'',mode:''};daPaintLogFilters();daLoadLog(0)">${ar ? 'مسح الفلاتر' : 'Clear'}</button>`;
   document.getElementById('daFQ').addEventListener('keydown', e => { if (e.key === 'Enter') daApplyLogFilters(); });
 }
 function daApplyLogFilters(){
   const v = id => (document.getElementById(id)?.value || '').trim();
-  daS.f = { user: v('daFUser'), status: v('daFStatus'), endpoint: v('daFEndpoint'), from: v('daFFrom'), to: v('daFTo'), q: v('daFQ') };
+  daS.f = { user: v('daFUser'), status: v('daFStatus'), endpoint: v('daFEndpoint'), from: v('daFFrom'), to: v('daFTo'), q: v('daFQ'), mode: v('daFMode') };
   daLoadLog(0);
 }
 async function daLoadLog(page){
@@ -9050,6 +9051,7 @@ async function daLoadLog(page){
     .range(daS.page * daS.per, daS.page * daS.per + daS.per - 1);
   if (f.user) q = q.eq('user_id', f.user);
   if (f.endpoint) q = q.eq('endpoint', f.endpoint);
+  if (f.mode === 'sbx') q = q.eq('sandbox', true); else if (f.mode === 'prod') q = q.eq('sandbox', false);
   if (f.status === 'ok') q = q.lt('status', 400);
   else if (f.status === 'fail') q = q.gte('status', 400);
   else if (f.status === '5xx') q = q.gte('status', 500);
@@ -9068,7 +9070,7 @@ async function daLoadLog(page){
       return `<tr>
       <td style="white-space:nowrap;">${escapeHtml(fmtDateTime(r.at))}</td>
       <td>${r.user_id ? `<span class="da-who" onclick="daOpenCustomer('${r.user_id}')" title="${ar ? 'تفاصيل العميل' : 'Customer details'}"><b>PK${escapeHtml(String(who?.pk_number ?? '—'))}</b> ${escapeHtml(who?.full_name || '')}</span>` : `<span class="da-pill off">${ar ? 'مفتاح غير صالح' : 'Invalid key'}</span>`}</td>
-      <td><span class="da-key">${escapeHtml(r.method || '')} ${escapeHtml(r.endpoint || '')}</span></td>
+      <td><span class="da-key">${escapeHtml(r.method || '')} ${escapeHtml(r.endpoint || '')}</span>${r.sandbox ? ` <span class="da-pill warn" title="${ar ? 'طلب تجربة: الملف مابيتفحصش ومابيخصمش رصيد' : 'Test request: the file is not checked and uses no credit'}">${ar ? 'تجربة' : 'Sandbox'}</span>` : ''}</td>
       <td><span class="da-pill ${cls}">${escapeHtml(String(r.status ?? '—'))}</span></td>
       <td><span dir="ltr">${r.ms != null ? Number(r.ms).toLocaleString('en-US') + ' ms' : '—'}</span></td>
       <td>${r.file_id ? `<span class="da-key">${escapeHtml(r.file_id)}</span>` : '—'}${r.custom_id ? `<div class="da-key" style="color:var(--muted);">${escapeHtml(r.custom_id)}</div>` : ''}</td>

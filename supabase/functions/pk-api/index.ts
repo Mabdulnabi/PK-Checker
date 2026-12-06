@@ -6,6 +6,8 @@
 //   GET  /v1/account/balance  checks available                            (free)
 //   POST /v1/scan/delete      remove a file and its reports now (also DELETE) (free)
 //   POST /v1/scan/highlights  make the AI Highlights report after delivery (also GET) (free)
+// Sandbox (test mode): the customer's switch on the Developer API page, or "X-Sandbox: 1" on a request.
+// A Sandbox file is never sent to TurniScan and uses no credit; it gets sample results (see the end of the file).
 // Served at https://www.pkchecker.com/v1/... (Vercel rewrite) and at
 // https://<project>.supabase.co/functions/v1/pk-api/v1/....
 // Auth: "Authorization: Bearer pk_live_..." (a key the customer creates on the site; only its hash is
@@ -29,7 +31,7 @@ const AI_HIGHLIGHTS_READY = true;
 
 const CORS = {
   "Access-Control-Allow-Origin": "*",
-  "Access-Control-Allow-Headers": "authorization, content-type",
+  "Access-Control-Allow-Headers": "authorization, content-type, x-sandbox",
   "Access-Control-Allow-Methods": "GET, POST, DELETE, OPTIONS",
 };
 const json = (body: unknown, status = 200) =>
@@ -67,7 +69,7 @@ async function balanceOf(db: Db, userId: string) {
 }
 
 // ── POST /v1/scan/submit ──
-async function submit(req: Request, db: Db, userId: string, keyId: string) {
+async function submit(req: Request, db: Db, userId: string, keyId: string, sandbox: boolean) {
   let fd: FormData;
   try { fd = await req.formData(); } catch { return fail(400, "Send the request as multipart/form-data."); }
 
@@ -107,6 +109,24 @@ async function submit(req: Request, db: Db, userId: string, keyId: string) {
   const hookRaw = String(fd.get("webhook_url") || "").trim();
   const webhookUrl = hookRaw ? safeHookUrl(hookRaw) : null;
   if (hookRaw && !webhookUrl) return fail(400, "webhook_url must be a public https:// address.");
+
+  // Sandbox: everything above was checked like a real file; it stops here (no credit, not sent to TurniScan).
+  if (sandbox) {
+    return await sbxSubmit(db, userId, keyId, {
+      file, ext,
+      checkType, customId, webhookUrl,
+      wantHl: AI_HIGHLIGHTS_READY && checkType !== "sim_only" && isOn(fd.get("ai_highlights")),
+      options: {
+        report_view: reportView || "sources",
+        exclude_bibliography: isOn(fd.get("exclude_biblio")) || isOn(fd.get("exclude_bibliography")),
+        exclude_quotes: isOn(fd.get("exclude_quotes")),
+        exclude_citations: isOn(fd.get("exclude_citations")),
+        exclude_small_matches: !!threshold,
+        small_match_mode: threshold ? smallMode : null,
+        small_match_threshold: threshold,
+      },
+    });
+  }
 
   // No check left of the needed type: refused before any order is made.
   const bal = await balanceOf(db, userId);
@@ -164,7 +184,7 @@ async function submit(req: Request, db: Db, userId: string, keyId: string) {
     await db.from("orders").update({ api_accepted_at: new Date().toISOString() }).eq("id", order.id);
     const after = await balanceOf(db, userId);
     const queued = !!r.queued;
-    return json({ success: true, ...base, status: "Pending",
+    return json({ success: true, sandbox: false, ...base, status: "Pending",
       message: queued ? "File received. The check service is busy; it will be sent automatically as soon as possible."
         : "File submitted successfully and queued for Turnitin scanning",
       similarity_options,
@@ -183,6 +203,7 @@ async function submit(req: Request, db: Db, userId: string, keyId: string) {
 async function status(url: URL, db: Db, userId: string) {
   const fileId = url.searchParams.get("file_id");
   if (!fileId) return fail(400, "Missing required parameter: file_id");
+  if (isSbx(fileId)) return await sbxStatus(db, userId, fileId);
   const { data: o } = await db.from("orders")
     .select("id, display_id, file_name, custom_id, status, similarity_score, ai_score, word_count, report_url, ai_report_url, completed_at, error_reason, purged_at, check_type, ai_highlights_url, ai_highlights, ai_highlights_tries, ai_highlights_requested_at")
     .eq("user_id", userId).eq("display_id", fileId).maybeSingle();
@@ -191,7 +212,7 @@ async function status(url: URL, db: Db, userId: string) {
   const done = st === "Completed";
   const hlState = done && !o.purged_at ? await highlightsState(db, o) : null;
   const out: Record<string, unknown> = {
-    success: true, file_id: o.display_id, filename: o.file_name, custom_id: o.custom_id, status: st,
+    success: true, sandbox: false, file_id: o.display_id, filename: o.file_name, custom_id: o.custom_id, status: st,
     similarity_score: o.similarity_score != null ? Number(o.similarity_score) : null,
     ai_score: o.ai_score != null ? Number(o.ai_score) : null,
     word_count: o.word_count ?? null,
@@ -233,6 +254,7 @@ async function highlights(req: Request, url: URL, db: Db, userId: string) {
     } catch { /* no body */ }
   }
   if (!fileId) return fail(400, "Missing required parameter: file_id");
+  if (isSbx(fileId)) return await sbxHighlights(db, userId, fileId);
   const { data: o } = await db.from("orders")
     .select("id, display_id, file_name, status, purged_at, check_type, external_order_id, completed_at, ai_highlights, ai_highlights_url, ai_highlights_tries, ai_highlights_requested_at")
     .eq("user_id", userId).eq("display_id", fileId).maybeSingle();
@@ -269,6 +291,7 @@ async function download(url: URL, db: Db, userId: string) {
   const hl = ["highlights", "ai_highlights"].includes(type);
   if (!hl && !["plagiarism", "similarity", "ai"].includes(type)) return fail(400, 'report_type must be "plagiarism", "ai" or "highlights".');
   if (hl && !AI_HIGHLIGHTS_READY) return fail(404, "The AI Highlights report is not available.");
+  if (isSbx(fileId)) return await sbxDownload(db, userId, fileId, type);
   const { data: o } = await db.from("orders").select("display_id, status, report_url, ai_report_url, ai_highlights_url, purged_at")
     .eq("user_id", userId).eq("display_id", fileId).maybeSingle();
   if (!o) return fail(404, "File not found.");
@@ -297,6 +320,7 @@ async function removeFile(req: Request, url: URL, db: Db, userId: string) {
     } catch { /* no body */ }
   }
   if (!fileId) return fail(400, "Missing required parameter: file_id");
+  if (isSbx(fileId)) return await sbxDelete(db, userId, fileId);
   const { data: o } = await db.from("orders")
     .select("id, display_id, file_name, status, purged_at, external_order_id, provider_deleted_at, source_file_path")
     .eq("user_id", userId).eq("display_id", fileId).maybeSingle();
@@ -340,7 +364,7 @@ async function removeFile(req: Request, url: URL, db: Db, userId: string) {
 
 // Every request is logged (api_requests, kept 30 days) after it is answered, for the admin Dev API tab:
 // customer, key, endpoint, answer code, time taken, error, IP and file. Never stores the key itself.
-type Ctx = { userId: string | null; keyId: string | null; keyPrefix: string | null; path: string };
+type Ctx = { userId: string | null; keyId: string | null; keyPrefix: string | null; path: string; sandbox: boolean };
 
 async function handle(req: Request, ctx: Ctx): Promise<Response> {
   const url = new URL(req.url);
@@ -357,13 +381,18 @@ async function handle(req: Request, ctx: Ctx): Promise<Response> {
   if (chk.paused) return fail(403, "This API key is paused. Please contact support.");
   if (chk.rate) return fail(429, `Too many requests. Your limit is ${Number(chk.limit) || 60} req/min`);
   const userId = String(chk.user_id), keyId = String(chk.key_id);
+  // Sandbox: the "X-Sandbox" header decides when sent (1 = Sandbox, 0 = Production), else the customer's switch.
+  const hdr = (req.headers.get("x-sandbox") || "").trim().toLowerCase();
+  const sandbox = ["1", "true", "yes", "on"].includes(hdr) ? true : ["0", "false", "no", "off"].includes(hdr) ? false : !!chk.sandbox;
+  // Logged as Sandbox: a Sandbox submit, a SBX- file, or an answer that says "sandbox": true.
+  ctx.sandbox = (sandbox && path === "/v1/scan/submit") || isSbx(url.searchParams.get("file_id") || "");
 
   if (path === "/v1/account/balance" && req.method === "GET") {
     const b = await balanceOf(db, userId);
-    return json({ success: true, status: "Active", available_credits: b.available_credits ?? 0,
+    return json({ success: true, sandbox, status: "Active", available_credits: b.available_credits ?? 0,
       total_credits: b.total_credits ?? 0, used_credits: b.used_credits ?? 0 });
   }
-  if (path === "/v1/scan/submit" && req.method === "POST") return await submit(req, db, userId, keyId);
+  if (path === "/v1/scan/submit" && req.method === "POST") return await submit(req, db, userId, keyId, sandbox);
   if (path === "/v1/scan/status" && req.method === "GET") return await status(url, db, userId);
   if (path === "/v1/scan/download" && req.method === "GET") return await download(url, db, userId);
   if (path === "/v1/scan/delete" && (req.method === "POST" || req.method === "DELETE")) return await removeFile(req, url, db, userId);
@@ -379,6 +408,7 @@ async function logRequest(req: Request, ctx: Ctx, res: Response, ms: number) {
       if (body) {
         if (body.success === false && body.error) error = String(body.error).slice(0, 300);
         if (body.file_id) fileId = String(body.file_id).slice(0, 60);
+        if (body.sandbox === true) ctx.sandbox = true;
         if (body.custom_id) customId = String(body.custom_id).slice(0, 100);
       }
     }
@@ -388,7 +418,7 @@ async function logRequest(req: Request, ctx: Ctx, res: Response, ms: number) {
     const db = createClient(SUPABASE_URL, SERVICE_KEY);
     const { error: insErr } = await db.from("api_requests").insert({
       user_id: ctx.userId, key_id: ctx.keyId, key_prefix: ctx.keyPrefix, method: req.method,
-      endpoint: ctx.path.slice(0, 80), status: res.status, ms: Math.round(ms), error, ip, file_id: fileId, custom_id: customId,
+      endpoint: ctx.path.slice(0, 80), status: res.status, ms: Math.round(ms), error, ip, file_id: fileId, custom_id: customId, sandbox: ctx.sandbox,
     });
     if (insErr) console.error("pk-api: request log failed", insErr.message);
   } catch (e) { console.error("pk-api: request log failed", String(e)); }
@@ -397,7 +427,7 @@ async function logRequest(req: Request, ctx: Ctx, res: Response, ms: number) {
 Deno.serve(async (req) => {
   if (req.method === "OPTIONS") return new Response("ok", { headers: CORS });
   const t0 = performance.now();
-  const ctx: Ctx = { userId: null, keyId: null, keyPrefix: null, path: "/" };
+  const ctx: Ctx = { userId: null, keyId: null, keyPrefix: null, path: "/", sandbox: false };
   let res: Response;
   try {
     res = await handle(req, ctx);
@@ -412,3 +442,201 @@ Deno.serve(async (req) => {
   if (rt && typeof rt.waitUntil === "function") rt.waitUntil(job); else await job;
   return res;
 });
+
+// ════════════════════════ Sandbox (test mode) ════════════════════════
+// A Sandbox file is checked by this API like a real one (key, fields, format, size) but is never sent to
+// TurniScan, uses no credit and is not stored. Only a small record is kept (api_sandbox_files, 7 days) so
+// status, download, highlights, delete and the webhook answer like a real file, with fixed sample results:
+// Pending (first 5 s), Processing (until 30 s), then Completed. File ids start with "SBX-".
+const SBX_PENDING_MS = 5_000, SBX_DONE_MS = 30_000, SBX_HL_MS = 20_000;
+const SBX_SIM = 14, SBX_AI = 12;
+const isSbx = (id: string) => /^SBX-/i.test(id);
+
+function sbxId(): string {
+  const d = new Date(), p = (n: number) => String(n).padStart(2, "0");
+  const abc = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789", r = crypto.getRandomValues(new Uint8Array(6));
+  return `SBX-${String(d.getUTCFullYear()).slice(2)}${p(d.getUTCMonth() + 1)}${p(d.getUTCDate())}-${[...r].map((b) => abc[b % abc.length]).join("")}`;
+}
+
+// deno-lint-ignore no-explicit-any
+function sbxState(s: any) {
+  const age = Date.now() - Date.parse(s.created_at);
+  const status = age < SBX_PENDING_MS ? "Pending" : age < SBX_DONE_MS ? "Processing" : "Completed";
+  const done = status === "Completed";
+  const ai = s.check_type !== "sim_only";
+  let hl: string | null = null;
+  if (done && ai && AI_HIGHLIGHTS_READY) {
+    if (s.ai_highlights) hl = "Completed";
+    else if (s.highlights_requested_at) hl = Date.now() - Date.parse(s.highlights_requested_at) < SBX_HL_MS ? "Processing" : "Completed";
+    else hl = "Available";
+  }
+  return { status, done, ai, hl };
+}
+
+// deno-lint-ignore no-explicit-any
+function sbxResult(s: any) {
+  const st = sbxState(s), fid = encodeURIComponent(s.display_id), live = st.done && !s.deleted_at;
+  return {
+    st,
+    body: {
+      file_id: s.display_id, filename: s.file_name, custom_id: s.custom_id, status: st.status,
+      similarity_score: st.done ? SBX_SIM : null,
+      ai_score: st.done && st.ai ? SBX_AI : null,
+      word_count: st.done ? s.word_count : null,
+      download_url: live ? `${PUBLIC_BASE}/scan/download?file_id=${fid}` : null,
+      ai_download_url: live && st.ai ? `${PUBLIC_BASE}/scan/download?file_id=${fid}&report_type=ai` : null,
+      ai_highlights_url: live && st.hl === "Completed" ? `${PUBLIC_BASE}/scan/download?file_id=${fid}&report_type=highlights` : null,
+    } as Record<string, unknown>,
+  };
+}
+
+// deno-lint-ignore no-explicit-any
+async function sbxSubmit(db: Db, userId: string, keyId: string, f: any) {
+  // Word count: counted for text and .txt files; a fixed sample (1,000) for other formats.
+  const words = f.ext === "txt" ? (String(await f.file.text()).match(/\S+/g) || []).length : 1000;
+  const row = {
+    display_id: sbxId(), user_id: userId, key_id: keyId, file_name: f.file.name.slice(0, 200), custom_id: f.customId,
+    check_type: f.checkType, word_count: words, options: f.options, ai_highlights: f.wantHl, webhook_url: f.webhookUrl,
+  };
+  const { data: s, error } = await db.from("api_sandbox_files").insert(row).select("*").single();
+  if (error || !s) { console.error("pk-api: sandbox insert failed", error?.message); return fail(500, "Could not create the order."); }
+  // The webhook goes out once the file is Completed (30 s), like a real result.
+  const job = (async () => { await new Promise((r) => setTimeout(r, SBX_DONE_MS + 500)); await sbxWebhook(db, s.id); })();
+  // deno-lint-ignore no-explicit-any
+  const rt = (globalThis as any).EdgeRuntime;
+  if (rt && typeof rt.waitUntil === "function") rt.waitUntil(job);
+  const bal = await balanceOf(db, userId);
+  return json({ success: true, sandbox: true, file_id: s.display_id, filename: s.file_name, custom_id: s.custom_id, status: "Pending",
+    message: "Sandbox: file received. It is not checked and no credit was used; sample results are ready in about 30 seconds.",
+    similarity_options: f.options, ai_highlights: f.wantHl,
+    slots_remaining: f.checkType === "sim_only" ? (bal.plag_only_available ?? 0) : (bal.plag_ai_available ?? 0) });
+}
+
+async function sbxGet(db: Db, userId: string, fileId: string) {
+  const { data } = await db.from("api_sandbox_files").select("*").eq("user_id", userId).eq("display_id", fileId.toUpperCase()).maybeSingle();
+  return data;
+}
+
+async function sbxStatus(db: Db, userId: string, fileId: string) {
+  const s = await sbxGet(db, userId, fileId);
+  if (!s) return fail(404, "File not found.");
+  const { st, body } = sbxResult(s);
+  const out: Record<string, unknown> = { success: true, sandbox: true, ...body,
+    ai_highlights_status: st.done && !s.deleted_at ? st.hl : null,
+    completed_at: st.done ? Math.floor((Date.parse(s.created_at) + SBX_DONE_MS) / 1000) : null };
+  if (st.done && s.deleted_at) out.message = "The reports were deleted (by /v1/scan/delete, or automatically 24 hours after delivery).";
+  // The webhook, if the background send did not run.
+  if (st.done && !s.webhook_sent_at) {
+    const job = sbxWebhook(db, s.id);
+    // deno-lint-ignore no-explicit-any
+    const rt = (globalThis as any).EdgeRuntime;
+    if (rt && typeof rt.waitUntil === "function") rt.waitUntil(job); else await job;
+  }
+  return json(out);
+}
+
+async function sbxDownload(db: Db, userId: string, fileId: string, type: string) {
+  const s = await sbxGet(db, userId, fileId);
+  if (!s) return fail(404, "File not found.");
+  const { st } = sbxResult(s);
+  if (!st.done) return fail(409, "The report is not ready yet.");
+  if (s.deleted_at) return fail(410, "The reports were deleted (by /v1/scan/delete, or automatically 24 hours after delivery).");
+  const hl = ["highlights", "ai_highlights"].includes(type);
+  if (type === "ai" && !st.ai) return fail(404, "There is no AI report for this file.");
+  if (hl && st.hl !== "Completed") return fail(404, "There is no AI highlights report for this file.");
+  const kind = hl ? "AI Highlights Report" : type === "ai" ? "AI Writing Report" : "Similarity Report";
+  const score = hl ? `AI score: ${SBX_AI}% (sample value)` : type === "ai" ? `AI score: ${SBX_AI}% (sample value)` : `Similarity: ${SBX_SIM}% (sample value)`;
+  const pdf = sbxPdf([
+    ["PK Checker - Sandbox Test Report", 20],
+    ["", 12],
+    [`Report type: ${kind}`, 12],
+    [`File: ${s.file_name}`, 12],
+    [`File ID: ${s.display_id}`, 12],
+    [score, 12],
+    ["", 12],
+    ["This is a sample file from Sandbox mode. It is not a real Turnitin report:", 11],
+    ["the document was not checked and no credit was used.", 11],
+    ["Switch to Production mode on the Developer API page to check real files.", 11],
+  ]);
+  const name = `${s.display_id}-${hl ? "AI-Highlights" : type === "ai" ? "AI" : "Similarity"}-Report.pdf`;
+  return new Response(pdf, { headers: { ...CORS, "Content-Type": "application/pdf", "Content-Disposition": `attachment; filename="${name}"` } });
+}
+
+async function sbxHighlights(db: Db, userId: string, fileId: string) {
+  const s = await sbxGet(db, userId, fileId);
+  if (!s) return fail(404, "File not found.");
+  const { st } = sbxResult(s);
+  if (!st.done) return fail(409, "The check is not completed yet.");
+  if (s.deleted_at) return fail(410, "The reports were deleted (by /v1/scan/delete, or automatically 24 hours after delivery).");
+  const base = { sandbox: true, file_id: s.display_id, filename: s.file_name };
+  if (!st.ai || !st.hl) return fail(422, "AI Highlights is only made for completed AI checks whose AI score is *% or 1-19% and that are under 22,000 words.", base);
+  if (st.hl === "Completed") {
+    return json({ success: true, ...base, status: "Completed",
+      ai_highlights_url: `${PUBLIC_BASE}/scan/download?file_id=${encodeURIComponent(s.display_id)}&report_type=highlights` });
+  }
+  if (st.hl === "Available") await db.from("api_sandbox_files").update({ highlights_requested_at: new Date().toISOString() }).eq("id", s.id);
+  return json({ success: true, ...base, status: "Processing", ai_highlights_url: null,
+    message: "AI Highlights requested. Check /v1/scan/status: ai_highlights_url appears when the report is ready (usually within 15 minutes)." }, 202);
+}
+
+async function sbxDelete(db: Db, userId: string, fileId: string) {
+  const s = await sbxGet(db, userId, fileId);
+  if (!s) return fail(404, "File not found.");
+  if (!sbxResult(s).st.done) return fail(409, "The file is still being checked. Delete it once it is completed or failed.");
+  let at = s.deleted_at;
+  if (!at) { at = new Date().toISOString(); await db.from("api_sandbox_files").update({ deleted_at: at }).eq("id", s.id); }
+  return json({ success: true, sandbox: true, file_id: s.display_id, filename: s.file_name, status: "Deleted",
+    message: "File and generated reports permanently deleted from server storage.", deleted_at: Math.floor(Date.parse(at) / 1000) });
+}
+
+// Sent once (no retries in Sandbox), signed like a real delivery, with "sandbox": true.
+async function sbxWebhook(db: Db, id: string) {
+  try {
+    // Claimed first, so the background send and a status call never both send it.
+    const { data: s } = await db.from("api_sandbox_files").update({ webhook_sent_at: new Date().toISOString() })
+      .eq("id", id).is("webhook_sent_at", null).select("*").maybeSingle();
+    if (!s) return;
+    const { data: w } = await db.from("api_webhooks").select("webhook_url, signing_secret").eq("user_id", s.user_id).maybeSingle();
+    const target = safeHookUrl(s.webhook_url || w?.webhook_url || "");
+    if (!target) return;
+    const { body: res } = sbxResult(s);
+    const payload = { event: "scan.completed", sandbox: true, ...res, filename: undefined, sent_at: Math.floor(Date.now() / 1000) };
+    const body = JSON.stringify(payload);
+    const headers: Record<string, string> = { "Content-Type": "application/json", "X-PKChecker-Event": "scan.completed",
+      "X-PKChecker-Delivery": `${s.display_id}-1`, "X-PKChecker-Sandbox": "1", "User-Agent": "PKChecker-Webhook/1.0" };
+    if (w?.signing_secret) {
+      const ts = Math.floor(Date.now() / 1000);
+      const key = await crypto.subtle.importKey("raw", new TextEncoder().encode(w.signing_secret), { name: "HMAC", hash: "SHA-256" }, false, ["sign"]);
+      const mac = await crypto.subtle.sign("HMAC", key, new TextEncoder().encode(`${ts}.${body}`));
+      headers["X-PKChecker-Signature"] = `t=${ts},v1=${[...new Uint8Array(mac)].map((b) => b.toString(16).padStart(2, "0")).join("")}`;
+    }
+    let code = 0;
+    try {
+      const r = await fetch(target, { method: "POST", redirect: "manual", headers, body, signal: AbortSignal.timeout(10000) });
+      code = r.status; await r.body?.cancel();
+    } catch (e) { console.error("pk-api: sandbox webhook failed", s.display_id, String(e)); }
+    await db.from("api_sandbox_files").update({ webhook_status: code }).eq("id", s.id);
+  } catch (e) { console.error("pk-api: sandbox webhook error", id, String(e)); }
+}
+
+// A small one-page PDF (Helvetica, A4). Text outside Latin-1 is shown as "?".
+function sbxPdf(lines: [string, number][]): Uint8Array {
+  const esc = (t: string) => t.replace(/[^\x20-\x7e]/g, "?").replace(/([\\()])/g, "\\$1");
+  let y = 780;
+  const ops = lines.map(([t, size]) => { const s = `BT /F1 ${size} Tf 56 ${y} Td (${esc(t)}) Tj ET`; y -= size + 10; return s; }).join("\n");
+  const content = `0.93 0.95 1 rg 0 742 595 100 re f 0 0 0 rg\n${ops}`;
+  const objs = [
+    "<< /Type /Catalog /Pages 2 0 R >>",
+    "<< /Type /Pages /Kids [3 0 R] /Count 1 >>",
+    "<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Resources << /Font << /F1 4 0 R >> >> /Contents 5 0 R >>",
+    "<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>",
+    `<< /Length ${content.length} >>\nstream\n${content}\nendstream`,
+  ];
+  let out = "%PDF-1.4\n";
+  const offs: number[] = [];
+  objs.forEach((o, i) => { offs.push(out.length); out += `${i + 1} 0 obj\n${o}\nendobj\n`; });
+  const xref = out.length;
+  out += `xref\n0 ${objs.length + 1}\n0000000000 65535 f \n${offs.map((o) => String(o).padStart(10, "0") + " 00000 n \n").join("")}`;
+  out += `trailer\n<< /Size ${objs.length + 1} /Root 1 0 R >>\nstartxref\n${xref}\n%%EOF\n`;
+  return new TextEncoder().encode(out);
+}

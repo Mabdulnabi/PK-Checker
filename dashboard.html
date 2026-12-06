@@ -1160,6 +1160,17 @@
   .dx-btn.ghost{background:var(--dx-soft);border-color:var(--dx-line);color:#475569;}
   .dx-btn.ghost:hover{background:#f1f5f9;color:var(--dx-ink);}
   .dx-btn.soft{background:var(--dx-blue-w);border-color:#bfdbfe;color:var(--dx-blue-d);}
+  /* Sandbox / Production switch (key card) */
+  .dx-btn.dx-mode{border-radius:999px;}
+  .dx-btn.dx-mode svg{width:14px;height:14px;}
+  .dx-btn.dx-mode.prod{background:#dcfce7;border-color:#bbf7d0;color:#15803d;}
+  .dx-btn.dx-mode.sbx{background:#fef3c7;border-color:#fcd34d;color:#92400e;}
+  .dx-btn.dx-mode:disabled{opacity:.6;cursor:wait;}
+  .dx-sbxnote{display:flex;gap:8px;align-items:center;margin-top:12px;padding:9px 12px;border-radius:12px;background:#fffbeb;border:1px solid #fde68a;color:#92400e;font-size:12.5px;font-weight:600;}
+  .dx-sbxnote svg{width:15px;height:15px;flex:none;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;}
+  [data-theme="dark"] .dvx .dx-btn.dx-mode.prod{background:rgba(34,197,94,.14);border-color:rgba(34,197,94,.35);color:#86efac;}
+  [data-theme="dark"] .dvx .dx-btn.dx-mode.sbx{background:rgba(245,158,11,.16);border-color:rgba(245,158,11,.45);color:#fcd34d;}
+  [data-theme="dark"] .dvx .dx-sbxnote{background:rgba(245,158,11,.1);border-color:rgba(245,158,11,.35);color:#fcd34d;}
   .dx-btn.dark{background:#1e293b;color:#fff;}
   .dx-btn.dark:hover{background:#0f172a;}
   .dx-btn.go{background:var(--dx-green);color:#fff;}
@@ -1214,6 +1225,7 @@
   .dx-m.post{background:var(--dx-blue);}
   .dx-m.get{background:var(--dx-green);}
   .dx-m.del{background:#e11d48;}
+  .dx-m.sbx{background:#d97706;}
   .dx-path{font-family:'IBM Plex Mono',monospace;font-size:14px;font-weight:700;color:var(--dx-ink);word-break:break-all;}
   .dx-cost{font-size:11px;font-weight:800;padding:3px 10px;border-radius:999px;background:#f1f5f9;color:var(--dx-muted);white-space:nowrap;}
   .dx-cost.paid{background:var(--dx-green-w);color:#047857;border:1px solid #a7f3d0;}
@@ -4507,6 +4519,30 @@ if (new URLSearchParams(location.search).has('preview')) {
             </div>
           </div>
 
+          <!-- Sandbox -->
+          <div class="dx-ep" id="dx-ep-sandbox">
+            <div class="dx-ep-h"><div class="l"><span class="dx-m sbx">TEST</span><span class="dx-path">Sandbox mode</span></div><span class="dx-cost">0 Credits</span></div>
+            <div class="dx-ep-b">
+              <p class="dx-p">Test your integration without using credits. A file sent in Sandbox mode goes through the same checks as a real one (API key, fields, file format and size), but it is <b>never checked</b> and <b>no credit is used</b>. You get fixed sample results and sample PDF reports, so you can test your whole flow: submit, status, download, AI Highlights, delete and the webhook.</p>
+              <div class="dx-table-wrap"><table class="dx-table">
+                <thead><tr><th>How to turn it on</th><th>Description</th></tr></thead>
+                <tbody>
+                  <tr><td class="f">Sandbox switch</td><td>Press <b>Production Mode</b> on your API key card above to switch to <b>Sandbox Mode (ON)</b>. Every file you send is then a Sandbox file until you switch back.</td></tr>
+                  <tr><td class="f">X-Sandbox header</td><td>Send <code>X-Sandbox: 1</code> with a request to make that one file a Sandbox file, or <code>X-Sandbox: 0</code> to send a real file while the switch is on.</td></tr>
+                </tbody>
+              </table></div>
+              <div class="dx-hlbox"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4M12 8h.01"/></svg><b>What Sandbox returns:</b> file ids start with <code>SBX-</code> and every answer has <code>"sandbox": true</code>. The status is <code>Pending</code> for 5 seconds, <code>Processing</code> until 30 seconds, then <code>Completed</code> with <code>similarity_score</code> 14 and <code>ai_score</code> 12 (sample values). The webhook is sent once when the file is completed, signed like a real one, with <code>"sandbox": true</code> and the header <code>X-PKChecker-Sandbox: 1</code> (no retries). Sandbox files are kept 7 days and do not appear in your files list.</div>
+              <div class="dx-code">
+                <div class="dx-code-h"><span>Sandbox submit (cURL):</span><button type="button" class="dx-copy" onclick="dvxCopySnippet('dx-r-sandbox', this)">Copy</button></div>
+<pre class="dx-pre" id="dx-r-sandbox">curl -X POST "https://www.pkchecker.com/v1/scan/submit" \
+  -H "Authorization: Bearer YOUR_API_KEY" \
+  -H "X-Sandbox: 1" \
+  -F "file=@/path/to/thesis.docx" \
+  -F "custom_id=test_001"</pre>
+              </div>
+            </div>
+          </div>
+
           <!-- Purge -->
           <div class="dx-note dx-sec" id="dx-purge">
             <div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5M12 7v5l3 2"/></svg></div>
@@ -4830,6 +4866,7 @@ scanDocument();</pre>
           <li class="sub"><a href="#dx-ep-highlights" data-tab="docs">AI Highlights report</a></li>
           <li class="sub"><a href="#dx-ep-balance" data-tab="docs">Get your balance</a></li>
           <li class="sub"><a href="#dx-ep-delete" data-tab="docs">Delete a file</a></li>
+          <li class="sub"><a href="#dx-ep-sandbox" data-tab="docs">Sandbox (test mode)</a></li>
           <li class="sub"><a href="#dx-purge" data-tab="docs">Storage purge</a></li>
           <li class="sub"><a href="#dx-webhook" data-tab="docs">Webhook delivery</a></li>
           <li><a href="#dx-snippets" data-tab="code">Code examples</a></li>
@@ -14867,6 +14904,15 @@ async function dvxCopyKey(btn){
     setTimeout(() => { btn.innerHTML = o; btn.style.background = ''; }, 1600);
   });
 }
+// Sandbox / Production switch: in Sandbox, files sent with the key are never checked and use no credit.
+let _dxSandbox = false;
+const DX_ICON_FLASK = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 3h6M10 3v6.5L4.6 18.2A1.8 1.8 0 0 0 6.1 21h11.8a1.8 1.8 0 0 0 1.5-2.8L14 9.5V3"/><path d="M7.5 15h9"/></svg>';
+async function dvxToggleSandbox(btn){
+  if (btn) btn.disabled = true;
+  const { error } = await supabaseClient.rpc('api_set_sandbox', { p_on: !_dxSandbox });
+  if (error) { if (btn) btn.disabled = false; await appAlert('The mode could not be changed. Please try again.', { icon: 'error' }); return; }
+  await renderDevApi(true);
+}
 async function dvxRegenerate(){
   const first = !_dxHasKey;
   if (!first) {
@@ -15020,6 +15066,10 @@ When a file finishes, an HTTP POST (JSON) is sent to the webhook URL (the one se
 scan.failed carries "status": "Failed" and "error". A file that has no result 1 hour after it was sent to the check service is failed automatically, its credit is returned, and scan.failed is sent. Answer 2xx within 10 s; otherwise it is sent again every 15 minutes (4 tries in all, header X-PKChecker-Delivery = "<file_id>-<try>"), so handle duplicates by file_id.
 Verify every delivery: header X-PKChecker-Signature: t=<unix>,v1=<hex>; v1 must equal HMAC-SHA256(key = webhook signing secret from the Developer API page, message = t + "." + raw body), compared in constant time, and t within 5 minutes. Store the secret in PKCHECKER_WEBHOOK_SECRET.
 
+## Sandbox (test mode, 0 credits)
+Send header X-Sandbox: 1 on a request (or turn on the Sandbox switch on the Developer API page) to test without credits. X-Sandbox: 0 sends a real file even while the switch is on. A Sandbox file goes through the same validation but is never checked: file_id starts with "SBX-", every answer has "sandbox": true, status is Pending (5 s), Processing (until 30 s), then Completed with sample scores (similarity 14, AI 12) and sample PDF reports. The webhook is sent once (no retries) with "sandbox": true and header X-PKChecker-Sandbox: 1. Use it to test the whole flow before going live.${st.sandbox ? `
+My account's Sandbox switch is ON right now: files sent with my key are Sandbox files until I switch back to Production on the Developer API page.` : ''}
+
 ## HTTP codes
 200 OK | 400 bad/missing parameters | 401 missing or invalid key | 402 no credits left | 404 not found | 409 report not ready / still checking | 410 report deleted | 422 file not accepted by the check service (no credit used) | 429 rate limit or same file just failed (retry after 60 s) | 503 check service temporarily unavailable (no credit used; retry later)
 
@@ -15098,17 +15148,20 @@ async function renderDevApi(keepShown){
   const navBadge = document.getElementById('devApiActiveBadge');
   if (typeof PK_GUEST_DOCS !== 'undefined' && PK_GUEST_DOCS) { card.innerHTML = pkGuestKeyCard(); if (navBadge) navBadge.style.display = 'none'; return; }
   if (!PK_API_ON) { card.innerHTML = ''; if (navBadge) navBadge.style.display = 'none'; return; }
-  const [{ data: keys }, { data: hook }, { data: stats }] = await Promise.all([
+  const [{ data: keys }, { data: hook }, { data: stats }, { data: mode }] = await Promise.all([
     supabaseClient.from('api_keys').select('id, key_prefix, created_at, key_enc').eq('user_id', PROKEYS_USER_ID).is('revoked_at', null).order('created_at', { ascending: false }).limit(1),
     supabaseClient.from('api_webhooks').select('webhook_url').eq('user_id', PROKEYS_USER_ID).maybeSingle(),
     supabaseClient.rpc('api_stats'),
+    supabaseClient.from('api_customer_settings').select('sandbox').eq('user_id', PROKEYS_USER_ID).maybeSingle(),
   ]);
   const key = (keys || [])[0];
+  _dxSandbox = !!(mode && mode.sandbox);
   _dxHasKey = !!(key && key.key_enc);
   _dxState = {
     keyPrefix: key ? key.key_prefix : null,
     webhookUrl: (hook && hook.webhook_url) || null,
     credits: typeof slotsByType !== 'undefined' ? (slotsByType.plag_ai || 0) + (slotsByType.plag_only || 0) : null,
+    sandbox: _dxSandbox,
   };
   if (navBadge) navBadge.style.display = key ? '' : 'none';
   if (!keepShown) { _dxKeyShown = false; }
@@ -15130,10 +15183,12 @@ async function renderDevApi(keepShown){
       <div class="t"><div class="dx-badgeic">${KEY_SVG}</div>
         <div><h3>Production Secret API Key</h3><p>Bearer authentication header required for all requests.</p></div></div>
       <div style="display:flex;gap:8px;flex-wrap:wrap;">
+        <button type="button" class="dx-btn dx-mode ${_dxSandbox ? 'sbx' : 'prod'}" id="dx-modeBtn" onclick="dvxToggleSandbox(this)" title="Toggle between Sandbox (0 credits test mode) and Production mode">${_dxSandbox ? DX_ICON_FLASK + 'Sandbox Mode (ON)' : 'Production Mode'}</button>
         ${_dxHasKey ? `<button type="button" class="dx-btn ghost" onclick="dvxRegenerate()">${REGEN_SVG}Regenerate</button>` : ''}
         <button type="button" class="dx-btn soft" onclick="dvxTab('console');document.getElementById('dx-tabs').scrollIntoView({behavior:'smooth',block:'start'})">${TERM_SVG}Test Console</button>
       </div>
     </div>
+    ${_dxSandbox ? `<div class="dx-sbxnote" role="note">${DX_ICON_FLASK}<span>Sandbox mode is on: files you send are not checked and use no credits. You get sample results and sample PDF reports to test your integration.</span></div>` : ''}
     ${keyBlock}
     <div class="dx-hook">
       <div style="flex:1;min-width:260px;">
