@@ -734,7 +734,7 @@ if (new URLSearchParams(location.search).has('preview')) {
     <div class="header-actions">
       <button class="btn btn-lang" id="langBtn" onclick="toggleLang()">🇬🇧 EN</button>
       <a class="btn btn-store" href="https://www.pro-keys.store/" target="_blank" rel="noopener"><span class="full-label">🛍️</span> <span data-i18n="idx_store_btn">متجر Pro Keys</span></a>
-      <a class="btn btn-signin" href="auth.html" onclick="openAuthModal('login');return false;" data-i18n="idx_signin_btn">تسجيل الدخول</a>
+      <a class="btn btn-signin" href="auth.html" onclick="return pkGoApp(null, 'login');" data-i18n="idx_signin_btn">تسجيل الدخول</a>
       <button class="hamburger-btn" id="hamburgerBtn" onclick="toggleMobileMenu()" aria-label="menu">
         <svg data-icon-key="idx_signin_btn_icon" viewBox="0 0 24 24" style="width:20px;height:20px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;"><path d="M4 6h16M4 12h16M4 18h16"/></svg>
       </button>
@@ -752,7 +752,7 @@ if (new URLSearchParams(location.search).has('preview')) {
     <a data-scroll="faq" onclick="closeMobileMenu()" data-i18n="idx_nav_faq">أسئلة شائعة</a>
     <div class="mobile-menu-row" style="padding-bottom:6px;">
       <button class="btn btn-lang" id="langBtnMobile" onclick="toggleLang()" style="flex:none;">🇬🇧 EN</button>
-      <a class="btn btn-signin" href="auth.html" onclick="closeMobileMenu();openAuthModal('login');return false;" style="flex:1;justify-content:center;" data-i18n="idx_signin_btn">تسجيل الدخول</a>
+      <a class="btn btn-signin" href="auth.html" onclick="closeMobileMenu();return pkGoApp(null, 'login');" style="flex:1;justify-content:center;" data-i18n="idx_signin_btn">تسجيل الدخول</a>
     </div>
     <div class="mobile-menu-row" style="padding-top:0;padding-bottom:16px;">
       <a class="btn btn-store" href="https://www.pro-keys.store/" target="_blank" rel="noopener" style="width:100%;justify-content:center;"><span data-i18n="idx_store_btn">متجر Pro Keys</span></a>
@@ -767,7 +767,7 @@ if (new URLSearchParams(location.search).has('preview')) {
       <h1><span class="grad-text" data-i18n="hero_title_1">تقارير الاقتباس و AI</span> <span data-i18n="hero_title_2">في دقائق</span></h1>
       <p class="sub" data-i18n="hero_sub">فحوصات آلية رسمية 100% عبر Turnitin Instructor API · بدون أي تدخل بشري · تقارير دقيقة ومفصلة</p>
       <div class="hero-cta-row" data-aos="fade-up" data-aos-delay="150">
-        <a class="btn btn-hero" href="auth.html" onclick="openAuthModal('signup');return false;"><span data-icon-key="hero_cta_icon"><svg data-icon-key="idx_hero_start_btn_icon" viewBox="0 0 24 24" style="width:18px;height:18px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.35-4.35"/></svg></span> <span data-i18n="hero_cta">ابدأ فحص جديد الآن</span></a>
+        <a class="btn btn-hero" href="dashboard.html#new-check" onclick="return pkGoApp('new-check', 'signup');"><span data-icon-key="hero_cta_icon"><svg data-icon-key="idx_hero_start_btn_icon" viewBox="0 0 24 24" style="width:18px;height:18px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.35-4.35"/></svg></span> <span data-i18n="hero_cta">ابدأ فحص جديد الآن</span></a>
         <a class="btn btn-hero-outline" id="watchDemoBtn" href="#how" data-i18n="hero_cta_secondary"><span data-icon-key="home_watch"><svg data-icon-key="idx_hero_demo_btn_icon" viewBox="0 0 24 24" style="width:18px;height:18px;stroke:currentColor;fill:none;stroke-width:2;"><circle cx="12" cy="12" r="9"/><path d="M10 8l6 4-6 4z"/></svg></span> شاهد كيف يعمل</a>
       </div>
     </div>
@@ -944,7 +944,7 @@ if (new URLSearchParams(location.search).has('preview')) {
         <li><span class="lx-ck"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span><span data-i18n="lx_store_b2">ادفع بالجنيه من محفظتك أو بالدولار بسعر اليوم</span></li>
         <li><span class="lx-ck"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span><span data-i18n="lx_store_b3">بيانات اشتراكك بتظهرلك في My Orders أول ما الطلب يتأكد</span></li>
       </ul>
-      <a class="btn btn-hero lx-cta" href="auth.html" onclick="openAuthModal('signup');return false;" data-i18n="lx_store_cta">تصفّح المتجر</a>
+      <a class="btn btn-hero lx-cta" href="dashboard.html#store" onclick="return pkGoApp('academic', 'signup');" data-i18n="lx_store_cta">تصفّح المتجر</a>
     </div>
     <div class="lx-visual" data-aos="fade-up" data-aos-delay="120">
       <div class="lx-card lx-prod"><span class="lx-logo" style="--c:#15C39A;">G</span><div><b>Grammarly Pro</b><small data-i18n="lx_store_p1">تدقيق لغوي وتحسين أسلوب الكتابة</small></div></div>
@@ -966,7 +966,7 @@ if (new URLSearchParams(location.search).has('preview')) {
         <li><span class="lx-ck"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span><span data-i18n="lx_focus_b3">وضع مشترك مع زميلك أو مشرفك</span></li>
         <li><span class="lx-ck"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span><span data-i18n="lx_focus_b4">بحث سريع في ChatGPT و Perplexity</span></li>
       </ul>
-      <a class="btn btn-hero lx-cta" href="auth.html" onclick="openAuthModal('signup');return false;" data-i18n="lx_focus_cta">جرّب وضع التركيز</a>
+      <a class="btn btn-hero lx-cta" href="dashboard.html#focus" onclick="return pkGoApp('focus', 'signup');" data-i18n="lx_focus_cta">جرّب وضع التركيز</a>
     </div>
     <div class="lx-visual" data-aos="fade-up" data-aos-delay="120">
       <div class="lx-card lx-timer">
@@ -1055,7 +1055,7 @@ if (new URLSearchParams(location.search).has('preview')) {
   <div class="final-cta" data-aos="zoom-in">
     <h2 data-i18n="idx_final_title">جاهز تطمّن على بحثك؟</h2>
     <p data-i18n="idx_final_sub">سجّل دلوقتي وابدأ أول فحص في أقل من دقيقتين.</p>
-    <a class="btn btn-hero" href="auth.html" onclick="openAuthModal('signup');return false;" data-i18n="idx_final_cta">سجّل دخولك مجانًا</a>
+    <a class="btn btn-hero" href="dashboard.html#new-check" onclick="return pkGoApp('new-check', 'signup');" data-i18n="idx_final_cta">سجّل دخولك مجانًا</a>
   </div>
 </section>
 
@@ -1657,8 +1657,8 @@ function renderLandingReviewStats(stats, ar){
     <div class="rvs-side">
       <div class="rvs-badge"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M3.85 8.62a4 4 0 0 1 4.78-4.77 4 4 0 0 1 6.74 0 4 4 0 0 1 4.78 4.78 4 4 0 0 1 0 6.74 4 4 0 0 1-4.77 4.78 4 4 0 0 1-6.75 0 4 4 0 0 1-4.78-4.77 4 4 0 0 1 0-6.76Z"/><path d="m8.5 12 2.4 2.4 4.6-4.8" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
       <b>${ar ? 'تقييمات عملاء PK Checker' : 'PK Checker customer reviews'}</b>
-      <a class="rvs-all" href="/dashboard.html?tab=reviews">${ar ? 'عرض كل التقييمات' : 'See all reviews'}</a>
-      <a class="rvs-write" href="/dashboard.html?tab=reviews">${ar ? 'اكتب تقييمك' : 'Write a review'}</a>
+      <a class="rvs-all" href="/dashboard.html#reviews">${ar ? 'عرض كل التقييمات' : 'See all reviews'}</a>
+      <a class="rvs-write" href="/dashboard.html#reviews">${ar ? 'اكتب تقييمك' : 'Write a review'}</a>
     </div>`;
   // Bars fill in when the card comes into view.
   const fill = () => box.querySelectorAll('.rvs-track i').forEach(i => { i.style.width = i.dataset.w + '%'; });
@@ -1869,6 +1869,18 @@ supabaseClient
 // If the visitor already has a live session, skip the marketing page and
 // go straight to the dashboard — no point showing a logged-in user the
 // sign-up pitch again.
+// Buttons that lead into the app open the matching dashboard tab: straight away when signed in,
+// otherwise right after login / sign-up (the dashboard reads pk-after-login-tab once).
+const PK_APP_SLUGS = { 'new-check': 'new-check', 'academic': 'store', 'focus': 'focus', 'wallet': 'wallet', 'reviews': 'reviews', 'dev-api': 'api' };
+function pkGoApp(tab, mode){
+  try { if (tab) localStorage.setItem('pk-after-login-tab', tab); else localStorage.removeItem('pk-after-login-tab'); } catch (e) {}
+  let signedIn = false;
+  try { signedIn = !!localStorage.getItem('prokeys-user-id'); } catch (e) {}
+  if (signedIn) { window.location.href = 'dashboard.html' + (tab && PK_APP_SLUGS[tab] ? '#' + PK_APP_SLUGS[tab] : ''); return false; }
+  openAuthModal(mode || 'signup');
+  return false;
+}
+
 (async function checkExistingSession(){
   if (new URLSearchParams(location.search).has('preview')) return; // admin heatmap preview
   try {

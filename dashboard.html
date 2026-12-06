@@ -5251,6 +5251,22 @@ scanDocument();</pre>
 })();
 // Public API docs: pkchecker.com/api-docs (or ?docs) opens the Developer API tab, signed in or not.
 var PK_DOCS = /^\/api-docs\/?$/.test(location.pathname) || new URLSearchParams(location.search).has('docs');
+// Each tab has its own address (dashboard.html#store, #wallet, ...): a link, the landing page's buttons
+// or a bookmark opens that tab, after login when needed. The pane ids stay as they are.
+var PK_TAB_SLUGS = { 'new-check': 'new-check', 'orders': 'orders', 'wallet': 'wallet', 'my-history': 'history', 'academic': 'store',
+  'focus': 'focus', 'dev-api': 'api', 'reviews': 'reviews', 'support': 'support', 'my-profile': 'account' };
+function pkTabFromHash(h){
+  h = String(h || '').replace(/^#/, '').trim().toLowerCase();
+  if (!h) return null;
+  for (const t in PK_TAB_SLUGS) if (h === PK_TAB_SLUGS[t] || h === t) return t;
+  return null;
+}
+function pkSetTabHash(tab){
+  if (PK_DOCS || new URLSearchParams(location.search).has('preview') || /access_token=/.test(location.hash)) return;
+  const slug = PK_TAB_SLUGS[tab];
+  if (!slug || location.hash === '#' + slug) return;
+  try { history.replaceState(history.state, '', location.pathname + location.search + '#' + slug); } catch (e) {}
+}
 (function showCorrectTabImmediately(){
   // A refresh keeps the tab the customer was on; opening the dashboard fresh (first visit, a link,
   // after login) starts on New check. A tab that no longer exists also falls back to New check.
@@ -5262,7 +5278,16 @@ var PK_DOCS = /^\/api-docs\/?$/.test(location.pathname) || new URLSearchParams(l
   if (PK_DOCS) savedTab = 'dev-api';
   // A link can open a tab (e.g. the home page's "See all reviews": ?tab=reviews).
   try { const q = new URLSearchParams(location.search); if (!q.has('preview') && q.get('tab') === 'reviews') savedTab = 'reviews'; } catch (e) {}
+  // A tab in the address (#store, #wallet...) wins. Not signed in yet: it is kept for right after login.
+  try {
+    const fromHash = PK_DOCS ? null : pkTabFromHash(location.hash);
+    if (fromHash && document.getElementById('pane-' + fromHash)) {
+      savedTab = fromHash;
+      if (!localStorage.getItem('prokeys-user-id')) localStorage.setItem('pk-after-login-tab', fromHash);
+    }
+  } catch (e) {}
   if (!document.getElementById('pane-' + savedTab)) savedTab = 'new-check';
+  pkSetTabHash(savedTab);
   localStorage.setItem('prokeys-active-tab', savedTab);
   document.querySelectorAll('.navtab[data-tab]').forEach(el => {
     el.classList.toggle('on', el.dataset.tab === savedTab);
@@ -8392,6 +8417,11 @@ function pkSetArea(area){
   } catch (e) {}
 }
 let _goTabLockAt = 0;
+// Typing or following a tab address (#store, #wallet...) while the dashboard is open.
+window.addEventListener('hashchange', () => {
+  const t = pkTabFromHash(location.hash), pane = t && document.getElementById('pane-' + t);
+  if (pane && pane.style.display !== 'block') goTab(t);
+});
 function goTab(tab, persist = true){
   if (typeof PK_GUEST_DOCS !== 'undefined' && PK_GUEST_DOCS && tab !== 'dev-api') { pkGuestPrompt(); return; }
   if (tab !== 'academic' && typeof acUnmountPayBlock === 'function') { if (typeof acTop !== 'undefined' && acTop) acwCloseTopup(); acUnmountPayBlock(); }
@@ -8414,6 +8444,7 @@ function goTab(tab, persist = true){
   if(activeNavEl && typeof movePill === 'function') movePill(activeNavEl);
 
   if(persist) localStorage.setItem('prokeys-active-tab', tab);
+  pkSetTabHash(tab);
   pkSetArea(tab === 'academic' && typeof acS !== 'undefined' ? 'academic:' + (acS.view || 'store') : tab);
 
   /* If same pane or no current pane — just show */
