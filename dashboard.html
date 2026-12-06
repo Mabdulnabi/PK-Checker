@@ -1647,6 +1647,12 @@
   .mf-badges .mf-badge{margin-top:0;}
   .mf-badge-ic{display:none;}
   .mf-code,.mf-lbl,.mf-sep,.mf-m-only,.mf-m-txt{display:none;}
+  /* Order number on the computer: click to copy. */
+  .mf-code-d{display:inline-flex;align-items:center;gap:5px;border:1px solid transparent;background:none;border-radius:8px;padding:3px 7px;font:inherit;color:inherit;cursor:pointer;opacity:1;direction:ltr;}
+  .mf-code-d svg{width:12px;height:12px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;opacity:.5;}
+  .mf-code-d:hover{background:var(--paper-soft);border-color:var(--paper-line);}
+  .mf-code-d.copy-btn,.mf-code.copy-btn{opacity:1;}
+  .mf-code-d:hover svg{opacity:1;}
   @media (max-width:640px){
     .my-files{padding:12px;}
     .mf-cols-head{display:none;}
@@ -5638,7 +5644,7 @@ const I18N = {
     tour_done_title:"All set!", tour_done_desc:"The tour is complete. You're ready to upload your first file with confidence. Good luck! 🌟",
     kpi_slots_label:"Slots remaining", kpi_expiry_label:"Slots expiry date", kpi_api_status:"API status",
     api_active:"Active", api_inactive:"Inactive", api_maintenance:"Maintenance", expiry_days_left:"{d} days left", sf_no_expiry:"No expiry", sf_no_slots_short:"No slots",
-    mf_title:"My Files", mf_col_doc:"Document", mf_col_order:"Order #", mf_col_time:"Submitted / Delivery time", mf_col_ai:"AI detection", mf_col_sim:"Similarity", mf_copy_code:"Tap to copy the order number", mf_col_action:"Action",
+    mf_title:"My Files", mf_col_doc:"Document", mf_col_order:"Order #", mf_col_time:"Submitted / Delivery time", mf_col_ai:"AI detection", mf_col_sim:"Similarity", mf_copy_code:"Click to copy the order number", mf_col_action:"Action",
     mf_empty:"No files yet. Submit a file to see your results here.", mf_checking:"Checking", mf_uploading:"Uploading", mf_delivered:"Delivered in", mf_delivered_plain:"Delivered",
     mf_failed:"Failed", mf_not_included:"Not included", mf_result_unavailable:"Result unavailable", mf_download:"Download", mf_api_tip:"Sent from your site through the Developer API; your custom_id is shown under it",
     mf_delete:"Delete file", mf_confirm_title:"Delete this file?", mf_confirm_body:"File {f} and its reports will be permanently deleted. Are you sure?",
@@ -14168,7 +14174,7 @@ function renderMyFiles(){
           </div>
         </div>
       </div>
-      <div class="mf-cell mf-order">${escapeHtml(f.display_id || '')}${f.source === 'api' ? `<span class="mf-api-badge" title="${escapeHtml(t('mf_api_tip'))}">API</span>${f.custom_id ? `<small class="mf-cid" title="custom_id">${escapeHtml(String(f.custom_id))}</small>` : ''}` : ''}</div>
+      <div class="mf-cell mf-order">${f.display_id ? `<button type="button" class="mf-code-d copy-btn" data-clipboard-text="${escapeHtml(f.display_id)}" title="${escapeHtml(t('mf_copy_code'))}"><span>${escapeHtml(f.display_id)}</span><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V6a2 2 0 0 1 2-2h9"/></svg></button>` : ''}${f.source === 'api' ? `<span class="mf-api-badge" title="${escapeHtml(t('mf_api_tip'))}">API</span>${f.custom_id ? `<small class="mf-cid" title="custom_id">${escapeHtml(String(f.custom_id))}</small>` : ''}` : ''}</div>
       <div class="mf-cell mf-time">
         <div class="mf-when">${escapeHtml(mfDate(f.submitted_at))} <i class="mf-sep" aria-hidden="true"></i><small>${escapeHtml(mfTime(f.submitted_at))}</small></div>
         ${mfStatusCell(f)}
