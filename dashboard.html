@@ -16104,8 +16104,8 @@ function maybeShowOnboarding(profileData){
 
   function isAr(){ return typeof currentLang !== 'undefined' && currentLang === 'ar'; }
   function prcSubHtml(){
-    return isAr() ? 'تقييمك هيظهر في تاب «التقييمات» وعلى صفحتنا الرئيسية،<br>ورأيك ممكن يساعد باحثين تانيين يثقوا في الخدمة'
-                  : 'Your review will appear in the Reviews tab and on our homepage,<br>and it could help other researchers trust the service';
+    return isAr() ? 'تقييمك هيظهر في تاب «التقييمات» وعلى صفحتنا الرئيسية، <br>ورأيك ممكن يساعد باحثين تانيين يثقوا في الخدمة'
+                  : 'Your review will appear in the Reviews tab and on our homepage, <br>and it could help other researchers trust the service';
   }
 
   window.checkAndShowReviewPrompt = async function(){
@@ -16162,6 +16162,35 @@ function maybeShowOnboarding(profileData){
       #prcSkip{background:#fff;color:#96792F;border:1.5px solid #E9D6A8 !important;}
       #prcSubmit{background:#E8A020;color:#fff;}
       #prcSubmit:disabled{opacity:.5;cursor:not-allowed;}
+      #publicReviewCard h3{font-size:16px;line-height:1.5;}
+      #publicReviewCard p{font-size:12.5px;line-height:1.8;}
+      #prcTitleIn,#prcComment{font-size:13.5px;}
+      #prcComment{min-height:64px;}
+      #prcAnonRow{font-size:12.5px;}
+      #prcActions button{font-size:13.5px;padding:9px 20px;}
+      @media (min-width:900px){
+        #publicReviewCard{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);align-items:center;gap:32px;padding:34px 40px 26px;text-align:start;}
+        #publicReviewCard .prc-close{top:10px;inset-inline-end:14px;}
+        #publicReviewCard .prc-intro{padding-inline-end:28px;border-inline-end:1.5px dashed #F0C265;}
+        #publicReviewCard h3{font-size:19px;margin-bottom:6px;}
+        #publicReviewCard p{font-size:13.5px;margin-bottom:14px;}
+        #prcStars{justify-content:flex-start;gap:8px;margin:0;}
+        [dir="rtl"] #prcStars{justify-content:flex-end;}
+        #prcStars i{font-size:30px;}
+        #prcTitleIn,#prcComment{max-width:none;}
+        #prcAnonRow{justify-content:flex-start;}
+        #prcActions{justify-content:flex-end;}
+        [data-theme="dark"] #publicReviewCard .prc-intro{border-color:rgba(240,194,101,.35);}
+      }
+      @media (max-width:520px){
+        #publicReviewCard{padding:16px 14px;}
+        #publicReviewCard h3{font-size:15.5px;padding-inline:18px;}
+        #publicReviewCard p{font-size:12px;}
+        #publicReviewCard p br{display:none;}
+        #prcStars i{font-size:28px;}
+        #prcAnonRow{font-size:12px;line-height:1.6;}
+        #prcActions button{flex:1;}
+      }
     `;
     document.head.appendChild(style);
 
@@ -16169,17 +16198,21 @@ function maybeShowOnboarding(profileData){
     card.id = 'publicReviewCard';
     card.innerHTML = `
       <button type="button" class="prc-close" id="prcCloseBtn" aria-label="close">✕</button>
+      <div class="prc-intro">
       <h3 id="prcTitle">${isAr() ? 'شاركنا تقييمك 🌟' : 'Share your review 🌟'}</h3>
       <p id="prcSub">${prcSubHtml()}</p>
       <div id="prcStars">
         <i data-val="1">${STAR_SVG_PRC}</i><i data-val="2">${STAR_SVG_PRC}</i><i data-val="3">${STAR_SVG_PRC}</i><i data-val="4">${STAR_SVG_PRC}</i><i data-val="5">${STAR_SVG_PRC}</i>
       </div>
+      </div>
+      <div class="prc-form">
       <input type="text" id="prcTitleIn" maxlength="120" dir="auto" placeholder="${isAr() ? 'عنوان التقييم (اختياري)' : 'Review title (optional)'}">
       <textarea id="prcComment" placeholder="${isAr() ? 'اكتب تعليقك هنا (اختياري)...' : 'Write a comment (optional)...'}"></textarea>
       <label id="prcAnonRow"><input type="checkbox" id="prcAnon"><span id="prcAnonTxt">${isAr() ? 'إخفاء هويتي (هيظهر التقييم باسم PK Verified User)' : 'Hide my identity (shown as PK Verified User)'}</span></label>
       <div id="prcActions">
         <button type="button" id="prcSkip">${isAr() ? 'لأ، شكرًا' : 'No thanks'}</button>
         <button type="button" id="prcSubmit" disabled>${isAr() ? 'أرسل تقييمي' : 'Submit my review'}</button>
+      </div>
       </div>
     `;
     anchor.insertAdjacentElement('afterend', card);
