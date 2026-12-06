@@ -10,7 +10,7 @@
   var REFRESH_MS = 20000;
   var LABELS = {
     visitors: { ar: 'زوار الموقع', en: 'Site visitors' },
-    files: { ar: 'ملفات اتفحصت', en: 'Files checked' }
+    files: { ar: 'ملفات فُحصت', en: 'File checked' }
   };
   var shown = { visitors: null, files: null };
 
