@@ -156,7 +156,8 @@ function buildProviderForm(file: File, orderId: string, service: ServiceKey, o: 
   if (o.reportView === "match_groups") f.append("report_view", "match_groups");
   // AI Highlights report asked for (same field name as TurniScan's own upload form; ignored if unknown).
   if (o.aiHighlights && service !== "plag_only") f.append("ai_highlights", "1");
-  f.append("webhook_url", `${SUPABASE_URL}/functions/v1/turnitin-webhook`);
+  // TurniScan sends the result to our own domain (vercel.json passes it on to turnitin-webhook).
+  f.append("webhook_url", "https://www.pkchecker.com/api/fn/turnitin-webhook");
   return f;
 }
 
