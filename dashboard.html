@@ -3266,7 +3266,7 @@ if (new URLSearchParams(location.search).has('preview')) {
           <span data-i18n="mf_col_action">إجراء</span>
         </div>
         <div id="myFilesList" class="mf-list"></div>
-        <div class="my-files-note"><span class="mf-note-ic" data-icon-key="mf_notice_info"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" style="width:15px;height:15px;"><circle cx="12" cy="12" r="9"/><path d="M12 8v5M12 16.5v.01"/></svg></span><span data-i18n="mf_retention_note">حمّل ملفاتك واحفظها، بتتمسح تلقائياً بعد 48 ساعة من انتهاء الفحص.</span></div>
+        <div class="my-files-note"><span class="mf-note-ic" data-icon-key="mf_notice_info"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" style="width:15px;height:15px;"><circle cx="12" cy="12" r="9"/><path d="M12 8v5M12 16.5v.01"/></svg></span><span data-i18n="mf_retention_note">حمّل ملفاتك واحفظها، بتتمسح تلقائياً بعد 24 ساعة من انتهاء الفحص.</span></div>
       </section>
 
       <div class="last-order-card panel-block" id="lastOrderCard" style="display:none;margin-top:20px;">
@@ -3351,7 +3351,7 @@ if (new URLSearchParams(location.search).has('preview')) {
           <div id="ordersPagination"></div>
         </div>
       </div>
-      <div class="orders-files-note"><span class="mf-note-ic" data-icon-key="mf_notice_info"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" style="width:15px;height:15px;"><circle cx="12" cy="12" r="9"/><path d="M12 8v5M12 16.5v.01"/></svg></span><span data-i18n="orders_files_note">Please download and save your checked files. Files are automatically cleaned after 48 hours.</span></div>
+      <div class="orders-files-note"><span class="mf-note-ic" data-icon-key="mf_notice_info"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" style="width:15px;height:15px;"><circle cx="12" cy="12" r="9"/><path d="M12 8v5M12 16.5v.01"/></svg></span><span data-i18n="orders_files_note">Please download and save your checked files. Files are automatically cleaned after 24 hours.</span></div>
     </div>
 
     <!-- ============ WALLET ============ -->
@@ -4379,8 +4379,8 @@ if (new URLSearchParams(location.search).has('preview')) {
           <!-- Purge -->
           <div class="dx-note dx-sec" id="dx-purge">
             <div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5M12 7v5l3 2"/></svg></div>
-            <div><h4>Automated 48-Hour Storage Purge <small>ACTIVE</small></h4>
-              <p>To safeguard student research privacy and prevent disk accumulation, PK Checker automatically deletes all completed API files and their PDF reports <b>48 hours after delivery</b>. If your portal allows end-users to delete files earlier, your backend can call <code>POST /v1/scan/delete</code> to trigger an instant deletion from our storage immediately.</p></div>
+            <div><h4>Automated 24-Hour Storage Purge <small>ACTIVE</small></h4>
+              <p>To safeguard student research privacy and prevent disk accumulation, PK Checker automatically deletes all completed API files and their PDF reports <b>24 hours after delivery</b>. If your portal allows end-users to delete files earlier, your backend can call <code>POST /v1/scan/delete</code> to trigger an instant deletion from our storage immediately.</p></div>
           </div>
 
           <!-- Webhook -->
@@ -4465,7 +4465,7 @@ curl -X GET "https://www.pkchecker.com/v1/scan/download?file_id=PK1-261124-21&am
   -H "Authorization: Bearer YOUR_API_KEY" \
   -o "ai_highlights_report.pdf"
 
-# 4. Delete document and reports from storage (Optional: auto-purges after 48h)
+# 4. Delete document and reports from storage (Optional: auto-purges after 24h)
 curl -X POST "https://www.pkchecker.com/v1/scan/delete" \
   -H "Authorization: Bearer YOUR_API_KEY" \
   -d "file_id=PK1-261124-21"</pre>
@@ -4519,7 +4519,7 @@ if st.get("ai_highlights_url"):
     hl = requests.get(f"{BASE_URL}/scan/download", headers=HEADERS, params={"file_id": file_id, "report_type": "highlights"})
     open("AI_Highlights.pdf", "wb").write(hl.content)
 
-# 4. Delete file from storage (Optional: auto-purged after 48h)
+# 4. Delete file from storage (Optional: auto-purged after 24h)
 requests.post(f"{BASE_URL}/scan/delete", headers=HEADERS, data={"file_id": file_id})
 print("File and reports purged from storage.")</pre>
 <pre class="dx-pre" id="dvx-code-php" style="display:none;">&lt;?php
@@ -4564,7 +4564,7 @@ if ($status['status'] === 'Completed') {
     fclose($fp);
 }
 
-// 4. Delete file from storage (Optional: auto-purged after 48h)
+// 4. Delete file from storage (Optional: auto-purged after 24h)
 $ch = curl_init("$baseUrl/scan/delete");
 curl_setopt_array($ch, [
     CURLOPT_POST           =&gt; true,
@@ -4610,7 +4610,7 @@ async function scanDocument() {
     await writeFile("./ai_report.pdf", Buffer.from(await ai.arrayBuffer()));
   }
 
-  // 4. Delete file from storage (Optional: auto-purged after 48h)
+  // 4. Delete file from storage (Optional: auto-purged after 24h)
   await fetch(`${BASE_URL}/scan/delete`, {
     method: "POST",
     headers: { ...HEADERS, "Content-Type": "application/json" },
@@ -4648,7 +4648,7 @@ scanDocument();</pre>
                 <tr><td class="c2 er">402</td><td><b>Payment Required</b></td><td>Insufficient scan credits or account expired.</td></tr>
                 <tr><td class="c2 wa">404</td><td><b>Not Found</b></td><td>Unknown <code>file_id</code>, or the report does not exist.</td></tr>
                 <tr><td class="c2 wa">409</td><td><b>Conflict</b></td><td>The report is not ready yet, or the file is still being checked.</td></tr>
-                <tr><td class="c2 wa">410</td><td><b>Gone</b></td><td>The report was deleted (48 hours after delivery, or by <code>/v1/scan/delete</code>).</td></tr>
+                <tr><td class="c2 wa">410</td><td><b>Gone</b></td><td>The report was deleted (24 hours after delivery, or by <code>/v1/scan/delete</code>).</td></tr>
                 <tr><td class="c2 er">422</td><td><b>Unprocessable</b></td><td>The check service did not accept the file. No credit was used.</td></tr>
                 <tr><td class="c2 wa">429</td><td><b>Rate Limit Exceeded</b></td><td>Too many requests. Standard limit is 60 req/min.</td></tr>
                 <tr><td class="c2 er">503</td><td><b>Unavailable</b></td><td>The check service is temporarily unavailable. No credit was used.</td></tr>
@@ -5401,7 +5401,7 @@ const I18N = {
     mf_failed:"فشل الفحص", mf_not_included:"غير مضمّن", mf_result_unavailable:"النتيجة غير متاحة", mf_download:"تحميل", mf_api_tip:"ملف مُرسل من موقعك عن طريق Developer API، وتحته الـ custom_id الخاص بك",
     mf_delete:"حذف الملف", mf_confirm_title:"حذف الملف؟", mf_confirm_body:"هيتمسح الملف {f} والتقارير بتاعته نهائياً. متأكد؟",
     mf_delete_yes:"حذف", mf_delete_no:"إلغاء", mf_err_delete:"تعذر حذف الملف، حاول تاني.",
-    mf_retention_note:"حمّل ملفاتك واحفظها، بتتمسح تلقائياً بعد 48 ساعة من انتهاء الفحص.",
+    mf_retention_note:"حمّل ملفاتك واحفظها، بتتمسح تلقائياً بعد 24 ساعة من انتهاء الفحص.",
     sf_open_btn:"إرسال الملفات", sf_opt_left:"{n} فحص متبقي", sf_opt_none:"خلصت", sf_opt_expired:"منتهية", sf_opt_until:"تنتهي: {d}", sf_slot_pick:"اختار الباقة", sf_pick_slot_err:"اختار باقة متاحة الأول", sf_title:"Pro Keys · رفع الملفات", sf_slot_label:"نوع الفحص", sf_no_slots:"مفيش فحوصات متاحة",
     sf_opt_label:"Plagiarism + AI ({n} فحص متبقي - تنتهي: {d})", sf_pick:"ارفع ورقتك البحثية أو رسالتك هنا", sf_formats:"PDF أو DOCX فقط، حتى 50MB · الاقتباس حتى 50,000 كلمة والذكاء الاصطناعي حتى 30,000", sf_browse:"تصفح الملف",
     sf_err_format:"الصيغة دي مش مدعومة. ارفع ملف DOCX أو PDF بس.", sf_err_size:"حجم الملف يتجاوز الحد الأقصى المسموح (50 ميجابايت). يُرجى رفع ملف أصغر.", sf_err_words:"يحتوي الملف على نحو {n} كلمة، والحد الأقصى المسموح به 50,000 كلمة. يُرجى تقسيم الملف إلى أجزاء أصغر ورفع كل جزء في طلب مستقل.", sf_ai_warn_title:"تنبيه بشأن تقرير الذكاء الاصطناعي", sf_ai_warn:"يحتوي الملف على نحو {n} كلمة، وهو ما يتجاوز الحد الأقصى لكشف الذكاء الاصطناعي في Turnitin (30,000 كلمة). إذا تابعت بهذا الملف، فسيظهر تقرير الاقتباس فقط دون تقرير الذكاء الاصطناعي. للحصول على التقريرين معًا، يُرجى تقسيم الملف إلى أجزاء لا يتجاوز كل منها 30,000 كلمة ورفع كل جزء في طلب مستقل.", sf_err_words_title:"الملف يتجاوز الحد المسموح", sf_tracked:"الملف يحتوي على تعديلات متتبعة (Track Changes)، والنص المحذوف فيها يُحسب ضمن عدد الكلمات. يُرجى فتح الملف في Word واختيار مراجعة ← قبول كل التغييرات، ثم حفظه ورفعه مرة أخرى.", sf_counting:"جارٍ التحقق من عدد كلمات الملف...", sf_terms_title:"شروط الاستخدام",
@@ -5517,7 +5517,7 @@ const I18N = {
     up_to:"حتى", files_unit:"ملف", daily_expiry_note:"تنتهي بعد 24 ساعة", credits_no_expiry:"لا تنتهي صلاحيتها",
     confirm_purchase:"تأكيد الشراء",
     sim_only_short:"اقتباس", ai_short:"AI", or_label:"أو",
-    orders_files_note:"يُرجى تنزيل ملفاتك المفحوصة وحفظها. يتم حذف الملفات تلقائيًا بعد 48 ساعة.",
+    orders_files_note:"يُرجى تنزيل ملفاتك المفحوصة وحفظها. يتم حذف الملفات تلقائيًا بعد 24 ساعة.",
     footer_disclaimer:"إخلاء مسؤولية: Pkchecker.com هو مزوّد خدمة مستقل وغير تابع لـ Turnitin, LLC ولا معتمد منها. جميع أسماء المنتجات والعلامات التجارية هي ملك لأصحابها.",
     footer_rights:"Pro Keys Checker © 2026 — جميع الحقوق محفوظة",
     support_title:"الدعم الفني", support_hint:"افتح تذكرة وسيردّ عليك فريق الدعم في أقرب وقت",
@@ -5616,7 +5616,7 @@ const I18N = {
     mf_failed:"Failed", mf_not_included:"Not included", mf_result_unavailable:"Result unavailable", mf_download:"Download", mf_api_tip:"Sent from your site through the Developer API; your custom_id is shown under it",
     mf_delete:"Delete file", mf_confirm_title:"Delete this file?", mf_confirm_body:"File {f} and its reports will be permanently deleted. Are you sure?",
     mf_delete_yes:"Delete", mf_delete_no:"Cancel", mf_err_delete:"Could not delete the file, please try again.",
-    mf_retention_note:"Please download and save your checked files. They are automatically deleted 48 hours after the check finishes.",
+    mf_retention_note:"Please download and save your checked files. They are automatically deleted 24 hours after the check finishes.",
     sf_open_btn:"Submit Files", sf_opt_left:"{n} checks left", sf_opt_none:"Used up", sf_opt_expired:"Expired", sf_opt_until:"Expires: {d}", sf_slot_pick:"Choose a package", sf_pick_slot_err:"Choose an available package first", sf_title:"Pro Keys · Submit Files", sf_slot_label:"Slot type", sf_no_slots:"No slots available",
     sf_opt_label:"Plagiarism + AI ({n} Slots Remaining - Next Expiry: {d})", sf_pick:"Drag & drop your research paper or thesis here", sf_formats:"PDF or DOCX only, up to 50MB · Plagiarism up to 50,000 words, AI detection up to 30,000", sf_browse:"Browse Local File",
     sf_err_format:"This file type isn't supported. Upload a DOCX or PDF file.", sf_err_size:"The file exceeds the maximum size of 50 MB. Please upload a smaller file.", sf_err_words:"The file contains about {n} words, and the maximum allowed is 50,000 words. Please split it into smaller parts and submit each part as a separate request.", sf_ai_warn_title:"About the AI report", sf_ai_warn:"This file contains about {n} words, which exceeds Turnitin's AI detection limit of 30,000 words. If you continue with this file, only the similarity report will be produced, without the AI report. To receive both reports, please split the file into parts of up to 30,000 words each and submit each part as a separate request.", sf_err_words_title:"File over the limit", sf_tracked:"The file contains tracked changes (Track Changes), and the deleted text in them counts toward the word count. Please open the file in Word and choose Review → Accept All Changes, then save it and upload it again.", sf_counting:"Checking the file's word count...", sf_terms_title:"Terms & Conditions",
@@ -5732,7 +5732,7 @@ const I18N = {
     up_to:"Up to", files_unit:"files", daily_expiry_note:"expires after 24h", credits_no_expiry:"never expires",
     confirm_purchase:"Confirm purchase",
     sim_only_short:"Sim", ai_short:"AI", or_label:"or",
-    orders_files_note:"Please download and save your checked files. Files are automatically cleaned after 48 hours.",
+    orders_files_note:"Please download and save your checked files. Files are automatically cleaned after 24 hours.",
     footer_disclaimer:"Disclaimer: Pkchecker.com is an independent service provider not affiliated with or endorsed by Turnitin, LLC. All product names and trademarks belong to their respective owners.",
     footer_rights:"Pro Keys Checker © 2026 — All rights reserved",
     support_title:"Technical support", support_hint:"Open a ticket and our support team will respond shortly",
@@ -12637,7 +12637,7 @@ async function insertOrderRow(fileName, fileToSubmit, checkTypeDb, willUseApi){
   return orderRow;
 }
 
-// Best-effort temporary copy of the original file (auto-deleted after 48h
+// Best-effort temporary copy of the original file (auto-deleted after 24h
 // by the cleanup_expired_order_source_files() DB function, run hourly via
 // pg_cron) so admins can open the exact file that was sent to the check
 // provider — e.g. for manual processing, resubmission, or investigating a
@@ -14653,7 +14653,7 @@ AI Highlights is under development and not active yet: ai_highlights_url is alwa
 
 ### GET /scan/download?file_id={file_id}&report_type={plagiarism|ai|highlights}
 Returns the PDF (Content-Type: application/pdf). Default report_type is plagiarism (similarity report).
-409 = not ready yet, 410 = deleted (reports are kept 48 hours after delivery), 404 = unknown file or no such report.
+409 = not ready yet, 410 = deleted (reports are kept 24 hours after delivery), 404 = unknown file or no such report.
 
 ### GET /account/balance
 {"success": true, "status": "Active", "available_credits": 14, "total_credits": 20, "used_credits": 6}
@@ -14674,7 +14674,7 @@ Verify every delivery: header X-PKChecker-Signature: t=<unix>,v1=<hex>; v1 must 
 ## Recommended flow
 1. POST /scan/submit, store file_id (and my custom_id) in my database.
 2. Receive the webhook, or poll GET /scan/status every 15 seconds until Completed or Failed (a file never stays unfinished for more than about 1 hour: it is then failed with its credit returned). Back off on 429/503.
-3. On Completed, download the similarity PDF and, if ai_download_url exists, the AI PDF (report_type=ai); save them to my own storage within 48 hours, then call POST /scan/delete.
+3. On Completed, download the similarity PDF and, if ai_download_url exists, the AI PDF (report_type=ai); save them to my own storage within 24 hours, then call POST /scan/delete.
 4. Show the scores (similarity_score, ai_score) and the stored PDFs to my users. On Failed, show "error" and let the user re-upload.
 
 ## Example (cURL)

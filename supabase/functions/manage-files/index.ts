@@ -6,7 +6,7 @@ const SUPABASE_ANON_KEY = Deno.env.get("SUPABASE_ANON_KEY")!;
 const SUPABASE_SERVICE_ROLE_KEY = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
 const BUCKET = "order-reports";
 const SOURCE_BUCKET = "order-source-files";
-const SOURCE_RETENTION_MS = 48 * 60 * 60 * 1000;
+const SOURCE_RETENTION_MS = 24 * 60 * 60 * 1000;   // the original upload is kept 24 hours
 const FINAL_STATUSES = ["completed", "error", "rejected", "failed_invalid", "cancelled"];
 const TURNISCAN_API_KEY = Deno.env.get("TURNISCAN_API_KEY") ?? "";
 const TURNISCAN_BASE = "https://turniscan.com/v1";
@@ -76,7 +76,7 @@ Deno.serve(async (req: Request) => {
     const body = await req.json();
     const admin = createClient(SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY);
 
-    // Scheduled purge: only touches orders already past 48 hours.
+    // Scheduled purge: only touches orders finished more than 24 hours ago.
     if (body.action === "purge_due") {
       // Only the database's own scheduler may call this (it sends the internal secret).
       const sent = req.headers.get("x-internal-secret") ?? "";
@@ -91,7 +91,7 @@ Deno.serve(async (req: Request) => {
       return json({ success: true, orders: (due ?? []).length, files: purgedFiles });
     }
 
-    // Scheduled cleanup of the original uploads older than 48 hours (internal secret, as purge_due).
+    // Scheduled cleanup of the original uploads older than 24 hours (internal secret, as purge_due).
     if (body.action === "purge_sources") {
       const sent = req.headers.get("x-internal-secret") ?? "";
       const { data: expected } = await admin.rpc("get_internal_cron_secret");
@@ -156,7 +156,16 @@ Deno.serve(async (req: Request) => {
       if (!order || order.user_id !== userData.user.id) return json({ success: false, error: "Not found" }, 404);
       // Remembered so the file stays out of My Files (testing accounts still list auto-removed ones).
       const markDeleted = () => admin.from("orders").update({ customer_deleted_at: new Date().toISOString() }).eq("id", order.id);
-      if (order.purged_at) { await markDeleted(); return json({ success: true, alreadyDeleted: true }); }
+      if (order.purged_at) {
+        // Reports already gone: make sure the original upload is gone too.
+        const { data: src } = await admin.from("orders").select("source_file_path").eq("id", order.id).maybeSingle();
+        if (src?.source_file_path) {
+          const { error: rmErr } = await admin.storage.from(SOURCE_BUCKET).remove([src.source_file_path]);
+          if (!rmErr) await admin.from("orders").update({ source_file_path: null }).eq("id", order.id);
+        }
+        await markDeleted();
+        return json({ success: true, alreadyDeleted: true });
+      }
       if (!FINAL_STATUSES.includes(order.status)) {
         return json({ success: false, code: "STILL_PROCESSING" }, 409);
       }

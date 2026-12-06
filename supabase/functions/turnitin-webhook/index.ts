@@ -300,7 +300,7 @@ async function handleProviderResult(supabase: any, fileId: string, customId: str
   if (!order) return new Response("OK", { status: 200 });
   // Failed by the 1-hour limit (its check was returned): a late result is not applied.
   if (order.timed_out_at) return new Response("OK", { status: 200 });
-  // Files were purged after the 48-hour retention window. Don't store them again.
+  // Files were purged after the 24-hour retention window. Don't store them again.
   if (order.purged_at) return new Response("OK", { status: 200 });
   // Already removed from TurniScan after its reports were stored: nothing left to read there.
   if (order.provider_deleted_at) return new Response("OK", { status: 200 });
