@@ -5490,7 +5490,12 @@ async function editOrderLink(orderId, field){
 async function openSourceFile(orderId){
   const order = allOrders.find(o => o.id === orderId);
   if (!order || !order.source_file_path) { await adminAlert('الملف غير متاح (اتحذف بعد 24 ساعة أو لسه بيترفع).', {icon:'⚠️'}); return; }
-  const { data, error } = await supabaseClient.storage.from('order-source-files').createSignedUrl(order.source_file_path, 60);
+  // The new tab is opened right away, on the click itself: a tab opened after waiting for the link is
+  // blocked by Safari (iPhone/iPad) and by some browsers' popup blockers, so the file never opened.
+  const win = window.open('', '_blank');
+  const { data, error } = await supabaseClient.storage.from('order-source-files')
+    .createSignedUrl(order.source_file_path, 300, { download: order.file_name || true });
+  if (error && win) win.close();
   if (error) {
     // "Object not found" means the file is already gone from storage (e.g.
     // deleted by the 24h cleanup job or manually) but this order's DB row
@@ -5506,7 +5511,7 @@ async function openSourceFile(orderId){
     await adminAlert('تعذر فتح الملف: ' + error.message, {icon:'❌'});
     return;
   }
-  window.open(data.signedUrl, '_blank');
+  if (win) win.location.href = data.signedUrl; else window.location.href = data.signedUrl;
 }
 
 /* ---------------- HELPERS ---------------- */
