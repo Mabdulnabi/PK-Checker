@@ -965,6 +965,34 @@
   .sf-hl .soon-badge{font-size:9px;padding:1px 7px;}
   html[dir="ltr"] .sf-switch input:checked + i::after{transform:translateX(18px);}
   html[dir="rtl"] .sf-switch input:checked + i::after{transform:translateX(-18px);}
+  /* Similarity filters card (upload window) */
+  .sfx{border:1px solid var(--paper-line);border-radius:14px;margin-top:12px;background:var(--paper);overflow:hidden;}
+  .sfx-head{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 12px;border-bottom:1px solid var(--paper-line);flex-wrap:wrap;}
+  .sfx-h{display:flex;align-items:center;gap:8px;font-weight:800;font-size:14px;color:var(--navy);}
+  .sfx-h svg{width:17px;height:17px;fill:none;stroke:var(--blue);stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:none;}
+  .sfx-custom{display:inline-flex;align-items:center;gap:6px;border:1.5px solid var(--blue);color:var(--blue);background:var(--blue-wash);border-radius:999px;padding:4px 12px;font-family:'Cairo',sans-serif;font-size:12px;font-weight:800;cursor:pointer;}
+  .sfx-custom svg{width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;}
+  .sfx-custom[aria-expanded="false"]{background:transparent;}
+  .sfx-body[hidden]{display:none;}
+  .sfx-row{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 12px;border-bottom:1px solid var(--paper-line);cursor:pointer;margin:0;}
+  .sfx-body > :last-child, .sfx-body > .sfx-row:last-child{border-bottom:none;}
+  .sfx-txt{display:flex;flex-direction:column;gap:2px;min-width:0;}
+  .sfx-txt b{font-size:13.5px;color:var(--navy);font-weight:800;display:flex;align-items:center;gap:7px;}
+  .sfx-txt small{font-size:11.5px;color:var(--muted);line-height:1.55;}
+  .sfx-row > input[type=checkbox]{width:20px;height:20px;accent-color:var(--blue);flex:none;cursor:pointer;margin:0;}
+  .sfx-group{border-bottom:1px solid var(--paper-line);}
+  .sfx-group .sfx-row{border-bottom:none;}
+  .sfx-sub{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:0 12px 10px;padding:8px 10px;background:var(--blue-wash);border:1px solid var(--paper-line);border-radius:10px;}
+  .sfx-sub[hidden]{display:none;}
+  .sfx-sub-l{font-size:12.5px;font-weight:700;color:var(--navy);}
+  .sfx-num{width:64px;padding:6px 8px;border:1.5px solid var(--paper-line);border-radius:8px;font-family:'Cairo',sans-serif;font-size:13px;background:var(--paper);color:var(--navy);text-align:center;}
+  .sfx .sfx-sel{height:auto;line-height:1.4;font-size:12.5px !important;width:auto;}
+  .sfx-sel{padding:6px 10px;border:1.5px solid var(--paper-line);border-radius:8px;font-family:'Cairo',sans-serif;font-size:12.5px;font-weight:700;background:var(--paper);color:var(--navy);cursor:pointer;max-width:100%;}
+  .sfx-range{font-size:11.5px;color:var(--muted);margin-inline-start:auto;direction:ltr;unicode-bidi:isolate;}
+  .sfx-row-sel{cursor:default;}
+  .sfx-row-sel .sfx-sel{flex:none;}
+  .sfx .sf-hl{border-top:none;margin-top:0;padding:10px 12px;}
+  @media (max-width:520px){ .sfx-row-sel{flex-wrap:wrap;} .sfx-row-sel .sfx-sel{width:100%;} .sfx-range{margin-inline-start:0;} }
   .sf-num{width:64px;padding:5px 8px;border:1.5px solid var(--paper-line);border-radius:8px;font-family:'Cairo',sans-serif;background:var(--paper);color:var(--navy);}
   .sf-notice{background:var(--ok-wash);border:1px solid var(--ok);border-radius:12px;padding:12px 14px;display:flex;flex-direction:column;gap:4px;margin-top:10px;}
   .sf-notice b{color:var(--ok);font-size:13px;}
@@ -5106,19 +5134,43 @@ scanDocument();</pre>
 
       <div id="sfStepFilters" style="display:none;">
         <div class="sf-chip"><span class="sf-chip-name" id="sfChipName"></span><button class="sf-chip-remove" type="button" onclick="sfClearFile()" aria-label="Remove">×</button></div>
-        <div class="sf-filters-title" data-i18n="sf_filters_title">فلاتر التحليل</div>
-        <label class="sf-check"><input type="checkbox" id="sfBib"><span data-i18n="sf_f_bib">استبعاد المراجع</span></label>
-        <label class="sf-check"><input type="checkbox" id="sfQuo"><span data-i18n="sf_f_quo">استبعاد الاقتباسات</span></label>
-        <label class="sf-check"><input type="checkbox" id="sfCit"><span data-i18n="sf_f_cit">استبعاد الاستشهادات داخل النص</span></label>
-        <label class="sf-check"><input type="checkbox" id="sfSmall"><span data-i18n="sf_f_small">استبعاد التطابقات الصغيرة أقل من</span>
-          <input type="number" id="sfSmallWords" class="sf-num" min="8" max="250" value="8"> <span data-i18n="sf_f_words">كلمة</span></label>
-        <label class="sf-hl" id="sfHlRow" style="display:none;" for="sfHl">
-          <span class="sf-hl-txt">
-            <b><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 11-6 6v3h9l3-3"/><path d="m22 12-4.6 4.6a2 2 0 0 1-2.8 0l-5.2-5.2a2 2 0 0 1 0-2.8L14 4"/></svg><span data-i18n="sf_hl_title">تقرير تظليل الذكاء الاصطناعي</span><span class="soon-badge" id="sfHlSoon" data-i18n="plan_soon">قريباً</span></b>
-            <small data-i18n="sf_hl_desc">تظليل الجمل جملةً بجملة. يصدر فقط عندما تكون نسبة الذكاء الاصطناعي منخفضة (*% أو أقل من 20%).</small>
-          </span>
-          <span class="sf-switch"><input type="checkbox" id="sfHl" onchange="try{localStorage.setItem('pk_ai_hl', this.checked ? '1' : '0')}catch(e){}"><i></i></span>
-        </label>
+        <div class="sfx" id="sfx">
+          <div class="sfx-head">
+            <span class="sfx-h"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6z"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg><span data-i18n="sf_ex_title">استبعاد من تقرير الاقتباس</span></span>
+            <button type="button" class="sfx-custom" id="sfxCustom" aria-expanded="true" aria-controls="sfxBody" onclick="sfxToggle()"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h10M18 6h2M4 12h4M12 12h8M4 18h12M20 18h0"/><circle cx="16" cy="6" r="2"/><circle cx="10" cy="12" r="2"/><circle cx="18" cy="18" r="2"/></svg><span data-i18n="sf_custom_btn">فلاتر مخصصة</span></button>
+          </div>
+          <div class="sfx-body" id="sfxBody">
+            <label class="sfx-row" for="sfBib"><span class="sfx-txt"><b data-i18n="sf_f_bib">استبعاد المراجع</b><small data-i18n="sf_f_bib_d">يتجاهل قائمة المراجع والمصادر المذكورة في آخر المستند.</small></span><input type="checkbox" id="sfBib"></label>
+            <label class="sfx-row" for="sfQuo"><span class="sfx-txt"><b data-i18n="sf_f_quo">استبعاد الاقتباسات</b><small data-i18n="sf_f_quo_d">يتخطى كل النص الموجود بين علامات التنصيص ("…").</small></span><input type="checkbox" id="sfQuo"></label>
+            <label class="sfx-row" for="sfCit"><span class="sfx-txt"><b data-i18n="sf_f_cit">استبعاد الاستشهادات داخل النص</b><small data-i18n="sf_f_cit_d">يتجاهل الإشارات للمصادر وأسماء المؤلفين داخل النص (مثل Smith, 2020).</small></span><input type="checkbox" id="sfCit"></label>
+            <div class="sfx-group">
+              <label class="sfx-row" for="sfSmall"><span class="sfx-txt"><b data-i18n="exclude_small_matches">استبعاد التطابقات الصغيرة</b><small data-i18n="sf_f_small_d">يستبعد التطابقات البسيطة الأقل من الحد اللي تحدده.</small></span><input type="checkbox" id="sfSmall" onchange="sfxSmallSync()"></label>
+              <div class="sfx-sub" id="sfSmallSub" hidden>
+                <span class="sfx-sub-l" data-i18n="sf_small_less">استبعاد أقل من:</span>
+                <input type="number" id="sfSmallWords" class="sfx-num" min="8" max="250" value="8" inputmode="numeric" onchange="sfxSmallClamp()">
+                <select id="sfSmallUnit" class="sfx-sel" onchange="sfxSmallSync(true)">
+                  <option value="words" data-i18n="sf_unit_words">كلمات</option>
+                  <option value="percent" data-i18n="sf_unit_pct">نسبة مئوية %</option>
+                </select>
+                <span class="sfx-range" id="sfSmallRange" dir="ltr"></span>
+              </div>
+            </div>
+            <div class="sfx-row sfx-row-sel">
+              <span class="sfx-txt"><b data-i18n="sf_view_title">تنسيق تقرير الاقتباس</b><small data-i18n="sf_view_desc">ترتيب التطابقات حسب أهم المصادر أو حسب مجموعات التطابق.</small></span>
+              <select id="sfView" class="sfx-sel">
+                <option value="sources" data-i18n="sf_view_sources">المصادر (افتراضي)</option>
+                <option value="match_groups" data-i18n="sf_view_groups">مجموعات التطابق</option>
+              </select>
+            </div>
+            <label class="sfx-row sf-hl" id="sfHlRow" style="display:none;" for="sfHl">
+              <span class="sfx-txt sf-hl-txt">
+                <b><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 11-6 6v3h9l3-3"/><path d="m22 12-4.6 4.6a2 2 0 0 1-2.8 0l-5.2-5.2a2 2 0 0 1 0-2.8L14 4"/></svg><span data-i18n="sf_hl_title">تقرير تظليل الذكاء الاصطناعي</span><span class="soon-badge" id="sfHlSoon" data-i18n="plan_soon">قريباً</span></b>
+                <small data-i18n="sf_hl_desc">تظليل الجمل جملةً بجملة. يصدر فقط عندما تكون نسبة الذكاء الاصطناعي منخفضة (*% أو أقل من 20%).</small>
+              </span>
+              <input type="checkbox" id="sfHl" onchange="try{localStorage.setItem('pk_ai_hl', this.checked ? '1' : '0')}catch(e){}">
+            </label>
+          </div>
+        </div>
         <div class="sf-ct-block" id="sfCheckTypeBlock">
           <span class="sf-filters-title" data-i18n="check_type_label">نوع الفحص</span>
           <div class="seg sf-seg">
@@ -5495,6 +5547,11 @@ const I18N = {
     sf_err_format:"الصيغة دي مش مدعومة. ارفع ملف DOCX أو PDF بس.", sf_err_size:"حجم الملف يتجاوز الحد الأقصى المسموح (50 ميجابايت). يُرجى رفع ملف أصغر.", sf_err_words:"يحتوي الملف على نحو {n} كلمة، والحد الأقصى المسموح به 50,000 كلمة. يُرجى تقسيم الملف إلى أجزاء أصغر ورفع كل جزء في طلب مستقل.", sf_ai_warn_title:"تنبيه بشأن تقرير الذكاء الاصطناعي", sf_ai_warn:"يحتوي الملف على نحو {n} كلمة، وهو ما يتجاوز الحد الأقصى لكشف الذكاء الاصطناعي في Turnitin (30,000 كلمة). إذا تابعت بهذا الملف، فسيظهر تقرير الاقتباس فقط دون تقرير الذكاء الاصطناعي. للحصول على التقريرين معًا، يُرجى تقسيم الملف إلى أجزاء لا يتجاوز كل منها 30,000 كلمة ورفع كل جزء في طلب مستقل.", sf_err_words_title:"الملف يتجاوز الحد المسموح", sf_tracked:"الملف يحتوي على تعديلات متتبعة (Track Changes)، والنص المحذوف فيها يُحسب ضمن عدد الكلمات. يُرجى فتح الملف في Word واختيار مراجعة ← قبول كل التغييرات، ثم حفظه ورفعه مرة أخرى.", sf_counting:"جارٍ التحقق من عدد كلمات الملف...", sf_terms_title:"شروط الاستخدام",
     sf_filters_title:"فلاتر التحليل", sf_f_bib:"استبعاد المراجع", sf_f_quo:"استبعاد الاقتباسات", sf_f_cit:"استبعاد الاستشهادات داخل النص",
     sf_f_small:"استبعاد التطابقات الصغيرة أقل من", sf_f_words:"كلمة",
+    sf_ex_title:"استبعاد من تقرير الاقتباس", sf_custom_btn:"فلاتر مخصصة",
+    sf_f_bib_d:"يتجاهل قائمة المراجع والمصادر المذكورة في آخر المستند.", sf_f_quo_d:"يتخطى كل النص الموجود بين علامات التنصيص (\"…\").",
+    sf_f_cit_d:"يتجاهل الإشارات للمصادر وأسماء المؤلفين داخل النص (مثل Smith, 2020).", sf_f_small_d:"يستبعد التطابقات البسيطة الأقل من الحد اللي تحدده.",
+    sf_small_less:"استبعاد أقل من:", sf_unit_words:"كلمات", sf_unit_pct:"نسبة مئوية %",
+    sf_view_title:"تنسيق تقرير الاقتباس", sf_view_desc:"ترتيب التطابقات حسب أهم المصادر أو حسب مجموعات التطابق.", sf_view_sources:"المصادر (افتراضي)", sf_view_groups:"مجموعات التطابق",
     sf_hl_title:"تقرير تظليل الذكاء الاصطناعي", sf_hl_desc:"تظليل الجمل جملةً بجملة. يصدر فقط عندما تكون نسبة الذكاء الاصطناعي منخفضة (*% أو أقل من 20%).",
     mf_hl_btn:"تظليل الذكاء الاصطناعي", mf_hl_gen_btn:"إنشاء التظليل", mf_hl_gen_busy:"جاري التجهيز…", mf_hl_gen_tip:"إنشاء تقرير تظليل الذكاء الاصطناعي جملة بجملة", mf_hl_gen_fail:"تعذّر إنشاء تقرير التظليل لهذا الملف حالياً، حاول مرة أخرى لاحقاً.", mf_hl_tip:"تقرير تظليل الذكاء الاصطناعي: الجمل التي رصدها Turnitin مظللة داخل المستند", sf_notice_title:"لا يتم حفظ الملف في أي مستودع",
     sf_notice_body:"ملفك آمن 100%، ولن يُحفظ في أي قاعدة بيانات للطلاب أو مستودع مؤسسي.", sf_upload_btn:"رفع الملف",
@@ -5710,6 +5767,11 @@ const I18N = {
     sf_err_format:"This file type isn't supported. Upload a DOCX or PDF file.", sf_err_size:"The file exceeds the maximum size of 50 MB. Please upload a smaller file.", sf_err_words:"The file contains about {n} words, and the maximum allowed is 50,000 words. Please split it into smaller parts and submit each part as a separate request.", sf_ai_warn_title:"About the AI report", sf_ai_warn:"This file contains about {n} words, which exceeds Turnitin's AI detection limit of 30,000 words. If you continue with this file, only the similarity report will be produced, without the AI report. To receive both reports, please split the file into parts of up to 30,000 words each and submit each part as a separate request.", sf_err_words_title:"File over the limit", sf_tracked:"The file contains tracked changes (Track Changes), and the deleted text in them counts toward the word count. Please open the file in Word and choose Review → Accept All Changes, then save it and upload it again.", sf_counting:"Checking the file's word count...", sf_terms_title:"Terms & Conditions",
     sf_filters_title:"Analysis filters", sf_f_bib:"Exclude bibliography", sf_f_quo:"Exclude quotes", sf_f_cit:"Exclude citations",
     sf_f_small:"Exclude small matches under", sf_f_words:"words",
+    sf_ex_title:"Exclude From Similarity Report", sf_custom_btn:"Custom Filters",
+    sf_f_bib_d:"Ignores end-of-document reference lists and cited works.", sf_f_quo_d:"Skips all text placed inside quotation marks (\"…\").",
+    sf_f_cit_d:"Ignores in-text source mentions and author credits (e.g., Smith, 2020).", sf_f_small_d:"Filters out minor phrase matches below your set limit.",
+    sf_small_less:"Exclude less than:", sf_unit_words:"Words", sf_unit_pct:"Percentage %",
+    sf_view_title:"Similarity Report Layout", sf_view_desc:"Group matches by top sources or individual match groups.", sf_view_sources:"Sources (Default)", sf_view_groups:"Match Groups",
     sf_hl_title:"AI Highlights Report", sf_hl_desc:"Sentence-by-sentence highlights. Produced only when the AI score is low (*% or under 20%).",
     mf_hl_btn:"AI Highlights", mf_hl_gen_btn:"Generate Highlights", mf_hl_gen_busy:"Generating…", mf_hl_gen_tip:"Generate sentence-by-sentence AI Highlights", mf_hl_gen_fail:"Couldn't generate the highlights report for this file right now, please try again later.", mf_hl_tip:"AI Highlights report: the sentences Turnitin flagged, highlighted in the document", sf_notice_title:"Your file is not saved in any repository",
     sf_notice_body:"Your file is 100% safe. It will NOT be saved in any student database or institutional repository.", sf_upload_btn:"Upload File",
@@ -9953,6 +10015,7 @@ function updateTopbarGreeting(){
 }
 function applyLang(){
   PK.translateDom(currentLang, t);
+  if (typeof sfxSmallSync === 'function') sfxSmallSync();
   updateTopbarGreeting();
   document.getElementById('langSwitch').textContent = currentLang==='ar' ? 'EN' : 'AR';
   document.getElementById('userIdTag').textContent = currentUser.id;
@@ -10344,7 +10407,7 @@ async function submitCheckToApi(orderId, file){
   if (document.getElementById('sfBib')?.checked) fd.append('excludeBibliography', 'true');
   if (document.getElementById('sfCit')?.checked) fd.append('excludeCitations', 'true');
   const sfSmallOn = document.getElementById('sfSmall')?.checked;
-  const sfSmallWords = Math.min(250, Math.max(8, parseInt(document.getElementById('sfSmallWords')?.value) || 8));
+  const sfSmallWords = sfxSmallValue();   // words 8-250 or percent 1-50 (the mode is saved on the order)
   if (sfSmallOn) fd.append('excludeSmallMatchesWordLimit', String(sfSmallWords));
 
   try {
@@ -12741,7 +12804,9 @@ async function insertOrderRow(fileName, fileToSubmit, checkTypeDb, willUseApi){
       exclude_quotes:       document.getElementById('sfQuo')?.checked || false,
       exclude_citations:    document.getElementById('sfCit')?.checked || false,
       exclude_abstract:     false,
-      exclude_small_matches_word_limit: (document.getElementById('sfSmall')?.checked ? (parseInt(document.getElementById('sfSmallWords')?.value)||8) : null),
+      exclude_small_matches_word_limit: (document.getElementById('sfSmall')?.checked ? sfxSmallValue() : null),
+      small_match_mode: (document.getElementById('sfSmall')?.checked ? sfxSmallMode() : null),
+      report_view: (document.getElementById('sfView')?.value === 'match_groups' ? 'match_groups' : null),
       word_count: Number.isFinite(pendingWordCount) ? pendingWordCount : null,
       doc_lang: pendingDocLang || null,
       ai_highlights: checkTypeDb !== 'sim_only' && sfWantsHighlights(),
@@ -13771,6 +13836,7 @@ function sfSetStep(step){
   document.getElementById('sfStepFile').style.display = showFilters ? 'none' : '';
   document.getElementById('sfStepFilters').style.display = showFilters ? '' : 'none';
   document.getElementById('sfChipName').textContent = sfFile ? sfFile.name : '';
+  if (showFilters) sfxSmallSync();
 }
 
 function sfSyncCheckType(){
@@ -13798,6 +13864,29 @@ function sfSyncHighlights(){
   box.disabled = !AI_HIGHLIGHTS_READY;
   if (!AI_HIGHLIGHTS_READY) { box.checked = false; return; }
   if (show && !box.dataset.init) { box.dataset.init = '1'; try { box.checked = localStorage.getItem('pk_ai_hl') === '1'; } catch (e) {} }
+}
+// Similarity filters card: collapse ("Custom Filters"), and the small-matches limit in words or percent.
+function sfxToggle(){
+  const b = document.getElementById('sfxBody'), btn = document.getElementById('sfxCustom');
+  if (!b || !btn) return;
+  b.hidden = !b.hidden;
+  btn.setAttribute('aria-expanded', b.hidden ? 'false' : 'true');
+}
+const SFX_SMALL = { words: { min: 8, max: 250, def: 8 }, percent: { min: 1, max: 50, def: 1 } };
+function sfxSmallMode(){ return document.getElementById('sfSmallUnit')?.value === 'percent' ? 'percent' : 'words'; }
+function sfxSmallValue(){
+  const r = SFX_SMALL[sfxSmallMode()];
+  const n = parseInt(document.getElementById('sfSmallWords')?.value, 10);
+  return Math.min(r.max, Math.max(r.min, Number.isFinite(n) ? n : r.def));
+}
+function sfxSmallClamp(){ const el = document.getElementById('sfSmallWords'); if (el) el.value = sfxSmallValue(); }
+function sfxSmallSync(unitChanged){
+  const on = !!document.getElementById('sfSmall')?.checked;
+  const sub = document.getElementById('sfSmallSub'); if (sub) sub.hidden = !on;
+  const mode = sfxSmallMode(), r = SFX_SMALL[mode], el = document.getElementById('sfSmallWords');
+  if (el) { el.min = r.min; el.max = r.max; if (unitChanged) el.value = r.def; else el.value = sfxSmallValue(); }
+  const rg = document.getElementById('sfSmallRange');
+  if (rg) rg.textContent = mode === 'percent' ? '(1 – 50%)' : `(8 – 250 ${t('sf_f_words')})`;
 }
 function sfWantsHighlights(){
   const box = document.getElementById('sfHl');

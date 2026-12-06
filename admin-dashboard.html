@@ -4878,7 +4878,9 @@ I18N.ar.priority_urgent='🔴 عاجلة'; I18N.ar.priority_high='🟠 مرتف�
 I18N.ar.backup_auto='🕐 تلقائي'; I18N.ar.backup_manual='✋ يدوي'; I18N.ar.backup_none='لا توجد نسخ احتياطية بعد';
 I18N.ar.backup_download='تحميل'; I18N.ar.backup_restore='استرجاع'; I18N.ar.backup_creating='جاري إنشاء النسخة...'; I18N.ar.backup_created='✅ اتعملت النسخة بنجاح';
 I18N.ar.filter_no_biblio='−مراجع'; I18N.ar.filter_no_quotes='−اقتباسات';
+I18N.ar.filter_no_cit='−استشهادات'; I18N.ar.filter_small_words='−أقل من {n} كلمة'; I18N.ar.filter_small_pct='−أقل من {n}%'; I18N.ar.filter_match_groups='مجموعات التطابق';
 I18N.en.filter_no_biblio='−Biblio'; I18N.en.filter_no_quotes='−Quotes';
+I18N.en.filter_no_cit='−Citations'; I18N.en.filter_small_words='−Under {n} words'; I18N.en.filter_small_pct='−Under {n}%'; I18N.en.filter_match_groups='Match Groups';
 I18N.en.back_btn='Back'; I18N.en.claim_conv_title='Claim conversation'; I18N.en.claim_conv_btn='🙋 Claim';
 I18N.en.transfer_placeholder='Transfer to...'; I18N.en.delete_chat_title='Delete entire conversation'; I18N.en.internal_notes_title='Internal notes';
 I18N.en.note_input_ph='Write an internal note (admins only)...'; I18N.en.note_add_btn='Add'; I18N.en.canned_replies_title='Canned replies';
@@ -5729,6 +5731,9 @@ function filterBadges(o){
   const tags = [];
   if (o.exclude_bibliography || o.excludeBibliography) tags.push(`<span class="badge badge-no" style="margin-top:3px;font-size:8px;padding:2px 5px;">${t('filter_no_biblio')}</span>`);
   if (o.exclude_quotes       || o.excludeQuotes)       tags.push(`<span class="badge badge-no" style="margin-top:3px;font-size:8px;padding:2px 5px;">${t('filter_no_quotes')}</span>`);
+  if (o.exclude_citations) tags.push(`<span class="badge badge-no" style="margin-top:3px;font-size:8px;padding:2px 5px;">${t('filter_no_cit')}</span>`);
+  if (o.exclude_small_matches_word_limit) tags.push(`<span class="badge badge-no" style="margin-top:3px;font-size:8px;padding:2px 5px;">${t(o.small_match_mode === 'percent' ? 'filter_small_pct' : 'filter_small_words').replace('{n}', Number(o.exclude_small_matches_word_limit))}</span>`);
+  if (o.report_view === 'match_groups') tags.push(`<span class="badge badge-wait" style="margin-top:3px;font-size:8px;padding:2px 5px;">${t('filter_match_groups')}</span>`);
   return tags.length ? ' ' + tags.join(' ') : '';
 }
 function formatPkNumber(pk){

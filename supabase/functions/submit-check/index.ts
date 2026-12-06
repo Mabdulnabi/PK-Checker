@@ -124,7 +124,16 @@ async function logApiCredit(client: any, orderId: string, event: string, before:
 }
 
 // ---- Sending to TurniScan (shared by the first send and the queue) ----
-type SendOpts = { exQuotes: boolean; exBiblio: boolean; exCit: boolean; exSmallLim: string | null; aiHighlights?: boolean };
+type SendOpts = { exQuotes: boolean; exBiblio: boolean; exCit: boolean; exSmallLim: string | null; aiHighlights?: boolean;
+  smallMode?: string | null; reportView?: string | null };
+
+// Small matches: 'words' = 8-250 words (TurniScan's default), 'percent' = 1-50% of the paper.
+function smallThreshold(mode: string | null | undefined, v: string | null): string | null {
+  if (!v) return null;
+  const n = parseInt(v, 10);
+  if (!Number.isFinite(n)) return null;
+  return mode === "percent" ? String(Math.min(50, Math.max(1, n))) : String(Math.min(250, Math.max(8, n)));
+}
 type SubmitResult =
   | { ok: true; fileId: string }
   | { ok: false; unavailable: boolean; ambiguous: boolean; detail: string; providerMessage: string };
@@ -137,10 +146,14 @@ function buildProviderForm(file: File, orderId: string, service: ServiceKey, o: 
   if (o.exQuotes) f.append("exclude_quotes", "1");
   if (o.exBiblio) f.append("exclude_biblio", "1");
   if (o.exCit) f.append("exclude_citations", "1");
-  if (o.exSmallLim) {
+  const small = smallThreshold(o.smallMode, o.exSmallLim);
+  if (small) {
     f.append("exclude_small_matches", "1");
-    f.append("small_match_threshold", o.exSmallLim);
+    f.append("small_match_mode", o.smallMode === "percent" ? "percent" : "words");
+    f.append("small_match_threshold", small);
   }
+  // Similarity report layout: sent only when the customer picked Match Groups (Sources is TurniScan's default).
+  if (o.reportView === "match_groups") f.append("report_view", "match_groups");
   // AI Highlights report asked for (same field name as TurniScan's own upload form; ignored if unknown).
   if (o.aiHighlights && service !== "plag_only") f.append("ai_highlights", "1");
   f.append("webhook_url", `${SUPABASE_URL}/functions/v1/turnitin-webhook`);
@@ -234,7 +247,7 @@ const QUEUE_MAX_HOURS = 12;   // a queued file still not accepted after this fai
 async function processQueue(admin: any) {
   const out: Record<string, unknown>[] = [];
   const { data: rows } = await admin.from("orders")
-    .select("id, user_id, file_name, check_type, source_file_path, exclude_quotes, exclude_bibliography, exclude_small_matches_word_limit, submitted_at, ai_highlights, exclude_citations")
+    .select("id, user_id, file_name, check_type, source_file_path, exclude_quotes, exclude_bibliography, exclude_small_matches_word_limit, submitted_at, ai_highlights, exclude_citations, small_match_mode, report_view")
     .eq("status", "queued").order("submitted_at", { ascending: true }).limit(5);
   for (const o of rows ?? []) {
     const ageH = (Date.now() - new Date(o.submitted_at).getTime()) / 3600000;
@@ -278,7 +291,7 @@ async function sendQueuedOrder(admin: any, o: any): Promise<string | null> {
   const form = buildProviderForm(file, o.id, service, {
     exQuotes: !!o.exclude_quotes, exBiblio: !!o.exclude_bibliography, exCit: !!o.exclude_citations,
     exSmallLim: o.exclude_small_matches_word_limit ? String(o.exclude_small_matches_word_limit) : null,
-    aiHighlights: !!o.ai_highlights,
+    aiHighlights: !!o.ai_highlights, smallMode: o.small_match_mode, reportView: o.report_view,
   });
   // Cancelled meanwhile (by the customer or an admin): not sent.
   const { data: now } = await admin.from("orders").select("status").eq("id", o.id).maybeSingle();
@@ -348,7 +361,7 @@ Deno.serve(async (req: Request) => {
       const { data: isAdm } = await admin.from("admins").select("id").eq("id", user.id).maybeSingle();
       if (!isAdm) return cors_json({ success: false, error: "Forbidden" }, 403);
       const { data: o } = await admin.from("orders")
-        .select("id, user_id, status, external_order_id, file_name, check_type, source_file_path, exclude_quotes, exclude_bibliography, exclude_small_matches_word_limit, ai_highlights, exclude_citations")
+        .select("id, user_id, status, external_order_id, file_name, check_type, source_file_path, exclude_quotes, exclude_bibliography, exclude_small_matches_word_limit, ai_highlights, exclude_citations, small_match_mode, report_view")
         .eq("id", body.order_id).maybeSingle();
       if (!o) return cors_json({ success: false, error: "Order not found" }, 404);
       if (o.status !== "queued" || o.external_order_id) return cors_json({ success: false, code: "NOT_QUEUED", error: "This order is no longer queued." }, 409);
@@ -375,7 +388,7 @@ Deno.serve(async (req: Request) => {
     const { data: adminRow } = apiUserId ? { data: null } : await admin.from("admins").select("id").eq("id", user.id).maybeSingle();
     const isAdmin = !!adminRow;
 
-    let orderQuery = admin.from("orders").select("id, user_id, status, check_type, external_order_id, ai_highlights").eq("id", orderId);
+    let orderQuery = admin.from("orders").select("id, user_id, status, check_type, external_order_id, ai_highlights, small_match_mode, report_view").eq("id", orderId);
     if (!isAdmin) orderQuery = orderQuery.eq("user_id", user.id);
     const { data: order, error: orderErr } = await orderQuery.maybeSingle();
     if (orderErr || !order) return cors_json({ success: false, error: "Order not found" }, 404);
@@ -465,7 +478,8 @@ Deno.serve(async (req: Request) => {
       return cors_json({ success: false, code: "CANCELLED", error: "This order was cancelled." }, 409);
     }
 
-    const tsForm = buildProviderForm(file, orderId, service, { exQuotes, exBiblio, exCit, exSmallLim, aiHighlights: !!order.ai_highlights });
+    const tsForm = buildProviderForm(file, orderId, service, { exQuotes, exBiblio, exCit, exSmallLim, aiHighlights: !!order.ai_highlights,
+      smallMode: order.small_match_mode, reportView: order.report_view });
 
     // One send only: a second send could create a second check at the provider.
     const sandbox = await useSandbox(admin, ownerId);
