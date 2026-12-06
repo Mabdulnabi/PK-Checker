@@ -749,6 +749,106 @@
   .profile-stat .val{font-family:'IBM Plex Mono',monospace;font-size:20px;font-weight:700;color:var(--blue-deep);}
   .profile-stat .lbl{font-size:10.5px;color:var(--muted);margin-top:3px;}
   .profile-section-title{font-family:'Cairo',sans-serif;font-size:12.5px;font-weight:800;color:var(--navy);margin:16px 0 8px;padding-bottom:6px;border-bottom:1px solid var(--paper-line);}
+  /* ===== Customer profile (full history) ===== */
+  .profile-popup{width:min(1180px,100vw);}
+  .pp-loading{text-align:center;color:var(--muted);padding:40px;}
+  .pp-hero{display:flex;align-items:center;gap:14px;padding:16px;border-radius:16px;border:1px solid var(--paper-line);background:linear-gradient(135deg,rgba(37,99,235,.08),rgba(6,182,212,.05));margin-bottom:14px;}
+  .pp-av{width:56px;height:56px;border-radius:50%;flex:none;display:flex;align-items:center;justify-content:center;background:linear-gradient(135deg,#2563eb,#06b6d4);color:#fff;font:800 22px 'Cairo',sans-serif;overflow:hidden;box-shadow:0 8px 18px -8px rgba(37,99,235,.7);}
+  .pp-av img{width:100%;height:100%;object-fit:cover;}
+  .pp-id{flex:1;min-width:0;}
+  .pp-name{font:800 18px 'Cairo',sans-serif;color:var(--navy);line-height:1.3;}
+  .pp-chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px;}
+  .pp-chip{display:inline-flex;align-items:center;gap:4px;max-width:100%;padding:3px 4px 3px 9px;border-radius:9px;background:var(--paper);border:1px solid var(--paper-line);font-size:12px;font-weight:700;color:var(--navy);direction:ltr;}
+  .pp-chip.mono{font-family:'IBM Plex Mono',monospace;}
+  .pp-chip.sm{font-size:11px;padding:2px 3px 2px 7px;}
+  .pp-chip-txt{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+  .pp-chip .cp-ic{width:22px;height:22px;min-width:22px;padding:0;}
+  .pp-chip .cp-ic svg{width:12px;height:12px;}
+  .pp-last{font-size:11.5px;color:var(--muted);margin-top:6px;}
+  .pp-last b{color:var(--navy);}
+  .pp-msg{flex:none;}
+  .pp-stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-bottom:14px;}
+  .pp-stat{position:relative;padding:11px 13px;border-radius:12px;border:1px solid var(--paper-line);background:var(--paper);overflow:hidden;}
+  .pp-stat::before{content:"";position:absolute;inset-inline-start:0;top:0;bottom:0;width:3px;background:var(--paper-line);}
+  .pp-stat.is-blue::before{background:#2563eb;} .pp-stat.is-ok::before{background:#0E9F6E;} .pp-stat.is-bad::before{background:#E11D48;}
+  .pp-stat-val{font:800 20px 'IBM Plex Mono',monospace;color:var(--navy);line-height:1.2;}
+  .pp-stat.is-blue .pp-stat-val{color:var(--blue-deep);} .pp-stat.is-ok .pp-stat-val{color:#0E9F6E;} .pp-stat.is-bad .pp-stat-val{color:#E11D48;}
+  .pp-stat-lbl{font-size:11px;color:var(--muted);margin-top:3px;font-weight:600;}
+  .pp-stat-sub{font-size:10px;color:var(--muted);margin-top:2px;font-family:'IBM Plex Mono',monospace;}
+  .pp-card{border:1px solid var(--paper-line);border-radius:14px;padding:14px 16px;margin-bottom:14px;background:var(--paper);}
+  .pp-card-head{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap;margin-bottom:10px;}
+  .pp-card-head b{font:800 14px 'Cairo',sans-serif;color:var(--navy);}
+  .pp-card-head small{font-size:11.5px;color:var(--muted);}
+  .pp-adjust{background:linear-gradient(135deg,rgba(14,159,110,.05),rgba(37,99,235,.04));}
+  .pp-adj-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;}
+  .pp-adj-grid .cr-field{margin:0;}
+  .pp-adj-grid .pp-ext{grid-column:1 / -1;}
+  .pp-adj-actions{display:flex;justify-content:flex-end;gap:8px;margin-top:12px;flex-wrap:wrap;}
+  .pp-wal-bal{display:flex;align-items:baseline;gap:8px;margin-bottom:10px;}
+  .pp-wal-bal b{font:800 20px 'IBM Plex Mono',monospace;color:var(--navy);}
+  .pp-wal-bal span{font-size:12px;color:var(--muted);}
+  .pp-wal-form{display:grid;grid-template-columns:1fr 1.6fr;gap:10px;margin-top:10px;}
+  .pp-wal-form .cr-field{margin:0;}
+  .pp-tabs{display:flex;gap:4px;padding:4px;border-radius:12px;background:var(--paper-soft);border:1px solid var(--paper-line);margin-bottom:12px;position:sticky;top:64px;z-index:5;}
+  .pp-tab{flex:1;display:inline-flex;align-items:center;justify-content:center;gap:6px;padding:9px 8px;border:none;border-radius:9px;background:transparent;font:700 13px 'Cairo',sans-serif;color:var(--muted);cursor:pointer;white-space:nowrap;}
+  .pp-tab span{font:700 10.5px 'IBM Plex Mono',monospace;padding:1px 7px;border-radius:10px;background:var(--paper-line);color:var(--muted);}
+  .pp-tab.on{background:var(--paper);color:var(--blue-deep);box-shadow:0 2px 8px -3px rgba(15,23,42,.25);}
+  .pp-tab.on span{background:var(--blue-deep);color:#fff;}
+  .pp-filters{display:flex;gap:6px;margin-bottom:10px;}
+  .pp-fchip{padding:5px 12px;border-radius:20px;border:1px solid var(--paper-line);background:var(--paper);font:700 12px 'Cairo',sans-serif;color:var(--muted);cursor:pointer;}
+  .pp-fchip.on{background:var(--navy);border-color:var(--navy);color:#fff;}
+  .pp-tbl-wrap{overflow-x:auto;}
+  .pp-empty{text-align:center;color:var(--muted);padding:28px 10px;font-size:13px;border:1px dashed var(--paper-line);border-radius:14px;}
+  .pp-tbl td{vertical-align:middle;font-size:12.5px;}
+  .pp-sub{display:block;font-size:11px;color:var(--muted);margin-top:3px;font-weight:500;}
+  .pp-sub.pp-bad{color:var(--danger);}
+  .pp-file{max-width:320px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+  .pp-line{display:flex;align-items:center;gap:6px;flex-wrap:wrap;}
+  .pp-nowrap{white-space:nowrap;font-size:12px !important;color:var(--muted);}
+  .pp-money{font-family:'IBM Plex Mono',monospace;font-weight:800;color:var(--navy);white-space:nowrap;}
+  .pp-old{color:var(--muted);font-weight:500;margin-inline-end:6px;}
+  .pp-gw{display:inline-block;padding:3px 9px;border-radius:8px;background:var(--paper-soft);border:1px solid var(--paper-line);font-size:11.5px;font-weight:700;color:var(--navy);white-space:nowrap;}
+  .pp-ref{display:flex;align-items:center;gap:4px;font-size:11px;}
+  .pp-ref span{max-width:180px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+  .pp-op{display:inline-block;padding:4px 10px;border-radius:20px;font-size:11.5px;font-weight:800;white-space:nowrap;}
+  .pp-op.in{background:rgba(14,159,110,.12);color:#0E9F6E;}
+  .pp-op.out{background:rgba(225,29,72,.1);color:#E11D48;}
+  .pp-delta{font:800 15px 'IBM Plex Mono',monospace;white-space:nowrap;}
+  .pp-delta.in{color:#0E9F6E;} .pp-delta.out{color:#E11D48;}
+  @media (max-width:860px){
+    .profile-popup-body{padding:12px !important;}
+    .pp-hero{flex-wrap:wrap;padding:14px;gap:12px;}
+    .pp-av{width:48px;height:48px;font-size:19px;}
+    .pp-name{font-size:16px;}
+    .pp-msg{width:100%;justify-content:center;}
+    .pp-stats{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;}
+    .pp-stat{padding:9px 11px;}
+    .pp-stat-val{font-size:17px;}
+    .pp-stat-lbl{font-size:10.5px;}
+    .pp-adj-grid,.pp-wal-form{grid-template-columns:1fr;}
+    .pp-adj-actions .cr-btn{flex:1;}
+    .pp-tabs{top:56px;overflow-x:auto;}
+    .pp-tab{padding:8px 6px;font-size:12px;}
+    /* Tables become cards, with the same row colours and badges as on the computer */
+    table.pp-tbl thead{display:none;}
+    table.pp-tbl,table.pp-tbl tbody{display:block;width:100%;}
+    table.pp-tbl tbody tr{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px 12px;padding:12px 14px;margin-bottom:10px;border:1px solid var(--paper-line);border-radius:14px;}
+    table.pp-tbl tbody tr.row-ok{border-inline-start:3px solid #0E9F6E;}
+    table.pp-tbl tbody tr.row-run{border-inline-start:3px solid #2563eb;}
+    table.pp-tbl tbody tr.row-bad{border-inline-start:3px solid #E11D48;}
+    table.pp-tbl tbody tr.row-warn{border-inline-start:3px solid #E8A20B;}
+    table.pp-tbl tbody td{display:block;border:none !important;padding:0 !important;border-radius:0 !important;background:transparent !important;min-width:0;white-space:normal !important;text-align:start !important;}
+    table.pp-tbl tbody td::before{content:attr(data-label);display:block;font-size:10px;font-weight:700;color:var(--muted);margin-bottom:3px;}
+    table.pp-tbl tbody td.pp-details{grid-column:1 / -1;}
+    table.tbl.pp-tbl tbody tr td,table.tbl.pp-tbl tbody tr td:first-child,table.tbl.pp-tbl tbody tr td:last-child{border:none !important;}
+    /* Credit history card: operation + change on top, details, then date + type */
+    table.pp-ledger tbody tr{grid-template-areas:"op change" "details details" "date type";gap:8px 12px;}
+    table.pp-ledger tbody td.pl-op{grid-area:op;} table.pp-ledger tbody td.pl-change{grid-area:change;text-align:end !important;}
+    table.pp-ledger tbody td.pp-details{grid-area:details;} table.pp-ledger tbody td.pl-date{grid-area:date;} table.pp-ledger tbody td.pl-type{grid-area:type;text-align:end !important;}
+    table.pp-ledger tbody td.pl-op::before,table.pp-ledger tbody td.pl-change::before,table.pp-ledger tbody td.pl-date::before,table.pp-ledger tbody td.pl-type::before,table.pp-ledger tbody td.pp-details::before{display:none;}
+    table.pp-ledger .pp-delta{font-size:17px;}
+    .pp-file{max-width:100%;}
+  }
 
   /* CSV Export */
   .export-bar{display:flex;align-items:center;gap:10px;padding:10px 0 4px;flex-wrap:wrap;}
@@ -2831,6 +2931,7 @@ function toggleLang(){
   applyI18n();
   syncUsersSortUI();
   if (typeof paintPeriodCard === 'function') { paintPeriodCard('orders'); paintPeriodCard('rev'); }   // period list labels
+  if (typeof ppState !== 'undefined' && ppState && ppState.data) renderProfile();   // open customer profile
 }
 function toggleCurrency(){
   currentCurrency = currentCurrency === 'EGP' ? 'USD' : 'EGP';
@@ -7357,7 +7458,7 @@ function resetAdjForm(){
   const prev = document.getElementById('crUserPreview'); if (prev) prev.innerHTML = '';
   const banner = document.getElementById('crAdjBanner'); if (banner) banner.style.display = 'none';
   crUserFound = null;
-  const grant = document.getElementById('crGrantSelect'); if (grant) grant.innerHTML = GRANT_PLACEHOLDER;
+  const grant = document.getElementById('crGrantSelect'); if (grant) grant.innerHTML = grantPlaceholder();
   formGrantChanged(CR_FORM);
 }
 function openAdjPopup(){
@@ -8696,31 +8797,31 @@ async function loadProfileStoreWallet(userId){
   if (!box || !stIdOk(userId)) return;
   const [w, tx] = await Promise.all([
     supabaseClient.from('store_wallet').select('balance_egp').eq('user_id', userId).maybeSingle(),
-    supabaseClient.from('store_wallet_tx').select('amount_egp, kind, note, created_at').eq('user_id', userId).order('created_at', { ascending: false }).limit(5),
+    supabaseClient.from('store_wallet_tx').select('amount_egp, kind, note, created_at').eq('user_id', userId).order('created_at', { ascending: false }).limit(50),
   ]);
-  if (w.error) { box.innerHTML = `<div style="font-size:12px;color:var(--danger);">تعذر تحميل المحفظة: ${stEsc(w.error.message)}</div>`; return; }
-  const KIND = { topup: 'شحن', purchase: 'شراء', refund: 'استرجاع', admin_adjust: 'تعديل من الإدارة' };
-  box.innerHTML = `<div style="display:flex;align-items:baseline;gap:8px;margin-bottom:10px;"><b style="font-size:20px;color:var(--navy);">${stMoney(w.data?.balance_egp || 0)}</b><span style="font-size:12px;color:var(--muted);">الرصيد الحالي</span></div>
-    ${(tx.data || []).length ? `<div style="overflow-x:auto;margin-bottom:12px;"><table class="data-tbl"><thead><tr><th>العملية</th><th>المبلغ</th><th>التاريخ</th></tr></thead><tbody>${tx.data.map(t => `<tr><td style="font-size:11px;">${stEsc(KIND[t.kind] || t.kind)}${t.note && t.kind !== 'topup' ? ` — ${stEsc(t.note)}` : ''}</td><td style="font-size:11px;font-weight:700;color:${Number(t.amount_egp) >= 0 ? 'var(--ok)' : 'var(--danger)'};">${Number(t.amount_egp) >= 0 ? '+' : ''}${stMoney(t.amount_egp)}</td><td style="font-size:10px;">${fmtDateTime(t.created_at)}</td></tr>`).join('')}</tbody></table></div>` : ''}
-    <div style="display:grid;grid-template-columns:1fr 1.6fr;gap:8px;">
-      <div class="cr-field"><label for="ppWalAmt">المبلغ (ج.م)</label><input id="ppWalAmt" type="number" min="0.01" step="0.01"></div>
-      <div class="cr-field"><label for="ppWalNote">السبب</label><input id="ppWalNote" type="text" placeholder="بيظهر في سجل المحفظة"></div>
+  if (w.error) { box.innerHTML = `<div style="font-size:12px;color:var(--danger);">${pt('wal_err')}: ${stEsc(w.error.message)}</div>`; return; }
+  const kind = k => PPT['w_' + k] ? pt('w_' + k) : k;
+  box.innerHTML = `<div class="pp-wal-bal"><b>${ppMoney(w.data?.balance_egp || 0)}</b><span>${pt('st_balance')}</span></div>
+    ${(tx.data || []).length ? `<div class="pp-tbl-wrap"><table class="tbl pp-tbl"><thead><tr><th>${pt('c_date')}</th><th>${pt('c_op')}</th><th>${pt('c_amount')}</th></tr></thead><tbody>${tx.data.map(t => { const v = Number(t.amount_egp); return `<tr class="${v >= 0 ? 'row-ok' : 'row-bad'}"><td data-label="${pt('c_date')}" class="pp-nowrap">${fmtDateTime(t.created_at)}</td><td data-label="${pt('c_op')}"><b>${stEsc(kind(t.kind))}</b>${t.note && t.kind !== 'topup' ? `<small class="pp-sub">${stEsc(t.note)}</small>` : ''}</td><td data-label="${pt('c_amount')}"><b class="pp-delta ${v >= 0 ? 'in' : 'out'}"><bdi>${v >= 0 ? '+' : '−'}${ppMoney(Math.abs(v))}</bdi></b></td></tr>`; }).join('')}</tbody></table></div>` : ''}
+    <div class="pp-wal-form">
+      <div class="cr-field"><label for="ppWalAmt">${pt('wal_amt')}</label><input id="ppWalAmt" type="number" min="0.01" step="0.01"></div>
+      <div class="cr-field"><label for="ppWalNote">${pt('wal_note')}</label><input id="ppWalNote" type="text" placeholder="${pt('wal_note_ph')}"></div>
     </div>
-    <div style="display:flex;gap:8px;margin-top:10px;"><button type="button" class="btn btn-primary" onclick="ppStoreWalletAdjust('${userId}', 1)">إضافة للرصيد</button><button type="button" class="btn btn-outline" style="color:var(--danger);" onclick="ppStoreWalletAdjust('${userId}', -1)">خصم من الرصيد</button></div>`;
+    <div class="pp-adj-actions"><button type="button" class="cr-btn cr-btn-danger" onclick="ppStoreWalletAdjust('${userId}', -1)">➖ ${pt('wal_deduct')}</button><button type="button" class="cr-btn cr-btn-ok" onclick="ppStoreWalletAdjust('${userId}', 1)">➕ ${pt('wal_add')}</button></div>`;
 }
 async function ppStoreWalletAdjust(userId, sign){
   const amt = Number(document.getElementById('ppWalAmt').value), note = document.getElementById('ppWalNote').value.trim();
-  if (!(amt > 0)) return adminAlert('اكتب مبلغ أكبر من صفر', {icon:'⚠️'});
-  if (!note) return adminAlert('اكتب سبب التعديل', {icon:'⚠️'});
+  if (!(amt > 0)) return adminAlert(pt('wal_amt_err'), {icon:'⚠️'});
+  if (!note) return adminAlert(pt('wal_note_err'), {icon:'⚠️'});
   const p = (typeof profilesByUserId !== 'undefined' && profilesByUserId[userId]) || {};
   const who = p.full_name || (p.pk_number != null ? 'PK' + formatPkNumber(p.pk_number) : 'العميل');
-  const ok = await adminConfirm(`${sign > 0 ? 'إضافة' : 'خصم'} ${stMoney(amt)} ${sign > 0 ? 'لـ' : 'من'} ${who}؟`, {icon: sign > 0 ? '✅' : '⚠️', danger: sign < 0, confirmLabel: sign > 0 ? 'إضافة' : 'خصم'});
+  const ok = await adminConfirm(pt(sign > 0 ? 'confirm_add' : 'confirm_deduct', { n: ppMoney(amt), who }), {icon: sign > 0 ? '✅' : '⚠️', danger: sign < 0, confirmLabel: pt(sign > 0 ? 'add' : 'deduct')});
   if (!ok) return;
   const { data, error } = await supabaseClient.rpc('store_admin_wallet_adjust', { p_user_id: userId, p_amount: sign * amt, p_note: note });
-  if (error) return adminAlert('فشل: ' + error.message, {icon:'❌', danger:true});
+  if (error) return adminAlert(pt('failed') + ': ' + error.message, {icon:'❌', danger:true});
   await logAdminActivity('setting_change', userId, p.pk_number != null ? 'PK' + formatPkNumber(p.pk_number) : '', `محفظة المتجر: ${sign * amt} ج.م — ${note}`);
-  toast(`الرصيد الجديد: ${stMoney(data)}`);
-  loadProfileStoreWallet(userId);
+  toast(`${pt('wal_new')}: ${ppMoney(data)}`);
+  if (ppState && ppState.userId === userId) loadProfileData(userId, ppState.pkStr); else loadProfileStoreWallet(userId);
 }
 
 /* ── Customer reviews: the general service reviews from the yellow card under "My files"
@@ -9510,15 +9611,16 @@ const CR_FORM = { pkg: 'crPackageSelect', grant: 'crGrantSelect', amount: 'crAmo
                   extendDate: 'crExtendDate', extendGroup: 'crExtendGroup', hint: 'crAmountHint', lbl: 'crAmountLbl' };
 const QC_FORM = { pkg: 'qcPackageSelect', grant: 'qcGrantSelect', amount: 'qcAmountInput', note: 'qcNoteInput',
                   extendDate: 'qcExtendDate', extendGroup: 'qcExtendGroup', hint: 'qcAmountHint', lbl: 'qcAmountLbl' };
-const GRANT_PLACEHOLDER = '<option value="">— حسب نوع الباقة (الأقرب انتهاءً) —</option>';
+const L2 = (ar, en) => currentLang === 'en' ? en : ar;
+function grantPlaceholder(){ return `<option value="">${L2('— حسب نوع الباقة (الأقرب انتهاءً) —', '— By package type (soonest to expire) —')}</option>`; }
 
 async function loadCrPackageOptions(F = CR_FORM){
   const sel = document.getElementById(F.pkg);
   if (!sel) return;
   const { data } = await supabaseClient.from('slot_packages')
-    .select('id, name_ar, slots, slot_type').eq('is_active', true).order('sort_order');
+    .select('id, name_ar, name_en, slots, slot_type').eq('is_active', true).order('sort_order');
   sel.innerHTML = (data || []).map(p =>
-    `<option value="${p.id}" data-slots="${p.slots}" data-type="${p.slot_type}">${escapeHtml(p.name_ar)} — ${p.slots} فحص (${p.slot_type === 'plag_only' ? 'Plag' : 'Plag + AI'})</option>`
+    `<option value="${p.id}" data-slots="${p.slots}" data-type="${p.slot_type}">${escapeHtml(L2(p.name_ar, p.name_en || p.name_ar))} — ${p.slots} ${L2('فحص', 'checks')} (${p.slot_type === 'plag_only' ? 'Plag' : 'Plag + AI'})</option>`
   ).join('');
   formUpdateHint(F);
 }
@@ -9529,13 +9631,13 @@ async function loadCrGrants(userId, F = CR_FORM){
   if (!sel) return;
   const { data } = await supabaseClient.rpc('admin_customer_grants', { p_user_id: userId });
   const rows = Array.isArray(data) ? data : [];
-  sel.innerHTML = GRANT_PLACEHOLDER + rows.map(g => {
+  sel.innerHTML = grantPlaceholder() + rows.map(g => {
     const type = g.slot_type === 'plag_only' ? 'Plag' : 'Plag + AI';
     const expired = !!g.expires_at && new Date(g.expires_at) <= new Date();
     const endDate = g.expires_at ? fmtDate(g.expires_at) : '';
-    const end = !g.expires_at ? 'مدى الحياة' : expired ? `انتهت ${endDate}` : `تنتهي ${endDate}`;
+    const end = !g.expires_at ? L2('مدى الحياة', 'Lifetime') : expired ? `${L2('انتهت', 'Expired')} ${endDate}` : `${L2('تنتهي', 'Expires')} ${endDate}`;
     const bought = fmtDate(g.granted_at);
-    const label = `${expired ? '⛔ منتهية · ' : ''}${escapeHtml(g.package)} · ${type} · متبقي ${g.remaining} من ${g.slots_total} · ${end} · اشتري ${bought}`;
+    const label = `${expired ? L2('⛔ منتهية · ', '⛔ Expired · ') : ''}${escapeHtml(g.package)} · ${type} · ${L2(`متبقي ${g.remaining} من ${g.slots_total}`, `${g.remaining} of ${g.slots_total} left`)} · ${end} · ${L2('اشتري', 'Bought')} ${bought}`;
     const style = expired ? ' style="color:#E0445B;font-weight:700;"' : '';
     return `<option value="${g.grant_id}" data-expires="${g.expires_at || ''}"${style}>${label}</option>`;
   }).join('');
@@ -9557,7 +9659,7 @@ function formGrantChanged(F = CR_FORM){
     extendDate.min = extendDate.value;
   }
   const lbl = document.getElementById(F.lbl);
-  if (lbl) lbl.textContent = targeted ? 'عدد الفحوصات' : 'عدد الباقات';
+  if (lbl) lbl.textContent = targeted ? L2('عدد الفحوصات', 'Number of checks') : L2('عدد الباقات', 'Number of packages');
   const pkg = document.getElementById(F.pkg);
   if (pkg) pkg.disabled = targeted;
   formUpdateHint(F);
@@ -9569,17 +9671,17 @@ function formUpdateHint(F = CR_FORM){
   if (!hint) return;
   const count = parseInt(document.getElementById(F.amount)?.value);
   if (!count || count < 1) { hint.textContent = ''; return; }
-  if (document.getElementById(F.grant)?.value) { hint.textContent = `= ${count} فحص من الشراء المحدد`; return; }
+  if (document.getElementById(F.grant)?.value) { hint.textContent = L2(`= ${count} فحص من الشراء المحدد`, `= ${count} checks from the chosen purchase`); return; }
   const opt = document.getElementById(F.pkg)?.selectedOptions[0];
   const pkgSlots = Number(opt?.dataset.slots || 0);
-  hint.textContent = pkgSlots ? `= ${count} × ${pkgSlots} = ${count * pkgSlots} فحص` : '';
+  hint.textContent = pkgSlots ? `= ${count} × ${pkgSlots} = ${count * pkgSlots} ${L2('فحص', 'checks')}` : '';
 }
 
 // One adjustment from a form. Returns { ok, slots, name } or { ok:false, error, validation }.
 async function adjustCredit(action, F = CR_FORM){
-  if (!crUserFound) return { ok: false, validation: true, error: 'ابحث أولاً عن مستخدم بكود PK' };
+  if (!crUserFound) return { ok: false, validation: true, error: L2('ابحث أولاً عن مستخدم بكود PK', 'Find a customer by PK code first') };
   const count = parseInt(document.getElementById(F.amount).value);
-  if (!count || count < 1) return { ok: false, validation: true, error: 'أدخل عدد صحيح (أكبر من 0)' };
+  if (!count || count < 1) return { ok: false, validation: true, error: L2('أدخل عدد صحيح (أكبر من 0)', 'Enter a whole number above 0') };
   const note = (document.getElementById(F.note).value || '').trim() || null;
   const grantId = document.getElementById(F.grant)?.value || '';
   const name = crUserFound.full_name || 'المستخدم';
@@ -9593,7 +9695,7 @@ async function adjustCredit(action, F = CR_FORM){
   } else {
     const opt = document.getElementById(F.pkg)?.selectedOptions[0];
     const pkgId = opt?.value || '';
-    if (!pkgId) return { ok: false, validation: true, error: 'اختار الباقة الأول' };
+    if (!pkgId) return { ok: false, validation: true, error: L2('اختار الباقة الأول', 'Choose the package first') };
     const pkgSlots = Number(opt.dataset.slots || 0);
     const slotType = opt.dataset.type || 'plag_ai';
     if (action === 'add') {
@@ -9626,7 +9728,7 @@ async function adminAdjustCredit(action){
   document.getElementById('crNoteInput').value = '';
   document.getElementById('crUserPreview').innerHTML = '';
   crUserFound = null;
-  document.getElementById('crGrantSelect').innerHTML = GRANT_PLACEHOLDER;
+  document.getElementById('crGrantSelect').innerHTML = grantPlaceholder();
   formGrantChanged(CR_FORM);
   banner.className = 'cr-save-banner ok';
   banner.textContent = action === 'add'
@@ -9641,23 +9743,23 @@ async function adminAdjustCredit(action){
 async function adminExtendGrant(F = CR_FORM){
   const grantId = document.getElementById(F.grant)?.value || '';
   const dateVal = document.getElementById(F.extendDate)?.value || '';
-  if (!grantId) { await adminAlert('اختار الشراء الأول', {icon:'⚠️'}); return; }
-  if (!dateVal) { await adminAlert('اختار التاريخ الجديد', {icon:'⚠️'}); return; }
+  if (!grantId) { await adminAlert(L2('اختار الشراء الأول', 'Choose the purchase first'), {icon:'⚠️'}); return; }
+  if (!dateVal) { await adminAlert(L2('اختار التاريخ الجديد', 'Choose the new date'), {icon:'⚠️'}); return; }
   const newExp = new Date(dateVal + 'T23:59:59');
-  const ok = await adminConfirm('هيتمدد الشراء لحد ' + fmtDate(newExp) + '. متأكد؟',
-    { icon: '⚠️', confirmLabel: 'تمديد' });
+  const ok = await adminConfirm(L2('هيتمدد الشراء لحد ' + fmtDate(newExp) + '. متأكد؟', 'The purchase will be extended until ' + fmtDate(newExp) + '. Continue?'),
+    { icon: '⚠️', confirmLabel: L2('تمديد', 'Extend') });
   if (!ok) return;
   const note = document.getElementById(F.note)?.value.trim() || '';
   const { error } = await supabaseClient.rpc('admin_extend_grant', {
     p_grant_id: grantId, p_new_expires: newExp.toISOString(), p_note: note || null,
   });
   if (error) {
-    const msg = error.message.includes('NOT_LATER') ? 'التاريخ لازم يكون بعد تاريخ الانتهاء الحالي'
-      : error.message.includes('DATE_IN_PAST') ? 'التاريخ لازم يكون في المستقبل' : error.message;
-    await adminAlert('فشل التمديد: ' + msg, {icon:'❌', danger:true});
+    const msg = error.message.includes('NOT_LATER') ? L2('التاريخ لازم يكون بعد تاريخ الانتهاء الحالي', 'The date must be after the current end date')
+      : error.message.includes('DATE_IN_PAST') ? L2('التاريخ لازم يكون في المستقبل', 'The date must be in the future') : error.message;
+    await adminAlert(L2('فشل التمديد: ', 'Extension failed: ') + msg, {icon:'❌', danger:true});
     return;
   }
-  await adminAlert('تم تمديد الشراء', {icon:'✅'});
+  await adminAlert(L2('تم تمديد الشراء', 'The purchase was extended'), {icon:'✅'});
   if (crUserFound) loadCrGrants(crUserFound.user_id, F);
 }
 
@@ -10565,96 +10667,286 @@ document.addEventListener('click',e=>{
 });
 
 /* ================================================================
-   FEATURE 2: CUSTOMER PROFILE POPUP
+   FEATURE 2: CUSTOMER PROFILE POPUP (full history, both languages)
    ================================================================ */
+const PPT = {
+  title: ['ملف العميل', 'Customer profile'], loading: ['جاري التحميل...', 'Loading...'],
+  load_err: ['تعذر تحميل ملف العميل', 'Could not load the customer profile'],
+  message: ['مراسلة العميل', 'Message customer'], last_act: ['آخر نشاط', 'Last activity'], joined: ['كود العميل', 'Customer code'],
+  st_balance: ['الرصيد الحالي', 'Current balance'], st_orders: ['إجمالي الأوردرات', 'Total orders'], st_done: ['مكتملة', 'Completed'],
+  st_failed: ['فشلت / اتلغت', 'Failed / cancelled'], st_added: ['إجمالي المضاف', 'Total added'], st_used: ['إجمالي المستخدم', 'Total used'],
+  st_paid: ['شحنات ناجحة', 'Successful top-ups'], st_store: ['مشتريات المتجر', 'Store purchases'],
+  checks: ['فحص', 'checks'],
+  adj_title: ['إضافة أو خصم فحوصات', 'Add or deduct checks'], adj_sub: ['بالباقة، أو على شراء محدد للعميل', 'By package, or on one of the customer\'s purchases'],
+  pkg: ['الباقة', 'Package'], grant: ['شراء محدد للعميل', 'A specific purchase'], optional: ['(اختياري)', '(optional)'],
+  amt_pkgs: ['عدد الباقات', 'Number of packages'], amt_checks: ['عدد الفحوصات', 'Number of checks'],
+  note: ['ملاحظة (اختياري)', 'Note (optional)'], note_ph: ['سبب التعديل...', 'Reason...'],
+  extend: ['تمديد الشراء حتى تاريخ', 'Extend the purchase until'], extend_btn: ['تمديد', 'Extend'],
+  add: ['إضافة', 'Add'], deduct: ['خصم', 'Deduct'],
+  confirm_add: ['إضافة {n} لـ {who}؟', 'Add {n} to {who}?'], confirm_deduct: ['خصم {n} من {who}؟', 'Deduct {n} from {who}?'],
+  done_add: ['تمت إضافة {n} فحص لـ {who}.', '{n} checks added to {who}.'], done_deduct: ['تم خصم {n} فحص من {who}.', '{n} checks deducted from {who}.'],
+  failed: ['فشل', 'Failed'],
+  tab_orders: ['الفحوصات', 'Checks'], tab_pay: ['الشحن', 'Top-ups'], tab_store: ['المتجر', 'Store'], tab_ledger: ['سجل الرصيد', 'Credit history'],
+  empty: ['لا يوجد شيء هنا بعد', 'Nothing here yet'],
+  c_date: ['التاريخ', 'Date'], c_pkg: ['الباقة', 'Package'], c_amount: ['المبلغ', 'Amount'], c_method: ['طريقة الدفع', 'Method'],
+  c_status: ['الحالة', 'Status'], c_ref: ['المرجع', 'Reference'], c_product: ['المنتج', 'Product'], c_price: ['السعر', 'Price'],
+  c_op: ['العملية', 'Operation'], c_details: ['التفاصيل', 'Details'], c_type: ['النوع', 'Type'], c_change: ['التغيير', 'Change'],
+  f_all: ['الكل', 'All'], f_in: ['إضافات', 'Additions'], f_out: ['خصومات', 'Deductions'],
+  k_purchase: ['شراء باقة', 'Package purchase'], k_admin: ['إضافة من الإدارة', 'Added by admin'], k_redeem: ['كود شحن', 'Redeem code'],
+  k_migration: ['رصيد مُرحّل', 'Migrated balance'], k_check: ['فحص', 'Check'], k_refund: ['استرجاع فحص', 'Check refunded'],
+  k_admin_deduct: ['خصم من الإدارة', 'Deducted by admin'], k_other: ['استخدام', 'Usage'], k_legacy: ['المحفظة القديمة', 'Old wallet'],
+  expires: ['ينتهي', 'Expires'], lifetime: ['مدى الحياة', 'Lifetime'], by: ['بواسطة', 'by'],
+  p_completed: ['ناجحة', 'Completed'], p_expired: ['منتهية', 'Expired'], p_superseded: ['اتلغت (طلب أحدث)', 'Replaced by a newer one'],
+  p_pending: ['قيد المراجعة', 'Pending'], p_rejected: ['مرفوضة', 'Rejected'], p_failed: ['فشلت', 'Failed'],
+  s_delivered: ['اتسلم', 'Delivered'], s_pending_payment: ['بانتظار الدفع', 'Awaiting payment'], s_cancelled: ['اتلغى', 'Cancelled'], s_pending: ['قيد التنفيذ', 'Pending'],
+  coupon: ['كوبون', 'Coupon'], until: ['حتى', 'until'],
+  wallet: ['رصيد محفظة المتجر', 'Store wallet balance'], wal_amt: ['المبلغ (ج.م)', 'Amount (EGP)'], wal_note: ['السبب', 'Reason'],
+  wal_note_ph: ['بيظهر في سجل المحفظة', 'Shown in the wallet log'], wal_add: ['إضافة للرصيد', 'Add to balance'], wal_deduct: ['خصم من الرصيد', 'Deduct from balance'],
+  wal_err: ['تعذر تحميل المحفظة', 'Could not load the wallet'], wal_amt_err: ['اكتب مبلغ أكبر من صفر', 'Enter an amount above zero'],
+  wal_note_err: ['اكتب سبب التعديل', 'Enter the reason'], wal_new: ['الرصيد الجديد', 'New balance'],
+  w_topup: ['شحن', 'Top-up'], w_purchase: ['شراء', 'Purchase'], w_refund: ['استرجاع', 'Refund'], w_admin_adjust: ['تعديل من الإدارة', 'Admin adjustment'],
+  wallet_log: ['سجل المحفظة', 'Wallet log'],
+};
+function pt(k, vars){ const v = PPT[k]; let s = v ? (currentLang === 'en' ? v[1] : v[0]) : k; if (vars) Object.keys(vars).forEach(x => { s = s.split('{' + x + '}').join(vars[x]); }); return s; }
+function ppMoney(v, cur){
+  const n = Number(v || 0).toLocaleString('en-US', { maximumFractionDigits: 2 });
+  const c = String(cur || 'EGP').toUpperCase();
+  return c === 'EGP' ? (currentLang === 'en' ? `${n} EGP` : `${n} ج.م`) : `${n} ${c}`;
+}
+const PP_GATEWAYS = { instapay: 'InstaPay', vodafone: 'Vodafone Cash', binance: 'Binance', paypal: 'PayPal', paypal_manual: 'PayPal', easykash: 'EasyKash', wallet: 'Wallet' };
+const PP_FORM = { pkg: 'ppPkg', grant: 'ppGrant', amount: 'ppAmt', note: 'ppNote', extendDate: 'ppExtDate', extendGroup: 'ppExtGroup', hint: 'ppHint', lbl: 'ppAmtLbl' };
+let ppState = null;   // { userId, pkStr, profile, data, orders, tab, ledgerFilter }
+
 function openProfilePopup(userId, pkStr){
   document.getElementById('profilePopup').classList.add('open');
-  document.getElementById('profilePopupOverlay').style.display='block';
-  document.getElementById('profilePopupTitle').textContent = 'ملف العميل — '+pkStr;
+  document.getElementById('profilePopupOverlay').style.display = 'block';
+  document.getElementById('profilePopupTitle').textContent = pt('title') + ' — ' + pkStr;
+  ppState = { userId, pkStr, tab: 'orders', ledgerFilter: 'all' };
   loadProfileData(userId, pkStr);
 }
 
 function closeProfilePopup(){
   document.getElementById('profilePopup').classList.remove('open');
-  document.getElementById('profilePopupOverlay').style.display='none';
+  document.getElementById('profilePopupOverlay').style.display = 'none';
+  ppState = null;
 }
 
 async function loadProfileData(userId, pkStr){
   const body = document.getElementById('profilePopupBody');
-  body.innerHTML='<div style="text-align:center;color:var(--muted);padding:40px;">جاري التحميل...</div>';
-  const [profRes, grantsRes, histRes, allOrdRes, lastOrdRes] = await Promise.all([
-    supabaseClient.from('users_profile_numbered').select('user_id, full_name, email, whatsapp, pk_number').eq('user_id', userId).maybeSingle(),
+  const keep = ppState && ppState.userId === userId ? ppState : { userId, pkStr, tab: 'orders', ledgerFilter: 'all' };
+  if (!keep.data) body.innerHTML = `<div class="pp-loading">${pt('loading')}</div>`;
+  const [profRes, fullRes, grantsRes, ordRes] = await Promise.all([
+    supabaseClient.from('users_profile_numbered').select('user_id, full_name, email, whatsapp, pk_number, avatar_url').eq('user_id', userId).maybeSingle(),
+    supabaseClient.rpc('admin_customer_profile', { p_user_id: userId }),
     supabaseClient.rpc('admin_customer_grants', { p_user_id: userId }),
-    supabaseClient.rpc('admin_customer_slot_history', { p_user_id: userId }),
-    supabaseClient.from('orders').select('status, submitted_at').eq('user_id', userId),
-    supabaseClient.from('orders').select('id, display_id, file_name, status, check_type, submitted_at').eq('user_id', userId).order('submitted_at', { ascending: false }).limit(5),
+    fetchAllRows(() => supabaseClient.from('orders').select('*').eq('user_id', userId).order('submitted_at', { ascending: false })),
   ]);
-  const profile  = profRes.data || {};
-  const grants   = Array.isArray(grantsRes.data) ? grantsRes.data : [];
-  const history  = Array.isArray(histRes.data) ? histRes.data : [];
-  const allOrds  = allOrdRes.data || [];
-  const lastOrds = lastOrdRes.data || [];
-  const now      = Date.now();
-  // Current balance: slots still left in grants that have not expired.
-  const balance  = grants.filter(g => !g.expires_at || new Date(g.expires_at).getTime() > now)
-                         .reduce((s, g) => s + Number(g.remaining || 0), 0);
-  // Total bought: every slot ever granted to this customer.
-  const totalBought = grants.reduce((s, g) => s + Number(g.slots_total || 0), 0);
-  const completed = allOrds.filter(o => o.status === 'completed').length;
-  const lastAct   = allOrds.length
-    ? fmtDateTime(allOrds.map(o => o.submitted_at).filter(Boolean).sort().pop())
-    : '—';
-  const pkLabel   = profile.pk_number != null ? 'PK' + formatPkNumber(profile.pk_number) : pkStr;
-  const statusLbl = { reserved: 'محجوز', released: 'اتردّ', used: 'اتستخدم' };
-  const typeLbl   = { plag_ai: 'اقتباس + AI', plag_only: 'اقتباس فقط' };
+  if (!ppState || ppState.userId !== userId) return;   // closed or another customer opened meanwhile
+  if (fullRes.error || ordRes.error) {
+    body.innerHTML = `<div class="pp-loading" style="color:var(--danger);">${pt('load_err')}: ${escapeHtml((fullRes.error || ordRes.error).message || '')}</div>`;
+    return;
+  }
+  const orders = (ordRes.data || []).map(o => ({ ...o, status: apiStatus(o.status) }));
+  // The row buttons (source file, edit, resend...) look the order up in allOrders.
+  orders.forEach(o => { if (!allOrders.some(x => x.id === o.id)) allOrders.push(o); });
+  Object.assign(keep, { profile: profRes.data || profilesByUserId[userId] || {}, data: fullRes.data || {}, grants: Array.isArray(grantsRes.data) ? grantsRes.data : [], orders });
+  ppState = keep;
+  renderProfile();
+}
+
+function renderProfile(){
+  const S = ppState; if (!S || !S.data) return;
+  const body = document.getElementById('profilePopupBody');
+  const { profile, data, grants, orders, userId } = S;
+  const pkLabel = profile.pk_number != null ? 'PK' + formatPkNumber(profile.pk_number) : S.pkStr;
+  document.getElementById('profilePopupTitle').textContent = pt('title') + ' — ' + pkLabel;
+  const now = Date.now();
+  const live = grants.filter(g => !g.expires_at || new Date(g.expires_at).getTime() > now);
+  const balAi = live.filter(g => g.slot_type !== 'plag_only').reduce((s, g) => s + Number(g.remaining || 0), 0);
+  const balSim = live.filter(g => g.slot_type === 'plag_only').reduce((s, g) => s + Number(g.remaining || 0), 0);
+  const ledger = Array.isArray(data.ledger) ? data.ledger : [];
+  const payments = Array.isArray(data.payments) ? data.payments : [];
+  const storeOrders = Array.isArray(data.store_orders) ? data.store_orders : [];
+  const sumBy = f => ledger.filter(f).reduce((s, e) => s + Math.abs(Number(e.delta || 0)), 0);
+  const added = sumBy(e => e.kind === 'grant'), used = sumBy(e => e.kind === 'check' || e.kind === 'other' || e.kind === 'admin_deduct') - sumBy(e => e.kind === 'refund');
+  const done = orders.filter(o => o.status === 'completed').length;
+  const failed = orders.filter(o => ['error', 'rejected', 'failed_invalid', 'cancelled'].includes(o.status)).length;
+  const paidOk = payments.filter(p => p.status === 'completed').length;
+  const lastAct = orders.length ? fmtDateTime(orders[0].submitted_at) : '—';
+  const name = profile.full_name || '—';
+  const initial = (String(profile.full_name || pkLabel).trim()[0] || '?').toUpperCase();
+  const stat = (val, lbl, cls = '', sub = '') => `<div class="pp-stat ${cls}"><div class="pp-stat-val"><bdi>${val}</bdi></div><div class="pp-stat-lbl">${lbl}</div>${sub ? `<div class="pp-stat-sub">${sub}</div>` : ''}</div>`;
+  const canCredits = canUse('manage_credits');
 
   body.innerHTML = `
-    <div style="margin-bottom:14px;"><button class="btn btn-primary" style="width:100%;justify-content:center;" onclick="composeMessage('${escapeHtml(userId)}','${escapeHtml(pkLabel)}')">✉ ${currentLang==='ar'?'مراسلة العميل':'Message customer'}</button></div>
-    <div class="profile-stat-grid">
-      <div class="profile-stat"><div class="val">${balance}</div><div class="lbl">رصيد حالي (فحص)</div></div>
-      <div class="profile-stat"><div class="val">${allOrds.length}</div><div class="lbl">إجمالي الأوردرات</div></div>
-      <div class="profile-stat"><div class="val">${completed}</div><div class="lbl">أوردرات مكتملة</div></div>
-      <div class="profile-stat"><div class="val">${totalBought}</div><div class="lbl">إجمالي فحص شحن</div></div>
+    <div class="pp-hero">
+      <div class="pp-av">${profile.avatar_url ? `<img src="${escapeHtml(profile.avatar_url)}" alt="">` : escapeHtml(initial)}</div>
+      <div class="pp-id">
+        <div class="pp-name">${escapeHtml(name)}</div>
+        <div class="pp-chips">
+          <span class="pp-chip mono">${escapeHtml(pkLabel)}${cpBtn(pkLabel)}</span>
+          ${profile.email ? `<span class="pp-chip"><span class="pp-chip-txt">${escapeHtml(profile.email)}</span>${cpBtn(profile.email)}</span>` : ''}
+          ${profile.whatsapp ? `<span class="pp-chip mono">${escapeHtml(profile.whatsapp)}${cpBtn(profile.whatsapp)}</span>` : ''}
+        </div>
+        <div class="pp-last">${pt('last_act')}: <b>${lastAct}</b></div>
+      </div>
+      <button class="btn btn-primary pp-msg" onclick="composeMessage('${escapeHtml(userId)}','${escapeHtml(pkLabel)}')">✉ ${pt('message')}</button>
     </div>
-    <div class="profile-section-title">📋 معلومات الحساب</div>
-    <div style="font-size:12px;color:var(--muted);line-height:2;">
-      <div>كود العميل: <b style="color:var(--navy);">${escapeHtml(pkLabel)}</b></div>
-      <div>الاسم: <b style="color:var(--navy);">${escapeHtml(profile.full_name || '—')}</b></div>
-      <div>الإيميل: <b style="color:var(--navy);">${escapeHtml(profile.email || '—')}</b></div>
-      <div>واتساب: <b style="color:var(--navy);">${escapeHtml(profile.whatsapp || '—')}</b></div>
-      <div>آخر نشاط: <b style="color:var(--navy);">${lastAct}</b></div>
+    <div class="pp-stats">
+      ${stat(balAi + balSim, pt('st_balance'), 'is-blue', balSim ? `Plag + AI: ${balAi} · Plag: ${balSim}` : '')}
+      ${stat(orders.length, pt('st_orders'))}
+      ${stat(done, pt('st_done'), 'is-ok')}
+      ${stat(failed, pt('st_failed'), failed ? 'is-bad' : '')}
+      ${stat('+' + added, pt('st_added'), 'is-ok')}
+      ${stat('−' + Math.max(0, used), pt('st_used'), 'is-bad')}
+      ${stat(paidOk, pt('st_paid'))}
+      ${stat(storeOrders.length, pt('st_store'))}
     </div>
-    ${canUse('manage_store') ? `<div class="profile-section-title">رصيد محفظة المتجر</div><div id="ppStoreWallet" style="font-size:12px;color:var(--muted);">جاري التحميل...</div>` : ''}
-    <div class="profile-section-title">📦 آخر 5 أوردرات</div>
-    <div style="overflow-x:auto;">
-      <table class="data-tbl">
-        <thead><tr><th>${t('th_order')}</th><th>${t('th_file')}</th><th>${t('cr_col_type')}</th><th>${t('cr_col_date')}</th></tr></thead>
-        <tbody>${lastOrds.map(o=>`
-          <tr>
-            <td class="mono" style="font-size:10px;">${escapeHtml(o.display_id||String(o.id).slice(0,8))}</td>
-            <td style="font-size:11px;max-width:150px;overflow:hidden;text-overflow:ellipsis;">${escapeHtml(o.file_name||'—')}</td>
-            <td><span class="badge badge-${o.status}">${escapeHtml(o.status||'—')}</span></td>
-            <td style="font-size:10px;">${fmtDateTime(o.submitted_at)}</td>
-          </tr>`).join('') || '<tr><td colspan="4" style="color:var(--muted);">—</td></tr>'}
-        </tbody>
-      </table>
+    ${canCredits ? `
+    <div class="pp-card pp-adjust">
+      <div class="pp-card-head"><b>⚡ ${pt('adj_title')}</b><small>${pt('adj_sub')}</small></div>
+      <div class="pp-adj-grid">
+        <div class="cr-field"><label>${pt('pkg')}</label><select id="ppPkg" onchange="formUpdateHint(PP_FORM)"></select></div>
+        <div class="cr-field"><label>${pt('grant')} <span class="cr-optional">${pt('optional')}</span></label><select id="ppGrant" onchange="formGrantChanged(PP_FORM)">${grantPlaceholder()}</select></div>
+        <div class="cr-field"><label id="ppAmtLbl">${pt('amt_pkgs')}</label><input type="number" id="ppAmt" min="1" placeholder="1" oninput="formUpdateHint(PP_FORM)"><div id="ppHint" class="cr-amount-hint"></div></div>
+        <div class="cr-field"><label>${pt('note')}</label><input type="text" id="ppNote" placeholder="${pt('note_ph')}"></div>
+        <div class="cr-field pp-ext" id="ppExtGroup" style="display:none;"><label>${pt('extend')}</label><div class="cr-inline"><input type="date" id="ppExtDate"><button class="btn btn-ghost" onclick="ppExtend()">${pt('extend_btn')}</button></div></div>
+      </div>
+      <div class="pp-adj-actions">
+        <button class="cr-btn cr-btn-danger" onclick="ppAdjust('deduct')">➖ ${pt('deduct')}</button>
+        <button class="cr-btn cr-btn-ok" onclick="ppAdjust('add')">➕ ${pt('add')}</button>
+      </div>
+    </div>` : ''}
+    <div class="pp-tabs" role="tablist">
+      ${[['orders', pt('tab_orders'), orders.length], ['ledger', pt('tab_ledger'), ledger.length], ['pay', pt('tab_pay'), payments.length], ['store', pt('tab_store'), storeOrders.length]]
+        .map(([k, l, n]) => `<button type="button" role="tab" class="pp-tab${S.tab === k ? ' on' : ''}" onclick="ppSetTab('${k}')">${l}<span>${n}</span></button>`).join('')}
     </div>
-    <div class="profile-section-title">💳 آخر 5 عمليات فحص</div>
-    <div style="overflow-x:auto;">
-      <table class="data-tbl">
-        <thead><tr><th>${t('th_file')}</th><th>${t('cr_col_type')}</th><th>${t('th_status')}</th><th>${t('cr_col_date')}</th></tr></thead>
-        <tbody>${history.map(h=>`
-          <tr>
-            <td style="font-size:11px;max-width:150px;overflow:hidden;text-overflow:ellipsis;">${escapeHtml(h.file_name||h.display_id||'—')}</td>
-            <td style="font-size:11px;">${escapeHtml(typeLbl[h.slot_type] || h.slot_type || '—')}</td>
-            <td style="font-size:11px;">${escapeHtml(statusLbl[h.status] || h.status || '—')}</td>
-            <td style="font-size:10px;">${fmtDateTime(h.created_at)}</td>
-          </tr>`).join('') || '<tr><td colspan="4" style="color:var(--muted);">لا توجد عمليات فحص بعد</td></tr>'}
-        </tbody>
-      </table>
-    </div>
-  `;
-  if (canUse('manage_store')) loadProfileStoreWallet(userId);
+    <div class="pp-pane" id="ppPane">${ppPane()}</div>`;
+  if (canCredits) { loadCrPackageOptions(PP_FORM); ppFillGrants(); }
+  if (S.tab === 'store' && canUse('manage_store')) loadProfileStoreWallet(userId);
+}
+
+function ppSetTab(tab){
+  if (!ppState) return;
+  ppState.tab = tab;
+  document.querySelectorAll('#profilePopupBody .pp-tab').forEach(b => b.classList.toggle('on', b.getAttribute('onclick') === `ppSetTab('${tab}')`));
+  document.getElementById('ppPane').innerHTML = ppPane();
+  if (tab === 'store' && canUse('manage_store')) loadProfileStoreWallet(ppState.userId);
+}
+function ppSetLedgerFilter(f){ if (!ppState) return; ppState.ledgerFilter = f; document.getElementById('ppPane').innerHTML = ppPane(); }
+
+const ppEmpty = () => `<div class="pp-empty">${pt('empty')}</div>`;
+const ppTypeBadge = t => t ? `<span class="badge ${t === 'plag_only' ? 'badge-wait' : 'badge-run'}">${t === 'plag_only' ? 'Plag' : 'Plag + AI'}</span>` : '';
+
+function ppPane(){
+  const S = ppState; if (!S) return '';
+  const d = S.data;
+  if (S.tab === 'orders') {
+    if (!S.orders.length) return ppEmpty();
+    const th = ['th_order', 'th_user', 'th_file', 'th_sim', 'th_ai', 'th_status', 'th_sent', 'th_resend'].map(k => `<th${k === 'th_file' ? ' class="file-col"' : ''}>${t(k)}</th>`).join('');
+    return `<div class="pp-tbl-wrap"><table class="tbl orders-tbl pp-orders"><thead><tr>${th}</tr></thead><tbody>${S.orders.map(buildAdminOrderRow).join('')}</tbody></table></div>`;
+  }
+  if (S.tab === 'pay') {
+    const rows = d.payments || [];
+    if (!rows.length) return ppEmpty();
+    const st = { completed: ['row-ok', 'badge-ok'], pending: ['row-warn', 'badge-wait'], expired: ['', 'badge-no'], superseded: ['', 'badge-no'], rejected: ['row-bad', 'badge-no'], failed: ['row-bad', 'badge-no'] };
+    return `<div class="pp-tbl-wrap"><table class="tbl pp-tbl"><thead><tr><th>${pt('c_date')}</th><th>${pt('c_pkg')}</th><th>${pt('c_amount')}</th><th>${pt('c_method')}</th><th>${pt('c_status')}</th><th>${pt('c_ref')}</th></tr></thead><tbody>
+      ${rows.map(p => { const [rc, bc] = st[p.status] || ['', 'badge-wait']; const q = Number(p.quantity || 1);
+        const isStore = String(p.pack_id || '').startsWith('store-order:');
+        const pkg = isStore ? pt('tab_store') : (p.package ? `${escapeHtml(L2(p.package, p.package_en || p.package))}${q > 1 ? ` × ${q}` : ''}` : escapeHtml(p.pack_id || '—'));
+        const slots = !isStore && p.slots ? `<small class="pp-sub">${Number(p.slots) * q} ${pt('checks')}</small>` : '';
+        return `<tr class="${rc}">
+          <td data-label="${pt('c_date')}" class="pp-nowrap">${fmtDateTime(p.created_at)}</td>
+          <td data-label="${pt('c_pkg')}"><b>${pkg}</b>${slots}</td>
+          <td data-label="${pt('c_amount')}" class="pp-money">${ppMoney(p.amount, p.currency)}</td>
+          <td data-label="${pt('c_method')}"><span class="pp-gw">${escapeHtml(PP_GATEWAYS[p.gateway] || p.gateway || '—')}</span></td>
+          <td data-label="${pt('c_status')}"><span class="badge ${bc}">● ${escapeHtml(PPT['p_' + p.status] ? pt('p_' + p.status) : (p.status || '—'))}</span>${p.failure_reason ? `<small class="pp-sub pp-bad">${escapeHtml(p.failure_reason)}</small>` : ''}</td>
+          <td data-label="${pt('c_ref')}" class="mono pp-ref">${p.reference ? `<span>${escapeHtml(p.reference)}</span>${cpBtn(p.reference)}` : '—'}</td>
+        </tr>`; }).join('')}</tbody></table></div>`;
+  }
+  if (S.tab === 'store') {
+    const rows = d.store_orders || [];
+    const st = { delivered: ['row-ok', 'badge-ok'], pending_payment: ['row-warn', 'badge-wait'], pending: ['row-run', 'badge-run'], cancelled: ['row-bad', 'badge-no'] };
+    const wallet = canUse('manage_store') ? `<div class="pp-card"><div class="pp-card-head"><b>💳 ${pt('wallet')}</b></div><div id="ppStoreWallet">${pt('loading')}</div></div>` : '';
+    if (!rows.length) return wallet + ppEmpty();
+    return wallet + `<div class="pp-tbl-wrap"><table class="tbl pp-tbl"><thead><tr><th>${pt('c_date')}</th><th>${pt('c_product')}</th><th>${pt('c_price')}</th><th>${pt('c_method')}</th><th>${pt('c_status')}</th></tr></thead><tbody>
+      ${rows.map(o => { const [rc, bc] = st[o.status] || ['', 'badge-wait'];
+        const old = Number(o.list_price_egp || 0) > Number(o.price_egp || 0) ? `<s class="pp-old">${ppMoney(o.list_price_egp)}</s>` : '';
+        return `<tr class="${rc}">
+          <td data-label="${pt('c_date')}" class="pp-nowrap">${fmtDateTime(o.created_at)}</td>
+          <td data-label="${pt('c_product')}"><b>${escapeHtml(o.product_name || '—')}</b>${o.plan_name ? `<small class="pp-sub">${escapeHtml(o.plan_name)}${o.end_date ? ` · ${pt('until')} ${fmtDate(o.end_date)}` : ''}</small>` : ''}</td>
+          <td data-label="${pt('c_price')}" class="pp-money">${old}${ppMoney(o.price_egp)}${o.coupon_code ? `<small class="pp-sub"><span class="badge badge-ok">${pt('coupon')} ${escapeHtml(o.coupon_code)}</span></small>` : ''}</td>
+          <td data-label="${pt('c_method')}"><span class="pp-gw">${escapeHtml(PP_GATEWAYS[o.payment_method] || o.payment_method || '—')}</span></td>
+          <td data-label="${pt('c_status')}"><span class="badge ${bc}">● ${escapeHtml(PPT['s_' + o.status] ? pt('s_' + o.status) : (o.status || '—'))}</span></td>
+        </tr>`; }).join('')}</tbody></table></div>`;
+  }
+  // Credit history
+  const all = d.ledger || [];
+  const f = S.ledgerFilter;
+  const rows = all.filter(e => f === 'all' || (f === 'in' ? Number(e.delta) > 0 : Number(e.delta) < 0));
+  const chips = `<div class="pp-filters">${[['all', pt('f_all')], ['in', pt('f_in')], ['out', pt('f_out')]].map(([k, l]) => `<button type="button" class="pp-fchip${f === k ? ' on' : ''}" onclick="ppSetLedgerFilter('${k}')">${l}</button>`).join('')}</div>`;
+  if (!rows.length) return chips + ppEmpty();
+  const KIND = { grant: null, check: ['k_check', ''], refund: ['k_refund', 'row-warn'], admin_deduct: ['k_admin_deduct', 'row-bad'], other: ['k_other', ''], legacy: ['k_legacy', ''] };
+  return chips + `<div class="pp-tbl-wrap"><table class="tbl pp-tbl pp-ledger"><thead><tr><th>${pt('c_date')}</th><th>${pt('c_op')}</th><th>${pt('c_details')}</th><th>${pt('c_type')}</th><th>${pt('c_change')}</th></tr></thead><tbody>
+    ${rows.map(e => {
+      const delta = Number(e.delta || 0);
+      let label, rc;
+      if (e.kind === 'grant') { label = pt({ purchase: 'k_purchase', admin: 'k_admin', redeem: 'k_redeem', migration: 'k_migration' }[e.source] || 'k_purchase'); rc = 'row-ok'; }
+      else { const k = KIND[e.kind] || ['k_other', '']; label = pt(k[0]); rc = k[1]; }
+      const code = e.display_id ? `<span class="pp-chip mono sm">${escapeHtml(e.display_id)}${cpBtn(e.display_id)}</span>` : '';
+      const api = e.order_source === 'api' ? '<span class="api-row-tag">API</span>' : '';
+      const ost = e.order_status ? `<span class="badge ${e.order_status === 'completed' ? 'badge-ok' : ['error', 'rejected', 'cancelled', 'failed_invalid'].includes(e.order_status) ? 'badge-no' : 'badge-run'}">${escapeHtml(t('st_' + apiStatus(e.order_status)) !== 'st_' + apiStatus(e.order_status) ? t('st_' + apiStatus(e.order_status)) : e.order_status)}</span>` : '';
+      const exp = e.kind === 'grant' ? `<small class="pp-sub">${e.expires_at ? `${pt('expires')} ${fmtDate(e.expires_at)}` : pt('lifetime')}</small>` : '';
+      const note = e.note ? `<small class="pp-sub">📝 ${escapeHtml(e.note)}</small>` : '';
+      const who = e.admin ? `<small class="pp-sub">${pt('by')} ${escapeHtml(e.admin)}</small>` : '';
+      const details = e.kind === 'grant' ? `<b>${escapeHtml(L2(e.package, e.package_en || e.package) || '—')}</b>${exp}${note}${who}`
+        : (e.display_id || e.file_name) ? `<div class="pp-line">${code}${api}${ost}</div>${e.file_name ? `<small class="pp-sub pp-file">${escapeHtml(e.file_name)}</small>` : ''}`
+        : `${note}${who}` || '—';
+      return `<tr class="${rc}">
+        <td data-label="${pt('c_date')}" class="pp-nowrap pl-date">${fmtDateTime(e.at)}</td>
+        <td data-label="${pt('c_op')}" class="pl-op"><span class="pp-op ${delta >= 0 ? 'in' : 'out'}">${label}</span></td>
+        <td data-label="${pt('c_details')}" class="pp-details">${details || '—'}</td>
+        <td data-label="${pt('c_type')}" class="pl-type">${ppTypeBadge(e.slot_type) || '—'}</td>
+        <td data-label="${pt('c_change')}" class="pl-change"><b class="pp-delta ${delta >= 0 ? 'in' : 'out'}"><bdi>${delta > 0 ? '+' : delta < 0 ? '−' : ''}${Math.abs(delta)}</bdi></b></td>
+      </tr>`; }).join('')}</tbody></table></div>`;
+}
+
+// The customer's purchases for the "specific purchase" list (shared form logic with the Checks tab).
+async function ppFillGrants(){
+  if (!ppState) return;
+  const prev = crUserFound;
+  crUserFound = { user_id: ppState.userId, full_name: ppState.profile.full_name };
+  await loadCrGrants(ppState.userId, PP_FORM);
+  crUserFound = prev;
+}
+async function ppAdjust(action){
+  if (!ppState) return;
+  const S = ppState;
+  const who = S.profile.full_name || S.pkStr;
+  const count = parseInt(document.getElementById('ppAmt').value);
+  if (count >= 1) {
+    const n = (document.getElementById('ppHint').textContent || '').replace(/^=\s*/, '') || count;
+    const ok = await adminConfirm(pt(action === 'add' ? 'confirm_add' : 'confirm_deduct', { n, who }),
+      { icon: action === 'add' ? '✅' : '⚠️', danger: action !== 'add', confirmLabel: pt(action === 'add' ? 'add' : 'deduct') });
+    if (!ok) return;
+  }
+  const prev = crUserFound;
+  crUserFound = { user_id: S.userId, full_name: who };
+  const r = await adjustCredit(action, PP_FORM);
+  crUserFound = prev;
+  if (!r.ok) { await adminAlert(r.validation ? r.error : pt('failed') + ': ' + r.error, { icon: r.validation ? '⚠️' : '❌', danger: !r.validation }); return; }
+  toast(pt(action === 'add' ? 'done_add' : 'done_deduct', { n: r.slots, who }), 'success');
+  ppState.tab = 'ledger'; ppState.ledgerFilter = 'all';
+  if (typeof loadCreditsTab === 'function') loadCreditsTab();
+  loadProfileData(S.userId, S.pkStr);
+}
+async function ppExtend(){
+  if (!ppState) return;
+  const prev = crUserFound;
+  crUserFound = { user_id: ppState.userId, full_name: ppState.profile.full_name };
+  await adminExtendGrant(PP_FORM);
+  crUserFound = prev;
+  loadProfileData(ppState.userId, ppState.pkStr);
 }
 
 // Make PK clickable everywhere
@@ -11199,7 +11491,7 @@ async function qaAddCredit(){
   ['qcPkInput', 'qcAmountInput', 'qcNoteInput'].forEach(id => { document.getElementById(id).value = ''; });
   document.getElementById('qcUserPreview').innerHTML = '';
   crUserFound = null;
-  document.getElementById('qcGrantSelect').innerHTML = GRANT_PLACEHOLDER;
+  document.getElementById('qcGrantSelect').innerHTML = grantPlaceholder();
   loadCrPackageOptions(QC_FORM);
   formGrantChanged(QC_FORM);
   document.getElementById('qcOverlay').classList.add('open');
