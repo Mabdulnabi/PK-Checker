@@ -1643,16 +1643,43 @@
   .mf-row.st-bad{border-color:#F5C2CB;border-inline-start:3px solid #E11D48;}
   .mf-empty{text-align:center;color:var(--muted);font-size:13px;padding:28px 12px;font-family:'Cairo',sans-serif;}
   .my-files-note{margin-top:10px;font-size:11.5px;color:var(--muted);text-align:center;font-family:'Cairo',sans-serif;}
+  .mf-badges{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin-top:6px;}
+  .mf-badges .mf-badge{margin-top:0;}
+  .mf-badge-ic{display:none;}
+  .mf-code,.mf-lbl,.mf-sep,.mf-m-only,.mf-m-txt{display:none;}
   @media (max-width:640px){
     .my-files{padding:12px;}
     .mf-cols-head{display:none;}
-    .mf-row{grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px;padding:14px;}
-    .mf-doc{grid-column:1;grid-row:1;min-width:0;}
-    .mf-act{grid-column:2;grid-row:1;justify-self:end;}
-    .mf-order{grid-column:1 / span 2;grid-row:2;}
-    .mf-time{grid-column:1 / span 2;grid-row:3;display:flex;justify-content:space-between;align-items:center;gap:8px;}
-    .mf-ai{grid-column:1;grid-row:4;min-width:0;}
-    .mf-sim{grid-column:2;grid-row:4;min-width:0;}
+    /* Phone: one card per file. Name with the check type and the order code (tap to copy) under it,
+       the delete button in the corner, date and delivery time, then the two reports side by side. */
+    .mf-row{grid-template-columns:minmax(0,1fr) minmax(0,1fr);column-gap:12px;row-gap:14px;padding:18px 16px;border-radius:18px;}
+    .mf-row{position:relative;}
+    .mf-row .mf-doc{grid-column:1 / span 2;grid-row:1;min-width:0;}
+    .mf-row .mf-name{padding-inline-end:52px;min-height:40px;}
+    .mf-row .mf-act{position:absolute;top:16px;inset-inline-end:14px;}
+    .mf-name{font-size:15.5px;}
+    .mf-badges{gap:7px;margin-top:9px;}
+    .mf-badge{font-size:12.5px;padding:5px 11px;border-radius:9px;gap:6px;}
+    .mf-badge-ic{display:block;width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;}
+    .mf-code{display:inline-flex;align-items:center;gap:5px;font:800 12px 'IBM Plex Mono',monospace;direction:ltr;padding:5px 9px;border-radius:9px;background:var(--paper-soft);color:var(--navy);border:1px solid var(--paper-line);opacity:1;cursor:pointer;}
+    .mf-code svg{width:13px;height:13px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;opacity:.6;}
+    .mf-code:active{transform:scale(.97);}
+    .mf-m-only{display:inline-flex;margin:0;}
+    .mf-m-txt{display:inline;}
+    .mf-d-only{display:none;}
+    .mf-row .mf-order{display:none;}
+    .mf-row .mf-time{grid-column:1 / span 2;grid-row:2;display:flex;flex-direction:row;justify-content:space-between;align-items:center;gap:6px;flex-wrap:nowrap;font-size:13px;}
+    .mf-time .mf-status{margin-top:0;font-size:12px;padding:5px 10px;border-radius:12px;white-space:nowrap;flex:none;}
+    .mf-when{display:inline-flex;align-items:center;gap:6px;font-weight:600;white-space:nowrap;min-width:0;}
+    .mf-when small{font-size:13px;font-weight:500;}
+    .mf-sep{display:inline-block;width:5px;height:5px;border-radius:50%;background:var(--paper-line);}
+    .mf-row .mf-ai{grid-column:1;grid-row:3;min-width:0;}
+    .mf-row .mf-sim{grid-column:2;grid-row:3;min-width:0;}
+    .mf-lbl{display:block;font:800 11.5px 'Cairo',sans-serif;letter-spacing:.6px;text-transform:uppercase;color:var(--muted);margin-bottom:8px;}
+    .mf-row .mf-dl{padding:12px 8px;font-size:15px;border-radius:12px;gap:7px;}
+    .mf-row .mf-dl svg{width:15px;height:15px;}
+    .mf-row .mf-del{width:40px;height:40px;border-radius:12px;}
+    .mf-row .mf-del svg{width:19px;height:19px;}
   }
   /* My History */
   .hist-card{background:var(--paper);border:1px solid var(--paper-line);border-radius:16px;padding:18px;}
@@ -5396,7 +5423,7 @@ const I18N = {
     tour_done_title:"كل حاجة واضحة؟", tour_done_desc:"الجولة التعريفية خلصت. تقدر تبدأ دلوقتي وترفع أول ملف بثقة. بالتوفيق! 🌟",
     kpi_slots_label:"فحوصات متبقية", kpi_expiry_label:"تاريخ انتهاء الفحوصات", kpi_api_status:"حالة الـ API",
     api_active:"نشط", api_inactive:"متوقف", api_maintenance:"صيانة", expiry_days_left:"باقي {d} يوم", sf_no_expiry:"بدون انتهاء", sf_no_slots_short:"لا توجد فحوصات",
-    mf_title:"ملفاتي", mf_col_doc:"الملف", mf_col_order:"رقم الطلب", mf_col_time:"تاريخ الإرسال / التسليم", mf_col_ai:"كشف الذكاء الاصطناعي", mf_col_sim:"التشابه", mf_col_action:"إجراء",
+    mf_title:"ملفاتي", mf_col_doc:"الملف", mf_col_order:"رقم الطلب", mf_col_time:"تاريخ الإرسال / التسليم", mf_col_ai:"كشف الذكاء الاصطناعي", mf_col_sim:"التشابه", mf_copy_code:"اضغط لنسخ رقم الطلب", mf_col_action:"إجراء",
     mf_empty:"لسه مفيش ملفات. ابعت ملف عشان تشوف النتايج هنا.", mf_checking:"جاري الفحص", mf_uploading:"جاري الرفع", mf_delivered:"تم التسليم في", mf_delivered_plain:"تم التسليم",
     mf_failed:"فشل الفحص", mf_not_included:"غير مضمّن", mf_result_unavailable:"النتيجة غير متاحة", mf_download:"تحميل", mf_api_tip:"ملف مُرسل من موقعك عن طريق Developer API، وتحته الـ custom_id الخاص بك",
     mf_delete:"حذف الملف", mf_confirm_title:"حذف الملف؟", mf_confirm_body:"هيتمسح الملف {f} والتقارير بتاعته نهائياً. متأكد؟",
@@ -5611,7 +5638,7 @@ const I18N = {
     tour_done_title:"All set!", tour_done_desc:"The tour is complete. You're ready to upload your first file with confidence. Good luck! 🌟",
     kpi_slots_label:"Slots remaining", kpi_expiry_label:"Slots expiry date", kpi_api_status:"API status",
     api_active:"Active", api_inactive:"Inactive", api_maintenance:"Maintenance", expiry_days_left:"{d} days left", sf_no_expiry:"No expiry", sf_no_slots_short:"No slots",
-    mf_title:"My Files", mf_col_doc:"Document", mf_col_order:"Order #", mf_col_time:"Submitted / Delivery time", mf_col_ai:"AI detection", mf_col_sim:"Similarity", mf_col_action:"Action",
+    mf_title:"My Files", mf_col_doc:"Document", mf_col_order:"Order #", mf_col_time:"Submitted / Delivery time", mf_col_ai:"AI detection", mf_col_sim:"Similarity", mf_copy_code:"Tap to copy the order number", mf_col_action:"Action",
     mf_empty:"No files yet. Submit a file to see your results here.", mf_checking:"Checking", mf_uploading:"Uploading", mf_delivered:"Delivered in", mf_delivered_plain:"Delivered",
     mf_failed:"Failed", mf_not_included:"Not included", mf_result_unavailable:"Result unavailable", mf_download:"Download", mf_api_tip:"Sent from your site through the Developer API; your custom_id is shown under it",
     mf_delete:"Delete file", mf_confirm_title:"Delete this file?", mf_confirm_body:"File {f} and its reports will be permanently deleted. Are you sure?",
@@ -13845,6 +13872,12 @@ function mfBadge(f){
   const name = currentLang === 'ar' ? (f.name_ar || f.name_en) : (f.name_en || f.name_ar);
   return name ? `${name} (${mfTypeLabel(f)})` : mfTypeLabel(f);
 }
+// Short form for the phone card: "S1 - Plag + AI".
+function mfBadgeShort(f){
+  const name = currentLang === 'ar' ? (f.name_ar || f.name_en) : (f.name_en || f.name_ar);
+  const type = f.check_type === 'sim_only' ? 'Plag Only' : 'Plag + AI';
+  return name ? `${name} - ${type}` : type;
+}
 function mfDate(iso){ return fmtDayMonthYear(new Date(iso)); }
 function mfTime(iso){ return fmtTime(iso); }
 function mfDuration(sec){
@@ -14128,16 +14161,20 @@ function renderMyFiles(){
       <div class="mf-cell mf-doc">
         <div class="mf-doc-main">
           <div class="mf-name">${escapeHtml(f.file_name || '')}</div>
-          <span class="mf-badge">${escapeHtml(mfBadge(f))}</span>
+          <div class="mf-badges">
+            <span class="mf-badge"><svg class="mf-badge-ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="7" rx="2"/><rect x="3" y="13" width="18" height="7" rx="2"/><path d="M7 7.5h.01M7 16.5h.01"/></svg><span class="mf-d-only">${escapeHtml(mfBadge(f))}</span><span class="mf-m-txt">${escapeHtml(mfBadgeShort(f))}</span></span>
+            ${f.display_id ? `<button type="button" class="mf-code copy-btn" data-clipboard-text="${escapeHtml(f.display_id)}" title="${escapeHtml(t('mf_copy_code'))}"><span>${escapeHtml(f.display_id)}</span><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V6a2 2 0 0 1 2-2h9"/></svg></button>` : ''}
+            ${f.source === 'api' ? `<span class="mf-api-badge mf-m-only" title="${escapeHtml(t('mf_api_tip'))}">API</span>` : ''}
+          </div>
         </div>
       </div>
       <div class="mf-cell mf-order">${escapeHtml(f.display_id || '')}${f.source === 'api' ? `<span class="mf-api-badge" title="${escapeHtml(t('mf_api_tip'))}">API</span>${f.custom_id ? `<small class="mf-cid" title="custom_id">${escapeHtml(String(f.custom_id))}</small>` : ''}` : ''}</div>
       <div class="mf-cell mf-time">
-        <div>${escapeHtml(mfDate(f.submitted_at))} <small>${escapeHtml(mfTime(f.submitted_at))}</small></div>
+        <div class="mf-when">${escapeHtml(mfDate(f.submitted_at))} <i class="mf-sep" aria-hidden="true"></i><small>${escapeHtml(mfTime(f.submitted_at))}</small></div>
         ${mfStatusCell(f)}
       </div>
-      <div class="mf-cell mf-ai">${mfScoreCell(f, 'ai')}</div>
-      <div class="mf-cell mf-sim">${mfScoreCell(f, 'sim')}</div>
+      <div class="mf-cell mf-ai"><span class="mf-lbl">${escapeHtml(t('mf_col_ai'))}</span>${mfScoreCell(f, 'ai')}</div>
+      <div class="mf-cell mf-sim"><span class="mf-lbl">${escapeHtml(t('mf_col_sim'))}</span>${mfScoreCell(f, 'sim')}</div>
       <div class="mf-cell mf-act">
         ${f.status === 'queued'
           ? `<button type="button" class="mf-cancel-x" onclick="cancelQueuedOrder('${f.id}')" title="${escapeHtml(t('mf_cancel_queued'))}" aria-label="${escapeHtml(t('mf_cancel_queued'))}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>`
