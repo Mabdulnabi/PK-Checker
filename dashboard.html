@@ -10686,7 +10686,7 @@ function acRenew(orderId){
 async function loadAcOrders(){
   const { data, error } = await supabaseClient.from('store_orders').select('*').order('created_at', { ascending: false });
   if (error) { toast(hx('تعذر تحميل الطلبات', 'Could not load orders'), 'error'); return; }
-  acOrders = (data || []).filter(o => o.status !== 'pending_payment');
+  acOrders = (data || []).filter(o => o.status !== 'pending_payment' && o.status !== 'expired');
   // The customer's reviews of their store orders
   acoReviewed = {};
   if (PROKEYS_USER_ID) {
@@ -10866,7 +10866,7 @@ async function loadAcWallet(){
   const ordById = {};
   (orders.data || []).forEach(o => { ordById[o.id] = o; });
   // Completed and refunded orders.
-  (orders.data || []).filter(o => o.status !== 'pending_payment').forEach(o => rows.push({
+  (orders.data || []).filter(o => o.status !== 'pending_payment' && o.status !== 'expired').forEach(o => rows.push({
     key: 'o:' + o.id, kind: 'order', code: acxOrderCode(o.id), desc: o.product_name, sub: o.plan_name,
     egp: Number(o.price_egp), method: o.payment_method || (Number(o.price_egp) === 0 && o.coupon_code ? 'coupon' : 'wallet'),
     status: o.status === 'refunded' ? 'refunded' : 'completed', at: o.created_at, ord: o,
@@ -10876,7 +10876,7 @@ async function loadAcWallet(){
     const isOrder = String(p.pack_id).startsWith('store-order:');
     if (isOrder) {
       const o = ordById[String(p.pack_id).slice(12)];
-      if (p.status === 'completed' && o && o.status !== 'pending_payment') return; // already listed as the order
+      if (p.status === 'completed' && o && o.status !== 'pending_payment' && o.status !== 'expired') return; // already listed as the order
       rows.push({ key: 'p:' + p.id, kind: 'orderpay', code: o ? acxOrderCode(o.id) : acxWalletCode(p.id), desc: o ? o.product_name : hx('طلب من المتجر', 'Store order'),
         sub: o?.plan_name || '', egp: acxEgp(p.amount, p.currency, p.fx_rate), method: p.gateway, status: p.status, at: p.created_at, pay: p });
     } else {
@@ -11364,7 +11364,7 @@ async function acCheckoutPaid(){
   if (selectedPack && selectedPack.topup) { await acTopupPaid(); return; }
   if (!acCk || !acCk.orderId) { toast(hx('تم استلام الدفع', 'Payment received'), 'success'); return; }
   const { data } = await supabaseClient.from('store_orders').select('status').eq('id', acCk.orderId).maybeSingle();
-  if (data && data.status !== 'pending_payment') { acCkDone(); return; }
+  if (data && data.status !== 'pending_payment' && data.status !== 'expired') { acCkDone(); return; }
   await appAlert(hx(
     'الدفع وصل واتضاف لرصيد محفظة المتجر، بس الطلب ماكملش (ممكن الباقة تكون خلصت). تواصل مع الدعم.',
     'Your payment arrived and was added to your store wallet, but the order could not be completed (the plan may be out of stock). Please contact support.'),

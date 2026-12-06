@@ -8079,7 +8079,7 @@ async function loadStoreOrders(){
   if (!stS.orders.length) body.innerHTML = stEmptyRow(9, 'جاري التحميل...');
   const { data, error } = await supabaseClient.from('store_orders')
     .select('id, user_id, product_id, plan_id, product_name, plan_name, price_egp, list_price_egp, discount_egp, coupon_code, delivery_type, status, duration_days, created_at, deliver_at, end_date, viewed_at, payment_method')
-    .neq('status', 'pending_payment').order('created_at', { ascending: false }).limit(3000);
+    .not('status', 'in', '(pending_payment,expired)').order('created_at', { ascending: false }).limit(3000);
   if (error) { body.innerHTML = stEmptyRow(9, 'تعذر تحميل الطلبات: ' + stEsc(error.message)); return; }
   stS.orders = data || [];
   await stLoadPeople(stS.orders.map(o => o.user_id));
@@ -10708,7 +10708,7 @@ const PPT = {
   expires: ['ينتهي', 'Expires'], lifetime: ['مدى الحياة', 'Lifetime'], by: ['بواسطة', 'by'],
   p_completed: ['ناجحة', 'Completed'], p_expired: ['منتهية', 'Expired'], p_superseded: ['اتلغت (طلب أحدث)', 'Replaced by a newer one'],
   p_pending: ['قيد المراجعة', 'Pending'], p_rejected: ['مرفوضة', 'Rejected'], p_failed: ['فشلت', 'Failed'],
-  s_delivered: ['اتسلم', 'Delivered'], s_pending_payment: ['بانتظار الدفع', 'Awaiting payment'], s_cancelled: ['اتلغى', 'Cancelled'], s_pending: ['قيد التنفيذ', 'Pending'],
+  s_delivered: ['اتسلم', 'Delivered'], s_pending_payment: ['بانتظار الدفع', 'Awaiting payment'], s_expired: ['انتهت مهلة الدفع', 'Payment window expired'], s_cancelled: ['اتلغى', 'Cancelled'], s_pending: ['قيد التنفيذ', 'Pending'],
   coupon: ['كوبون', 'Coupon'], until: ['حتى', 'until'],
   wallet: ['رصيد محفظة المتجر', 'Store wallet balance'], wal_amt: ['المبلغ (ج.م)', 'Amount (EGP)'], wal_note: ['السبب', 'Reason'],
   wal_note_ph: ['بيظهر في سجل المحفظة', 'Shown in the wallet log'], wal_add: ['إضافة للرصيد', 'Add to balance'], wal_deduct: ['خصم من الرصيد', 'Deduct from balance'],
@@ -10876,7 +10876,7 @@ function ppPane(){
   }
   if (S.tab === 'store') {
     const rows = d.store_orders || [];
-    const st = { delivered: ['row-ok', 'badge-ok'], pending_payment: ['row-warn', 'badge-wait'], pending: ['row-run', 'badge-run'], cancelled: ['row-bad', 'badge-no'] };
+    const st = { delivered: ['row-ok', 'badge-ok'], pending_payment: ['row-warn', 'badge-wait'], expired: ['row-bad', 'badge-no'], pending: ['row-run', 'badge-run'], cancelled: ['row-bad', 'badge-no'] };
     const wallet = canUse('manage_store') ? `<div class="pp-card"><div class="pp-card-head"><b>💳 ${pt('wallet')}</b></div><div id="ppStoreWallet">${pt('loading')}</div></div>` : '';
     if (!rows.length) return wallet + ppEmpty();
     return wallet + `<div class="pp-tbl-wrap"><table class="tbl pp-tbl"><thead><tr><th>${pt('c_date')}</th><th>${pt('c_product')}</th><th>${pt('c_price')}</th><th>${pt('c_method')}</th><th>${pt('c_status')}</th></tr></thead><tbody>
