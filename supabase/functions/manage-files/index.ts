@@ -138,6 +138,23 @@ Deno.serve(async (req: Request) => {
       return json({ success: true, moved, skipped });
     }
 
+    // Permanently removes original uploads that no order points to (approved by the owner).
+    // Internal secret only; each path is checked again before it is removed.
+    if (body.action === "delete_orphan_sources") {
+      const sent = req.headers.get("x-internal-secret") ?? "";
+      const { data: expected } = await admin.rpc("get_internal_cron_secret");
+      if (!expected || sent !== expected) return json({ success: false, error: "Forbidden" }, 403);
+      const paths: string[] = Array.isArray(body.paths) ? body.paths.filter((p: unknown) => typeof p === "string" && /^[0-9a-f-]{36}\/[^/]+$/.test(p)) : [];
+      const removed: string[] = [], skipped: string[] = [];
+      for (const p of paths) {
+        const { data: used, error: qErr } = await admin.from("orders").select("id").eq("source_file_path", p).limit(1);
+        if (qErr || !used || used.length) { skipped.push(p + (qErr ? `: ${qErr.message}` : " (order uses it)")); continue; }
+        const { error: rmErr } = await admin.storage.from(SOURCE_BUCKET).remove([p]);
+        if (rmErr) skipped.push(`${p}: ${rmErr.message}`); else removed.push(p);
+      }
+      return json({ success: true, removed: removed.length, skipped });
+    }
+
     // Customer delete: only their own order, and only once the check has finished.
     if (body.action === "delete") {
       const authHeader = req.headers.get("Authorization");
