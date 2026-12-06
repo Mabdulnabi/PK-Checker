@@ -1441,6 +1441,14 @@
   .rvp-stars{ color:#f59e0b; font-size:15px; letter-spacing:2px; direction:ltr; text-align:end; }
   .rvp-stars i{ font-style:normal; color:#e2e8f0; }
   .rvp-title{ font-weight:900; font-size:14.5px; color:var(--navy); }
+  .rvp-tr{ display:inline-flex; align-items:center; gap:5px; align-self:flex-start; margin-top:2px; padding:3px 9px; border-radius:20px; border:1px solid #c7d7fe; background:#eef4ff; color:#2563eb; font:700 11px 'Cairo',sans-serif; cursor:pointer; }
+  .rvp-tr svg{ width:13px; height:13px; flex:none; }
+  .rvp-tr u{ text-decoration:none; color:var(--muted); font-weight:600; padding-inline-start:5px; border-inline-start:1px solid #c7d7fe; }
+  .rvp-tr:hover u{ color:#2563eb; text-decoration:underline; }
+  [data-theme="dark"] .rvp-tr{ background:rgba(37,99,235,.14); border-color:rgba(147,197,253,.3); color:#93c5fd; }
+  .rvp-edit-title{ width:100%; box-sizing:border-box; border:1.5px solid var(--paper-line); border-radius:10px; padding:9px 12px; font:700 13px 'Cairo',sans-serif; margin-bottom:8px; background:var(--paper); color:var(--navy); }
+  .rvp-anon{ display:flex; align-items:center; gap:7px; font-size:12px; color:var(--muted); margin:8px 0 4px; cursor:pointer; }
+  .rvp-anon input{ width:15px; height:15px; accent-color:#E8A020; margin:0; }
   .rvp-text{ font-size:13px; color:var(--ink-soft); line-height:1.75; white-space:pre-wrap; overflow-wrap:anywhere; }
   .rvp-about{ font-size:12px; color:var(--muted); }
   .rvp-about b{ color:#2563eb; font-weight:800; }
@@ -6531,6 +6539,20 @@ if (typeof PK_PREVIEW !== 'undefined' && PK_PREVIEW) {
 let rvFeed = null, rvFilter = 'all';
 const RV_CHECK = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>';
 const RV_BADGE = '<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M3.85 8.62a4 4 0 0 1 4.78-4.77 4 4 0 0 1 6.74 0 4 4 0 0 1 4.78 4.78 4 4 0 0 1 0 6.74 4 4 0 0 1-4.77 4.78 4 4 0 0 1-6.75 0 4 4 0 0 1-4.78-4.77 4 4 0 0 1 0-6.76Z"/><path d="m8.5 12 2.4 2.4 4.6-4.8" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+// Auto-translation: a review written in the other language is shown translated, with a badge that
+// switches to the original text.
+const rvShowOrig = new Set();
+const RV_GLOBE = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/></svg>';
+function rvTextOf(r){
+  const has = !!(r.orig_lang && r.orig_lang !== currentLang && ((r.title_tr || '').trim() || (r.comment_tr || '').trim()));
+  const useTr = has && !rvShowOrig.has(r.id);
+  return { title: useTr ? (r.title_tr || r.title) : r.title, comment: useTr ? (r.comment_tr || r.comment) : r.comment, has, useTr };
+}
+function rvTrBadge(r, t){
+  if (!t.has) return '';
+  return `<button type="button" class="rvp-tr" onclick="rvToggleOrig('${r.id}')">${RV_GLOBE}<span>${t.useTr ? hx('مترجم تلقائيًا', 'Auto-translated') : hx('النص الأصلي', 'Original text')}</span><u>${t.useTr ? hx('عرض الأصل', 'Show original') : hx('عرض الترجمة', 'Show translation')}</u></button>`;
+}
+function rvToggleOrig(id){ rvShowOrig.has(id) ? rvShowOrig.delete(id) : rvShowOrig.add(id); renderReviewsPane(); }
 function rvStarsHtml(n){ n = Math.round(Number(n) || 0); return '★'.repeat(n) + `<i>${'★'.repeat(5 - n)}</i>`; }
 async function loadReviewsFeed(){
   try {
@@ -6593,8 +6615,8 @@ function renderReviewsPane(){
             ${r.demo ? `<span class="rvp-tag demo">${hx('مثال', 'Sample')}</span>` : ''}</div>
           <span class="rvp-date">${date(r.at)}</span></div>
         <div class="rvp-stars">${rvStarsHtml(r.rating)}</div>
-        ${(r.title || '').trim() ? `<div class="rvp-title" dir="auto">${escapeHtml(r.title)}</div>` : ''}
-        ${(r.comment || '').trim() ? `<div class="rvp-text" dir="auto">${escapeHtml(r.comment)}</div>` : ''}
+        ${(() => { const tx = rvTextOf(r); return `${(tx.title || '').trim() ? `<div class="rvp-title" dir="auto">${escapeHtml(tx.title)}</div>` : ''}
+        ${(tx.comment || '').trim() ? `<div class="rvp-text" dir="auto">${escapeHtml(tx.comment)}</div>` : ''}${rvTrBadge(r, tx)}`; })()}
         ${(r.about || r.about_en || '').trim() ? `<div class="rvp-about">${hx('عن:', 'About:')} <b dir="auto">${escapeHtml(currentLang === 'en' ? (r.about_en || r.about) : (r.about || r.about_en))}</b></div>` : ''}
         ${(r.reply || '').trim() ? `<div class="rvp-reply"><div class="rvp-reply-h">${RV_BADGE}${hx('رد PK Checker', 'PK Checker replied')}</div><p dir="auto">${escapeHtml(r.reply)}</p></div>` : ''}
       </div>`;
@@ -6605,6 +6627,7 @@ function renderReviewsPane(){
 let rvEditing = false, rvEditStars = 0;
 function rvMineHtml(m){
   const shownRating = m.pending ? m.pending_rating : m.rating, shownText = m.pending ? m.pending_comment : m.comment;
+  const shownTitle = m.pending ? m.pending_title : m.title;
   const status = !m.approved ? `<span class="rvp-st wait">⏳ ${hx('بانتظار موافقة الإدارة', 'Waiting for approval')}</span>`
     : m.pending ? `<span class="rvp-st wait">⏳ ${hx('تعديلك بانتظار موافقة الإدارة', 'Your edit is waiting for approval')}</span>`
     : `<span class="rvp-st live">✓ ${hx('منشور', 'Published')}</span>`;
@@ -6617,7 +6640,9 @@ function rvMineHtml(m){
     return `<div class="rvp-card rvp-mine rvp-edit rv-aos in">
       <div class="rvp-mine-h"><h3>✏️ ${hx('تعديل تقييمك', 'Edit your review')}</h3></div>
       <div class="rvp-edit-stars">${[1, 2, 3, 4, 5].map(k => `<button type="button" class="${k <= rvEditStars ? 'on' : ''}" onclick="rvEditStars=${k};renderReviewsPane()" aria-label="${k}">★</button>`).join('')}</div>
+      <input type="text" id="rvEditTitle" class="rvp-edit-title" maxlength="120" dir="auto" placeholder="${hx('عنوان التقييم (اختياري)', 'Review title (optional)')}" value="${escapeHtml(document.getElementById('rvEditTitle')?.value ?? (shownTitle || ''))}">
       <textarea id="rvEditText" maxlength="1500" dir="auto" placeholder="${hx('اكتب تعليقك…', 'Write your comment…')}">${escapeHtml(document.getElementById('rvEditText')?.value ?? (shownText || ''))}</textarea>
+      <label class="rvp-anon"><input type="checkbox" id="rvEditAnon" ${(document.getElementById('rvEditAnon') ? document.getElementById('rvEditAnon').checked : !!m.anonymous) ? 'checked' : ''}> ${hx('إخفاء هويتي (هيظهر التقييم باسم PK Verified User)', 'Hide my identity (shown as PK Verified User)')}</label>
       ${m.approved ? `<div class="rvp-mine-note">${hx('التعديل هيظهر للعملاء بعد موافقة الإدارة.', 'Your edit will be visible once approved.')}</div>` : ''}
       <div class="rvp-edit-acts"><button type="button" class="rvp-mine-btn" onclick="rvSaveMine()">${hx('حفظ التعديل', 'Save')}</button><button type="button" class="rvp-mine-btn ghost" onclick="rvEditing=false;renderReviewsPane()">${hx('إلغاء', 'Cancel')}</button></div>
     </div>`;
@@ -6626,6 +6651,7 @@ function rvMineHtml(m){
     <div class="rvp-mine-h"><h3>${hx('تقييمك', 'Your review')}</h3>${status}</div>
     <div class="rvp-head"><div class="rvp-av">${av}</div><div class="rvp-who"><div class="rvp-name">${escapeHtml(name)}</div><span class="rvp-ver">${RV_BADGE}${hx('مشترٍ موثّق', 'Verified buyer')}</span></div></div>
     <div class="rvp-stars">${rvStarsHtml(shownRating)}</div>
+    ${(shownTitle || '').trim() ? `<div class="rvp-title" dir="auto">${escapeHtml(shownTitle)}</div>` : ''}
     ${(shownText || '').trim() ? `<div class="rvp-text" dir="auto">${escapeHtml(shownText)}</div>` : ''}
     ${note ? `<div class="rvp-mine-note">${note}</div>` : ''}
     ${(m.reply || '').trim() ? `<div class="rvp-reply"><div class="rvp-reply-h">${RV_BADGE}${hx('رد PK Checker', 'PK Checker replied')}</div><p dir="auto">${escapeHtml(m.reply)}</p></div>` : ''}
@@ -6634,8 +6660,10 @@ function rvMineHtml(m){
 }
 async function rvSaveMine(){
   const text = (document.getElementById('rvEditText')?.value || '').trim();
+  const title = (document.getElementById('rvEditTitle')?.value || '').trim();
+  const anon = !!document.getElementById('rvEditAnon')?.checked;
   if (!(rvEditStars >= 1 && rvEditStars <= 5)) return;
-  const { error } = await supabaseClient.rpc('update_my_review', { p_rating: rvEditStars, p_comment: text });
+  const { error } = await supabaseClient.rpc('update_my_review', { p_rating: rvEditStars, p_comment: text, p_title: title, p_anonymous: anon });
   if (error) { toast(hx('تعذر حفظ التعديل', 'Could not save your edit'), 'error'); return; }
   const approved = !!rvFeed?.mine?.approved;
   rvEditing = false;
@@ -16071,6 +16099,11 @@ function maybeShowOnboarding(profileData){
       #prcStars i{font-size:22px;color:#E9D6A8;cursor:pointer;transition:color .12s,transform .12s;display:inline-flex;}
       #prcStars i.filled,#prcStars i.hover-fill{color:#E8A020;transform:scale(1.08);}
       #prcComment{width:100%;max-width:420px;box-sizing:border-box;border:1.5px solid #E9D6A8;border-radius:9px;padding:8px 10px;font-family:'Cairo',sans-serif;font-size:12.5px;resize:vertical;min-height:44px;margin-bottom:10px;background:#fff;}
+      #prcTitleIn{width:100%;max-width:420px;box-sizing:border-box;border:1.5px solid #E9D6A8;border-radius:9px;padding:8px 10px;font-family:'Cairo',sans-serif;font-size:12.5px;font-weight:700;margin-bottom:8px;background:#fff;}
+      #prcAnonRow{display:flex;align-items:center;justify-content:center;gap:7px;font-size:11.5px;color:#7A5A0E;margin:0 0 12px;cursor:pointer;user-select:none;}
+      #prcAnonRow input{width:15px;height:15px;accent-color:#E8A020;cursor:pointer;margin:0;}
+      [data-theme="dark"] #prcAnonRow{color:#F0C265;}
+      [data-theme="dark"] #prcTitleIn,[data-theme="dark"] #prcComment{background:rgba(0,0,0,.25);color:#f1f5f9;border-color:rgba(240,194,101,.35);}
       #prcActions{display:flex;gap:8px;justify-content:center;}
       #prcActions button{padding:8px 18px;border-radius:9px;font-family:'Cairo',sans-serif;font-weight:700;font-size:12.5px;cursor:pointer;border:none;}
       #prcSkip{background:#fff;color:#96792F;border:1.5px solid #E9D6A8 !important;}
@@ -16088,7 +16121,9 @@ function maybeShowOnboarding(profileData){
       <div id="prcStars">
         <i data-val="1">${STAR_SVG_PRC}</i><i data-val="2">${STAR_SVG_PRC}</i><i data-val="3">${STAR_SVG_PRC}</i><i data-val="4">${STAR_SVG_PRC}</i><i data-val="5">${STAR_SVG_PRC}</i>
       </div>
+      <input type="text" id="prcTitleIn" maxlength="120" dir="auto" placeholder="${isAr() ? 'عنوان التقييم (اختياري)' : 'Review title (optional)'}">
       <textarea id="prcComment" placeholder="${isAr() ? 'اكتب تعليقك هنا (اختياري)...' : 'Write a comment (optional)...'}"></textarea>
+      <label id="prcAnonRow"><input type="checkbox" id="prcAnon"><span id="prcAnonTxt">${isAr() ? 'إخفاء هويتي (هيظهر التقييم باسم PK Verified User)' : 'Hide my identity (shown as PK Verified User)'}</span></label>
       <div id="prcActions">
         <button type="button" id="prcSkip">${isAr() ? 'لأ، شكرًا' : 'No thanks'}</button>
         <button type="button" id="prcSubmit" disabled>${isAr() ? 'أرسل تقييمي' : 'Submit my review'}</button>
@@ -16128,6 +16163,10 @@ function maybeShowOnboarding(profileData){
     if (titleEl) titleEl.textContent = isAr() ? 'شاركنا تقييمك 🌟' : 'Share your review 🌟';
     if (subEl) subEl.innerHTML = prcSubHtml();
     if (commentEl) commentEl.placeholder = isAr() ? 'اكتب تعليقك هنا (اختياري)...' : 'Write a comment (optional)...';
+    const titleIn = card.querySelector('#prcTitleIn');
+    if (titleIn) titleIn.placeholder = isAr() ? 'عنوان التقييم (اختياري)' : 'Review title (optional)';
+    const anonTxt = card.querySelector('#prcAnonTxt');
+    if (anonTxt) anonTxt.textContent = isAr() ? 'إخفاء هويتي (هيظهر التقييم باسم PK Verified User)' : 'Hide my identity (shown as PK Verified User)';
     if (skipBtn) skipBtn.textContent = isAr() ? 'لأ، شكرًا' : 'No thanks';
     if (submitBtn && !submitBtn.disabled) submitBtn.textContent = isAr() ? 'أرسل تقييمي' : 'Submit my review';
   };
@@ -16141,15 +16180,19 @@ function maybeShowOnboarding(profileData){
     if (stars === 0) return;
     const btn = document.getElementById('prcSubmit');
     const commentVal = document.getElementById('prcComment').value.trim();
+    const titleVal = (document.getElementById('prcTitleIn')?.value || '').trim();
+    const anon = !!document.getElementById('prcAnon')?.checked;
     btn.disabled = true;
     btn.textContent = isAr() ? 'جاري الإرسال...' : 'Submitting...';
     try {
       const { error } = await supabaseClient.from('public_reviews').insert({
         user_id: PROKEYS_USER_ID,
-        full_name: currentUser?.name || null,
-        avatar_url: currentUser?.avatarUrl || null,
+        full_name: anon ? null : (currentUser?.name || null),
+        avatar_url: anon ? null : (currentUser?.avatarUrl || null),
         rating: stars,
+        title: titleVal || null,
         comment: commentVal || null,
+        anonymous: anon,
       });
       if (error) throw error;
       localStorage.setItem(DISMISS_KEY, '1');

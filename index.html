@@ -388,6 +388,12 @@
   .review-stars .on{color:var(--gold);} .review-stars .off{color:var(--paper-line);}
   .review-text{font-size:15px;line-height:1.85;color:var(--ink-soft);margin:0;flex:1;overflow-wrap:anywhere;}
   .review-text.muted{color:var(--muted);font-style:italic;}
+  .review-title{font-weight:900;font-size:15.5px;color:var(--navy);line-height:1.5;overflow-wrap:anywhere;}
+  .review-tr{display:inline-flex;align-items:center;gap:5px;align-self:flex-start;padding:3px 9px;border-radius:20px;border:1px solid #c7d7fe;background:#eef4ff;color:#2563eb;font:700 11px 'Cairo',sans-serif;cursor:pointer;}
+  .review-tr svg{width:13px;height:13px;flex:none;}
+  .review-tr u{text-decoration:none;color:var(--muted);font-weight:600;padding-inline-start:5px;border-inline-start:1px solid #c7d7fe;}
+  .review-tr:hover u{color:#2563eb;text-decoration:underline;}
+  [data-theme="dark"] .review-tr{background:rgba(37,99,235,.14);border-color:rgba(147,197,253,.3);color:#93c5fd;}
   .review-reply{background:var(--paper-soft,#f5f8fc);border-inline-start:3px solid var(--blue,#2563eb);border-radius:10px;padding:10px 12px;font-size:13px;}
   .review-reply b{display:flex;align-items:center;gap:6px;font-size:12.5px;color:var(--blue-deep,#1d4ed8);margin-bottom:4px;}
   .review-reply .rr-seal{width:16px;height:16px;flex:none;color:#2563eb;}
@@ -1417,7 +1423,7 @@ let landingReviews = [], landingReviewAvatar = '', landingReviewStats = null;
 async function loadLandingReviews(){
   const [{ data, error }, st, feed] = await Promise.all([
     supabaseClient.from('public_reviews')
-      .select('id, full_name, avatar_url, rating, comment, created_at, admin_reply')
+      .select('id, full_name, avatar_url, rating, title, comment, created_at, admin_reply, orig_lang, title_tr, comment_tr')
       .eq('show_on_landing', true).order('created_at', { ascending: false }).limit(12),
     supabaseClient.from('review_settings').select('default_avatar').eq('id', 1).maybeSingle(),
     supabaseClient.rpc('reviews_feed')]);
@@ -1445,11 +1451,18 @@ function renderLandingReviews(){
     const name = (r.full_name || '').trim() || (ar ? 'عميل' : 'Customer');
     const pic = /^https:\/\//i.test(r.avatar_url || '') ? r.avatar_url : (/^https:\/\//i.test(landingReviewAvatar) ? landingReviewAvatar : '');
     const av = pic ? `<img src="${esc(pic)}" alt="" referrerpolicy="no-referrer" loading="lazy">` : esc(name[0].toUpperCase());
-    const text = (r.comment || '').trim();
+    // Written in the other language: the translation is shown, with a badge to see the original.
+    const hasTr = !!(r.orig_lang && r.orig_lang !== currentLang && ((r.title_tr || '').trim() || (r.comment_tr || '').trim()));
+    const useTr = hasTr && !lrShowOrig.has(r.id);
+    const text = ((useTr ? (r.comment_tr || r.comment) : r.comment) || '').trim();
+    const title = ((useTr ? (r.title_tr || r.title) : r.title) || '').trim();
+    const trBadge = hasTr ? `<button type="button" class="review-tr" onclick="lrToggleOrig('${esc(r.id)}')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/></svg><span>${useTr ? (ar ? 'مترجم تلقائيًا' : 'Auto-translated') : (ar ? 'النص الأصلي' : 'Original text')}</span><u>${useTr ? (ar ? 'عرض الأصل' : 'Show original') : (ar ? 'عرض الترجمة' : 'Show translation')}</u></button>` : '';
     return `<div class="review-card" data-aos="fade-up" data-aos-delay="${(i % 3) * 90}">
       ${QUOTE}
       <div class="review-stars" aria-label="${n}/5">${[1, 2, 3, 4, 5].map(k => `<span class="${k <= n ? 'on' : 'off'}">${STAR}</span>`).join('')}</div>
+      ${title ? `<div class="review-title" dir="auto">${esc(title)}</div>` : ''}
       <p class="review-text${text ? '' : ' muted'}" dir="auto">${text ? esc(text) : (ar ? `قيّم الخدمة ${n} من 5` : `Rated the service ${n} out of 5`)}</p>
+      ${trBadge}
       <div class="review-who"><div class="review-av">${av}</div>
         <div><div class="review-name"><bdi>${esc(name)}</bdi></div><div class="review-tag">${CHECK} ${ar ? 'عميل موثّق' : 'Verified customer'}</div></div></div>
       ${(r.admin_reply || '').trim() ? `<div class="review-reply"><b>${SEAL}${ar ? 'رد PK Checker' : 'PK Checker replied'}</b><p dir="auto">${esc(r.admin_reply.trim())}</p></div>` : ''}
@@ -1462,6 +1475,8 @@ function renderLandingReviews(){
 /* Reviews slider: endless loop. The first cards are copied after the last, so after the last real card it
    slides on to the copies and then jumps back to the start without a visible jump. */
 var rvCardsHtml = [];
+var lrShowOrig = new Set();
+function lrToggleOrig(id){ lrShowOrig.has(id) ? lrShowOrig.delete(id) : lrShowOrig.add(id); renderLandingReviews(); }
 var rvS = { idx: 0, n: 0, per: 3, timer: null, paused: false, wired: false };
 function rvPerView(){ const w = window.innerWidth; return w <= 700 ? 1 : (w <= 1100 ? 2 : 3); }
 function rvLayout(force){
