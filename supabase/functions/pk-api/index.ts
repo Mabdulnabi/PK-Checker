@@ -5,6 +5,7 @@
 //   GET  /v1/scan/download    the PDF report (report_type=plagiarism|ai|highlights)  (free)
 //   GET  /v1/account/balance  checks available                            (free)
 //   POST /v1/scan/delete      remove a file and its reports now (also DELETE) (free)
+//   POST /v1/scan/highlights  make the AI Highlights report after delivery (also GET) (free)
 // Served at https://www.pkchecker.com/v1/... (Vercel rewrite) and at
 // https://<project>.supabase.co/functions/v1/pk-api/v1/....
 // Auth: "Authorization: Bearer pk_live_..." (a key the customer creates on the site; only its hash is
@@ -22,9 +23,9 @@ const FINAL = ["completed", "error", "rejected", "failed_invalid", "cancelled"];
 const PUBLIC_BASE = "https://www.pkchecker.com/v1";
 const MAX_BYTES = 50 * 1024 * 1024;
 const FORMATS = ["pdf", "docx", "doc", "txt", "odt"];
-// AI Highlights report: under development. Until this is true the option is ignored, the link is always
-// null and report_type=highlights answers 404 (same switch as AI_HIGHLIGHTS_READY on the site).
-const AI_HIGHLIGHTS_READY = false;
+// AI Highlights report (on, as on the site). TurniScan makes it for completed checks whose AI score is *%
+// or 1-19% and that are under 22,000 words. false = the option is ignored and the link is always null.
+const AI_HIGHLIGHTS_READY = true;
 
 const CORS = {
   "Access-Control-Allow-Origin": "*",
@@ -90,9 +91,18 @@ async function submit(req: Request, db: Db, userId: string, keyId: string) {
   if (!checkType) return fail(400, 'service_type must be "Turnitin Plagiarism", "Turnitin AI" or "Both".');
 
   const smallOn = isOn(fd.get("exclude_small_matches"));
-  const thrRaw = Number(fd.get("small_match_threshold") ?? fd.get("exclude_words") ?? 8);
-  if (smallOn && !(thrRaw >= 8 && thrRaw <= 250)) return fail(400, "small_match_threshold must be between 8 and 250.");
+  // small_match_mode: "words" (8-250 words, the default) or "percent" (1-50% of the paper).
+  const modeRaw = String(fd.get("small_match_mode") || "words").trim().toLowerCase();
+  const smallMode = ["percent", "percentage", "%"].includes(modeRaw) ? "percent" : modeRaw === "words" || modeRaw === "word" ? "words" : null;
+  if (smallOn && !smallMode) return fail(400, 'small_match_mode must be "words" or "percent".');
+  const thrRaw = Number(fd.get("small_match_threshold") ?? fd.get("exclude_words") ?? (smallMode === "percent" ? 1 : 8));
+  if (smallOn && smallMode === "words" && !(thrRaw >= 8 && thrRaw <= 250)) return fail(400, "small_match_threshold must be between 8 and 250 words.");
+  if (smallOn && smallMode === "percent" && !(thrRaw >= 1 && thrRaw <= 50)) return fail(400, "small_match_threshold must be between 1 and 50 percent.");
   const threshold = smallOn ? Math.round(thrRaw) : null;
+  // report_view: similarity report layout, "sources" (default) or "match_groups".
+  const viewRaw = String(fd.get("report_view") || "sources").trim().toLowerCase().replace(/[\s-]+/g, "_");
+  if (!["sources", "match_groups"].includes(viewRaw)) return fail(400, 'report_view must be "sources" or "match_groups".');
+  const reportView = viewRaw === "match_groups" ? "match_groups" : null;
   const customId = fd.get("custom_id") ? String(fd.get("custom_id")).slice(0, 100) : null;
   const hookRaw = String(fd.get("webhook_url") || "").trim();
   const webhookUrl = hookRaw ? safeHookUrl(hookRaw) : null;
@@ -110,6 +120,8 @@ async function submit(req: Request, db: Db, userId: string, keyId: string) {
     exclude_quotes: isOn(fd.get("exclude_quotes")), exclude_abstract: false,
     exclude_citations: isOn(fd.get("exclude_citations")),
     exclude_small_matches_word_limit: threshold,
+    small_match_mode: threshold ? smallMode : null,
+    report_view: reportView,
     source: "api", api_key_id: keyId, custom_id: customId,
     ai_highlights: AI_HIGHLIGHTS_READY && checkType !== "sim_only" && isOn(fd.get("ai_highlights")),
     webhook_url: webhookUrl,
@@ -138,6 +150,15 @@ async function submit(req: Request, db: Db, userId: string, keyId: string) {
   } catch (e) { console.error("pk-api: submit-check call failed", String(e)); }
 
   const base = { file_id: order.display_id, filename: file.name, custom_id: customId };
+  const similarity_options = {
+    report_view: reportView || "sources",
+    exclude_bibliography: isOn(fd.get("exclude_biblio")) || isOn(fd.get("exclude_bibliography")),
+    exclude_quotes: isOn(fd.get("exclude_quotes")),
+    exclude_citations: isOn(fd.get("exclude_citations")),
+    exclude_small_matches: !!threshold,
+    small_match_mode: threshold ? smallMode : null,
+    small_match_threshold: threshold,
+  };
   if (r.success) {
     // Accepted: from now on this file's result is always sent to the webhook (see turnitin-webhook).
     await db.from("orders").update({ api_accepted_at: new Date().toISOString() }).eq("id", order.id);
@@ -146,6 +167,8 @@ async function submit(req: Request, db: Db, userId: string, keyId: string) {
     return json({ success: true, ...base, status: "Pending",
       message: queued ? "File received. The check service is busy; it will be sent automatically as soon as possible."
         : "File submitted successfully and queued for Turnitin scanning",
+      similarity_options,
+      ai_highlights: AI_HIGHLIGHTS_READY && checkType !== "sim_only" && isOn(fd.get("ai_highlights")),
       slots_remaining: checkType === "sim_only" ? (after.plag_only_available ?? 0) : (after.plag_ai_available ?? 0) });
   }
   const code = String(r.code || "");
@@ -161,11 +184,12 @@ async function status(url: URL, db: Db, userId: string) {
   const fileId = url.searchParams.get("file_id");
   if (!fileId) return fail(400, "Missing required parameter: file_id");
   const { data: o } = await db.from("orders")
-    .select("display_id, file_name, custom_id, status, similarity_score, ai_score, word_count, report_url, ai_report_url, completed_at, error_reason, purged_at, check_type, ai_highlights_url")
+    .select("id, display_id, file_name, custom_id, status, similarity_score, ai_score, word_count, report_url, ai_report_url, completed_at, error_reason, purged_at, check_type, ai_highlights_url, ai_highlights, ai_highlights_tries, ai_highlights_requested_at")
     .eq("user_id", userId).eq("display_id", fileId).maybeSingle();
   if (!o) return fail(404, "File not found.");
   const st = publicStatus(o.status);
   const done = st === "Completed";
+  const hlState = done && !o.purged_at ? await highlightsState(db, o) : null;
   const out: Record<string, unknown> = {
     success: true, file_id: o.display_id, filename: o.file_name, custom_id: o.custom_id, status: st,
     similarity_score: o.similarity_score != null ? Number(o.similarity_score) : null,
@@ -174,6 +198,7 @@ async function status(url: URL, db: Db, userId: string) {
     download_url: done && o.report_url && !o.purged_at ? `${PUBLIC_BASE}/scan/download?file_id=${encodeURIComponent(o.display_id)}` : null,
     ai_download_url: done && o.ai_report_url && !o.purged_at ? `${PUBLIC_BASE}/scan/download?file_id=${encodeURIComponent(o.display_id)}&report_type=ai` : null,
     ai_highlights_url: AI_HIGHLIGHTS_READY && done && o.ai_highlights_url && !o.purged_at ? `${PUBLIC_BASE}/scan/download?file_id=${encodeURIComponent(o.display_id)}&report_type=highlights` : null,
+    ai_highlights_status: hlState,
     completed_at: done ? epoch(o.completed_at) : null,
   };
   if (st === "Failed") out.error = o.status === "cancelled" ? "Cancelled." : (o.error_reason || "The check could not be completed.");
@@ -181,14 +206,69 @@ async function status(url: URL, db: Db, userId: string) {
   return json(out);
 }
 
-// ── GET /v1/scan/download?file_id=&report_type=plagiarism|ai ──
+// AI Highlights state for a completed file: "Completed" (report ready), "Processing" (asked for, being made),
+// "Available" (can be made with POST /v1/scan/highlights) or null (not possible for this file).
+// deno-lint-ignore no-explicit-any
+async function highlightsState(db: Db, o: any): Promise<string | null> {
+  if (!AI_HIGHLIGHTS_READY || o.check_type === "sim_only") return null;
+  if (o.ai_highlights_url) return "Completed";
+  const { data: can } = await db.rpc("order_can_generate_highlights_by_id", { p_order_id: o.id });
+  if (!can) return null;
+  const since = Date.parse(o.ai_highlights_requested_at || o.completed_at || "") || 0;
+  const asked = !!o.ai_highlights && Number(o.ai_highlights_tries || 0) < 8 && Date.now() - since < 2 * 3600 * 1000;
+  return asked ? "Processing" : "Available";
+}
+
+// ── POST|GET /v1/scan/highlights  (file_id in the query, a form, or JSON) ──
+// Asks TurniScan to make the AI Highlights report for a file already delivered (like the "Generate" button
+// on the site). Free. The report is then fetched automatically; ai_highlights_url appears in /v1/scan/status.
+async function highlights(req: Request, url: URL, db: Db, userId: string) {
+  if (!AI_HIGHLIGHTS_READY) return fail(404, "The AI Highlights report is not available.");
+  let fileId = url.searchParams.get("file_id");
+  if (!fileId && req.method === "POST") {
+    try {
+      const ct = req.headers.get("content-type") || "";
+      if (ct.includes("json")) fileId = String((await req.json())?.file_id || "");
+      else if (ct.includes("form")) fileId = String((await req.formData()).get("file_id") || "");
+    } catch { /* no body */ }
+  }
+  if (!fileId) return fail(400, "Missing required parameter: file_id");
+  const { data: o } = await db.from("orders")
+    .select("id, display_id, file_name, status, purged_at, check_type, external_order_id, completed_at, ai_highlights, ai_highlights_url, ai_highlights_tries, ai_highlights_requested_at")
+    .eq("user_id", userId).eq("display_id", fileId).maybeSingle();
+  if (!o) return fail(404, "File not found.");
+  if (o.status !== "completed") return fail(409, "The check is not completed yet.");
+  if (o.purged_at) return fail(410, "The reports were deleted (by /v1/scan/delete, or automatically 24 hours after delivery).");
+  const base = { file_id: o.display_id, filename: o.file_name };
+  if (o.ai_highlights_url) {
+    return json({ success: true, ...base, status: "Completed",
+      ai_highlights_url: `${PUBLIC_BASE}/scan/download?file_id=${encodeURIComponent(o.display_id)}&report_type=highlights` });
+  }
+  const { data: can } = await db.rpc("order_can_generate_highlights_by_id", { p_order_id: o.id });
+  if (!can) return fail(422, "AI Highlights is only made for completed AI checks whose AI score is *% or 1-19% and that are under 22,000 words.", base);
+  const last = o.ai_highlights_requested_at ? Date.parse(o.ai_highlights_requested_at) : 0;
+  if (Date.now() - last >= 5 * 60 * 1000) {
+    await db.from("orders").update({ ai_highlights: true, ai_highlights_tries: 1, ai_highlights_requested_at: new Date().toISOString() }).eq("id", o.id);
+    try {
+      const res = await fetch(`${TURNISCAN_BASE}/scan/highlights`, {
+        method: "POST", headers: { Authorization: `Bearer ${TURNISCAN_API_KEY}` },
+        body: new URLSearchParams({ file_id: o.external_order_id }), signal: AbortSignal.timeout(20000),
+      });
+      console.log("pk-api: highlights requested", o.id, res.status, (await res.text()).slice(0, 200));
+    } catch (e) { console.error("pk-api: highlights request failed", o.id, String(e)); }
+  }
+  return json({ success: true, ...base, status: "Processing", ai_highlights_url: null,
+    message: "AI Highlights requested. Check /v1/scan/status: ai_highlights_url appears when the report is ready (usually within 15 minutes)." }, 202);
+}
+
+// ── GET /v1/scan/download?file_id=&report_type=plagiarism|ai|highlights ──
 async function download(url: URL, db: Db, userId: string) {
   const fileId = url.searchParams.get("file_id");
   if (!fileId) return fail(400, "Missing required parameter: file_id");
   const type = (url.searchParams.get("report_type") || "plagiarism").toLowerCase();
   const hl = ["highlights", "ai_highlights"].includes(type);
   if (!hl && !["plagiarism", "similarity", "ai"].includes(type)) return fail(400, 'report_type must be "plagiarism", "ai" or "highlights".');
-  if (hl && !AI_HIGHLIGHTS_READY) return fail(404, "The AI Highlights report is under development and not active yet.");
+  if (hl && !AI_HIGHLIGHTS_READY) return fail(404, "The AI Highlights report is not available.");
   const { data: o } = await db.from("orders").select("display_id, status, report_url, ai_report_url, ai_highlights_url, purged_at")
     .eq("user_id", userId).eq("display_id", fileId).maybeSingle();
   if (!o) return fail(404, "File not found.");
@@ -287,6 +367,7 @@ async function handle(req: Request, ctx: Ctx): Promise<Response> {
   if (path === "/v1/scan/status" && req.method === "GET") return await status(url, db, userId);
   if (path === "/v1/scan/download" && req.method === "GET") return await download(url, db, userId);
   if (path === "/v1/scan/delete" && (req.method === "POST" || req.method === "DELETE")) return await removeFile(req, url, db, userId);
+  if (path === "/v1/scan/highlights" && (req.method === "POST" || req.method === "GET")) return await highlights(req, url, db, userId);
   return fail(404, "Unknown endpoint.");
 }
 

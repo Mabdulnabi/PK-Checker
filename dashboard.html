@@ -1118,10 +1118,14 @@
   .dx-toc li a.on{color:var(--dx-ink);font-weight:800;border-left-color:var(--dx-ink);}
   .dx-agent.dx-agent-side{width:100%;margin-top:16px;padding:9px 12px;}
   .dx-agent.dx-agent-top{display:none;}
+  .dx-upd{font-size:11px;font-weight:600;color:var(--dx-faint);margin-top:6px;}
+  .dx-upd.dx-upd-side{text-align:center;}
+  .dx-upd.dx-upd-top{display:none;}
   @media (max-width:1180px){
     .dx-layout{grid-template-columns:minmax(0,1fr);}
     .dx-toc{display:none;}
     .dx-agent.dx-agent-top{display:inline-flex;}
+    .dx-upd.dx-upd-top{display:block;}
   }
   .dx-card{background:#fff;border:1px solid var(--dx-line);border-radius:18px;padding:22px 24px;box-shadow:0 1px 2px rgba(15,23,42,.04);}
   .dx-p{margin:0;color:var(--dx-text);font-size:13px;}
@@ -4312,6 +4316,7 @@ if (new URLSearchParams(location.search).has('preview')) {
               <span class="v"><span id="dvx-baseUrl">https://www.pkchecker.com/v1</span><button type="button" class="dx-icobtn" title="Copy Base URL" onclick="dvxCopy(document.getElementById('dvx-baseUrl').textContent, this)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="14" height="14"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15H4a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v1"/></svg></button></span>
             </div>
             <button type="button" class="dx-agent dx-agent-top" onclick="dvxCopyForAgent(this)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="8" y="8" width="13" height="13" rx="2"/><path d="M4 16V5a1 1 0 0 1 1-1h11"/></svg><span>Copy for your AI agent</span></button>
+            <div class="dx-upd dx-upd-top">Last updated: December 6, 2026</div>
           </div>
           <div class="dx-stat">
             <div><span class="up">Status:</span><span class="dx-live"><i></i>Active</span></div>
@@ -4336,7 +4341,7 @@ if (new URLSearchParams(location.search).has('preview')) {
           <div class="dx-steps">
             <div class="dx-step"><div class="n">1</div><h4>Submit Document</h4><p>POST file (.docx/.pdf) to <code>/v1/scan/submit</code> to queue report.</p></div>
             <div class="dx-step"><div class="n">2</div><h4>Check Status</h4><p>GET <code>/v1/scan/status</code> or receive instant Webhook callback.</p></div>
-            <div class="dx-step"><div class="n">3</div><h4>Download PDF Reports</h4><p>GET <code>/v1/scan/download</code> for the Similarity or AI PDF report.</p></div>
+            <div class="dx-step"><div class="n">3</div><h4>Download PDF Reports</h4><p>GET <code>/v1/scan/download</code> for the Similarity, AI or AI Highlights PDF report.</p></div>
           </div>
 
           <!-- Submit -->
@@ -4362,13 +4367,16 @@ if (new URLSearchParams(location.search).has('preview')) {
                   <tr><td class="f">exclude_quotes</td><td class="t">0 / 1</td><td class="opt">No</td><td>Exclude direct quotes &amp; quotation marks from plagiarism (Default: 0)</td></tr>
                   <tr><td class="f">exclude_biblio</td><td class="t">0 / 1</td><td class="opt">No</td><td>Exclude references and bibliography section (Default: 0). Also accepts <code>exclude_bibliography</code></td></tr>
                   <tr><td class="f">exclude_citations</td><td class="t">0 / 1</td><td class="opt">No</td><td>Exclude in-text citations from similarity calculation (Default: 0)</td></tr>
-                  <tr><td class="f">exclude_small_matches</td><td class="t">0 / 1</td><td class="opt">No</td><td>Exclude small sources / word filter under the word threshold (Default: 0)</td></tr>
-                  <tr><td class="f">small_match_threshold</td><td class="t">Integer (8-250)</td><td class="opt">No</td><td>Word filter threshold (e.g. <code>8</code>, <code>10</code>, <code>14</code> words. Default: 8). Also accepts <code>exclude_words</code></td></tr>
+                  <tr><td class="f">exclude_small_matches</td><td class="t">0 / 1</td><td class="opt">No</td><td>Exclude small matches under the threshold below (Default: 0)</td></tr>
+                  <tr><td class="f">small_match_mode</td><td class="t">String</td><td class="opt">No</td><td>How small matches are measured: <code>"words"</code> (Default: matches with fewer words than the threshold) or <code>"percent"</code> (matches smaller than the threshold % of the document)</td></tr>
+                  <tr><td class="f">small_match_threshold</td><td class="t">Integer</td><td class="opt">No</td><td>The threshold: <b>8-250</b> words when <code>small_match_mode</code> is <code>"words"</code> (Default: 8), or <b>1-50</b>% when it is <code>"percent"</code> (Default: 1). Also accepts <code>exclude_words</code></td></tr>
+                  <tr><td class="f">report_view</td><td class="t">String</td><td class="opt">No</td><td>Layout of the similarity PDF report: <code>"sources"</code> (Default: matches listed by source) or <code>"match_groups"</code> (matches grouped by type, e.g. missing quotations or citations)</td></tr>
+                  <tr><td class="f">ai_highlights</td><td class="t">0 / 1</td><td class="opt">No</td><td>Also make the <b>AI Highlights Report</b> when the result allows it (Default: 0, free). Ignored with <code>"Turnitin Plagiarism"</code>. You can also ask for it after delivery with <code>POST /v1/scan/highlights</code></td></tr>
                   <tr><td class="f">custom_id</td><td class="t">String</td><td class="opt">No</td><td>Your internal order/user ID (e.g. <code>order_9812</code>) returned in all callbacks</td></tr>
                   <tr><td class="f">webhook_url</td><td class="t">URL</td><td class="opt">No</td><td>Optional per-request webhook endpoint (https). Overrides the account webhook for this file.</td></tr>
                 </tbody>
               </table></div>
-              <div class="dx-hlbox"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4M12 8h.01"/></svg><b>When the AI report is produced:</b> Turnitin AI detection runs only on documents in <b>English, Spanish, Japanese or Arabic</b>, with at least <b>300 words</b> of prose and no more than <b>30,000 words</b>. Otherwise the similarity report is still delivered, but <code>ai_score</code> and <code>ai_download_url</code> are <code>null</code> (split longer documents by chapter to get an AI report). <code>ai_score</code> is also <code>null</code> when Turnitin prints <code>*%</code> (an AI score of 20% or less). The AI Highlights report is under development and not active yet, so <code>ai_highlights_url</code> is always <code>null</code> for now.</div>
+              <div class="dx-hlbox"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4M12 8h.01"/></svg><b>When the AI report is produced:</b> Turnitin AI detection runs only on documents in <b>English, Spanish, Japanese or Arabic</b>, with at least <b>300 words</b> of prose and no more than <b>30,000 words</b>. Otherwise the similarity report is still delivered, but <code>ai_score</code> and <code>ai_download_url</code> are <code>null</code> (split longer documents by chapter to get an AI report). <code>ai_score</code> is also <code>null</code> when Turnitin prints <code>*%</code> (an AI score of 20% or less). <b>AI Highlights Report:</b> made only when the AI score is <code>*%</code> or 1-19% and the document is under 22,000 words; otherwise <code>ai_highlights_url</code> stays <code>null</code>. It is usually ready a few minutes after the other reports, so it may still be <code>null</code> in the webhook: check <code>ai_highlights_status</code> in <code>/v1/scan/status</code>.</div>
               <div class="dx-code">
                 <div class="dx-code-h"><span>Response JSON (HTTP 200):</span><button type="button" class="dx-copy" onclick="dvxCopySnippet('dx-r-submit', this)">Copy</button></div>
 <pre class="dx-pre json" id="dx-r-submit">{
@@ -4378,6 +4386,16 @@ if (new URLSearchParams(location.search).has('preview')) {
   "custom_id": "order_9812",
   "status": "Pending",
   "message": "File submitted successfully and queued for Turnitin scanning",
+  "similarity_options": {
+    "report_view": "sources",
+    "exclude_bibliography": true,
+    "exclude_quotes": true,
+    "exclude_citations": false,
+    "exclude_small_matches": true,
+    "small_match_mode": "words",
+    "small_match_threshold": 10
+  },
+  "ai_highlights": true,
   "slots_remaining": 14
 }</pre>
               </div>
@@ -4389,6 +4407,7 @@ if (new URLSearchParams(location.search).has('preview')) {
             <div class="dx-ep-h"><div class="l"><span class="dx-m get">GET</span><span class="dx-path">/v1/scan/status?file_id={file_id}</span></div><span class="dx-cost">Free</span></div>
             <div class="dx-ep-b">
               <p class="dx-p">Retrieve processing state, similarity percentage, AI score, and direct download links for the Similarity Report, the AI Report and the AI Highlights Report. Status values: <code>Pending</code>, <code>Processing</code>, <code>Completed</code>, <code>Failed</code> (with an <code>error</code> field). A file that still has no result 1 hour after it was sent to the check service is marked <code>Failed</code> automatically, its credit is returned, and a <code>scan.failed</code> webhook is sent.</p>
+              <p class="dx-p"><code>ai_highlights_status</code>: <code>"Completed"</code> (the report is ready in <code>ai_highlights_url</code>), <code>"Processing"</code> (being made, check again in a minute), <code>"Available"</code> (can be made now with <code>POST /v1/scan/highlights</code>), or <code>null</code> (not possible for this file).</p>
               <div class="dx-code">
                 <div class="dx-code-h"><span>Response JSON (Completed State):</span><button type="button" class="dx-copy" onclick="dvxCopySnippet('dx-r-status', this)">Copy</button></div>
 <pre class="dx-pre json" id="dx-r-status">{
@@ -4402,7 +4421,8 @@ if (new URLSearchParams(location.search).has('preview')) {
   "word_count": 4850,
   "download_url": "https://www.pkchecker.com/v1/scan/download?file_id=PK1-261124-21",
   "ai_download_url": "https://www.pkchecker.com/v1/scan/download?file_id=PK1-261124-21&amp;report_type=ai",
-  "ai_highlights_url": null,
+  "ai_highlights_url": "https://www.pkchecker.com/v1/scan/download?file_id=PK1-261124-21&amp;report_type=highlights",
+  "ai_highlights_status": "Completed",
   "completed_at": 1727443320
 }</pre>
               </div>
@@ -4413,16 +4433,15 @@ if (new URLSearchParams(location.search).has('preview')) {
           <div class="dx-ep" id="dx-ep-download">
             <div class="dx-ep-h"><div class="l"><span class="dx-m get">GET</span><span class="dx-path">/v1/scan/download?file_id={file_id}&amp;report_type={type}</span></div><span class="dx-cost">Binary PDF Stream</span></div>
             <div class="dx-ep-b">
-              <p class="dx-p">Streams official Turnitin generated PDF reports directly. You can download the <b>Similarity Report</b> or the <b>AI Score Report</b> using the <code>report_type</code> query parameter.</p>
-              <div class="dx-devnote" role="note"><svg viewBox="0 0 24 24"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/></svg><div><b>AI Highlights report: under development.</b> This feature is not active yet. Until it is turned on, <code>ai_highlights_url</code> is always <code>null</code>, <code>report_type=highlights</code> answers <code>404</code>, and the <code>ai_highlights</code> option on submit is ignored. Nothing is charged for it. We will announce it here when it goes live.</div></div>
-              <div class="dx-table-wrap"><table class="dx-table">
+              <p class="dx-p">Streams official Turnitin generated PDF reports directly. You can download the <b>Similarity Report</b>, the <b>AI Score Report</b> or the <b>AI Highlights Report</b> using the <code>report_type</code> query parameter.</p>
+                            <div class="dx-table-wrap"><table class="dx-table">
                 <thead><tr><th>Parameter</th><th>Status</th><th>Options &amp; Description</th></tr></thead>
                 <tbody>
                   <tr><td class="f" style="color:var(--dx-ink)">file_id</td><td class="reqr">Required</td><td>The unique scan file identifier (e.g. <code>PK1-261124-21</code>).</td></tr>
                   <tr><td class="f" style="color:#4338ca">report_type</td><td class="opt">Optional</td><td>
                     <div><code>plagiarism</code> <i>(Default)</i> — Turnitin Similarity &amp; Source Matching PDF report.</div>
                     <div><code>ai</code> — Turnitin AI Writing percentage PDF report.</div>
-                    <div class="dx-hlbox dx-off"><svg viewBox="0 0 24 24"><path d="m9 11-6 6v3h9l3-3"/><path d="m22 12-4.6 4.6a2 2 0 0 1-2.8 0l-5.2-5.2a2 2 0 0 1 0-2.8L14 4"/></svg><b><code>highlights</code></b> or <b><code>ai_highlights</code></b> — <b>Turnitin AI Highlights Report</b> (full document with the sentences flagged by Turnitin AI highlighted). <span class="dx-soon">Under development</span></div>
+                    <div class="dx-hlbox"><svg viewBox="0 0 24 24"><path d="m9 11-6 6v3h9l3-3"/><path d="m22 12-4.6 4.6a2 2 0 0 1-2.8 0l-5.2-5.2a2 2 0 0 1 0-2.8L14 4"/></svg><b><code>highlights</code></b> or <b><code>ai_highlights</code></b> — <b>Turnitin AI Highlights Report</b> (full document with the sentences flagged by Turnitin AI highlighted).</div>
                   </td></tr>
                 </tbody>
               </table></div>
@@ -4431,6 +4450,26 @@ if (new URLSearchParams(location.search).has('preview')) {
                 <div><b>Content-Type:</b> application/pdf</div>
                 <div><b>Similarity Report:</b> GET /v1/scan/download?file_id=PK1-261124-21</div>
                 <div><b>AI Report:</b> GET /v1/scan/download?file_id=PK1-261124-21&amp;report_type=ai</div>
+                <div><b>AI Highlights Report:</b> GET /v1/scan/download?file_id=PK1-261124-21&amp;report_type=highlights</div>
+              </div>
+            </div>
+          </div>
+
+          <!-- AI Highlights -->
+          <div class="dx-ep" id="dx-ep-highlights">
+            <div class="dx-ep-h"><div class="l"><span class="dx-m post">POST</span><span class="dx-path">/v1/scan/highlights</span></div><span class="dx-cost">Free</span></div>
+            <div class="dx-ep-b">
+              <p class="dx-p">Makes the <b>AI Highlights Report</b> for a file that is already completed (when <code>ai_highlights</code> was not sent with the file). Send <code>file_id</code> as a form field, JSON, or in the query string. Works while <code>ai_highlights_status</code> is <code>"Available"</code>: the AI score is <code>*%</code> or 1-19% and the document is under 22,000 words. The report is usually ready within 15 minutes; then <code>ai_highlights_url</code> appears in <code>/v1/scan/status</code>. Errors: <code>409</code> not completed yet, <code>410</code> deleted, <code>422</code> not possible for this file.</p>
+              <div class="dx-code">
+                <div class="dx-code-h"><span>Response JSON (HTTP 202):</span><button type="button" class="dx-copy" onclick="dvxCopySnippet('dx-r-highlights', this)">Copy</button></div>
+<pre class="dx-pre json" id="dx-r-highlights">{
+  "success": true,
+  "file_id": "PK1-261124-21",
+  "filename": "Research_Thesis.docx",
+  "status": "Processing",
+  "ai_highlights_url": null,
+  "message": "AI Highlights requested. Check /v1/scan/status: ai_highlights_url appears when the report is ready (usually within 15 minutes)."
+}</pre>
               </div>
             </div>
           </div>
@@ -4532,7 +4571,10 @@ curl -X POST "https://www.pkchecker.com/v1/scan/submit" \
   -F "exclude_biblio=1" \
   -F "exclude_citations=1" \
   -F "exclude_small_matches=1" \
+  -F "small_match_mode=words" \
   -F "small_match_threshold=10" \
+  -F "report_view=sources" \
+  -F "ai_highlights=1" \
   -F "custom_id=order_9812"
 
 # 2. Check scan status
@@ -4550,10 +4592,15 @@ curl -X GET "https://www.pkchecker.com/v1/scan/download?file_id=PK1-261124-21&am
   -H "Authorization: Bearer YOUR_API_KEY" \
   -o "ai_report.pdf"
 
-# 3c. AI Highlights PDF report (under development: not active yet, answers 404 for now)
+# 3c. AI Highlights PDF report (when ai_highlights_url is not null)
 curl -X GET "https://www.pkchecker.com/v1/scan/download?file_id=PK1-261124-21&amp;report_type=highlights" \
   -H "Authorization: Bearer YOUR_API_KEY" \
   -o "ai_highlights_report.pdf"
+
+# 3d. Ask for the AI Highlights report after delivery (when ai_highlights_status is "Available")
+curl -X POST "https://www.pkchecker.com/v1/scan/highlights" \
+  -H "Authorization: Bearer YOUR_API_KEY" \
+  -d "file_id=PK1-261124-21"
 
 # 4. Delete document and reports from storage (Optional: auto-purges after 24h)
 curl -X POST "https://www.pkchecker.com/v1/scan/delete" \
@@ -4578,7 +4625,10 @@ with open("thesis.docx", "rb") as f:
             "exclude_biblio": "1",
             "exclude_citations": "1",
             "exclude_small_matches": "1",
+            "small_match_mode": "words",
             "small_match_threshold": "10",
+            "report_view": "sources",
+            "ai_highlights": "1",
             "custom_id": "order_9812",
         },
     ).json()
@@ -4629,7 +4679,10 @@ curl_setopt_array($ch, [
         'exclude_biblio'        =&gt; '1',
         'exclude_citations'     =&gt; '1',
         'exclude_small_matches' =&gt; '1',
+        'small_match_mode'      =&gt; 'words',
         'small_match_threshold' =&gt; '10',
+        'report_view'           =&gt; 'sources',
+        'ai_highlights'         =&gt; '1',
         'custom_id'             =&gt; 'order_9812',
     ],
 ]);
@@ -4680,6 +4733,7 @@ async function scanDocument() {
   form.append("service_type", "Both");
   form.append("exclude_quotes", "1");
   form.append("exclude_biblio", "1");
+  form.append("ai_highlights", "1");
   form.append("custom_id", "order_9812");
   const sub = await (await fetch(`${BASE_URL}/scan/submit`, { method: "POST", headers: HEADERS, body: form })).json();
   console.log("Submitted:", sub.file_id);
@@ -4698,6 +4752,10 @@ async function scanDocument() {
   if (st.ai_download_url) {
     const ai = await fetch(st.ai_download_url, { headers: HEADERS });
     await writeFile("./ai_report.pdf", Buffer.from(await ai.arrayBuffer()));
+  }
+  if (st.ai_highlights_url) {
+    const hl = await fetch(st.ai_highlights_url, { headers: HEADERS });
+    await writeFile("./ai_highlights_report.pdf", Buffer.from(await hl.arrayBuffer()));
   }
 
   // 4. Delete file from storage (Optional: auto-purged after 24h)
@@ -4767,6 +4825,7 @@ scanDocument();</pre>
           <li class="sub"><a href="#dx-ep-submit" data-tab="docs">Submit a file</a></li>
           <li class="sub"><a href="#dx-ep-status" data-tab="docs">Check status</a></li>
           <li class="sub"><a href="#dx-ep-download" data-tab="docs">Download a report</a></li>
+          <li class="sub"><a href="#dx-ep-highlights" data-tab="docs">AI Highlights report</a></li>
           <li class="sub"><a href="#dx-ep-balance" data-tab="docs">Get your balance</a></li>
           <li class="sub"><a href="#dx-ep-delete" data-tab="docs">Delete a file</a></li>
           <li class="sub"><a href="#dx-purge" data-tab="docs">Storage purge</a></li>
@@ -4777,6 +4836,7 @@ scanDocument();</pre>
           <li><a href="#dx-support" data-tab="">Support</a></li>
         </ul>
         <button type="button" class="dx-agent dx-agent-side" onclick="dvxCopyForAgent(this)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="8" y="8" width="13" height="13" rx="2"/><path d="M4 16V5a1 1 0 0 1 1-1h11"/></svg><span>Copy for your AI agent</span></button>
+        <div class="dx-upd dx-upd-side">Last updated: December 6, 2026</div>
       </aside>
       </div>
       </div>
@@ -14899,6 +14959,7 @@ function dvxAgentText(){
   const B = DEV_API_BASE;
   const st = _dxState || {};
   return `# PK Checker Developer API (v1) - integration brief
+(Docs last updated: December 6, 2026)
 
 Use this to integrate PK Checker (official Turnitin similarity + AI detection reports) into my project.
 
@@ -14913,7 +14974,7 @@ ${st.keyPrefix
 ## Basics
 - Base URL: ${B}
 - Auth: header \`Authorization: Bearer <API_KEY>\` on every request. Keep the key server-side only (env var PKCHECKER_API_KEY); never expose it in frontend code.
-- Rate limit: 60 requests/minute per key. Cost: 1 credit from the account balance per submitted file. Status, download and delete calls are free.
+- Rate limit: 60 requests/minute per key. Cost: 1 credit from the account balance per submitted file. Status, download, highlights and delete calls are free.
 - All JSON errors look like: {"success": false, "error": "..."}
 
 ## Endpoints
@@ -14923,16 +14984,22 @@ Fields:
 - text (string, optional): raw text instead of a file, min 40 words
 - service_type (optional): "Both" (default, similarity + AI) | "Turnitin AI" (same as Both) | "Turnitin Plagiarism" (similarity only)
 - exclude_quotes, exclude_biblio (alias exclude_bibliography), exclude_citations, exclude_small_matches: "0" | "1" (default 0)
-- small_match_threshold (alias exclude_words): integer 8-250, default 8
+- small_match_mode: "words" (default) | "percent" - how small matches are measured when exclude_small_matches=1
+- small_match_threshold (alias exclude_words): integer, 8-250 words (default 8) for "words", or 1-50 % (default 1) for "percent"
+- report_view: "sources" (default, similarity matches listed by source) | "match_groups" (matches grouped by type)
+- ai_highlights: "0" | "1" (default 0, free) - also make the AI Highlights report when the result allows it; ignored for "Turnitin Plagiarism"
 - custom_id (optional, <=100 chars): my own order id, echoed back
 - webhook_url (optional): https URL that receives the result for this file (overrides the account webhook)
-Response 200: {"success": true, "file_id": "PK1-261124-21", "filename": "...", "custom_id": "...", "status": "Pending", "message": "...", "slots_remaining": 14}
+Response 200: {"success": true, "file_id": "PK1-261124-21", "filename": "...", "custom_id": "...", "status": "Pending", "message": "...", "similarity_options": {"report_view": "sources", "exclude_bibliography": true, "exclude_quotes": true, "exclude_citations": false, "exclude_small_matches": true, "small_match_mode": "words", "small_match_threshold": 10}, "ai_highlights": true, "slots_remaining": 14}
 
 ### GET /scan/status?file_id={file_id}
 status: "Pending" | "Processing" | "Completed" | "Failed" (Failed includes "error").
-Completed response: {"success": true, "file_id": "...", "filename": "...", "custom_id": "...", "status": "Completed", "similarity_score": 14, "ai_score": 2, "word_count": 4850, "download_url": "${B}/scan/download?file_id=...", "ai_download_url": "${B}/scan/download?file_id=...&report_type=ai", "ai_highlights_url": null, "completed_at": 1727443320}
+Completed response: {"success": true, "file_id": "...", "filename": "...", "custom_id": "...", "status": "Completed", "similarity_score": 14, "ai_score": 2, "word_count": 4850, "download_url": "${B}/scan/download?file_id=...", "ai_download_url": "${B}/scan/download?file_id=...&report_type=ai", "ai_highlights_url": "${B}/scan/download?file_id=...&report_type=highlights", "ai_highlights_status": "Completed", "completed_at": 1727443320}
 ai_score is null when the AI result is "*%" (20% or less), not requested, or could not run. ai_download_url is null when that report does not exist.
-AI Highlights is under development and not active yet: ai_highlights_url is always null, report_type=highlights answers 404, and the ai_highlights submit option is ignored. Build the code so it simply skips the highlights report while ai_highlights_url is null.
+AI Highlights report: made only when the AI score is "*%" or 1-19% and the document is under 22,000 words. ai_highlights_status is "Completed" (ready in ai_highlights_url), "Processing" (being made, poll again), "Available" (can be made now with POST /scan/highlights) or null (not possible). It is often ready a few minutes after the other reports, so it can be null in the webhook: keep polling /scan/status while ai_highlights_status is "Processing".
+
+### POST /scan/highlights  (file_id as form field, JSON or query; free)
+Makes the AI Highlights report for a completed file (when ai_highlights was not sent at submit). Response 202: {"success": true, "file_id": "...", "filename": "...", "status": "Processing", "ai_highlights_url": null, "message": "..."}; 200 with status "Completed" and ai_highlights_url if already made. 409 = not completed, 410 = deleted, 422 = not possible for this file.
 
 ### GET /scan/download?file_id={file_id}&report_type={plagiarism|ai|highlights}
 Returns the PDF (Content-Type: application/pdf). Default report_type is plagiarism (similarity report).
@@ -14957,7 +15024,7 @@ Verify every delivery: header X-PKChecker-Signature: t=<unix>,v1=<hex>; v1 must 
 ## Recommended flow
 1. POST /scan/submit, store file_id (and my custom_id) in my database.
 2. Receive the webhook, or poll GET /scan/status every 15 seconds until Completed or Failed (a file never stays unfinished for more than about 1 hour: it is then failed with its credit returned). Back off on 429/503.
-3. On Completed, download the similarity PDF and, if ai_download_url exists, the AI PDF (report_type=ai); save them to my own storage within 24 hours, then call POST /scan/delete.
+3. On Completed, download the similarity PDF and, if ai_download_url exists, the AI PDF (report_type=ai), and the AI Highlights PDF (report_type=highlights) once ai_highlights_url exists; save them to my own storage within 24 hours, then call POST /scan/delete.
 4. Show the scores (similarity_score, ai_score) and the stored PDFs to my users. On Failed, show "error" and let the user re-upload.
 
 ## Example (cURL)
@@ -14965,6 +15032,7 @@ curl -X POST "${B}/scan/submit" -H "Authorization: Bearer $PKCHECKER_API_KEY" -F
 curl "${B}/scan/status?file_id=PK1-261124-21" -H "Authorization: Bearer $PKCHECKER_API_KEY"
 curl -o similarity.pdf "${B}/scan/download?file_id=PK1-261124-21" -H "Authorization: Bearer $PKCHECKER_API_KEY"
 curl -o ai.pdf "${B}/scan/download?file_id=PK1-261124-21&report_type=ai" -H "Authorization: Bearer $PKCHECKER_API_KEY"
+curl -o ai_highlights.pdf "${B}/scan/download?file_id=PK1-261124-21&report_type=highlights" -H "Authorization: Bearer $PKCHECKER_API_KEY"
 curl -X POST "${B}/scan/delete" -H "Authorization: Bearer $PKCHECKER_API_KEY" -d "file_id=PK1-261124-21"
 
 Please set this up in my project: a small API client module, the submit -> webhook/poll -> download -> delete flow, a webhook endpoint, error handling for the codes above, a webhook endpoint that verifies the signature, and config via the PKCHECKER_API_KEY and PKCHECKER_WEBHOOK_SECRET environment variables.
