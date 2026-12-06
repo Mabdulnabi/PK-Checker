@@ -4805,24 +4805,6 @@ scanDocument();</pre>
 
     <!-- ============ MY PROFILE ============ -->
     <div class="tabpane" id="pane-my-profile" style="display:none;">
-      <div id="pushCard" style="background:var(--paper);border:1px solid var(--paper-line);border-radius:14px;padding:18px 20px;margin-bottom:16px;">
-        <div style="display:flex;align-items:center;gap:14px;flex-wrap:wrap;">
-          <div style="width:40px;height:40px;border-radius:12px;background:var(--blue-wash);display:flex;align-items:center;justify-content:center;font-size:20px;flex:none;">🔔</div>
-          <div style="flex:1;min-width:200px;">
-            <div id="pushCardTitle" style="font-weight:800;font-size:14px;color:var(--navy);">الإشعارات</div>
-            <div id="pushCardDesc" style="font-size:12px;color:var(--muted);line-height:1.7;margin-top:3px;"></div>
-          </div>
-          <button id="pushToggleBtn" type="button" onclick="togglePushCustomer()" style="padding:9px 18px;border-radius:10px;border:none;background:var(--blue);color:#fff;font-family:'Cairo',sans-serif;font-weight:700;font-size:13px;cursor:pointer;flex:none;">تفعيل</button>
-        </div>
-        <div id="pushCardNote" style="font-size:11.5px;color:var(--muted);line-height:1.7;margin-top:12px;"></div>
-        <div id="pwaInstallBox" style="display:none;margin-top:16px;padding-top:16px;border-top:1px solid var(--paper-line);">
-          <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:10px;">
-            <div id="pwaInstallTitle" style="font-weight:800;font-size:13px;color:var(--navy);">📲 ثبّت الموقع كتطبيق الأول</div>
-            <button id="pwaInstallBtn" type="button" onclick="pwaInstallNow()" style="display:none;padding:8px 14px;border-radius:9px;border:none;background:var(--ok);color:#fff;font-family:'Cairo',sans-serif;font-weight:700;font-size:12px;cursor:pointer;">تثبيت التطبيق</button>
-          </div>
-          <ol id="pwaInstallSteps" style="margin:0;padding-inline-start:20px;font-size:12px;color:var(--ink-soft);line-height:1.9;"></ol>
-        </div>
-      </div>
 
       <!-- Single merged card -->
       <div class="panel-block">
@@ -4920,6 +4902,25 @@ scanDocument();</pre>
             </button>
           </div>
 
+        </div>
+      </div>
+      <!-- Notifications: under the profile card -->
+      <div id="pushCard" style="background:var(--paper);border:1px solid var(--paper-line);border-radius:14px;padding:18px 20px;margin-top:16px;">
+        <div style="display:flex;align-items:center;gap:14px;flex-wrap:wrap;">
+          <div style="width:40px;height:40px;border-radius:12px;background:var(--blue-wash);display:flex;align-items:center;justify-content:center;font-size:20px;flex:none;">🔔</div>
+          <div style="flex:1;min-width:200px;">
+            <div id="pushCardTitle" style="font-weight:800;font-size:14px;color:var(--navy);">الإشعارات</div>
+            <div id="pushCardDesc" style="font-size:12px;color:var(--muted);line-height:1.7;margin-top:3px;"></div>
+          </div>
+          <button id="pushToggleBtn" type="button" onclick="togglePushCustomer()" style="padding:9px 18px;border-radius:10px;border:none;background:var(--blue);color:#fff;font-family:'Cairo',sans-serif;font-weight:700;font-size:13px;cursor:pointer;flex:none;">تفعيل</button>
+        </div>
+        <div id="pushCardNote" style="font-size:11.5px;color:var(--muted);line-height:1.7;margin-top:12px;"></div>
+        <div id="pwaInstallBox" style="display:none;margin-top:16px;padding-top:16px;border-top:1px solid var(--paper-line);">
+          <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:10px;">
+            <div id="pwaInstallTitle" style="font-weight:800;font-size:13px;color:var(--navy);">📲 ثبّت الموقع كتطبيق الأول</div>
+            <button id="pwaInstallBtn" type="button" onclick="pwaInstallNow()" style="display:none;padding:8px 14px;border-radius:9px;border:none;background:var(--ok);color:#fff;font-family:'Cairo',sans-serif;font-weight:700;font-size:12px;cursor:pointer;">تثبيت التطبيق</button>
+          </div>
+          <ol id="pwaInstallSteps" style="margin:0;padding-inline-start:20px;font-size:12px;color:var(--ink-soft);line-height:1.9;"></ol>
         </div>
       </div>
     </div>

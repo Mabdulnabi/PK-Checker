@@ -57,6 +57,15 @@
   .header-inner{display:flex;align-items:center;justify-content:space-between;padding:14px 0;gap:16px;}
   .logo-img{height:44px;width:auto;max-width:100%;display:block;object-fit:contain;}
   .header-nav{display:flex;align-items:center;gap:22px;font-size:13.5px;font-weight:700;color:var(--ink-soft);}
+  header > .wrap.header-inner{max-width:1440px;}
+  .header-nav a[hidden]{display:none;}
+  @media (min-width:861px){ header .header-nav{gap:16px;font-size:13px;} }
+  /* With all the sections the row needs about 1240px; narrower screens use the menu button. */
+  @media (min-width:861px) and (max-width:1240px){
+    header .header-nav{display:none;}
+    header .hamburger-btn{display:flex;}
+    .mobile-menu .mobile-menu-row{display:none;}
+  }
   .header-nav a{cursor:pointer;transition:color .15s;white-space:nowrap;}
   .header-nav a:hover{color:var(--blue-deep);}
   .header-actions{display:flex;align-items:center;gap:10px;flex:none;}
@@ -176,14 +185,22 @@
   .lx-pi{width:54px;height:54px;border-radius:16px;margin:0 auto 14px;display:flex;align-items:center;justify-content:center;font-size:26px;background:color-mix(in srgb,var(--c) 13%,transparent);}
   .lx-pg h3{font-size:16px;font-weight:800;color:var(--navy);margin-bottom:12px;}
   .lx-tags{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;}
-  .lx-tags span{font-size:12px;font-weight:700;color:var(--muted);border:1px solid var(--paper-line);border-radius:999px;padding:4px 10px;font-family:'Manrope','Cairo',sans-serif;}
+  .lx-tags span{font-size:12px;font-weight:700;color:var(--muted);border:1px solid var(--paper-line);border-radius:999px;padding:4px 10px;font-family:'Manrope','Cairo',sans-serif;display:inline-flex;align-items:center;gap:6px;}
+  .lx-tags span:has(img){padding:4px 12px 4px 5px;font-size:12.5px;color:var(--ink-soft);background:var(--paper);}
+  [dir="rtl"] .lx-tags span:has(img){padding:4px 5px 4px 12px;}
+  .lx-tags span img{height:26px;width:auto;max-width:58px;border-radius:6px;object-fit:contain;flex:none;}
+  .lx-pi svg{width:28px;height:28px;fill:none;stroke:var(--c);stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round;}
+  .lx-logo.img{background:#fff;border:1px solid var(--paper-line);overflow:hidden;--c:rgba(27,37,86,.35);}
+  .lx-logo.img img{width:100%;height:100%;object-fit:cover;display:block;}
+  .lx-prod small{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;}
+  .lx-prod:nth-child(4){margin-inline-start:34px;}
   @media (max-width:900px){
     .lx-split{grid-template-columns:1fr;gap:32px;}
     .lx-rev .lx-copy{order:0;}
     .lx-copy{text-align:center;}
     .lx-list{justify-items:center;}
     .lx-list li{text-align:start;}
-    .lx-prod:nth-child(2){margin-inline-start:0;}
+    .lx-prod:nth-child(2), .lx-prod:nth-child(4){margin-inline-start:0;}
     .lx-pay{grid-template-columns:repeat(2,1fr);}
     .lx-copy h2{font-size:25px;}
   }
@@ -698,6 +715,11 @@ if (new URLSearchParams(location.search).has('preview')) {
       <a data-scroll="features" data-i18n="idx_nav_features">المميزات</a>
       <a data-scroll="services" data-i18n="idx_nav_services">الخدمات المتاحة</a>
       <a data-scroll="how" data-i18n="idx_nav_how">إزاي بيشتغل</a>
+      <a data-scroll="store" data-i18n="idx_nav_store">متجر الأدوات</a>
+      <a data-scroll="focus" data-i18n="lx_focus_eyebrow">وضع التركيز</a>
+      <a data-scroll="dev-api" data-i18n="lx_api_eyebrow">Developer API</a>
+      <a data-scroll="payments" data-i18n="lx_pay_eyebrow">وسائل الدفع</a>
+      <a data-scroll="reviews" class="nav-rv" hidden data-i18n="idx_nav_reviews">التقييمات</a>
       <a data-scroll="faq" data-i18n="idx_nav_faq">أسئلة شائعة</a>
     </nav>
     <div class="header-actions">
@@ -713,6 +735,11 @@ if (new URLSearchParams(location.search).has('preview')) {
     <a data-scroll="features" onclick="closeMobileMenu()" data-i18n="idx_nav_features">المميزات</a>
     <a data-scroll="services" onclick="closeMobileMenu()" data-i18n="idx_nav_services">الخدمات المتاحة</a>
     <a data-scroll="how" onclick="closeMobileMenu()" data-i18n="idx_nav_how">إزاي بيشتغل</a>
+    <a data-scroll="store" onclick="closeMobileMenu()" data-i18n="idx_nav_store">متجر الأدوات</a>
+    <a data-scroll="focus" onclick="closeMobileMenu()" data-i18n="lx_focus_eyebrow">وضع التركيز</a>
+    <a data-scroll="dev-api" onclick="closeMobileMenu()" data-i18n="lx_api_eyebrow">Developer API</a>
+    <a data-scroll="payments" onclick="closeMobileMenu()" data-i18n="lx_pay_eyebrow">وسائل الدفع</a>
+    <a data-scroll="reviews" class="nav-rv" hidden onclick="closeMobileMenu()" data-i18n="idx_nav_reviews">التقييمات</a>
     <a data-scroll="faq" onclick="closeMobileMenu()" data-i18n="idx_nav_faq">أسئلة شائعة</a>
     <div class="mobile-menu-row" style="padding-bottom:6px;">
       <button class="btn btn-lang" id="langBtnMobile" onclick="toggleLang()" style="flex:none;">🇬🇧 EN</button>
@@ -981,10 +1008,10 @@ if (new URLSearchParams(location.search).has('preview')) {
       <p data-i18n="lx_pay_sub">من مصر أو من أي دولة: محافظ إلكترونية وكروت ودفع دولي وكريبتو.</p>
     </div>
     <div class="lx-pay">
-      <div class="lx-card lx-pg" data-aos="fade-up" data-aos-delay="0"><div class="lx-pi" style="--c:#E0445B;">📱</div><h3 data-i18n="lx_pay_g1">محافظ إلكترونية</h3><div class="lx-tags"><span>InstaPay</span><span data-i18n="lx_pay_vf">فودافون كاش</span></div></div>
-      <div class="lx-card lx-pg" data-aos="fade-up" data-aos-delay="80"><div class="lx-pi" style="--c:#0E7AFE;">💳</div><h3 data-i18n="lx_pay_g2">كروت بنكية</h3><div class="lx-tags"><span>Visa</span><span>Mastercard</span><span>EasyKash</span></div></div>
-      <div class="lx-card lx-pg" data-aos="fade-up" data-aos-delay="160"><div class="lx-pi" style="--c:#0891B2;">🌍</div><h3 data-i18n="lx_pay_g3">دفع دولي بالدولار</h3><div class="lx-tags"><span>PayPal</span><span data-i18n="lx_pay_bank">تحويل بنكي</span></div></div>
-      <div class="lx-card lx-pg" data-aos="fade-up" data-aos-delay="240"><div class="lx-pi" style="--c:#E8A020;">🪙</div><h3 data-i18n="lx_pay_g4">كريبتو</h3><div class="lx-tags"><span>Binance Pay</span><span>Bybit Pay</span><span>USDT BEP20</span></div></div>
+      <div class="lx-card lx-pg" data-aos="fade-up" data-aos-delay="0"><div class="lx-pi" style="--c:#E0445B;"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7a2 2 0 0 1 2-2h13v4"/><rect x="3" y="7" width="18" height="13" rx="2"/><circle cx="16.5" cy="13.5" r="1"/></svg></div><h3 data-i18n="lx_pay_g1">محافظ إلكترونية</h3><div class="lx-tags" data-pg="wallets"><span>InstaPay</span><span data-i18n="lx_pay_vf">فودافون كاش</span></div></div>
+      <div class="lx-card lx-pg" data-aos="fade-up" data-aos-delay="80"><div class="lx-pi" style="--c:#0E7AFE;"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2.5" y="5" width="19" height="14" rx="2.5"/><path d="M2.5 10h19M6 15h4"/></svg></div><h3 data-i18n="lx_pay_g2">كروت بنكية</h3><div class="lx-tags" data-pg="cards"><span>Visa</span><span>Mastercard</span><span>EasyKash</span></div></div>
+      <div class="lx-card lx-pg" data-aos="fade-up" data-aos-delay="160"><div class="lx-pi" style="--c:#0891B2;"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.6 3.8 5.6 3.8 9s-1.3 6.4-3.8 9c-2.5-2.6-3.8-5.6-3.8-9S9.5 5.6 12 3z"/></svg></div><h3 data-i18n="lx_pay_g3">دفع دولي بالدولار</h3><div class="lx-tags" data-pg="card"><span>PayPal</span><span data-i18n="lx_pay_bank">تحويل بنكي</span></div></div>
+      <div class="lx-card lx-pg" data-aos="fade-up" data-aos-delay="240"><div class="lx-pi" style="--c:#E8A020;"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M9.5 8.5h4a1.75 1.75 0 0 1 0 3.5h-4zM9.5 12h4.5a1.75 1.75 0 0 1 0 3.5H9.5zM10.5 6.5v2M13.5 6.5v2M10.5 15.5v2M13.5 15.5v2"/></svg></div><h3 data-i18n="lx_pay_g4">كريبتو</h3><div class="lx-tags" data-pg="crypto"><span>Binance Pay</span><span>Bybit Pay</span><span>USDT BEP20</span></div></div>
     </div>
   </div>
 </section>
@@ -1041,7 +1068,7 @@ const supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_
 // uses. uiOverrides below gets merged on top of these at load time.
 const LANG_DICT = {
   ar: {
-    idx_nav_features:"المميزات", idx_nav_services:"الخدمات المتاحة", idx_nav_how:"إزاي بيشتغل", idx_nav_faq:"أسئلة شائعة",
+    idx_nav_features:"المميزات", idx_nav_services:"الخدمات المتاحة", idx_nav_how:"إزاي بيشتغل", idx_nav_faq:"أسئلة شائعة", idx_nav_store:"متجر الأدوات", idx_nav_reviews:"التقييمات",
     plans_eyebrow:"الباقات", plans_title_1:"اختار", plans_title_2:"باقة الفحص", plans_sub:"اختار عدد الفحوصات اللي يناسبك، وكل فحص بيطلعلك تقرير اقتباس وذكاء اصطناعي كامل.",
     plans_tab_ai:"اقتباس + ذكاء اصطناعي", plans_tab_plag:"اقتباس فقط", plans_soon:"قريبًا",
     lx_store_eyebrow:"متجر الأدوات الأكاديمية", lx_store_title_1:"كل أدواتك البحثية", lx_store_title_2:"في مكان واحد", lx_store_sub:"اشترك في أدوات بريميوم أصلية بأسعار مناسبة، وادفع من نفس محفظتك على الموقع.",
@@ -1092,7 +1119,7 @@ const LANG_DICT = {
     faq_q9:"ماذا تعني علامة % في تقرير Turnitin AI؟", faq_a9:"منذ 16 يوليو 2024، إذا قدّر Turnitin أن نسبة محتوى الذكاء الاصطناعي تتراوح بين 1% و19%، فسيظهر الرمز % بدلًا من رقم محدد. النسبة الدقيقة تظهر فقط عند 0% أو 20% فأكثر، لأن دقة الكشف تكون أقل ضمن هذا النطاق.",
   },
   en: {
-    idx_nav_features:"Features", idx_nav_services:"Services", idx_nav_how:"How it works", idx_nav_faq:"FAQ",
+    idx_nav_features:"Features", idx_nav_services:"Services", idx_nav_how:"How it works", idx_nav_faq:"FAQ", idx_nav_store:"Tools store", idx_nav_reviews:"Reviews",
     plans_eyebrow:"Packages", plans_title_1:"Choose your", plans_title_2:"check package", plans_sub:"Pick the number of checks that suits you. Each check gives you a full plagiarism and AI report.",
     plans_tab_ai:"Plag + AI Report", plans_tab_plag:"Only Plag Report", plans_soon:"Soon",
     lx_store_eyebrow:"Academic Tools Store", lx_store_title_1:"All your research tools", lx_store_title_2:"in one place", lx_store_sub:"Get genuine premium tools at fair prices, and pay from the same wallet you use on the site.",
@@ -1418,6 +1445,56 @@ function renderLandingPlans(){
   });
 }
 
+// Store products (their pictures from the store) and payment methods (their logos from UI Design) on the landing page.
+// Until they load, or if they fail, the written-in cards stay.
+let lxProducts = null, lxPayMethods = null;
+const LX_PROD_SUB = { grammarly: 'lx_store_p1', quillbot: 'lx_store_p2', scispace: 'lx_store_p3' };
+async function loadLandingStorePay(){
+  try {
+    const [p, m] = await Promise.all([
+      supabaseClient.from('store_products').select('id, name_ar, name_en, description_ar, description_en, image_url, sort_order')
+        .eq('active', true).order('sort_order').limit(4),
+      supabaseClient.from('payment_methods').select('key, name, pay_group, sort_order').eq('visible', true).order('sort_order')]);
+    if (!p.error && p.data?.length) lxProducts = p.data;
+    if (!m.error && m.data?.length) lxPayMethods = m.data;
+    renderLandingStorePay();
+  } catch (e) { console.warn('loadLandingStorePay failed (non-fatal):', e); }
+}
+function renderLandingStorePay(){
+  const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  const ar = currentLang === 'ar';
+  const box = document.querySelector('#store .lx-visual');
+  if (box && lxProducts) {
+    const COLORS = ['#15C39A', '#4A9A5B', '#6D4AFF', '#0E7AFE'];
+    box.innerHTML = lxProducts.map((p, i) => {
+      const name = (ar ? p.name_ar : p.name_en) || p.name_en || p.name_ar || '';
+      const known = Object.keys(LX_PROD_SUB).find(k => String(p.name_en || name).toLowerCase().replace(/\s/g, '').includes(k));
+      const sub = known ? t(LX_PROD_SUB[known]) : String((ar ? p.description_ar : p.description_en) || p.description_ar || '').split(/[.؛\n]/)[0];
+      const letter = esc(name.trim().charAt(0).toUpperCase());
+      const logo = /^https:\/\//i.test(p.image_url || '')
+        ? `<span class="lx-logo img" data-l="${letter}"><img src="${esc(p.image_url)}" alt="" loading="lazy" onerror="const s=this.parentNode;s.classList.remove('img');s.style.setProperty('--c','${COLORS[i % 4]}');s.textContent=s.dataset.l;"></span>`
+        : `<span class="lx-logo" style="--c:${COLORS[i % 4]};">${letter}</span>`;
+      return `<div class="lx-card lx-prod">${logo}<div><b dir="auto">${esc(name)}</b>${sub ? `<small>${esc(sub)}</small>` : ''}</div></div>`;
+    }).join('');
+  }
+  if (lxPayMethods) {
+    const icons = (uiOverrides && uiOverrides.icons) || {};
+    const groups = { wallets: [], cards: [], card: [], crypto: [] };
+    lxPayMethods.forEach(m => {
+      const g = m.key === 'easykash' ? 'cards' : (groups[m.pay_group] ? m.pay_group : 'wallets');
+      const label = m.key === 'vodafone' ? t('lx_pay_vf') : m.key === 'bank_transfer' ? t('lx_pay_bank') : m.key === 'easykash' ? 'EasyKash' : (m.name || m.key);
+      const logo = icons['wal_pay_' + m.key] || (/^paypal/.test(m.key) ? icons.wal_pay_paypal : '');
+      groups[g].push(`<span>${/^https:\/\//i.test(logo || '') ? `<img src="${esc(logo)}" alt="" onerror="this.remove()">` : ''}<bdi>${esc(label)}</bdi></span>`);
+    });
+    groups.cards.unshift('<span><bdi>Visa</bdi></span>', '<span><bdi>Mastercard</bdi></span>');
+    document.querySelectorAll('#payments .lx-tags[data-pg]').forEach(el => {
+      const list = groups[el.dataset.pg] || [];
+      el.closest('.lx-pg').hidden = !list.length;
+      if (list.length) el.innerHTML = list.join('');
+    });
+  }
+}
+
 // Customer reviews: only the ones an admin chose (public_reviews.show_on_landing). Hidden when there are none.
 let landingReviews = [], landingReviewAvatar = '', landingReviewStats = null;
 async function loadLandingReviews(){
@@ -1438,8 +1515,9 @@ function renderLandingReviews(){
   if (!sec || !grid) return;
   const ar = currentLang === 'ar';
   const stats = landingReviewStats, total = Number(stats?.count || 0);
-  if (!landingReviews.length && !total) { sec.style.display = 'none'; return; }
-  sec.style.display = '';
+  const navRv = on => document.querySelectorAll('.nav-rv').forEach(a => { a.hidden = !on; });
+  if (!landingReviews.length && !total) { sec.style.display = 'none'; navRv(false); return; }
+  sec.style.display = ''; navRv(true);
   renderLandingReviewStats(stats, ar);
   const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   const STAR = '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>';
@@ -1606,6 +1684,7 @@ function applyLang(){
   PK.translateDom(currentLang, t);
   renderLandingPlans();
   renderLandingReviews();
+  renderLandingStorePay();
   document.getElementById('langBtn').textContent = currentLang === 'ar' ? '🇬🇧 EN' : '🇪🇬 AR';
   const langBtnMobile = document.getElementById('langBtnMobile');
   if (langBtnMobile) langBtnMobile.textContent = currentLang === 'ar' ? '🇬🇧 EN' : '🇪🇬 AR';
@@ -1730,6 +1809,7 @@ async function loadUIConfig(){
     applyLang();      // re-render text with the now-loaded overrides
     applyCustomIcons(); // header logo, "watch" icon, guarantee-card icons
     applyFavicon();
+    renderLandingStorePay(); // payment logos come from the same icons
   } catch (err) {
     console.warn('loadUIConfig failed (non-fatal):', err);
   }
@@ -1741,6 +1821,7 @@ applyFavicon();
 loadUIConfig();
 loadLandingPlans();
 loadLandingReviews();
+loadLandingStorePay();
 
 if (window.AOS) {
   AOS.init({
