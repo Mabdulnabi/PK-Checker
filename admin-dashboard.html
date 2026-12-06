@@ -314,8 +314,8 @@
   .mf-dl:disabled{opacity:.55;cursor:not-allowed;}
   .mf-dl.mf-dl-high{background:#E0445B;box-shadow:0 6px 14px -8px rgba(224,68,91,.6);}
   /* AI Highlights report (under the AI report, when TurniScan delivered it) */
-  .mf-dl.mf-dl-hl{background:#2563eb;margin-top:5px;width:100%;font-size:11px;}
-  .mf-dl.mf-dl-hl svg{width:13px;height:13px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;}
+  .mf-dl.mf-dl-hl{background:#2563eb;min-width:62px;}
+  .mf-dl.mf-dl-hl svg{width:14px;height:14px;}
   .link-cell a{color:var(--blue-deep);text-decoration:none;font-size:11px;}
   .edit-link-btn{border:none;background:none;cursor:pointer;color:var(--muted);font-size:12px;padding:2px;}
   .edit-link-btn:hover{color:var(--blue-deep);}
@@ -4905,10 +4905,10 @@ I18N.ar.priority_urgent='🔴 عاجلة'; I18N.ar.priority_high='🟠 مرتف�
 I18N.ar.backup_auto='🕐 تلقائي'; I18N.ar.backup_manual='✋ يدوي'; I18N.ar.backup_none='لا توجد نسخ احتياطية بعد';
 I18N.ar.backup_download='تحميل'; I18N.ar.backup_restore='استرجاع'; I18N.ar.backup_creating='جاري إنشاء النسخة...'; I18N.ar.backup_created='✅ اتعملت النسخة بنجاح';
 I18N.ar.filter_no_biblio='−مراجع'; I18N.ar.filter_no_quotes='−اقتباسات';
-I18N.ar.adm_hl_btn='تظليل AI'; I18N.ar.adm_hl_tip='تقرير تظليل الذكاء الاصطناعي (جملة بجملة)';
+I18N.ar.adm_hl_tip='تقرير تظليل الذكاء الاصطناعي (جملة بجملة)';
 I18N.ar.filter_no_cit='−استشهادات'; I18N.ar.filter_small_words='−أقل من {n} كلمة'; I18N.ar.filter_small_pct='−أقل من {n}%'; I18N.ar.filter_match_groups='مجموعات التطابق';
 I18N.en.filter_no_biblio='−Biblio'; I18N.en.filter_no_quotes='−Quotes';
-I18N.en.adm_hl_btn='AI Highlights'; I18N.en.adm_hl_tip='AI Highlights report (sentence by sentence)';
+I18N.en.adm_hl_tip='AI Highlights report (sentence by sentence)';
 I18N.en.filter_no_cit='−Citations'; I18N.en.filter_small_words='−Under {n} words'; I18N.en.filter_small_pct='−Under {n}%'; I18N.en.filter_match_groups='Match Groups';
 I18N.en.back_btn='Back'; I18N.en.claim_conv_title='Claim conversation'; I18N.en.claim_conv_btn='🙋 Claim';
 I18N.en.transfer_placeholder='Transfer to...'; I18N.en.delete_chat_title='Delete entire conversation'; I18N.en.internal_notes_title='Internal notes';
@@ -5567,9 +5567,9 @@ function reportButton(o, kind){
   const dlIcon = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11M7 10l5 5 5-5"/><path d="M5 20h14"/></svg>';
   return `<div class="link-cell" style="flex-wrap:nowrap;">
     <button class="mf-dl${high ? ' mf-dl-high' : ''}" type="button" ${url ? `data-a="${escapeHtml(url)}" onclick="runWithData(this, adminOpenReport)"` : 'disabled'}>${label} ${dlIcon}</button>
+    ${kind === 'ai' && o.ai_highlights_url ? `<button class="mf-dl mf-dl-hl" type="button" data-a="${escapeHtml(o.ai_highlights_url)}" onclick="runWithData(this, adminOpenReport)" title="${escapeHtml(t('adm_hl_tip'))}" aria-label="${escapeHtml(t('adm_hl_tip'))}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 11-6 6v3h9l3-3"/><path d="m22 12-4.6 4.6a2 2 0 0 1-2.8 0l-5.2-5.2a2 2 0 0 1 0-2.8L14 4"/></svg></button>` : ''}
     <button class="edit-link-btn" onclick="editOrderLink('${o.id}','${field}')" title="${t('edit_link')}">✎</button>
-  </div>${kind === 'ai' && o.ai_highlights_url ? `
-  <button class="mf-dl mf-dl-hl" type="button" data-a="${escapeHtml(o.ai_highlights_url)}" onclick="runWithData(this, adminOpenReport)" title="${escapeHtml(t('adm_hl_tip'))}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 11-6 6v3h9l3-3"/><path d="m22 12-4.6 4.6a2 2 0 0 1-2.8 0l-5.2-5.2a2 2 0 0 1 0-2.8L14 4"/></svg> ${escapeHtml(t('adm_hl_btn'))}</button>` : ''}`;
+  </div>`;
 }
 
 function linkCell(orderId, field, url){
