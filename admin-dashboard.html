@@ -5028,6 +5028,7 @@ function buildAdminOrderRow(o){
       ${(['floating','uploading','pending','queued'].includes(o.status) && !o.external_order_id) ? `<button class="msg-btn" style="color:var(--danger);border-color:var(--danger-wash, #fdecec);" onclick="cancelOrderBeforeSend('${o.id}')" title="${currentLang === 'ar' ? 'إلغاء الطلب قبل إرساله لـ Turnitin (الفحص بيرجع لرصيد العميل)' : 'Cancel the order before it is sent to Turnitin (the check goes back to the customer)'}">✕ ${currentLang === 'ar' ? 'إلغاء' : 'Cancel'}</button>` : ''}
       ${(['error','failed_invalid'].includes(o.status) && o.source_file_path) ? `<button class="msg-btn" onclick="resendOrderToApi('${o.id}')" title="إعادة إرسال نفس الملف للفحص">🔁 إعادة إرسال</button>` : ''}
       ${(['error','failed_invalid'].includes(o.status) && o.processing_mode === 'api') ? `<button class="msg-btn" style="color:var(--blue-deep);border-color:var(--blue-light);" onclick="adoptOrderManually('${o.id}')" title="تولى الطلب يدوياً ورفع التقارير بنفسك">🖐 يدوي</button>` : ''}
+      ${(o.status === 'queued' && !o.external_order_id && o.source_file_path) ? `<button class="msg-btn" onclick="resendQueuedNow('${o.id}', this)" title="${currentLang === 'ar' ? 'إعادة إرسال الملف لـ TurniScan دلوقتي. العميل مش هيوصله أي حاجة، والطلب هيفضل «في الانتظار» لحد ما TurniScan يقبله.' : 'Send the file to TurniScan again now. The customer is told nothing; the order stays “Queued” until TurniScan accepts it.'}">🔁 ${currentLang === 'ar' ? 'إعادة إرسال' : 'Resend'}</button>` : ''}
       ${(o.status === 'queued' && !o.external_order_id) ? `<button class="msg-btn" style="color:var(--blue-deep);border-color:var(--blue-light);" onclick="adoptQueuedManually('${o.id}')" title="${currentLang === 'ar' ? 'افحص الملف بنفسك وارفع التقريرين. العميل هيشوف «جاري الفحص» لحد التسليم.' : 'Check the file yourself and upload the reports. The customer sees “Checking” until delivery.'}">🖐 ${currentLang === 'ar' ? 'يدوي' : 'Manual'}</button>` : ''}
     </div></td>
   </tr>`;
@@ -7049,6 +7050,53 @@ async function resendOrderToApi(orderId){
   }
 }
 
+// Queued order (TurniScan said "busy"): one more try right now, on top of the automatic queue.
+// The customer is told nothing; the order stays "Queued" until TurniScan accepts the file.
+async function resendQueuedNow(orderId, btn){
+  const order = allOrders.find(o => o.id === orderId);
+  if (!order) return;
+  const ar = currentLang === 'ar';
+  const ok = await adminConfirm(ar
+    ? `هتبعت الملف "${order.file_name || ''}" لـ TurniScan تاني دلوقتي. العميل مش هيوصله أي حاجة، والطلب هيفضل «في الانتظار» لحد ما TurniScan يقبله. متأكد؟`
+    : `Send "${order.file_name || ''}" to TurniScan again now? The customer is told nothing; the order stays “Queued” until TurniScan accepts it.`,
+    { icon: '🔁', confirmLabel: ar ? 'إعادة إرسال' : 'Resend' });
+  if (!ok) return;
+  if (btn) { btn.disabled = true; btn.textContent = '⏳'; }
+  try {
+    const { data: sessionData } = await supabaseClient.auth.getSession();
+    const res = await fetch(`${FN_BASE}/submit-check`, {
+      method: 'POST',
+      headers: { Authorization: `Bearer ${sessionData.session.access_token}`, 'Content-Type': 'application/json' },
+      body: JSON.stringify({ action: 'resend_queued', order_id: orderId }),
+    });
+    const json = await res.json().catch(() => ({}));
+    await loadOrders();
+    const code = order.display_id || orderId.slice(0, 8);
+    if (!res.ok || !json.success) {
+      const why = json.code === 'NOT_QUEUED' ? (ar ? 'الطلب مبقاش في الانتظار.' : 'The order is no longer queued.')
+        : json.code === 'BUSY_SENDING' ? (ar ? 'الطابور بيبعت الملف دا في اللحظة دي، استنى دقيقة.' : 'The queue is sending this file right now; wait a minute.')
+        : json.code === 'NO_FILE' ? (ar ? 'مفيش نسخة محفوظة من الملف.' : 'No stored copy of the file.')
+        : (json.error || ('HTTP ' + res.status));
+      await adminAlert((ar ? '❌ مااتبعتش: ' : '❌ Not sent: ') + why, { icon: '❌', danger: true });
+      return;
+    }
+    await logAdminActivity('setting_change', order.user_id || null, '', `إعادة إرسال طلب منتظر لـ TurniScan: ${code} (${json.result})`);
+    const pe = json.provider_error ? `\n\nTurniScan: ${json.provider_error}` : '';
+    const msg = json.result === 'sent' ? (ar ? '✅ TurniScan قبل الملف، والطلب بقى «جاري الفحص».' : '✅ TurniScan accepted the file; the order is now being checked.')
+      : json.result === 'still busy' ? (ar ? '⏳ TurniScan لسه مشغول. الطلب فاضل في الانتظار والطابور هيكمل يحاول لوحده.' : '⏳ TurniScan is still busy. The order stays queued and the queue keeps trying.') + pe
+      : json.result === 'outcome unknown' ? (ar ? '⚠️ مش واضح TurniScan استلم الملف ولا لأ (الاتصال اتقطع). الطلب اتحول لـ «جاري الفحص» لحد ما يوصل رد.' : '⚠️ Unclear whether TurniScan got the file (connection dropped). The order waits in “Checking” for its answer.')
+      : json.result === 'refused' ? (ar ? '❌ TurniScan رفض الملف نفسه، فالطلب فشل والفحص رجع لرصيد العميل.' : '❌ TurniScan refused the file itself; the order failed and the check went back to the customer.') + pe
+      : json.result === 'file read failed' ? (ar ? '❌ معرفتش أقرا نسخة الملف المحفوظة. الطلب فاضل في الانتظار.' : '❌ Could not read the stored file copy. The order stays queued.')
+      : json.result === 'cancelled before send' ? (ar ? 'الطلب اتلغى قبل الإرسال.' : 'The order was cancelled before sending.')
+      : String(json.result);
+    await adminAlert(msg, { icon: json.result === 'sent' ? '✅' : 'ℹ️' });
+  } catch (err) {
+    console.error('resendQueuedNow failed:', err);
+    await adminAlert((ar ? '❌ فشلت إعادة الإرسال: ' : '❌ Resend failed: ') + err.message, { icon: '❌', danger: true });
+  } finally {
+    if (btn && document.body.contains(btn)) { btn.disabled = false; btn.textContent = '🔁 ' + (ar ? 'إعادة إرسال' : 'Resend'); }
+  }
+}
 
 /* ── 6. UI Design tab: force re-render if container empty ─────── */
 // Patch initUIDesignTab to always re-render sections

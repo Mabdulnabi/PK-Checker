@@ -232,62 +232,69 @@ async function processQueue(admin: any) {
       out.push({ order: o.id, result: o.source_file_path ? "expired" : "no file copy" });
       continue;
     }
-    // Claim it (status unchanged), so two queue runs never send the same file. A claim older than
-    // 5 minutes is from a run that died and may be taken again.
-    const staleClaim = new Date(Date.now() - 5 * 60000).toISOString();
-    const { data: claimed } = await admin.from("orders").update({ queue_attempt_at: new Date().toISOString() })
-      .eq("id", o.id).eq("status", "queued")
-      .or(`queue_attempt_at.is.null,queue_attempt_at.lt.${staleClaim}`)
-      .select("id");
-    if (!claimed || !claimed.length) continue;
-    const release = () => admin.from("orders").update({ queue_attempt_at: null }).eq("id", o.id);
-
-    const { data: blob, error: dlErr } = await admin.storage.from("order-source-files").download(o.source_file_path);
-    if (dlErr || !blob) {
-      await release();
-      out.push({ order: o.id, result: "file read failed" });
-      continue;
-    }
-    const file = new File([blob], o.file_name || "document", { type: blob.type || "application/octet-stream" });
-    const service: ServiceKey = o.check_type === "sim_only" ? "plag_only" : "plag_ai";
-    const form = buildProviderForm(file, o.id, service, {
-      exQuotes: !!o.exclude_quotes, exBiblio: !!o.exclude_bibliography, exCit: !!o.exclude_citations,
-      exSmallLim: o.exclude_small_matches_word_limit ? String(o.exclude_small_matches_word_limit) : null,
-      aiHighlights: !!o.ai_highlights,
-    });
-    // Cancelled meanwhile (by the customer or an admin): not sent.
-    const { data: now } = await admin.from("orders").select("status").eq("id", o.id).maybeSingle();
-    if (!now || now.status !== "queued") { out.push({ order: o.id, result: "cancelled before send" }); continue; }
-    const before = await providerBalance();
-    const r = await sendToProvider(form);
-    const after = await providerBalance();
-    await logApiCredit(admin, o.id, "submit", before, after, r.ok ? "accepted (from queue)" : (isTemporaryRefusal(r) ? "still busy (queue)" : "provider refused (queue)"));
-
-    if (r.ok) {
-      // Accepted: "Checking" starts now (sent_at is set when the status becomes 'run').
-      await admin.from("orders").update({ external_order_id: r.fileId, status: "run", error_reason: null, provider_error: null, completed_at: null, queue_attempt_at: null }).eq("id", o.id);
-      out.push({ order: o.id, result: "sent" });
-      continue;
-    }
-    if (r.ambiguous) {
-      await admin.from("orders").update({ status: "checking", error_reason: null, completed_at: new Date().toISOString(), queue_attempt_at: null }).eq("id", o.id);
-      await saveProviderError(admin, o.id, r.providerMessage);
-      out.push({ order: o.id, result: "outcome unknown" });
-      continue;
-    }
-    if (isTemporaryRefusal(r)) {
-      // Still busy: stays in the queue, and the others wait too.
-      await release();
-      await saveProviderError(admin, o.id, r.providerMessage);
-      out.push({ order: o.id, result: "still busy" });
-      break;
-    }
-    const errMsg = refusalMessage(r.providerMessage);
-    await admin.from("orders").update({ status: "error", error_reason: errMsg, completed_at: new Date().toISOString() }).eq("id", o.id);
-    await saveProviderError(admin, o.id, r.providerMessage);
-    out.push({ order: o.id, result: "refused" });
+    const result = await sendQueuedOrder(admin, o);
+    if (result === null) continue;
+    out.push({ order: o.id, result });
+    if (result === "still busy") break;   // while TurniScan is busy, the others keep waiting
   }
   return out;
+}
+
+// Sends one queued order to TurniScan. Used by the queue, and by an admin's "Resend now" on a queued
+// order. The customer is told nothing new: the order stays 'queued' until TurniScan accepts the file
+// (then 'run', as usual). Returns null when another run is sending it right now.
+// deno-lint-ignore no-explicit-any
+async function sendQueuedOrder(admin: any, o: any): Promise<string | null> {
+  // Claim it (status unchanged), so two queue runs never send the same file. A claim older than
+  // 5 minutes is from a run that died and may be taken again.
+  const staleClaim = new Date(Date.now() - 5 * 60000).toISOString();
+  const { data: claimed } = await admin.from("orders").update({ queue_attempt_at: new Date().toISOString() })
+    .eq("id", o.id).eq("status", "queued")
+    .or(`queue_attempt_at.is.null,queue_attempt_at.lt.${staleClaim}`)
+    .select("id");
+  if (!claimed || !claimed.length) return null;
+  const release = () => admin.from("orders").update({ queue_attempt_at: null }).eq("id", o.id);
+
+  const { data: blob, error: dlErr } = await admin.storage.from("order-source-files").download(o.source_file_path);
+  if (dlErr || !blob) {
+    await release();
+    return "file read failed";
+  }
+  const file = new File([blob], o.file_name || "document", { type: blob.type || "application/octet-stream" });
+  const service: ServiceKey = o.check_type === "sim_only" ? "plag_only" : "plag_ai";
+  const form = buildProviderForm(file, o.id, service, {
+    exQuotes: !!o.exclude_quotes, exBiblio: !!o.exclude_bibliography, exCit: !!o.exclude_citations,
+    exSmallLim: o.exclude_small_matches_word_limit ? String(o.exclude_small_matches_word_limit) : null,
+    aiHighlights: !!o.ai_highlights,
+  });
+  // Cancelled meanwhile (by the customer or an admin): not sent.
+  const { data: now } = await admin.from("orders").select("status").eq("id", o.id).maybeSingle();
+  if (!now || now.status !== "queued") return "cancelled before send";
+  const before = await providerBalance();
+  const r = await sendToProvider(form);
+  const after = await providerBalance();
+  await logApiCredit(admin, o.id, "submit", before, after, r.ok ? "accepted (from queue)" : (isTemporaryRefusal(r) ? "still busy (queue)" : "provider refused (queue)"));
+
+  if (r.ok) {
+    // Accepted: "Checking" starts now (sent_at is set when the status becomes 'run').
+    await admin.from("orders").update({ external_order_id: r.fileId, status: "run", error_reason: null, provider_error: null, completed_at: null, queue_attempt_at: null }).eq("id", o.id);
+    return "sent";
+  }
+  if (r.ambiguous) {
+    await admin.from("orders").update({ status: "checking", error_reason: null, completed_at: new Date().toISOString(), queue_attempt_at: null }).eq("id", o.id);
+    await saveProviderError(admin, o.id, r.providerMessage);
+    return "outcome unknown";
+  }
+  if (isTemporaryRefusal(r)) {
+    // Still busy: stays in the queue.
+    await release();
+    await saveProviderError(admin, o.id, r.providerMessage);
+    return "still busy";
+  }
+  const errMsg = refusalMessage(r.providerMessage);
+  await admin.from("orders").update({ status: "error", error_reason: errMsg, completed_at: new Date().toISOString() }).eq("id", o.id);
+  await saveProviderError(admin, o.id, r.providerMessage);
+  return "refused";
 }
 
 Deno.serve(async (req: Request) => {
@@ -317,6 +324,25 @@ Deno.serve(async (req: Request) => {
       const { data: { user: authUser }, error: authErr } = await admin.auth.getUser(authHeader.replace("Bearer ", ""));
       if (authErr || !authUser) return cors_json({ success: false, error: "Unauthorized" }, 401);
       user = authUser;
+    }
+
+    // Admin "Resend now" on a queued order: one more try at once, without telling the customer anything.
+    // The order stays 'queued' until TurniScan accepts the file.
+    if (!apiUserId && (req.headers.get("content-type") || "").includes("application/json")) {
+      const body = await req.json().catch(() => ({}));
+      if (body?.action !== "resend_queued" || !body?.order_id) return cors_json({ success: false, error: "Bad request" }, 400);
+      const { data: isAdm } = await admin.from("admins").select("id").eq("id", user.id).maybeSingle();
+      if (!isAdm) return cors_json({ success: false, error: "Forbidden" }, 403);
+      const { data: o } = await admin.from("orders")
+        .select("id, status, external_order_id, file_name, check_type, source_file_path, exclude_quotes, exclude_bibliography, exclude_small_matches_word_limit, ai_highlights, exclude_citations")
+        .eq("id", body.order_id).maybeSingle();
+      if (!o) return cors_json({ success: false, error: "Order not found" }, 404);
+      if (o.status !== "queued" || o.external_order_id) return cors_json({ success: false, code: "NOT_QUEUED", error: "This order is no longer queued." }, 409);
+      if (!o.source_file_path) return cors_json({ success: false, code: "NO_FILE", error: "No stored copy of the file." }, 409);
+      const result = await sendQueuedOrder(admin, o);
+      if (result === null) return cors_json({ success: false, code: "BUSY_SENDING", error: "The queue is sending this file right now." }, 409);
+      const { data: after } = await admin.from("orders").select("status, external_order_id, provider_error").eq("id", o.id).maybeSingle();
+      return cors_json({ success: true, result, status: after?.status, externalOrderId: after?.external_order_id ?? null, provider_error: after?.provider_error ?? null });
     }
 
     const fd = await req.formData();
