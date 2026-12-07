@@ -13968,8 +13968,8 @@ function buildSlotDropdown(){
   if (!list) return;
   const rows = allGrants
     .filter(g => g.slot_type === 'plag_ai')
-    // Expired packages are hidden from the list; only usable ones (and used-up ones still in date) stay.
-    .filter(g => g.available || !(g.expires_at && new Date(g.expires_at) <= new Date()))
+    // Only usable packages are listed: expired or used-up ones are hidden.
+    .filter(g => g.available)
     .sort((a, b) => (b.available - a.available) || (new Date(a.expires_at || 8640000000000000) - new Date(b.expires_at || 8640000000000000)));
   if (!rows.length) {
     list.innerHTML = '';
@@ -14818,7 +14818,9 @@ async function loadTesterFlag(){
     const { data } = await supabaseClient.from('tester_accounts').select('user_id').eq('user_id', PROKEYS_USER_ID).maybeSingle();
     const was = PK_TESTER;
     PK_TESTER = !!data;
-    const aiuBtn = document.getElementById('aiuPreviewBtn'); if (aiuBtn) aiuBtn.hidden = !PK_TESTER;
+    // The two popup-preview buttons stay hidden, the test account included (set AIU_PREVIEW_BTNS = true to show them to PK001 again).
+    const AIU_PREVIEW_BTNS = false;
+    const aiuBtn = document.getElementById('aiuPreviewBtn'); if (aiuBtn) aiuBtn.hidden = !(PK_TESTER && AIU_PREVIEW_BTNS);
     if (PK_TESTER !== was && typeof renderFailAlerts === 'function') renderFailAlerts();
   } catch (e) { /* not a tester */ }
   if (typeof showDevApiNav === 'function') showDevApiNav();
@@ -16532,6 +16534,30 @@ function maybeShowOnboarding(profileData){
         #prcAnonRow{font-size:12px;line-height:1.6;}
         #prcActions button{flex:1;}
       }
+      /* Compact layout: check type above the stars, identity option on one line with the buttons */
+      #prcSvcRow{display:flex;align-items:center;justify-content:center;gap:8px;margin:0 0 8px;}
+      #prcSvcRow .prc-svc-l{font-size:12px;font-weight:700;color:#96792F;white-space:nowrap;}
+      #prcSvcRow .seg{display:inline-flex;flex:none;min-width:0;padding:3px;gap:3px;background:#fff;border:1.5px solid #E9D6A8;border-radius:9px;}
+      #prcSvcRow .seg button.seg-brand{min-height:0;height:28px;padding:0 12px;border-radius:7px;flex:none;}
+      #prcSvcRow .seg button.seg-brand .pk-brand{height:17px;}
+      #prcSvcRow .seg button.seg-brand .pk-brand.it{height:10px;}
+      #prcSvcRow .seg button.seg-brand em{font-size:9px;padding:1px 5px;}
+      [data-theme="dark"] #prcSvcRow .seg{background:rgba(0,0,0,.25);border-color:rgba(240,194,101,.35);}
+      [data-theme="dark"] #prcSvcRow .prc-svc-l{color:#C9A84C;}
+      #prcComment{min-height:48px;margin-bottom:8px;}
+      #prcBottom{display:flex;align-items:center;justify-content:space-between;gap:10px;}
+      #prcBottom #prcAnonRow{margin:0;justify-content:flex-start;text-align:start;flex:1;min-width:0;}
+      #prcBottom #prcActions{flex:none;}
+      @media (min-width:900px){
+        #publicReviewCard{padding:22px 36px 20px;gap:28px;}
+        #prcSvcRow{justify-content:flex-start;margin-bottom:10px;}
+        #prcComment{min-height:52px;}
+      }
+      @media (max-width:520px){
+        #prcBottom{gap:8px;}
+        #prcBottom #prcAnonRow{font-size:11px;line-height:1.4;}
+        #prcActions button{flex:none;padding:8px 12px;font-size:12.5px;}
+      }
     `;
     document.head.appendChild(style);
 
@@ -16542,19 +16568,21 @@ function maybeShowOnboarding(profileData){
       <div class="prc-intro">
       <h3 id="prcTitle">${isAr() ? 'شاركنا تقييمك 🌟' : 'Share your review 🌟'}</h3>
       <p id="prcSub">${prcSubHtml()}</p>
+      <div id="prcSvcRow"><span class="prc-svc-l" data-i18n="check_type_label">${t('check_type_label')}</span>
+        <div class="seg"><button type="button" class="seg-brand on" data-svc="turnitin">${pkBrandImg('turnitin')}</button><button type="button" class="seg-brand" data-svc="ithenticate" ${checkSettings && checkSettings.sim_only_visible ? '' : 'disabled'}>${pkBrandImg('ithenticate')}${checkSettings && checkSettings.sim_only_visible ? '' : `<em>${t('plan_soon')}</em>`}</button></div></div>
       <div id="prcStars">
         <i data-val="1">${STAR_SVG_PRC}</i><i data-val="2">${STAR_SVG_PRC}</i><i data-val="3">${STAR_SVG_PRC}</i><i data-val="4">${STAR_SVG_PRC}</i><i data-val="5">${STAR_SVG_PRC}</i>
       </div>
       </div>
       <div class="prc-form">
-      <div id="prcSvcRow"><span class="prc-svc-l" data-i18n="check_type_label">${t('check_type_label')}</span>
-        <div class="seg"><button type="button" class="seg-brand on" data-svc="turnitin">${pkBrandImg('turnitin')}</button><button type="button" class="seg-brand" data-svc="ithenticate" ${checkSettings && checkSettings.sim_only_visible ? '' : 'disabled'}>${pkBrandImg('ithenticate')}${checkSettings && checkSettings.sim_only_visible ? '' : `<em>${t('plan_soon')}</em>`}</button></div></div>
       <input type="text" id="prcTitleIn" maxlength="120" dir="auto" placeholder="${isAr() ? 'عنوان التقييم (اختياري)' : 'Review title (optional)'}">
       <textarea id="prcComment" placeholder="${isAr() ? 'اكتب تعليقك هنا (اختياري)...' : 'Write a comment (optional)...'}"></textarea>
+      <div id="prcBottom">
       <label id="prcAnonRow"><input type="checkbox" id="prcAnon"><span id="prcAnonTxt">${isAr() ? 'إخفاء هويتي (هيظهر التقييم باسم PK Verified User)' : 'Hide my identity (shown as PK Verified User)'}</span></label>
       <div id="prcActions">
         <button type="button" id="prcSkip">${isAr() ? 'لأ، شكرًا' : 'No thanks'}</button>
         <button type="button" id="prcSubmit" disabled>${isAr() ? 'أرسل تقييمي' : 'Submit my review'}</button>
+      </div>
       </div>
       </div>
     `;
