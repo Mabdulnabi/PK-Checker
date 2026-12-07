@@ -56,7 +56,7 @@
 
   /* ===== HEADER ===== */
   header{position:sticky;top:0;z-index:100;background:linear-gradient(to bottom,rgba(255,255,255,0.93) 0%,rgba(255,255,255,0.85) 100%);backdrop-filter:blur(20px) saturate(160%);-webkit-backdrop-filter:blur(20px) saturate(160%);border-bottom:1px solid rgba(220,228,241,0.7);}
-  .header-inner{display:flex;align-items:center;justify-content:space-between;padding:14px 0;gap:16px;}
+  .header-inner{display:flex;align-items:center;justify-content:space-between;padding:14px 28px;gap:16px;}
   .logo-img{height:44px;width:auto;max-width:100%;display:block;object-fit:contain;}
   .header-nav{display:flex;align-items:center;gap:22px;font-size:13.5px;font-weight:700;color:var(--ink-soft);}
   header > .wrap.header-inner{max-width:1440px;}
@@ -458,7 +458,7 @@
     .step-line{display:none;}
     .header-nav{display:none;}
     .wrap{padding:0 14px;}
-    .header-inner{gap:8px;padding:16px 0;}
+    .header-inner{gap:8px;padding:14px 16px;}
     .header-actions{gap:6px;}
     .header-actions .btn-lang, .header-actions .btn-store{display:none;}
     .header-actions .btn{padding:9px 16px;font-size:13px;}
@@ -904,7 +904,7 @@ if (new URLSearchParams(location.search).has('preview')) {
       <p data-i18n="how_sub">احصل على تقرير الاقتباس في 5 خطوات بسيطة</p>
     </div>
     <div class="steps">
-      <div class="step" data-aos="fade-up" data-aos-delay="0"><div class="step-line"></div><div class="step-num">1</div><h3 data-i18n="step1">اختر نوع الفحص</h3><p data-i18n="step1_desc">حدد هتفحص اقتباس بس ولا اقتباس + ذكاء اصطناعي</p></div>
+      <div class="step" data-aos="fade-up" data-aos-delay="0"><div class="step-line"></div><div class="step-num">1</div><h3 data-i18n="step1">اختر نوع الفحص</h3><p data-i18n="step1_desc">حدد هتفحص على Turnitin ولا iThenticate</p></div>
       <div class="step" data-aos="fade-up" data-aos-delay="80"><div class="step-line"></div><div class="step-num">2</div><h3 data-i18n="step2">حدّد الاستثناءات</h3><p data-i18n="step2_desc">استبعد المراجع أو الاقتباسات المنصوصة لو حابب</p></div>
       <div class="step" data-aos="fade-up" data-aos-delay="160"><div class="step-line"></div><div class="step-num">3</div><h3 data-i18n="step3">ارفع ملفك</h3><p data-i18n="step3_desc">ارفع ملف DOC أو DOCX بأمان في دقائق</p></div>
       <div class="step" data-aos="fade-up" data-aos-delay="240"><div class="step-line"></div><div class="step-num">4</div><h3 data-i18n="step4">يبدأ الفحص فورًا</h3><p data-i18n="step4_desc">يُخصم الفحوصات من رصيدك فورًا ويبدأ الفحص</p></div>
@@ -1119,7 +1119,7 @@ const LANG_DICT = {
     srv_ai_title:"اقتباس + ذكاء اصطناعي", srv_ai_unit:"/ فحص", srv_ai_price:"100 جنيه مصري أو 2 دولار", srv_ai_badge:"الأكثر طلبًا",
     srv_unavailable_badge:"قريبًا", srv_sim_soon:"متاح قريبًا",
     how_title_1:"كيف تعمل", how_title_2:"الخدمة؟", how_sub:"احصل على تقرير الاقتباس في 5 خطوات بسيطة",
-    step1:"اختر نوع الفحص", step1_desc:"حدد هتفحص اقتباس بس ولا اقتباس + ذكاء اصطناعي",
+    step1:"اختر نوع الفحص", step1_desc:"حدد هتفحص على Turnitin ولا iThenticate",
     step2:"حدّد الاستثناءات", step2_desc:"استبعد المراجع أو الاقتباسات المنصوصة لو حابب",
     step3:"ارفع ملفك", step3_desc:"ارفع ملف DOC أو DOCX بأمان في دقائق",
     step4:"يبدأ الفحص فورًا", step4_desc:"يُخصم الفحوصات من رصيدك فورًا ويبدأ الفحص",
@@ -1170,7 +1170,7 @@ const LANG_DICT = {
     srv_ai_title:"Similarity + AI", srv_ai_unit:"/ check", srv_ai_price:"100 EGP or $2", srv_ai_badge:"Most popular",
     srv_unavailable_badge:"Soon", srv_sim_soon:"Coming soon",
     how_title_1:"How Does", how_title_2:"It Work?", how_sub:"Get your plagiarism report in 5 simple steps",
-    step1:"Choose the check type", step1_desc:"Pick Similarity only or Similarity + AI",
+    step1:"Choose the check type", step1_desc:"Choose to check on Turnitin or iThenticate",
     step2:"Pick your exclusions", step2_desc:"Exclude bibliography or quoted text if you like",
     step3:"Upload your file", step3_desc:"Upload your DOC or DOCX file safely in minutes",
     step4:"The check starts instantly", step4_desc:"Slots are deducted instantly and the check starts",
@@ -1859,9 +1859,8 @@ if (window.AOS) {
 function applySimOnlyState(visible){
   const card = document.getElementById('simOnlyCard');
   if (!card) return;
-  // iThenticate (plag only) is "Soon": the card stays marked until ITHENTICATE_READY is true.
-  const ITHENTICATE_READY = false;
-  card.classList.toggle('sim-off', !ITHENTICATE_READY || visible === false);
+  // iThenticate card: marked "Soon" while the admin iThenticate toggle is off.
+  card.classList.toggle('sim-off', visible === false);
 }
 async function loadCheckSettings(){
   try {

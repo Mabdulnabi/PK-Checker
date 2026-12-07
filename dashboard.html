@@ -3347,7 +3347,7 @@ if (new URLSearchParams(location.search).has('preview')) {
           <div class="field-block">
             <span class="glabel" data-i18n="check_type_label">نوع الفحص</span>
             <div class="seg">
-              <button id="ctSim" class="seg-brand" disabled><img class="pk-brand it" src="assets/brands/ithenticate.png" alt="iThenticate" width="344" height="44"><em data-i18n="plan_soon">قريباً</em></button>
+              <button id="ctSim" class="seg-brand" disabled><img class="pk-brand it" src="assets/brands/ithenticate.png" alt="iThenticate" width="344" height="44"><em class="it-soon" data-i18n="plan_soon">قريباً</em></button>
               <button class="on seg-brand" id="ctBoth"><img class="pk-brand" src="assets/brands/turnitin.png" alt="Turnitin" width="313" height="96"></button>
             </div>
           </div>
@@ -3507,7 +3507,7 @@ if (new URLSearchParams(location.search).has('preview')) {
           <div class="wsc-exp" id="walletExpAI"></div>
         </div>
         <div class="credit-card credit-card-full wsc wsc-sim">
-          <div class="ctag wsc-brand"><img class="pk-brand it" src="assets/brands/ithenticate.png" alt="iThenticate" width="344" height="44"><em data-i18n="plan_soon">Soon</em></div>
+          <div class="ctag wsc-brand"><img class="pk-brand it" src="assets/brands/ithenticate.png" alt="iThenticate" width="344" height="44"><em class="it-soon" data-i18n="plan_soon">Soon</em></div>
           <div class="cbal latin" id="walletSlotsSim">0</div>
           <div class="csub" id="walletLblSim"></div>
           <div class="wsc-exp" id="walletExpSim"></div>
@@ -5306,7 +5306,7 @@ scanDocument();</pre>
           <span class="sf-filters-title" data-i18n="check_type_label">نوع الفحص</span>
           <div class="seg sf-seg">
             <button id="sfCtBoth" class="on seg-brand" type="button"><img class="pk-brand" src="assets/brands/turnitin.png" alt="Turnitin" width="313" height="96"></button>
-            <button id="sfCtSim" class="seg-brand" type="button" disabled><img class="pk-brand it" src="assets/brands/ithenticate.png" alt="iThenticate" width="344" height="44"><em data-i18n="plan_soon">قريباً</em></button>
+            <button id="sfCtSim" class="seg-brand" type="button" disabled><img class="pk-brand it" src="assets/brands/ithenticate.png" alt="iThenticate" width="344" height="44"><em class="it-soon" data-i18n="plan_soon">قريباً</em></button>
           </div>
         </div>
         <div class="sf-notice">
@@ -10257,8 +10257,6 @@ function updateAllPrices(){
 }
 
 let currentFile = null; // the actual File object picked/dropped by the user
-// Plag only (iThenticate) is "Soon": while ITHENTICATE_READY is false that choice stays disabled.
-const ITHENTICATE_READY = false;
 let checkType = 'both'; // Plagiarism Only is hidden for now, so Plagiarism + AI is the default
 let simOnlyViaApi = true; // loaded from api_settings; default matches the table's default until loaded
 const uploadzoneBox = document.getElementById('uploadzoneBox');
@@ -12925,7 +12923,11 @@ function applyCheckSettings(){
   const ctBothBtn  = document.getElementById('ctBoth');
   const svcSimBadge = document.getElementById('svcSimUnavailableBadge');
   if (svcSimBadge) svcSimBadge.style.display = checkSettings.sim_only_visible ? 'none' : 'inline-block';
-  if (!(ITHENTICATE_READY && checkSettings.sim_only_visible)) {
+  // The iThenticate check is switched on from the admin toggle (check_settings.sim_only_visible);
+  // while it is off the choice stays disabled and marked "Soon".
+  const itOn = !!checkSettings.sim_only_visible;
+  document.querySelectorAll('.it-soon').forEach(el => { el.style.display = itOn ? 'none' : ''; });
+  if (!itOn) {
     if (ctSimBtn)  ctSimBtn.disabled = true;
     // Force "both" selection if sim_only was active — must also update the
     // actual checkType state, not just the button's visual ".on" class,
@@ -14000,7 +14002,7 @@ function sfSyncCheckType(){
   const simBtn = document.getElementById('sfCtSim');
   const bothBtn = document.getElementById('sfCtBoth');
   if (!simBtn || !bothBtn) return;
-  const simOk = ITHENTICATE_READY && !!(checkSettings && checkSettings.sim_only_visible);
+  const simOk = !!(checkSettings && checkSettings.sim_only_visible);
   simBtn.disabled = !simOk;
   if (!simOk && checkType === 'sim') checkType = 'both';
   simBtn.classList.toggle('on', simOk && checkType === 'sim');

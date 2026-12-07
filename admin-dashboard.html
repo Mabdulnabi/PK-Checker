@@ -1373,7 +1373,7 @@
           </label>
         </div>
         <div class="side-toggle-row">
-          <span data-i18n="cs_toggle_sim">اقتباس فقط</span>
+          <span data-i18n="cs_toggle_sim">iThenticate</span>
           <label class="side-toggle-sw">
             <input type="checkbox" id="csSimOnly" onchange="onCsToggle()">
             <span class="side-toggle-slider"></span>
@@ -2735,7 +2735,7 @@ const I18N = {
     chat_pick_conv:'اختر محادثة من القائمة', chat_end_btn:'إنهاء المحادثة', reply_input_ph:'اكتب ردك...',
     ticket_pick:'اختر تذكرة من القائمة', ticket_close_btn:'إغلاق التذكرة',
     usr_delete_title:'حذف الحساب',
-    cs_toggle_service:'الخدمة مفعلة', cs_toggle_api:'API مفعل', cs_toggle_sim:'اقتباس فقط', cs_toggle_sandbox:'Sandbox لحسابات التست',
+    cs_toggle_service:'الخدمة مفعلة', cs_toggle_api:'API مفعل', cs_toggle_sim:'iThenticate', cs_toggle_sandbox:'Sandbox لحسابات التست',
   },
   en: {
     nav_overview:'Dashboard', nav_orders:'Orders', nav_chat:'Live Chat', nav_tickets:'Support Tickets', nav_uidesign:'UI Design', nav_checksettings:'Check Settings',
@@ -2854,7 +2854,7 @@ const I18N = {
     chat_pick_conv:'Select a conversation from the list', chat_end_btn:'End conversation', reply_input_ph:'Type your reply...',
     ticket_pick:'Select a ticket from the list', ticket_close_btn:'Close ticket',
     usr_delete_title:'Delete account',
-    cs_toggle_service:'Service enabled', cs_toggle_api:'API enabled', cs_toggle_sim:'Similarity only', cs_toggle_sandbox:'Sandbox for test accounts',
+    cs_toggle_service:'Service enabled', cs_toggle_api:'API enabled', cs_toggle_sim:'iThenticate', cs_toggle_sandbox:'Sandbox for test accounts',
   },
 };
 // ── Text switcher ────────────────────────────────────────────────────────────
@@ -6921,7 +6921,7 @@ async function saveCheckSettings(){
     csLoaded = true;
     // Log exactly which toggle changed and its new value, not just "settings saved".
     if (_lastLoggedCsState) {
-      const labels = { service_enabled: 'الخدمة مفعلة', api_mode_enabled: 'API مفعل', sim_only_visible: 'اقتباس فقط', sandbox_testers: 'Sandbox لحسابات التست' };
+      const labels = { service_enabled: 'الخدمة مفعلة', api_mode_enabled: 'API مفعل', sim_only_visible: 'iThenticate', sandbox_testers: 'Sandbox لحسابات التست' };
       Object.keys(labels).forEach(key => {
         if (_lastLoggedCsState[key] !== csState[key]) {
           logAdminActivity('setting_change', null, '', `تغيير إعداد "${labels[key]}" إلى ${csState[key] ? 'مفعل' : 'موقوف'}`);
