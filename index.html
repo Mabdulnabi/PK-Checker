@@ -227,6 +227,16 @@
   .pricing-badge.danger{display:none;background:var(--gold);box-shadow:0 4px 10px -4px rgba(255,152,0,.6);}
   .pricing-card.sim-off .pricing-badge.danger{display:inline-block;}
   .pricing-card.sim-off{opacity:.6;}
+  /* Check-service logos: Turnitin = Plag + AI, iThenticate = plag only (soon) */
+  .pk-brand{display:block;width:auto;max-width:none;}
+  .pricing-brand{height:36px;display:flex;align-items:center;justify-content:center;margin-bottom:12px;}
+  .pricing-brand .pk-brand{height:36px;}
+  .pricing-brand .pk-brand.it{height:20px;}
+  .pricing-soon{font-size:17px;font-weight:800;color:var(--muted);}
+  .plans-tab .pk-brand{height:26px;}
+  .plans-tab .pk-brand.it{height:14px;}
+  .plans-tab.on .pk-brand{filter:brightness(0) invert(1);}
+  [data-theme="dark"] .pk-brand{filter:brightness(0) invert(1);}
 
   /* ===== SERVICES (pricing-style cards, admin-editable titles) ===== */
 
@@ -872,13 +882,15 @@ if (new URLSearchParams(location.search).has('preview')) {
     <div class="pricing-grid">
       <div class="pricing-card featured" data-aos="fade-up">
         <div class="pricing-badge-slot"><span class="pricing-badge" data-i18n="srv_ai_badge">الأكثر طلبًا</span></div>
+        <div class="pricing-brand"><img class="pk-brand" src="assets/brands/turnitin.png" alt="Turnitin" width="313" height="96"></div>
         <h3 data-i18n="srv_ai_title">اقتباس + ذكاء اصطناعي</h3>
         <div class="pricing-price"><span data-i18n="srv_ai_price">100 جنيه مصري أو 2 دولار</span> <span class="unit" data-i18n="srv_ai_unit">/ فحص</span></div>
       </div>
-      <div class="pricing-card" id="simOnlyCard" data-aos="fade-up" data-aos-delay="100">
+      <div class="pricing-card sim-off" id="simOnlyCard" data-aos="fade-up" data-aos-delay="100">
         <div class="pricing-badge-slot"><span class="pricing-badge danger" id="simUnavailableBadge" data-i18n="srv_unavailable_badge">قريبًا</span></div>
+        <div class="pricing-brand"><img class="pk-brand it" src="assets/brands/ithenticate.png" alt="iThenticate" width="344" height="44"></div>
         <h3 data-i18n="srv_sim_title">فحص الاقتباس فقط</h3>
-        <div class="pricing-price"><span data-i18n="srv_sim_price">50 جنيه مصري أو 1 دولار</span> <span class="unit" data-i18n="srv_sim_unit">/ فحص</span></div>
+        <div class="pricing-soon" data-i18n="srv_sim_soon">متاح قريبًا</div>
       </div>
     </div>
   </div>
@@ -911,12 +923,10 @@ if (new URLSearchParams(location.search).has('preview')) {
     <div class="plans-tabs-wrap" data-aos="fade-up" data-aos-delay="80">
       <div class="plans-tabs" role="tablist">
         <button class="plans-tab on" type="button" role="tab" aria-selected="true">
-          <svg viewBox="0 0 24 24" fill="currentColor"><path d="M13 2L4 14h7l-1 8 9-12h-7l1-8z"/></svg>
-          <span data-i18n="plans_tab_ai">اقتباس + ذكاء اصطناعي</span>
+          <img class="pk-brand" src="assets/brands/turnitin.png" alt="Turnitin" width="313" height="96">
         </button>
         <button class="plans-tab" type="button" role="tab" aria-selected="false" disabled>
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/></svg>
-          <span data-i18n="plans_tab_plag">اقتباس فقط</span>
+          <img class="pk-brand it" src="assets/brands/ithenticate.png" alt="iThenticate" width="344" height="44">
           <span class="plans-soon" data-i18n="plans_soon">قريبًا</span>
         </button>
       </div>
@@ -1107,7 +1117,7 @@ const LANG_DICT = {
     idx_feat6_title:"دعم فني حقيقي", idx_feat6_desc:"لايف شات وتذاكر دعم بيرد عليها فريق حقيقي، مش بوت آلي.",
     srv_sim_title:"فحص الاقتباس فقط", srv_sim_unit:"/ فحص", srv_sim_price:"50 جنيه مصري أو 1 دولار",
     srv_ai_title:"اقتباس + ذكاء اصطناعي", srv_ai_unit:"/ فحص", srv_ai_price:"100 جنيه مصري أو 2 دولار", srv_ai_badge:"الأكثر طلبًا",
-    srv_unavailable_badge:"قريبًا",
+    srv_unavailable_badge:"قريبًا", srv_sim_soon:"متاح قريبًا",
     how_title_1:"كيف تعمل", how_title_2:"الخدمة؟", how_sub:"احصل على تقرير الاقتباس في 5 خطوات بسيطة",
     step1:"اختر نوع الفحص", step1_desc:"حدد هتفحص اقتباس بس ولا اقتباس + ذكاء اصطناعي",
     step2:"حدّد الاستثناءات", step2_desc:"استبعد المراجع أو الاقتباسات المنصوصة لو حابب",
@@ -1158,7 +1168,7 @@ const LANG_DICT = {
     idx_feat6_title:"Real support", idx_feat6_desc:"Live chat and support tickets answered by a real team, not a bot.",
     srv_sim_title:"Similarity only check", srv_sim_unit:"/ check", srv_sim_price:"50 EGP or $1",
     srv_ai_title:"Similarity + AI", srv_ai_unit:"/ check", srv_ai_price:"100 EGP or $2", srv_ai_badge:"Most popular",
-    srv_unavailable_badge:"Soon",
+    srv_unavailable_badge:"Soon", srv_sim_soon:"Coming soon",
     how_title_1:"How Does", how_title_2:"It Work?", how_sub:"Get your plagiarism report in 5 simple steps",
     step1:"Choose the check type", step1_desc:"Pick Similarity only or Similarity + AI",
     step2:"Pick your exclusions", step2_desc:"Exclude bibliography or quoted text if you like",
@@ -1849,7 +1859,9 @@ if (window.AOS) {
 function applySimOnlyState(visible){
   const card = document.getElementById('simOnlyCard');
   if (!card) return;
-  card.classList.toggle('sim-off', visible === false);
+  // iThenticate (plag only) is "Soon": the card stays marked until ITHENTICATE_READY is true.
+  const ITHENTICATE_READY = false;
+  card.classList.toggle('sim-off', !ITHENTICATE_READY || visible === false);
 }
 async function loadCheckSettings(){
   try {

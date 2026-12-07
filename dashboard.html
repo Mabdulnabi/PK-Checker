@@ -883,6 +883,12 @@
   .seg{display:flex;background:var(--paper-soft);border:1px solid var(--paper-line);border-radius:9px;padding:3px;gap:3px;max-width:380px;}
   .seg button{flex:1;border:none;background:transparent;padding:9px 10px;border-radius:7px;font-family:'Cairo',sans-serif;font-weight:600;font-size:12.5px;color:var(--muted);cursor:pointer;}
   .seg button.on{background:var(--navy);color:var(--paper);}
+  .seg button.seg-brand{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:38px;}
+  .seg button.seg-brand .pk-brand{height:24px;}
+  .seg button.seg-brand .pk-brand.it{height:13px;}
+  .seg button.seg-brand.on .pk-brand{filter:brightness(0) invert(1);}
+  .seg button.seg-brand:disabled{opacity:.5;cursor:not-allowed;}
+  .seg button.seg-brand em{font-style:normal;font-size:10px;font-weight:800;background:#E2E8F0;color:#475569;border-radius:6px;padding:2px 6px;}
   .file-req-chip{flex:0 0 auto;padding:6px 12px;border:1.5px solid var(--blue);border-radius:20px;background:var(--blue-wash);color:var(--blue-deep);font-family:'Cairo',sans-serif;font-weight:700;font-size:12px;cursor:pointer;white-space:nowrap;transition:all 0.2s;}
   .file-req-chip:hover{background:var(--blue);color:white;}
 
@@ -1038,6 +1044,16 @@
   /* Arabic page: the name reads right to left, so the extension (.pdf / .docx) sits at its end */
   html[dir="rtl"] .mf-name{direction:rtl;}
   .mf-badge{display:inline-flex;align-items:center;margin-top:6px;font-size:11px;font-weight:700;padding:3px 10px;border-radius:8px;background:var(--blue-wash);color:var(--blue-deep);border:1px solid #BFD7FF;font-family:'Cairo',sans-serif;}
+  /* Check-service logos (Turnitin / iThenticate) shown in place of the check-type text */
+  .pk-brand{display:block;width:auto;height:13px;max-width:none;}
+  .mf-badge.mf-brand .pk-brand{height:19px;}
+  .mf-badge.mf-brand .pk-brand.it{height:11px;}
+  .mf-badge.mf-brand{padding:2px 10px;}
+  [data-theme="dark"] .mf-badge.mf-brand,[data-theme="dark"] .hist-tag.hist-brand{background:#fff;border-color:#BFD7FF;}
+  .hist-tag.hist-brand{display:inline-flex;align-items:center;padding:2px 8px;}
+  .hist-tag.hist-brand .pk-brand{height:18px;}
+  .hist-tag.hist-brand .pk-brand.it{height:10px;}
+  .pk-brand-white{filter:brightness(0) invert(1);}
   .mf-order{font-family:'Cairo',sans-serif;font-size:12px;font-weight:800;color:var(--navy);direction:ltr;text-align:start;white-space:nowrap;}
   .mf-order small{display:block;font-size:10.5px;font-weight:700;color:var(--muted);}
   .mf-api-badge{display:inline-block;margin-inline-start:6px;padding:0 6px;border-radius:6px;font-size:9.5px;font-weight:900;letter-spacing:.05em;line-height:1.6;background:#9333ea1a;color:#7e22ce;border:1px solid #9333ea40;vertical-align:1px;}
@@ -1741,6 +1757,9 @@
     .mf-name{font-size:15.5px;}
     .mf-badges{gap:7px;margin-top:9px;}
     .mf-badge{font-size:12.5px;padding:5px 11px;border-radius:9px;gap:6px;}
+    .mf-badge.mf-brand{padding:3px 11px;}
+    .mf-badge.mf-brand .pk-brand{height:21px;}
+    .mf-badge.mf-brand .pk-brand.it{height:12px;}
     .mf-badge-ic{display:block;width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;}
     .mf-code{display:inline-flex;align-items:center;gap:5px;font:800 12px 'IBM Plex Mono',monospace;direction:ltr;padding:5px 9px;border-radius:9px;background:var(--paper-soft);color:var(--navy);border:1px solid var(--paper-line);opacity:1;cursor:pointer;}
     .mf-code svg{width:13px;height:13px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;opacity:.6;}
@@ -1856,6 +1875,10 @@
   .wallet-slot-cards{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:18px;}
   .wallet-slot-cards .credit-card-full{margin-bottom:0;padding:24px 26px;}
   .wallet-slot-cards .wsc-sim{background:linear-gradient(150deg,#0B5FC9 0%,#1E3A8A 100%);}
+  .wsc .ctag.wsc-brand{display:flex;align-items:center;gap:8px;}
+  .wsc .ctag.wsc-brand .pk-brand{height:30px;filter:brightness(0) invert(1);}
+  .wsc .ctag.wsc-brand .pk-brand.it{height:14px;}
+  .wsc .ctag.wsc-brand em{font-style:normal;font-family:'Cairo',sans-serif;font-size:10px;font-weight:800;letter-spacing:0;text-transform:none;background:rgba(255,255,255,.18);color:#fff;border-radius:6px;padding:2px 7px;}
   .wsc-exp{position:relative;margin-top:14px;font-size:12.5px;color:rgba(255,255,255,0.85);font-family:'Cairo',sans-serif;line-height:1.6;}
   /* Mobile: both balance cards stay side by side in one row */
   @media (max-width:640px){
@@ -1864,6 +1887,9 @@
     .wallet-slot-cards .cbal{font-size:26px;}
     .wallet-slot-cards .csub{font-size:11.5px;}
     .wsc-exp{margin-top:8px;font-size:11px;}
+    .wsc .ctag.wsc-brand{flex-wrap:wrap;gap:6px;}
+    .wsc .ctag.wsc-brand .pk-brand{height:24px;}
+    .wsc .ctag.wsc-brand .pk-brand.it{height:11px;}
   }
   /* Wallet plan cards: plan switch, header, 4 pack cards */
   .wplan-switch{display:inline-flex;gap:4px;padding:4px;background:var(--paper-soft);border:1px solid var(--paper-line);border-radius:14px;margin-bottom:16px;max-width:100%;flex-wrap:wrap;}
@@ -1871,6 +1897,9 @@
   .wplan-tab svg{width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;}
   .wplan-tab.on{background:#2563EB;color:#fff;box-shadow:0 4px 12px -4px rgba(37,99,235,.55);}
   .wplan-tab.on svg{fill:currentColor;stroke:none;}
+  .wplan-tab .pk-brand{height:26px;}
+  .wplan-tab.on .pk-brand{filter:brightness(0) invert(1);}
+  .wplan-tab-soon .pk-brand{height:13px;}
   .wplan-tab-soon{opacity:.45;cursor:not-allowed;}
   .wplan-tab-soon em{font-style:normal;font-size:10px;font-weight:800;background:#E2E8F0;color:#475569;border-radius:6px;padding:2px 6px;}
   .wplan-card{background:var(--paper);border:1px solid var(--paper-line);border-radius:18px;overflow:hidden;box-shadow:0 4px 20px rgba(0,0,0,.05);}
@@ -1976,6 +2005,8 @@
     .wplan-arrow{width:38px;height:38px;}
     .wplan-switch{display:flex;width:100%;}
     .wplan-tab{flex:1;justify-content:center;padding:9px 8px;font-size:12.5px;}
+    .wplan-tab .pk-brand{height:22px;}
+    .wplan-tab-soon .pk-brand{height:11px;}
     .wplan-auto{width:100%;justify-content:center;}
   }
   [data-theme="dark"] .wplan-head{background:linear-gradient(90deg,rgba(245,158,11,.14) 0%,rgba(15,20,36,.4) 100%);}
@@ -3313,8 +3344,8 @@ if (new URLSearchParams(location.search).has('preview')) {
           <div class="field-block">
             <span class="glabel" data-i18n="check_type_label">نوع الفحص</span>
             <div class="seg">
-              <button id="ctSim" data-i18n="ct_sim" style="display:none;">اقتباس فقط</button>
-              <button class="on" id="ctBoth" data-i18n="ct_both">اقتباس + ذكاء اصطناعي</button>
+              <button id="ctSim" class="seg-brand" disabled><img class="pk-brand it" src="assets/brands/ithenticate.png" alt="iThenticate" width="344" height="44"><em data-i18n="plan_soon">قريباً</em></button>
+              <button class="on seg-brand" id="ctBoth"><img class="pk-brand" src="assets/brands/turnitin.png" alt="Turnitin" width="313" height="96"></button>
             </div>
           </div>
           <div class="field-block">
@@ -3467,13 +3498,13 @@ if (new URLSearchParams(location.search).has('preview')) {
       <!-- Two slot cards: Sim + AI and Sim only -->
       <div class="wallet-slot-cards">
         <div class="credit-card credit-card-full wsc wsc-ai">
-          <div class="ctag">Plagiarism + AI</div>
+          <div class="ctag wsc-brand"><img class="pk-brand" src="assets/brands/turnitin.png" alt="Turnitin" width="313" height="96"></div>
           <div class="cbal latin" id="walletSlotsAI">0</div>
           <div class="csub" id="walletLblAI"></div>
           <div class="wsc-exp" id="walletExpAI"></div>
         </div>
         <div class="credit-card credit-card-full wsc wsc-sim">
-          <div class="ctag">Plagiarism Only</div>
+          <div class="ctag wsc-brand"><img class="pk-brand it" src="assets/brands/ithenticate.png" alt="iThenticate" width="344" height="44"><em data-i18n="plan_soon">Soon</em></div>
           <div class="cbal latin" id="walletSlotsSim">0</div>
           <div class="csub" id="walletLblSim"></div>
           <div class="wsc-exp" id="walletExpSim"></div>
@@ -3499,12 +3530,10 @@ if (new URLSearchParams(location.search).has('preview')) {
         <div class="wplan-switch-wrap">
         <div class="wplan-switch">
           <button type="button" class="wplan-tab on" id="wplanAi">
-            <svg data-icon-key="plan_tab_ai_icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M13 2L4 14h7l-1 8 9-12h-7z"/></svg>
-            <span data-i18n="plan_ai_tab">Plag + AI Report</span>
+            <img class="pk-brand" src="assets/brands/turnitin.png" alt="Turnitin" width="313" height="96">
           </button>
           <button type="button" class="wplan-tab wplan-tab-soon" id="wplanOnly" disabled>
-            <svg data-icon-key="plan_tab_only_icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/></svg>
-            <span data-i18n="plan_only_tab">Only Plag Report</span>
+            <img class="pk-brand it" src="assets/brands/ithenticate.png" alt="iThenticate" width="344" height="44">
             <em data-i18n="plan_soon">Soon</em>
           </button>
         </div>
@@ -5273,8 +5302,8 @@ scanDocument();</pre>
         <div class="sf-ct-block" id="sfCheckTypeBlock">
           <span class="sf-filters-title" data-i18n="check_type_label">نوع الفحص</span>
           <div class="seg sf-seg">
-            <button id="sfCtSim" type="button" data-i18n="ct_sim">اقتباس فقط</button>
-            <button id="sfCtBoth" class="on" type="button" data-i18n="ct_both">اقتباس + ذكاء اصطناعي</button>
+            <button id="sfCtBoth" class="on seg-brand" type="button"><img class="pk-brand" src="assets/brands/turnitin.png" alt="Turnitin" width="313" height="96"></button>
+            <button id="sfCtSim" class="seg-brand" type="button" disabled><img class="pk-brand it" src="assets/brands/ithenticate.png" alt="iThenticate" width="344" height="44"><em data-i18n="plan_soon">قريباً</em></button>
           </div>
         </div>
         <div class="sf-notice">
@@ -10225,6 +10254,8 @@ function updateAllPrices(){
 }
 
 let currentFile = null; // the actual File object picked/dropped by the user
+// Plag only (iThenticate) is "Soon": while ITHENTICATE_READY is false that choice stays disabled.
+const ITHENTICATE_READY = false;
 let checkType = 'both'; // Plagiarism Only is hidden for now, so Plagiarism + AI is the default
 let simOnlyViaApi = true; // loaded from api_settings; default matches the table's default until loaded
 const uploadzoneBox = document.getElementById('uploadzoneBox');
@@ -12842,7 +12873,7 @@ function renderMyHistory(){
     const balN = e._after ?? 0;
     return `<div class="hist-row hist-entry ${isScan ? 'is-scan' : 'is-purchase'}">
       <div class="hist-cell start"><div class="hist-activity"><span class="hist-chip ${act.cls}">${act.icon}</span><div><div class="hist-act-name">${escapeHtml(act.name)}</div><div class="hist-act-sub">${escapeHtml(act.sub)}</div></div></div></div>
-      <div class="hist-cell start"><div class="hist-item-name">${escapeHtml(itemName)}</div>${itemTag ? `<span class="hist-tag">${escapeHtml(itemTag)}</span>` : ''}${itemSub ? `<div class="hist-sub">${escapeHtml(itemSub)}</div>` : ''}</div>
+      <div class="hist-cell start"><div class="hist-item-name">${escapeHtml(itemName)}</div>${itemTag ? `<span class="hist-tag hist-brand" title="${escapeHtml(itemTag)}">${pkBrandImg(e.slot_type)}</span>` : ''}${itemSub ? `<div class="hist-sub">${escapeHtml(itemSub)}</div>` : ''}</div>
       <div class="hist-cell" data-label="${escapeHtml(hx('التغيير', 'Change'))}"><span class="hist-change ${chCls}">${escapeHtml(chText)}</span></div>
       <div class="hist-cell" data-label="${escapeHtml(hx('الرصيد المتبقي', 'Balance left'))}"><span class="hist-bal ${balN <= 0 ? 'zero' : ''}">${balN} <small>${escapeHtml(hx('فحص', balN === 1 ? 'Slot' : 'Slots'))}</small></span></div>
       <div class="hist-cell"><span class="hist-status ${stCls}">${e.status === 'refunded' ? HIST_ICON_REFUND : ''}${escapeHtml(stText)}</span></div>
@@ -12891,8 +12922,8 @@ function applyCheckSettings(){
   const ctBothBtn  = document.getElementById('ctBoth');
   const svcSimBadge = document.getElementById('svcSimUnavailableBadge');
   if (svcSimBadge) svcSimBadge.style.display = checkSettings.sim_only_visible ? 'none' : 'inline-block';
-  if (!checkSettings.sim_only_visible) {
-    if (ctSimBtn)  ctSimBtn.style.display  = 'none';
+  if (!(ITHENTICATE_READY && checkSettings.sim_only_visible)) {
+    if (ctSimBtn)  ctSimBtn.disabled = true;
     // Force "both" selection if sim_only was active — must also update the
     // actual checkType state, not just the button's visual ".on" class,
     // otherwise updatePrice()/submitOrder() keep reading the stale 'sim'
@@ -12905,7 +12936,7 @@ function applyCheckSettings(){
       updatePrice();
     }
   } else {
-    if (ctSimBtn)  ctSimBtn.style.display  = '';
+    if (ctSimBtn)  ctSimBtn.disabled = false;
   }
 }
 
@@ -13966,8 +13997,8 @@ function sfSyncCheckType(){
   const simBtn = document.getElementById('sfCtSim');
   const bothBtn = document.getElementById('sfCtBoth');
   if (!simBtn || !bothBtn) return;
-  const simOk = !!(checkSettings && checkSettings.sim_only_visible);
-  simBtn.style.display = simOk ? '' : 'none';
+  const simOk = ITHENTICATE_READY && !!(checkSettings && checkSettings.sim_only_visible);
+  simBtn.disabled = !simOk;
   if (!simOk && checkType === 'sim') checkType = 'both';
   simBtn.classList.toggle('on', simOk && checkType === 'sim');
   bothBtn.classList.toggle('on', checkType !== 'sim');
@@ -14171,6 +14202,13 @@ function mfLiveBadge(key, kind, elapsed){
   return `<span class="mf-status mf-live ${kind}" style="animation-delay:-${(now % 1800) / 1000}s"><span class="mf-spin" aria-hidden="true" style="animation-delay:-${(now % 800) / 1000}s"></span>${escapeHtml(t(key))}${elapsed ? ' (' + elapsed + ')' : ''}</span>`;
 }
 
+// Check service logo: Turnitin for Plag + AI, iThenticate for plag only (coming soon).
+function pkBrandImg(slotOrType, extra){
+  const only = slotOrType === 'sim_only' || slotOrType === 'plag_only' || slotOrType === 'sim';
+  return only
+    ? `<img class="pk-brand it${extra ? ' ' + extra : ''}" src="assets/brands/ithenticate.png" alt="iThenticate" width="344" height="44">`
+    : `<img class="pk-brand${extra ? ' ' + extra : ''}" src="assets/brands/turnitin.png" alt="Turnitin" width="313" height="96">`;
+}
 function mfTypeLabel(f){ return f.check_type === 'sim_only' ? 'Plagiarism Only' : 'Plagiarism + AI'; }
 function mfBadge(f){
   const name = currentLang === 'ar' ? (f.name_ar || f.name_en) : (f.name_en || f.name_ar);
@@ -14470,7 +14508,7 @@ function renderMyFiles(){
         <div class="mf-doc-main">
           <div class="mf-name">${escapeHtml(f.file_name || '')}</div>
           <div class="mf-badges">
-            <span class="mf-badge"><svg class="mf-badge-ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="7" rx="2"/><rect x="3" y="13" width="18" height="7" rx="2"/><path d="M7 7.5h.01M7 16.5h.01"/></svg><span class="mf-d-only">${escapeHtml(mfBadge(f))}</span><span class="mf-m-txt">${escapeHtml(mfBadgeShort(f))}</span></span>
+            <span class="mf-badge mf-brand" title="${escapeHtml(mfBadge(f))}">${pkBrandImg(f.check_type)}</span>
             ${f.display_id ? `<button type="button" class="mf-code copy-btn" data-clipboard-text="${escapeHtml(f.display_id)}" title="${escapeHtml(t('mf_copy_code'))}"><span>${escapeHtml(f.display_id)}</span><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V6a2 2 0 0 1 2-2h9"/></svg></button>` : ''}
             ${f.source === 'api' ? `<span class="mf-api-badge mf-m-only" title="${escapeHtml(t('mf_api_tip'))}">API</span>` : ''}
           </div>

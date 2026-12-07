@@ -211,6 +211,14 @@
   .chip{padding:7px 14px;border-radius:20px;border:1.5px solid var(--paper-line);background:var(--paper);font-size:12px;font-weight:700;cursor:pointer;color:var(--ink-soft);}
   .chip.on{background:var(--navy);color:#fff;border-color:var(--navy);}
   .chip{display:inline-flex;align-items:center;gap:6px;}
+  /* Check-service logos (Turnitin / iThenticate) in place of the check-type text */
+  .adm-brand-img{display:block;width:auto;height:16px;max-width:none;}
+  .adm-brand-img.it{height:10px;}
+  .badge.adm-brand{background:#E2EFFF;border:1px solid #BFD7FF;padding:2px 9px;margin-top:3px;}
+  [data-theme="dark"] .badge.adm-brand{background:#fff;}
+  .chip .adm-brand-img{height:18px;}
+  .chip .adm-brand-img.it{height:11px;}
+  [data-theme="dark"] .chip .adm-brand-img{filter:brightness(0) invert(1);}
   .chip-n{min-width:20px;height:18px;padding:0 6px;border-radius:999px;background:var(--paper-soft);color:var(--ink-soft);font-size:10.5px;font-weight:800;display:inline-flex;align-items:center;justify-content:center;font-family:'Space Grotesk',sans-serif;}
   .chip.on .chip-n{background:rgba(255,255,255,.2);color:#fff;}
   .search-box{flex:1;min-width:180px;padding:8px 14px;border-radius:20px;border:1.5px solid var(--paper-line);font-family:'Cairo',sans-serif;font-size:12.5px;}
@@ -1557,8 +1565,8 @@
           <div class="chip" data-f="problem" onclick="setOrderFilter('problem')"><span data-i18n="f_problem">فيها مشكلة</span><span class="chip-n" data-n="f-problem"></span></div>
           <span class="chip-sep"></span>
           <div class="chip chip-ct on" data-ct="" onclick="setOrderTypeFilter('')"><span data-i18n="f_all">الكل</span><span class="chip-n" data-n="ct-"></span></div>
-          <div class="chip chip-ct" data-ct="both" onclick="setOrderTypeFilter('both')"><span data-i18n="ord_ct_both">اقتباس + AI</span><span class="chip-n" data-n="ct-both"></span></div>
-          <div class="chip chip-ct" data-ct="sim_only" onclick="setOrderTypeFilter('sim_only')"><span data-i18n="ord_ct_sim">اقتباس فقط</span><span class="chip-n" data-n="ct-sim_only"></span></div>
+          <div class="chip chip-ct" data-ct="both" onclick="setOrderTypeFilter('both')"><img class="adm-brand-img" src="assets/brands/turnitin.png" alt="Turnitin" width="313" height="96"><span class="chip-n" data-n="ct-both"></span></div>
+          <div class="chip chip-ct" data-ct="sim_only" onclick="setOrderTypeFilter('sim_only')"><img class="adm-brand-img it" src="assets/brands/ithenticate.png" alt="iThenticate" width="344" height="44"><span class="chip-n" data-n="ct-sim_only"></span></div>
           <input type="text" class="search-box" id="orderSearch" data-i18n-ph="search_ph" placeholder="بحث بالاسم / الإيميل / رقم الطلب..." oninput="renderOrdersTable()">
         </div>
         <div class="panel">
@@ -5749,8 +5757,16 @@ async function changeOrderStatus(orderId, newStatus){
   renderOrdersTable();
   renderProblemOrdersList();
 }
+// Logo badge for the check service: Turnitin = Plag + AI, iThenticate = plag only.
+function admBrandImg(ct){
+  const only = ct === 'sim_only' || ct === 'plag_only';
+  return only
+    ? '<img class="adm-brand-img it" src="assets/brands/ithenticate.png" alt="iThenticate" width="344" height="44">'
+    : '<img class="adm-brand-img" src="assets/brands/turnitin.png" alt="Turnitin" width="313" height="96">';
+}
 function checkTypeBadge(ct){
   if (!ct) return '';
+  if (ct === 'sim_only' || ct === 'sim_ai' || ct === 'both') return `<span class="badge adm-brand" title="${ct === 'sim_only' ? 'Plagiarism only' : 'Plagiarism + AI'}">${admBrandImg(ct)}</span>`;
   const map = {
     sim_only:   { ar:'اقتباس فقط',   en:'Similarity',   cls:'badge-wait' },
     ai_only:    { ar:'AI فقط',       en:'AI only',       cls:'badge-run'  },
@@ -10947,7 +10963,7 @@ function ppSetTab(tab){
 function ppSetLedgerFilter(f){ if (!ppState) return; ppState.ledgerFilter = f; document.getElementById('ppPane').innerHTML = ppPane(); }
 
 const ppEmpty = () => `<div class="pp-empty">${pt('empty')}</div>`;
-const ppTypeBadge = t => t ? `<span class="badge ${t === 'plag_only' ? 'badge-wait' : 'badge-run'}">${t === 'plag_only' ? 'Plag' : 'Plag + AI'}</span>` : '';
+const ppTypeBadge = t => t ? `<span class="badge adm-brand" title="${t === 'plag_only' ? 'Plagiarism only' : 'Plagiarism + AI'}">${admBrandImg(t)}</span>` : '';
 
 function ppPane(){
   const S = ppState; if (!S) return '';
