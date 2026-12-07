@@ -1048,7 +1048,7 @@
   .pk-brand{display:block;width:auto;height:13px;max-width:none;}
   .mf-badge.mf-brand .pk-brand{height:19px;}
   .mf-badge.mf-brand .pk-brand.it{height:11px;}
-  .mf-badge.mf-brand{padding:2px 10px;}
+  .mf-badge.mf-brand{box-sizing:border-box;height:25px;padding:0 10px;}
   [data-theme="dark"] .mf-badge.mf-brand,[data-theme="dark"] .hist-tag.hist-brand{background:#fff;border-color:#BFD7FF;}
   .hist-tag.hist-brand{display:inline-flex;align-items:center;padding:2px 8px;}
   .hist-tag.hist-brand .pk-brand{height:18px;}
@@ -1757,8 +1757,11 @@
     .mf-name{font-size:15.5px;}
     .mf-badges{gap:7px;margin-top:9px;}
     .mf-badge{font-size:12.5px;padding:5px 11px;border-radius:9px;gap:6px;}
-    .mf-badge.mf-brand{padding:3px 11px;}
-    .mf-badge.mf-brand .pk-brand{height:21px;}
+    .mf-badge.mf-brand,.mf-badges .mf-code,.mf-badges .mf-api-badge{box-sizing:border-box;height:26px;margin:0;display:inline-flex;align-items:center;vertical-align:middle;}
+    .mf-badge.mf-brand{padding:0 11px;}
+    .mf-badges .mf-code{padding:0 9px;}
+    .mf-badges .mf-api-badge{padding:0 9px;font-size:11px;border-radius:9px;}
+    .mf-badge.mf-brand .pk-brand{height:20px;}
     .mf-badge.mf-brand .pk-brand.it{height:12px;}
     .mf-badge-ic{display:block;width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;}
     .mf-code{display:inline-flex;align-items:center;gap:5px;font:800 12px 'IBM Plex Mono',monospace;direction:ltr;padding:5px 9px;border-radius:9px;background:var(--paper-soft);color:var(--navy);border:1px solid var(--paper-line);opacity:1;cursor:pointer;}
@@ -12738,7 +12741,7 @@ async function loadMyHistory(){
   renderMyHistory();
 }
 
-function histSlotLabel(t){ return t === 'plag_only' ? hx('تشابه فقط', 'Plagiarism Only') : hx('تشابه + AI', 'Plagiarism + AI'); }
+function histSlotLabel(t){ return t === 'plag_only' ? 'iThenticate Plag + AI' : 'Turnitin Plag + AI'; }
 
 function histKind(e){
   if (e.kind === 'scan') return 'scan';
@@ -14202,14 +14205,14 @@ function mfLiveBadge(key, kind, elapsed){
   return `<span class="mf-status mf-live ${kind}" style="animation-delay:-${(now % 1800) / 1000}s"><span class="mf-spin" aria-hidden="true" style="animation-delay:-${(now % 800) / 1000}s"></span>${escapeHtml(t(key))}${elapsed ? ' (' + elapsed + ')' : ''}</span>`;
 }
 
-// Check service logo: Turnitin for Plag + AI, iThenticate for plag only (coming soon).
+// Check service logo: Turnitin (Plag + AI) live; iThenticate (also Plag + AI) coming soon on the second slot type.
 function pkBrandImg(slotOrType, extra){
   const only = slotOrType === 'sim_only' || slotOrType === 'plag_only' || slotOrType === 'sim';
   return only
     ? `<img class="pk-brand it${extra ? ' ' + extra : ''}" src="assets/brands/ithenticate.png" alt="iThenticate" width="344" height="44">`
     : `<img class="pk-brand${extra ? ' ' + extra : ''}" src="assets/brands/turnitin.png" alt="Turnitin" width="313" height="96">`;
 }
-function mfTypeLabel(f){ return f.check_type === 'sim_only' ? 'Plagiarism Only' : 'Plagiarism + AI'; }
+function mfTypeLabel(f){ return f.check_type === 'sim_only' ? 'iThenticate Plag + AI' : 'Turnitin Plag + AI'; }
 function mfBadge(f){
   const name = currentLang === 'ar' ? (f.name_ar || f.name_en) : (f.name_en || f.name_ar);
   return name ? `${name} (${mfTypeLabel(f)})` : mfTypeLabel(f);
@@ -14217,7 +14220,7 @@ function mfBadge(f){
 // Short form for the phone card: "S1 - Plag + AI".
 function mfBadgeShort(f){
   const name = currentLang === 'ar' ? (f.name_ar || f.name_en) : (f.name_en || f.name_ar);
-  const type = f.check_type === 'sim_only' ? 'Plag Only' : 'Plag + AI';
+  const type = f.check_type === 'sim_only' ? 'iThenticate Plag + AI' : 'Turnitin Plag + AI';
   return name ? `${name} - ${type}` : type;
 }
 function mfDate(iso){ return fmtDayMonthYear(new Date(iso)); }

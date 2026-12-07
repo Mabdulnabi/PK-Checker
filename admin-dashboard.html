@@ -214,7 +214,12 @@
   /* Check-service logos (Turnitin / iThenticate) in place of the check-type text */
   .adm-brand-img{display:block;width:auto;height:16px;max-width:none;}
   .adm-brand-img.it{height:10px;}
-  .badge.adm-brand{background:#E2EFFF;border:1px solid #BFD7FF;padding:2px 9px;margin-top:3px;}
+  .badge.adm-brand{background:#E2EFFF;border:1px solid #BFD7FF;margin-top:3px;}
+  /* Check-type logo badge and filter badges share one height */
+  .badge.adm-brand,.badge.adm-flt{box-sizing:border-box;height:20px;padding:0 8px;vertical-align:middle;}
+  .badge.adm-flt{font-size:9px;margin-top:3px;}
+  .badge.adm-brand .adm-brand-img{height:14px;}
+  .badge.adm-brand .adm-brand-img.it{height:9px;}
   [data-theme="dark"] .badge.adm-brand{background:#fff;}
   .chip .adm-brand-img{height:18px;}
   .chip .adm-brand-img.it{height:11px;}
@@ -1271,6 +1276,9 @@
     table.tbl.orders-tbl tbody tr td.oc-file{grid-area:file;padding-top:0 !important;border-top:none !important;padding-inline-end:104px !important;font-size:12px;}
     table.tbl.orders-tbl tbody tr td.oc-file .file-link, table.tbl.orders-tbl tbody tr td.oc-file > :first-child{font-size:15px;font-weight:800;line-height:1.35;}
     table.tbl.orders-tbl tbody tr td.oc-file .badge{margin-top:8px;font-size:11.5px !important;padding:4px 10px !important;}
+    table.tbl.orders-tbl tbody tr td.oc-file .badge.adm-brand,table.tbl.orders-tbl tbody tr td.oc-file .badge.adm-flt{height:26px;padding:0 10px !important;}
+    table.tbl.orders-tbl tbody tr td.oc-file .badge.adm-brand .adm-brand-img{height:18px;}
+    table.tbl.orders-tbl tbody tr td.oc-file .badge.adm-brand .adm-brand-img.it{height:11px;}
     table.tbl.orders-tbl tbody tr td.oc-mcode{grid-area:mcode;display:flex !important;flex-direction:row !important;flex-wrap:nowrap;align-items:center !important;justify-content:flex-start !important;gap:7px;}
     .oc-mchip{display:inline-flex;align-items:center;gap:4px;padding:4px 6px 4px 8px;border-radius:9px;background:var(--paper-soft);border:1px solid var(--paper-line);font:800 11.5px 'IBM Plex Mono',monospace;direction:ltr;color:var(--navy);min-width:0;flex:0 1 auto;white-space:nowrap;}
     /* Both codes stay on one line: the TurniScan id gives way first (ellipsis), copy buttons stay whole */
@@ -5757,7 +5765,7 @@ async function changeOrderStatus(orderId, newStatus){
   renderOrdersTable();
   renderProblemOrdersList();
 }
-// Logo badge for the check service: Turnitin = Plag + AI, iThenticate = plag only.
+// Logo badge for the check service: Turnitin (live) and iThenticate (soon), both Plag + AI.
 function admBrandImg(ct){
   const only = ct === 'sim_only' || ct === 'plag_only';
   return only
@@ -5766,7 +5774,7 @@ function admBrandImg(ct){
 }
 function checkTypeBadge(ct){
   if (!ct) return '';
-  if (ct === 'sim_only' || ct === 'sim_ai' || ct === 'both') return `<span class="badge adm-brand" title="${ct === 'sim_only' ? 'Plagiarism only' : 'Plagiarism + AI'}">${admBrandImg(ct)}</span>`;
+  if (ct === 'sim_only' || ct === 'sim_ai' || ct === 'both') return `<span class="badge adm-brand" title="${ct === 'sim_only' ? 'iThenticate Plag + AI' : 'Turnitin Plag + AI'}">${admBrandImg(ct)}</span>`;
   const map = {
     sim_only:   { ar:'اقتباس فقط',   en:'Similarity',   cls:'badge-wait' },
     ai_only:    { ar:'AI فقط',       en:'AI only',       cls:'badge-run'  },
@@ -5778,11 +5786,11 @@ function checkTypeBadge(ct){
 }
 function filterBadges(o){
   const tags = [];
-  if (o.exclude_bibliography || o.excludeBibliography) tags.push(`<span class="badge badge-no" style="margin-top:3px;font-size:8px;padding:2px 5px;">${t('filter_no_biblio')}</span>`);
-  if (o.exclude_quotes       || o.excludeQuotes)       tags.push(`<span class="badge badge-no" style="margin-top:3px;font-size:8px;padding:2px 5px;">${t('filter_no_quotes')}</span>`);
-  if (o.exclude_citations) tags.push(`<span class="badge badge-no" style="margin-top:3px;font-size:8px;padding:2px 5px;">${t('filter_no_cit')}</span>`);
-  if (o.exclude_small_matches_word_limit) tags.push(`<span class="badge badge-no" style="margin-top:3px;font-size:8px;padding:2px 5px;">${t(o.small_match_mode === 'percent' ? 'filter_small_pct' : 'filter_small_words').replace('{n}', Number(o.exclude_small_matches_word_limit))}</span>`);
-  if (o.report_view === 'match_groups') tags.push(`<span class="badge badge-wait" style="margin-top:3px;font-size:8px;padding:2px 5px;">${t('filter_match_groups')}</span>`);
+  if (o.exclude_bibliography || o.excludeBibliography) tags.push(`<span class="badge badge-no adm-flt">${t('filter_no_biblio')}</span>`);
+  if (o.exclude_quotes       || o.excludeQuotes)       tags.push(`<span class="badge badge-no adm-flt">${t('filter_no_quotes')}</span>`);
+  if (o.exclude_citations) tags.push(`<span class="badge badge-no adm-flt">${t('filter_no_cit')}</span>`);
+  if (o.exclude_small_matches_word_limit) tags.push(`<span class="badge badge-no adm-flt">${t(o.small_match_mode === 'percent' ? 'filter_small_pct' : 'filter_small_words').replace('{n}', Number(o.exclude_small_matches_word_limit))}</span>`);
+  if (o.report_view === 'match_groups') tags.push(`<span class="badge badge-wait adm-flt">${t('filter_match_groups')}</span>`);
   return tags.length ? ' ' + tags.join(' ') : '';
 }
 function formatPkNumber(pk){
@@ -10963,7 +10971,7 @@ function ppSetTab(tab){
 function ppSetLedgerFilter(f){ if (!ppState) return; ppState.ledgerFilter = f; document.getElementById('ppPane').innerHTML = ppPane(); }
 
 const ppEmpty = () => `<div class="pp-empty">${pt('empty')}</div>`;
-const ppTypeBadge = t => t ? `<span class="badge adm-brand" title="${t === 'plag_only' ? 'Plagiarism only' : 'Plagiarism + AI'}">${admBrandImg(t)}</span>` : '';
+const ppTypeBadge = t => t ? `<span class="badge adm-brand" title="${t === 'plag_only' ? 'iThenticate Plag + AI' : 'Turnitin Plag + AI'}">${admBrandImg(t)}</span>` : '';
 
 function ppPane(){
   const S = ppState; if (!S) return '';
