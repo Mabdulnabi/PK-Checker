@@ -1919,6 +1919,9 @@
   .wplan-ic{width:40px;height:40px;border-radius:12px;background:#F59E0B;color:#fff;display:flex;align-items:center;justify-content:center;flex:none;}
   .wplan-ic svg{width:20px;height:20px;fill:currentColor;}
   .wplan-title{font-family:'Cairo',sans-serif;font-weight:800;font-size:15px;color:var(--navy);}
+  .wplan-logo{display:flex;align-items:center;justify-content:center;flex:none;height:58px;padding:0 16px;background:#fff;border:1px solid var(--paper-line);border-radius:14px;box-shadow:0 2px 8px rgba(15,23,42,.06);}
+  .wplan-logo .pk-brand{height:30px;}
+  .wplan-desc{margin-top:3px;font-size:12.5px;font-weight:600;color:var(--muted);font-family:'Cairo',sans-serif;}
   .wplan-pill{display:inline-block;margin-top:5px;font-size:10.5px;font-weight:800;letter-spacing:.4px;color:#0F7A55;background:#E6F7EF;border:1px solid #B7EBD5;border-radius:6px;padding:2px 8px;}
   .wplan-auto{display:inline-flex;align-items:center;gap:6px;font-size:12.5px;font-weight:700;color:#8A5A00;background:#FFF7E0;border:1px solid #F5D98B;border-radius:999px;padding:6px 12px;}
   .wplan-auto svg{width:13px;height:13px;fill:#F59E0B;}
@@ -2019,6 +2022,9 @@
     .wplan-tab .pk-brand{height:22px;}
     .wplan-tab-soon .pk-brand{height:11px;}
     .wplan-auto{width:100%;justify-content:center;}
+    .wplan-logo{height:48px;padding:0 12px;border-radius:12px;}
+    .wplan-logo .pk-brand{height:24px;}
+    .wplan-desc{font-size:11.5px;}
   }
   [data-theme="dark"] .wplan-head{background:linear-gradient(90deg,rgba(245,158,11,.14) 0%,rgba(15,20,36,.4) 100%);}
   [data-theme="dark"] .wplan-usd,[data-theme="dark"] .wplan-chip{background:rgba(16,185,129,.16);border-color:rgba(16,185,129,.35);}
@@ -3553,10 +3559,10 @@ if (new URLSearchParams(location.search).has('preview')) {
         <div class="wplan-card">
           <div class="wplan-head">
             <div class="wplan-head-l">
-              <span class="wplan-ic"><svg data-icon-key="plan_title_icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M13 2L4 14h7l-1 8 9-12h-7z"/></svg></span>
+              <span class="wplan-logo"><img class="pk-brand" src="assets/brands/turnitin.png" alt="Turnitin" width="313" height="96"></span>
               <div>
                 <div class="wplan-title" data-i18n="plan_title">Turnitin Plag + AI Check</div>
-                <span class="wplan-pill" data-i18n="plan_pill">PLAG + AI REPORT</span>
+                <div class="wplan-desc" data-i18n="plan_desc">Includes 2 PDFs (Similarity + AI Writing)</div>
               </div>
             </div>
             <span class="wplan-auto"><svg data-icon-key="plan_auto_icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M13 2L4 14h7l-1 8 9-12h-7z"/></svg> <span data-i18n="plan_auto">Automated Instant Activation</span></span>
@@ -5661,7 +5667,7 @@ const I18N = {
   ar: {
     loading_ellipsis:"جاري التحميل...", lifetime_validity:"صلاحية مدى الحياة", profile_save_ok:"تم حفظ التغييرات", profile_pass_short:"كلمة المرور قصيرة (6 أحرف على الأقل)", profile_pass_error:"تعذر تغيير كلمة المرور",
     nav_sec_checking:"منطقة الفحص", nav_sec_tools:"الأدوات والخدمات", nav_focus:"وضع التركيز", nav_academic:"الأدوات الأكاديمية", nav_reviews:"التقييمات", nav_badge_new:"جديد", nav_badge_active:"مفعّل", nav_my_orders:"طلباتي", ac_title:"الأدوات الأكاديمية", ac_wallet:"رصيد الأدوات الأكاديمية", ac_egp:"ج.م", ac_active_subs:"الاشتراكات النشطة", ac_all_orders:"كل الطلبات",
-    nav_home:"الرئيسية", nav_new_check:"فحص جديد", nav_orders:"ملفاتي", nav_wallet:"المحفظة", nav_my_history:"السجل", plan_ai_tab:"فحص إقتباس + AI", plan_only_tab:"فحص إقتباس فقط", plan_soon:"قريباً", plan_title:"فحص Turnitin Plag + AI", plan_pill:"تقرير Plag + AI", plan_auto:"تفعيل فوري تلقائي", nav_support:"الدعم", nav_my_profile:"حسابي",
+    nav_home:"الرئيسية", nav_new_check:"فحص جديد", nav_orders:"ملفاتي", nav_wallet:"المحفظة", nav_my_history:"السجل", plan_ai_tab:"فحص إقتباس + AI", plan_only_tab:"فحص إقتباس فقط", plan_soon:"قريباً", plan_title:"فحص Turnitin Plag + AI", plan_pill:"تقرير Plag + AI", plan_desc:"يشمل تقريرين PDF (الاقتباس + كتابة الذكاء الاصطناعي)", plan_auto:"تفعيل فوري تلقائي", nav_support:"الدعم", nav_my_profile:"حسابي",
     sup_lang:"اللغة", sup_currency:"العملة", sup_settings:"الإعدادات",
     profile_modal_title:"الملف الشخصي", profile_save_btn:"حفظ", profile_cancel_btn:"إلغاء",
     profile_name:"الاسم الكامل", profile_email:"البريد الإلكتروني", profile_whatsapp:"واتساب", profile_new_pass:"كلمة المرور الجديدة", profile_save:"حفظ التغييرات",
@@ -5881,7 +5887,7 @@ const I18N = {
   en: {
     loading_ellipsis:"Loading...", lifetime_validity:"Lifetime validity", profile_save_ok:"Changes saved", profile_pass_short:"Password too short (at least 6 characters)", profile_pass_error:"Could not change the password",
     nav_sec_checking:"Checking Area", nav_sec_tools:"Tools & Services", nav_focus:"Focus mode", nav_academic:"Academic Tools", nav_reviews:"Reviews", nav_badge_new:"New", nav_badge_active:"Active", nav_my_orders:"My orders", ac_title:"Academic Tools", ac_wallet:"Academic Tools balance", ac_egp:"EGP", ac_active_subs:"Active subscriptions", ac_all_orders:"All orders",
-    nav_home:"Home", nav_new_check:"New Check", nav_orders:"My orders", nav_wallet:"Wallet", nav_my_history:"History", plan_ai_tab:"Plag + AI Report", plan_only_tab:"Only Plag Report", plan_soon:"Soon", plan_title:"Turnitin Plag + AI Check", plan_pill:"PLAG + AI REPORT", plan_auto:"Automated Instant Activation", nav_support:"Support", nav_my_profile:"My Account",
+    nav_home:"Home", nav_new_check:"New Check", nav_orders:"My orders", nav_wallet:"Wallet", nav_my_history:"History", plan_ai_tab:"Plag + AI Report", plan_only_tab:"Only Plag Report", plan_soon:"Soon", plan_title:"Turnitin Plag + AI Check", plan_pill:"PLAG + AI REPORT", plan_desc:"Includes 2 PDFs (Similarity + AI Writing)", plan_auto:"Automated Instant Activation", nav_support:"Support", nav_my_profile:"My Account",
     sup_lang:"Language", sup_currency:"Currency", sup_settings:"Settings",
     profile_modal_title:"Account Settings", profile_save_btn:"Save", profile_cancel_btn:"Cancel",
     profile_name:"Full Name", profile_email:"Email Address", profile_whatsapp:"WhatsApp", profile_new_pass:"New Password", profile_save:"Save Changes",
