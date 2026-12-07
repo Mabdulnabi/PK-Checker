@@ -9301,7 +9301,8 @@ function renderReviewsTab(){
       <div class="rv-stars">${rvStars(r.rating)}</div>
       ${waitBox}
       ${(r.title || '').trim() ? `<div class="rv-title2" dir="auto">${escapeHtml(r.title)}</div>` : ''}
-      ${(r.about || r.about_en || '').trim() ? `<div class="rv-about">${r.store_order_id ? '🛒 ' : ''}${L2('عن:', 'About:')} <b dir="auto">${escapeHtml(L2(r.about || r.about_en, r.about_en || r.about))}</b></div>` : ''}
+      ${r.check_service ? `<div class="rv-about">${L2('عن:', 'About:')} <span class="badge adm-brand" title="${r.check_service === 'ithenticate' ? 'iThenticate Plag + AI' : 'Turnitin Plag + AI'}">${admBrandImg(r.check_service === 'ithenticate' ? 'plag_only' : 'plag_ai')}</span></div>`
+        : (r.about || r.about_en || '').trim() ? `<div class="rv-about">${r.store_order_id ? '🛒 ' : ''}${L2('عن:', 'About:')} <b dir="auto">${escapeHtml(L2(r.about || r.about_en, r.about_en || r.about))}</b></div>` : ''}
       ${editable ? `<div class="rv-acts"><button type="button" onclick="rvOpenForm('${r.id}')">${L2('✏️ تعديل', '✏️ Edit')}</button><button type="button" class="del" onclick="rvDelete('${r.id}')">${L2('🗑 حذف', '🗑 Delete')}</button></div>` : ''}
       <div class="rv-comment${(r.comment || '').trim() ? '' : ' empty'}" dir="auto">${(r.comment || '').trim() ? escapeHtml(r.comment) : L2('من غير تعليق', 'No comment')}</div>
       <div class="rv-reply">
@@ -9329,6 +9330,8 @@ function rvOpenForm(id){
   const local = new Date(d.getTime() - d.getTimezoneOffset() * 60000).toISOString().slice(0, 16);
   // One "About" field in the admin's language; the other language is filled by the automatic translation.
   const aboutVal = r ? L2(r.about || r.about_en || '', r.about_en || r.about || '') : '';
+  // What the review is about: a check (Turnitin / iThenticate, shown as a logo) or a store product (its name).
+  const rvKind0 = r ? (r.check_service || 'product') : 'turnitin';
   document.getElementById('rvBox').innerHTML = `<h3>${r ? L2('✏️ تعديل التقييم', '✏️ Edit the review') : L2('➕ إضافة تقييم', '➕ Add a review')}</h3>
     <label>${L2('صورة العميل (اختياري)', 'Customer picture (optional)')}</label>
     <div class="rv-avpick"><div class="rv-av" id="rvfAvPrev"></div>
@@ -9340,14 +9343,23 @@ function rvOpenForm(id){
     <label>${L2('التقييم', 'Rating')}</label><select id="rvfRating">${[5, 4, 3, 2, 1].map(n => `<option value="${n}" ${Number(r?.rating || 5) === n ? 'selected' : ''}>${'★'.repeat(n)} (${n})</option>`).join('')}</select>
     <label>${L2('العنوان (اختياري)', 'Title (optional)')}</label><input id="rvfTitle" maxlength="120" value="${escapeHtml(r?.title || '')}" dir="auto">
     <label>${L2('التعليق', 'Comment')}</label><textarea id="rvfComment" rows="4" maxlength="1500" dir="auto">${escapeHtml(r?.comment || '')}</textarea>
-    <label>${L2('عن (الخدمة أو الاشتراك، اختياري)', 'About (the service or subscription, optional)')}</label><input id="rvfAbout" maxlength="120" value="${escapeHtml(aboutVal)}" data-orig="${escapeHtml(aboutVal)}" dir="auto" placeholder="${L2('مثلاً: فحص Turnitin (اقتباس + ذكاء اصطناعي)', 'e.g. Turnitin check (Plag + AI)')}">
-    <div class="hint">🌐 ${L2('اكتبه بالعربي أو بالإنجليزي، واللغة التانية بتتترجم تلقائيًا. والعنوان والتعليق كمان بيتترجموا.', 'Write it in Arabic or English; the other language is filled in automatically. The title and comment are translated too.')}</div>
+    <label>${L2('التقييم عن', 'Review is about')}</label>
+    <select id="rvfKind" onchange="rvKindSync()">
+      <option value="turnitin" ${rvKind0 === 'turnitin' ? 'selected' : ''}>${L2('فحص Turnitin', 'Turnitin check')}</option>
+      <option value="ithenticate" ${rvKind0 === 'ithenticate' ? 'selected' : ''}>${L2('فحص iThenticate', 'iThenticate check')}</option>
+      <option value="product" ${rvKind0 === 'product' ? 'selected' : ''}>${L2('منتج من المتجر', 'A store product')}</option>
+    </select>
+    <div id="rvfProductWrap"><label>${L2('المنتج', 'Product')}</label><select id="rvfProduct" onchange="rvKindSync()"><option value="">${L2('نص حر', 'Free text')}</option></select></div>
+    <div id="rvfAboutWrap"><label>${L2('عن (الخدمة أو الاشتراك، اختياري)', 'About (the service or subscription, optional)')}</label><input id="rvfAbout" maxlength="120" value="${escapeHtml(aboutVal)}" data-orig="${escapeHtml(aboutVal)}" dir="auto" placeholder="${L2('مثلاً: Grammarly Pro — شهر', 'e.g. Grammarly Pro — 1 month')}">
+    </div><div class="hint">🌐 ${L2('اكتبه بالعربي أو بالإنجليزي، واللغة التانية بتتترجم تلقائيًا. والعنوان والتعليق كمان بيتترجموا.', 'Write it in Arabic or English; the other language is filled in automatically. The title and comment are translated too.')}</div>
     <label>${L2('التاريخ', 'Date')}</label><input id="rvfAt" type="datetime-local" value="${local}">
     <label class="rv-check"><input type="checkbox" id="rvfVerified" ${r?.verified_buyer ? 'checked' : ''}> ${L2('✔ مشترٍ موثّق', '✔ Verified buyer')} <span>${L2('(عميل اشترى منك فعلاً، حتى لو برة المنصة)', '(a customer who really bought from you, even outside the platform)')}</span></label>
     ${r && r.source === 'demo' ? `<div class="hint">${L2('🧪 ده مثال: بيفضل ظاهر لـ PK001 ومعاينة الأدمن بس.', '🧪 This is a sample: shown only to PK001 and the admin preview.')}</div>` : `<div class="hint">${L2('بيظهر لكل العملاء في صفحة التقييمات وبيتحسب في التقييم الكلي.', 'Shown to all customers on the Reviews page and counted in the overall rating.')}</div>`}
     <div class="foot"><button type="button" class="rv-tbtn" onclick="rvCloseForm()">${L2('إلغاء', 'Cancel')}</button><button type="button" class="rv-tbtn primary" onclick="rvSaveForm(${r ? `'${r.id}'` : 'null'})">${L2('حفظ', 'Save')}</button></div>`;
   document.getElementById('rvOverlay').classList.add('open');
   rvAvPreview();
+  rvKindSync();
+  rvLoadProducts(r?.product_id || null);
 }
 function rvAvPreview(){
   const el = document.getElementById('rvfAvPrev'); if (!el) return;
@@ -9389,13 +9401,38 @@ async function rvSetDefaultAvatarUrl(){
   if (!/^https:\/\//i.test(u)) return adminAlert(L2('الرابط لازم يبدأ بـ https://', 'The link must start with https://'), {icon:'⚠️'});
   rvSaveDefaultAvatar(u);
 }
+// Store products for the "About" picker: choosing one writes its name automatically.
+let rvProducts = null;
+async function rvLoadProducts(selId){
+  if (!rvProducts) {
+    const { data } = await supabaseClient.from('store_products').select('id, name_ar, name_en').order('sort_order');
+    rvProducts = data || [];
+  }
+  const sel = document.getElementById('rvfProduct');
+  if (!sel) return;
+  sel.innerHTML = `<option value="">${L2('نص حر', 'Free text')}</option>` + rvProducts.map(p =>
+    `<option value="${p.id}" ${p.id === selId ? 'selected' : ''}>${escapeHtml(L2(p.name_ar || p.name_en || '', p.name_en || p.name_ar || ''))}</option>`).join('');
+  rvKindSync();
+}
+function rvKindSync(){
+  const kind = document.getElementById('rvfKind')?.value;
+  const isProd = kind === 'product';
+  document.getElementById('rvfProductWrap').style.display = isProd ? '' : 'none';
+  document.getElementById('rvfAboutWrap').style.display = isProd && !document.getElementById('rvfProduct').value ? '' : 'none';
+}
 async function rvSaveForm(id){
   const name = document.getElementById('rvfName').value.trim(), comment = document.getElementById('rvfComment').value.trim();
   if (!name) return adminAlert(L2('اكتب اسم العميل', 'Enter the customer name'), {icon:'⚠️'});
   if (!comment) return adminAlert(L2('اكتب التعليق', 'Enter the comment'), {icon:'⚠️'});
   // About: sent again only when changed; the translation fills the other language.
   const aboutEl = document.getElementById('rvfAbout'), aboutNew = aboutEl.value.trim();
-  const aboutPatch = aboutNew !== (aboutEl.dataset.orig || '').trim() || !id ? { about: aboutNew || null, about_en: null } : {};
+  const kind = document.getElementById('rvfKind').value, prodId = document.getElementById('rvfProduct').value;
+  const prod = prodId && (rvProducts || []).find(p => p.id === prodId);
+  let aboutPatch;
+  if (kind === 'turnitin') aboutPatch = { check_service: 'turnitin', product_id: null, about: 'فحص Turnitin (اقتباس + ذكاء اصطناعي)', about_en: 'Turnitin check (Plag + AI)' };
+  else if (kind === 'ithenticate') aboutPatch = { check_service: 'ithenticate', product_id: null, about: 'فحص iThenticate (اقتباس + ذكاء اصطناعي)', about_en: 'iThenticate check (Plag + AI)' };
+  else if (prod) aboutPatch = { check_service: null, product_id: prod.id, about: prod.name_ar || prod.name_en, about_en: prod.name_en || prod.name_ar };
+  else aboutPatch = { check_service: null, product_id: null, ...(aboutNew !== (aboutEl.dataset.orig || '').trim() || !id ? { about: aboutNew || null, about_en: null } : {}) };
   const at = document.getElementById('rvfAt').value;
   const row = { full_name: name, rating: Number(document.getElementById('rvfRating').value), title: document.getElementById('rvfTitle').value.trim() || null,
     comment, ...aboutPatch, verified_buyer: document.getElementById('rvfVerified').checked, avatar_url: /^https:\/\//i.test(document.getElementById('rvfAvatar').value.trim()) ? document.getElementById('rvfAvatar').value.trim() : null, created_at: at ? new Date(at).toISOString() : new Date().toISOString() };

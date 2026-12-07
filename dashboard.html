@@ -1530,6 +1530,14 @@
   .rvp-text{ font-size:14px; color:var(--ink-soft); line-height:1.85; white-space:pre-wrap; overflow-wrap:anywhere; }
   .rvp-about{ font-size:12.5px; color:var(--muted); line-height:1.6; }
   .rvp-about b{ color:#2563eb; font-weight:800; }
+  .rvp-about{ display:flex; align-items:center; gap:6px; flex-wrap:wrap; }
+  .rvp-brand{ display:inline-flex; align-items:center; box-sizing:border-box; height:24px; padding:0 9px; border-radius:8px; background:var(--blue-wash); border:1px solid #BFD7FF; }
+  .rvp-brand .pk-brand{ height:18px; }
+  .rvp-brand .pk-brand.it{ height:11px; }
+  [data-theme="dark"] .rvp-brand{ background:#fff; }
+  #prcSvcRow{ display:flex; align-items:center; gap:8px; flex-wrap:wrap; margin:0 0 10px; }
+  #prcSvcRow .prc-svc-l{ font-size:12.5px; font-weight:700; color:var(--muted); }
+  #prcSvcRow .seg{ flex:1; min-width:220px; }
   .rvp-reply{ margin-top:4px; border-radius:12px; padding:10px 12px; background:#eff6ff; border-inline-start:3px solid #2563eb; }
   .rvp-reply-h{ display:flex; align-items:center; gap:6px; font-size:12px; font-weight:900; color:#1d4ed8; margin-bottom:4px; }
   .rvp-reply-h svg{ width:14px; height:14px; }
@@ -6882,11 +6890,18 @@ function renderReviewsPane(){
         <div class="rvp-stars">${rvStarsHtml(r.rating)}</div>
         ${(() => { const tx = rvTextOf(r); return `${(tx.title || '').trim() ? `<div class="rvp-title" dir="auto">${escapeHtml(tx.title)}</div>` : ''}
         ${(tx.comment || '').trim() ? `<div class="rvp-text" dir="auto">${escapeHtml(tx.comment)}</div>` : ''}${rvTrBadge(r, tx)}`; })()}
-        ${(r.about || r.about_en || '').trim() ? `<div class="rvp-about">${hx('عن:', 'About:')} <b dir="auto">${escapeHtml(currentLang === 'en' ? (r.about_en || r.about) : (r.about || r.about_en))}</b></div>` : ''}
+        ${rvAboutHtml(r)}
         ${(r.reply || '').trim() ? `<div class="rvp-reply"><div class="rvp-reply-h">${RV_BADGE}${hx('رد PK Checker', 'PK Checker replied')}</div><p dir="auto">${escapeHtml(r.reply)}</p></div>` : ''}
       </div>`;
     }).join('')}</div>` : `<div class="rvp-empty rv-aos">${n ? hx('مفيش تقييمات بالفلتر ده', 'No reviews with this filter') : hx('لسه مفيش تقييمات. كن أول من يقيّم بعد أول فحص ليك ✨', 'No reviews yet. Be the first after your first check ✨')}</div>`}`;
   rvWatchScroll(root);
+}
+// "About" line of a review: a check review shows the check service logo (Turnitin / iThenticate),
+// a product review shows the product name.
+function rvAboutHtml(r){
+  if (r.check_service) return `<div class="rvp-about">${hx('عن:', 'About:')} <span class="rvp-brand" title="${r.check_service === 'ithenticate' ? 'iThenticate Plag + AI' : 'Turnitin Plag + AI'}">${pkBrandImg(r.check_service)}</span></div>`;
+  const txt = currentLang === 'en' ? (r.about_en || r.about) : (r.about || r.about_en);
+  return (txt || '').trim() ? `<div class="rvp-about">${hx('عن:', 'About:')} <b dir="auto">${escapeHtml(txt)}</b></div>` : '';
 }
 // The customer's own review: shown first, editable any time; an edit goes live once an admin approves it.
 let rvEditing = false, rvEditStars = 0;
@@ -6918,6 +6933,7 @@ function rvMineHtml(m){
     <div class="rvp-stars">${rvStarsHtml(shownRating)}</div>
     ${(shownTitle || '').trim() ? `<div class="rvp-title" dir="auto">${escapeHtml(shownTitle)}</div>` : ''}
     ${(shownText || '').trim() ? `<div class="rvp-text" dir="auto">${escapeHtml(shownText)}</div>` : ''}
+    ${rvAboutHtml(m)}
     ${note ? `<div class="rvp-mine-note">${note}</div>` : ''}
     ${(m.reply || '').trim() ? `<div class="rvp-reply"><div class="rvp-reply-h">${RV_BADGE}${hx('رد PK Checker', 'PK Checker replied')}</div><p dir="auto">${escapeHtml(m.reply)}</p></div>` : ''}
     <button type="button" class="rvp-mine-btn" onclick="rvEditing=true;rvEditStars=${Number(shownRating) || 5};renderReviewsPane()">✏️ ${hx('تعديل تقييمي', 'Edit my review')}</button>
@@ -13952,6 +13968,8 @@ function buildSlotDropdown(){
   if (!list) return;
   const rows = allGrants
     .filter(g => g.slot_type === 'plag_ai')
+    // Expired packages are hidden from the list; only usable ones (and used-up ones still in date) stay.
+    .filter(g => g.available || !(g.expires_at && new Date(g.expires_at) <= new Date()))
     .sort((a, b) => (b.available - a.available) || (new Date(a.expires_at || 8640000000000000) - new Date(b.expires_at || 8640000000000000)));
   if (!rows.length) {
     list.innerHTML = '';
@@ -14209,7 +14227,7 @@ function mfLiveBadge(key, kind, elapsed){
 
 // Check service logo: Turnitin (Plag + AI) live; iThenticate (also Plag + AI) coming soon on the second slot type.
 function pkBrandImg(slotOrType, extra){
-  const only = slotOrType === 'sim_only' || slotOrType === 'plag_only' || slotOrType === 'sim';
+  const only = slotOrType === 'sim_only' || slotOrType === 'plag_only' || slotOrType === 'sim' || slotOrType === 'ithenticate';
   return only
     ? `<img class="pk-brand it${extra ? ' ' + extra : ''}" src="assets/brands/ithenticate.png" alt="iThenticate" width="344" height="44">`
     : `<img class="pk-brand${extra ? ' ' + extra : ''}" src="assets/brands/turnitin.png" alt="Turnitin" width="313" height="96">`;
@@ -16529,6 +16547,8 @@ function maybeShowOnboarding(profileData){
       </div>
       </div>
       <div class="prc-form">
+      <div id="prcSvcRow"><span class="prc-svc-l" data-i18n="check_type_label">${t('check_type_label')}</span>
+        <div class="seg"><button type="button" class="seg-brand on" data-svc="turnitin">${pkBrandImg('turnitin')}</button><button type="button" class="seg-brand" data-svc="ithenticate" ${checkSettings && checkSettings.sim_only_visible ? '' : 'disabled'}>${pkBrandImg('ithenticate')}${checkSettings && checkSettings.sim_only_visible ? '' : `<em>${t('plan_soon')}</em>`}</button></div></div>
       <input type="text" id="prcTitleIn" maxlength="120" dir="auto" placeholder="${isAr() ? 'عنوان التقييم (اختياري)' : 'Review title (optional)'}">
       <textarea id="prcComment" placeholder="${isAr() ? 'اكتب تعليقك هنا (اختياري)...' : 'Write a comment (optional)...'}"></textarea>
       <label id="prcAnonRow"><input type="checkbox" id="prcAnon"><span id="prcAnonTxt">${isAr() ? 'إخفاء هويتي (هيظهر التقييم باسم PK Verified User)' : 'Hide my identity (shown as PK Verified User)'}</span></label>
@@ -16559,6 +16579,10 @@ function maybeShowOnboarding(profileData){
     document.getElementById('prcCloseBtn').addEventListener('click', dismissCard);
     document.getElementById('prcSkip').addEventListener('click', dismissCard);
     document.getElementById('prcSubmit').addEventListener('click', submitReview);
+    card.querySelectorAll('#prcSvcRow [data-svc]').forEach(b => b.addEventListener('click', () => {
+      if (b.disabled) return;
+      card.querySelectorAll('#prcSvcRow [data-svc]').forEach(x => x.classList.toggle('on', x === b));
+    }));
   }
 
   window.refreshPublicReviewCardLang = function(){
@@ -16602,6 +16626,7 @@ function maybeShowOnboarding(profileData){
         title: titleVal || null,
         comment: commentVal || null,
         anonymous: anon,
+        check_service: document.querySelector('#prcSvcRow [data-svc].on')?.dataset.svc || 'turnitin',
       });
       if (error) throw error;
       localStorage.setItem(DISMISS_KEY, '1');
