@@ -1153,6 +1153,9 @@
   .dx-pill{display:inline-flex;align-items:center;gap:6px;padding:2px 10px;border-radius:999px;font-size:11px;font-weight:800;background:var(--dx-blue-w);color:var(--dx-blue-d);border:1px solid #bfdbfe;}
   .dx-pill i{width:6px;height:6px;border-radius:50%;background:var(--dx-blue);display:inline-block;}
   .dx-h1{font-size:30px;font-weight:900;color:var(--dx-ink);letter-spacing:-.02em;margin:8px 0 6px;line-height:1.1;}
+  .dx-intro{margin-top:10px;max-width:620px;}
+  .dx-intro p{margin:0;font-size:12.5px;line-height:1.65;color:var(--dx-faint);font-weight:600;text-align:start;}
+  .dx-intro p[dir="rtl"]{font-family:'Cairo',sans-serif;margin-top:2px;}
   .dx-base{display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-size:12px;color:var(--dx-faint);font-weight:500;}
   .dx-base .v{display:inline-flex;align-items:center;gap:6px;background:var(--dx-soft);border:1px solid var(--dx-line);border-radius:9px;padding:4px 6px 4px 10px;font-family:'IBM Plex Mono',monospace;font-weight:700;font-size:12px;color:var(--dx-ink);}
   .dx-icobtn{border:0;background:transparent;color:var(--dx-faint);cursor:pointer;padding:3px;border-radius:6px;display:inline-flex;}
@@ -1724,6 +1727,10 @@
   .mf-dl svg{width:12px;height:12px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round;}
   .mf-dl:disabled{opacity:.55;cursor:not-allowed;}
   .mf-ai-stack{display:flex;flex-direction:column;gap:6px;width:100%;}
+  .mf-row .mf-hlw{display:none;}
+  .mf-hlw-btn{width:100%;display:flex;align-items:center;justify-content:center;gap:10px;background:#4F46E5;color:#fff;border:none;border-radius:12px;padding:12px 10px;font-family:'Cairo',sans-serif;font-weight:800;font-size:15px;cursor:pointer;box-shadow:0 8px 18px -10px rgba(79,70,229,.7);}
+  .mf-hlw-btn:active{transform:scale(.98);}
+  .mf-hlw-btn svg{width:17px;height:17px;flex:none;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;opacity:.9;}
   .mf-dl-gen[disabled]{opacity:.75;cursor:progress;}
   .mf-dl.mf-dl-hl{background:#2563eb;box-shadow:0 6px 14px -8px rgba(37,99,235,.6);}
   .mf-dl.mf-dl-hl:hover{background:#1d4ed8;}
@@ -1786,6 +1793,9 @@
     .mf-sep{display:inline-block;width:5px;height:5px;border-radius:50%;background:var(--paper-line);}
     .mf-row .mf-ai{grid-column:1;grid-row:3;min-width:0;}
     .mf-row .mf-sim{grid-column:2;grid-row:3;min-width:0;}
+    /* Phone: the highlights button is the full-width one under both reports, not the small one under AI */
+    .mf-row .mf-hlw{display:block;grid-column:1 / span 2;grid-row:4;min-width:0;}
+    .mf-row .mf-ai-stack .mf-dl-hl{display:none;}
     .mf-lbl{display:block;font:800 11.5px 'Cairo',sans-serif;letter-spacing:.6px;text-transform:uppercase;color:var(--muted);margin-bottom:8px;}
     .mf-row .mf-dl{padding:12px 8px;font-size:15px;border-radius:12px;gap:7px;}
     .mf-row .mf-dl svg{width:15px;height:15px;}
@@ -4376,6 +4386,10 @@ if (new URLSearchParams(location.search).has('preview')) {
             <div class="dx-base">Base URL:
               <span class="v"><span id="dvx-baseUrl">https://www.pkchecker.com/v1</span><button type="button" class="dx-icobtn" title="Copy Base URL" onclick="dvxCopy(document.getElementById('dvx-baseUrl').textContent, this)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="14" height="14"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15H4a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v1"/></svg></button></span>
             </div>
+            <div class="dx-intro">
+              <p dir="ltr">Anyone can build a file-checking website, connect it to PK Checker, and send and receive files instantly, with no manual checking.</p>
+              <p dir="rtl" lang="ar">أي مستخدم يقدر يعمل موقع لفحص الملفات ويربطه بموقعنا، ويبعت ويستلم الملفات فورًا من غير ما يحتاج يفحصها يدويًا.</p>
+            </div>
             <button type="button" class="dx-agent dx-agent-top" onclick="dvxCopyForAgent(this)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="8" y="8" width="13" height="13" rx="2"/><path d="M4 16V5a1 1 0 0 1 1-1h11"/></svg><span>Copy for your AI agent</span></button>
             <div class="dx-upd dx-upd-top">Last updated: December 6, 2026</div>
           </div>
@@ -5723,7 +5737,7 @@ const I18N = {
     sf_small_less:"استبعاد أقل من:", sf_unit_words:"كلمات", sf_unit_pct:"نسبة مئوية %",
     sf_view_title:"تنسيق تقرير الاقتباس", sf_view_desc:"ترتيب التطابقات حسب أهم المصادر أو حسب مجموعات التطابق.", sf_view_sources:"المصادر (افتراضي)", sf_view_groups:"مجموعات التطابق",
     sf_hl_title:"تقرير تظليل الذكاء الاصطناعي", sf_hl_desc:"تظليل الجمل جملةً بجملة. يصدر فقط عندما تكون نسبة الذكاء الاصطناعي منخفضة (*% أو أقل من 20%).",
-    mf_hl_btn:"تظليل الذكاء الاصطناعي", mf_hl_gen_btn:"إنشاء التظليل", mf_hl_gen_busy:"جاري التجهيز…", mf_hl_gen_tip:"إنشاء تقرير تظليل الذكاء الاصطناعي جملة بجملة", mf_hl_gen_fail:"تعذّر إنشاء تقرير التظليل لهذا الملف حالياً، حاول مرة أخرى لاحقاً.", mf_hl_tip:"تقرير تظليل الذكاء الاصطناعي: الجمل التي رصدها Turnitin مظللة داخل المستند", sf_notice_title:"لا يتم حفظ الملف في أي مستودع",
+    mf_hl_btn:"تظليل الذكاء الاصطناعي", mf_hlw_btn:"تقرير تظليل الذكاء الاصطناعي", mf_hlw_gen_btn:"إنشاء تقرير تظليل الذكاء الاصطناعي", mf_hl_gen_btn:"إنشاء التظليل", mf_hl_gen_busy:"جاري التجهيز…", mf_hl_gen_tip:"إنشاء تقرير تظليل الذكاء الاصطناعي جملة بجملة", mf_hl_gen_fail:"تعذّر إنشاء تقرير التظليل لهذا الملف حالياً، حاول مرة أخرى لاحقاً.", mf_hl_tip:"تقرير تظليل الذكاء الاصطناعي: الجمل التي رصدها Turnitin مظللة داخل المستند", sf_notice_title:"لا يتم حفظ الملف في أي مستودع",
     sf_notice_body:"ملفك آمن 100%، ولن يُحفظ في أي قاعدة بيانات للطلاب أو مستودع مؤسسي.", sf_upload_btn:"رفع الملف",
     slot_unit:"فحص", slot_none_msg:"ماعندكش فحوصات من النوع ده. اشتري باقة وهتظهر هنا.", slot_buy_btn:"اشتري باقة",
     slot_maint_btn:"الموقع تحت الصيانة", slot_maint_default:"النظام تحت الصيانة حالياً، حاول بعد قليل.",
@@ -5943,7 +5957,7 @@ const I18N = {
     sf_small_less:"Exclude less than:", sf_unit_words:"Words", sf_unit_pct:"Percentage %",
     sf_view_title:"Similarity Report Layout", sf_view_desc:"Group matches by top sources or individual match groups.", sf_view_sources:"Sources (Default)", sf_view_groups:"Match Groups",
     sf_hl_title:"AI Highlights Report", sf_hl_desc:"Sentence-by-sentence highlights. Produced only when the AI score is low (*% or under 20%).",
-    mf_hl_btn:"AI Highlights", mf_hl_gen_btn:"Generate Highlights", mf_hl_gen_busy:"Generating…", mf_hl_gen_tip:"Generate sentence-by-sentence AI Highlights", mf_hl_gen_fail:"Couldn't generate the highlights report for this file right now, please try again later.", mf_hl_tip:"AI Highlights report: the sentences Turnitin flagged, highlighted in the document", sf_notice_title:"Your file is not saved in any repository",
+    mf_hl_btn:"AI Highlights", mf_hlw_btn:"AI Highlights Report", mf_hlw_gen_btn:"Generate AI Highlights", mf_hl_gen_btn:"Generate Highlights", mf_hl_gen_busy:"Generating…", mf_hl_gen_tip:"Generate sentence-by-sentence AI Highlights", mf_hl_gen_fail:"Couldn't generate the highlights report for this file right now, please try again later.", mf_hl_tip:"AI Highlights report: the sentences Turnitin flagged, highlighted in the document", sf_notice_title:"Your file is not saved in any repository",
     sf_notice_body:"Your file is 100% safe. It will NOT be saved in any student database or institutional repository.", sf_upload_btn:"Upload File",
     slot_unit:"slot", slot_none_msg:"You have no slots of this type. Buy a package and it will show here.", slot_buy_btn:"Buy a package",
     slot_maint_btn:"System under maintenance", slot_maint_default:"The system is under maintenance right now. Please try again shortly.",
@@ -14516,6 +14530,21 @@ function mfScoreCell(f, kind){
   return btn;
 }
 
+// Phone only: a full-width AI Highlights button under the two reports. Download when the report
+// exists, otherwise "Generate" when it can still be made (the desktop keeps the button under the AI report).
+const MF_HL_IC = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 11-6 6v3h9l3-3"/><path d="m22 12-4.6 4.6a2 2 0 0 1-2.8 0l-5.2-5.2a2 2 0 0 1 0-2.8L14 4"/></svg>';
+const MF_DL_IC = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11M7 10l5 5 5-5"/><path d="M5 20h14"/></svg>';
+const MF_GEN_IC = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9z"/><path d="M19 15l.8 2.2L22 18l-2.2.8L19 21l-.8-2.2L16 18l2.2-.8z"/></svg>';
+function mfHlWide(f){
+  if (f.status !== 'completed' || f.check_type === 'sim_only') return '';
+  if (f.has_ai_highlights) return `<div class="mf-cell mf-hlw"><button class="mf-hlw-btn" type="button" onclick="downloadOrderReport('${f.id}', 'highlights')" title="${escapeHtml(t('mf_hl_tip'))}">${MF_HL_IC}<span>${escapeHtml(t('mf_hlw_btn'))}</span>${MF_DL_IC}</button></div>`;
+  if (f.can_gen_highlights) {
+    const busy = f.hl_pending || mfHlBusy.has(f.id);
+    return `<div class="mf-cell mf-hlw"><button class="mf-hlw-btn mf-dl-gen" type="button" ${busy ? 'disabled' : ''} onclick="generateHighlights('${f.id}', this)" title="${escapeHtml(t('mf_hl_gen_tip'))}">${MF_GEN_IC}<span>${escapeHtml(t(busy ? 'mf_hl_gen_busy' : 'mf_hlw_gen_btn'))}</span></button></div>`;
+  }
+  return '';
+}
+
 // Frame colour follows the check: green = done, blue = still checking, red = failed.
 function mfStateClass(f){
   if (f.status === 'completed') return 'st-ok';
@@ -14551,6 +14580,7 @@ function renderMyFiles(){
       </div>
       <div class="mf-cell mf-ai"><span class="mf-lbl">${escapeHtml(t('mf_col_ai'))}</span>${mfScoreCell(f, 'ai')}</div>
       <div class="mf-cell mf-sim"><span class="mf-lbl">${escapeHtml(t('mf_col_sim'))}</span>${mfScoreCell(f, 'sim')}</div>
+      ${mfHlWide(f)}
       <div class="mf-cell mf-act">
         ${f.status === 'queued'
           ? `<button type="button" class="mf-cancel-x" onclick="cancelQueuedOrder('${f.id}')" title="${escapeHtml(t('mf_cancel_queued'))}" aria-label="${escapeHtml(t('mf_cancel_queued'))}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>`
