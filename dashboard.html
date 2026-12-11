@@ -1155,7 +1155,6 @@
   .dx-h1{font-size:30px;font-weight:900;color:var(--dx-ink);letter-spacing:-.02em;margin:8px 0 6px;line-height:1.1;}
   .dx-intro{margin-top:10px;max-width:620px;}
   .dx-intro p{margin:0;font-size:12.5px;line-height:1.65;color:var(--dx-faint);font-weight:600;text-align:start;}
-  .dx-intro p[dir="rtl"]{font-family:'Cairo',sans-serif;margin-top:2px;}
   .dx-base{display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-size:12px;color:var(--dx-faint);font-weight:500;}
   .dx-base .v{display:inline-flex;align-items:center;gap:6px;background:var(--dx-soft);border:1px solid var(--dx-line);border-radius:9px;padding:4px 6px 4px 10px;font-family:'IBM Plex Mono',monospace;font-weight:700;font-size:12px;color:var(--dx-ink);}
   .dx-icobtn{border:0;background:transparent;color:var(--dx-faint);cursor:pointer;padding:3px;border-radius:6px;display:inline-flex;}
@@ -4387,8 +4386,7 @@ if (new URLSearchParams(location.search).has('preview')) {
               <span class="v"><span id="dvx-baseUrl">https://www.pkchecker.com/v1</span><button type="button" class="dx-icobtn" title="Copy Base URL" onclick="dvxCopy(document.getElementById('dvx-baseUrl').textContent, this)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="14" height="14"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15H4a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v1"/></svg></button></span>
             </div>
             <div class="dx-intro">
-              <p dir="ltr">Anyone can build a file-checking website, connect it to PK Checker, and send and receive files instantly, with no manual checking.</p>
-              <p dir="rtl" lang="ar">أي مستخدم يقدر يعمل موقع لفحص الملفات ويربطه بموقعنا، ويبعت ويستلم الملفات فورًا من غير ما يحتاج يفحصها يدويًا.</p>
+              <p dir="auto" data-i18n="dx_intro">أي مستخدم يقدر يعمل موقع لفحص الملفات ويربطه بموقعنا، ويبعت ويستلم الملفات فورًا من غير ما يحتاج يفحصها يدويًا.</p>
             </div>
             <button type="button" class="dx-agent dx-agent-top" onclick="dvxCopyForAgent(this)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="8" y="8" width="13" height="13" rx="2"/><path d="M4 16V5a1 1 0 0 1 1-1h11"/></svg><span>Copy for your AI agent</span></button>
             <div class="dx-upd dx-upd-top">Last updated: December 6, 2026</div>
@@ -5737,7 +5735,7 @@ const I18N = {
     sf_small_less:"استبعاد أقل من:", sf_unit_words:"كلمات", sf_unit_pct:"نسبة مئوية %",
     sf_view_title:"تنسيق تقرير الاقتباس", sf_view_desc:"ترتيب التطابقات حسب أهم المصادر أو حسب مجموعات التطابق.", sf_view_sources:"المصادر (افتراضي)", sf_view_groups:"مجموعات التطابق",
     sf_hl_title:"تقرير تظليل الذكاء الاصطناعي", sf_hl_desc:"تظليل الجمل جملةً بجملة. يصدر فقط عندما تكون نسبة الذكاء الاصطناعي منخفضة (*% أو أقل من 20%).",
-    mf_hl_btn:"تظليل الذكاء الاصطناعي", mf_hlw_btn:"تقرير تظليل الذكاء الاصطناعي", mf_hlw_gen_btn:"إنشاء تقرير تظليل الذكاء الاصطناعي", mf_hl_gen_btn:"إنشاء التظليل", mf_hl_gen_busy:"جاري التجهيز…", mf_hl_gen_tip:"إنشاء تقرير تظليل الذكاء الاصطناعي جملة بجملة", mf_hl_gen_fail:"تعذّر إنشاء تقرير التظليل لهذا الملف حالياً، حاول مرة أخرى لاحقاً.", mf_hl_tip:"تقرير تظليل الذكاء الاصطناعي: الجمل التي رصدها Turnitin مظللة داخل المستند", sf_notice_title:"لا يتم حفظ الملف في أي مستودع",
+    mf_hl_btn:"تظليل الذكاء الاصطناعي", dx_intro:"أي مستخدم يقدر يعمل موقع لفحص الملفات ويربطه بموقعنا، ويبعت ويستلم الملفات فورًا من غير ما يحتاج يفحصها يدويًا.", mf_hlw_btn:"تقرير تظليل الذكاء الاصطناعي", mf_hlw_gen_btn:"إنشاء تقرير تظليل الذكاء الاصطناعي", mf_hl_gen_btn:"إنشاء التظليل", mf_hl_gen_busy:"جاري التجهيز…", mf_hl_gen_tip:"إنشاء تقرير تظليل الذكاء الاصطناعي جملة بجملة", mf_hl_gen_fail:"تعذّر إنشاء تقرير التظليل لهذا الملف حالياً، حاول مرة أخرى لاحقاً.", mf_hl_tip:"تقرير تظليل الذكاء الاصطناعي: الجمل التي رصدها Turnitin مظللة داخل المستند", sf_notice_title:"لا يتم حفظ الملف في أي مستودع",
     sf_notice_body:"ملفك آمن 100%، ولن يُحفظ في أي قاعدة بيانات للطلاب أو مستودع مؤسسي.", sf_upload_btn:"رفع الملف",
     slot_unit:"فحص", slot_none_msg:"ماعندكش فحوصات من النوع ده. اشتري باقة وهتظهر هنا.", slot_buy_btn:"اشتري باقة",
     slot_maint_btn:"الموقع تحت الصيانة", slot_maint_default:"النظام تحت الصيانة حالياً، حاول بعد قليل.",
@@ -5957,7 +5955,7 @@ const I18N = {
     sf_small_less:"Exclude less than:", sf_unit_words:"Words", sf_unit_pct:"Percentage %",
     sf_view_title:"Similarity Report Layout", sf_view_desc:"Group matches by top sources or individual match groups.", sf_view_sources:"Sources (Default)", sf_view_groups:"Match Groups",
     sf_hl_title:"AI Highlights Report", sf_hl_desc:"Sentence-by-sentence highlights. Produced only when the AI score is low (*% or under 20%).",
-    mf_hl_btn:"AI Highlights", mf_hlw_btn:"AI Highlights Report", mf_hlw_gen_btn:"Generate AI Highlights", mf_hl_gen_btn:"Generate Highlights", mf_hl_gen_busy:"Generating…", mf_hl_gen_tip:"Generate sentence-by-sentence AI Highlights", mf_hl_gen_fail:"Couldn't generate the highlights report for this file right now, please try again later.", mf_hl_tip:"AI Highlights report: the sentences Turnitin flagged, highlighted in the document", sf_notice_title:"Your file is not saved in any repository",
+    mf_hl_btn:"AI Highlights", dx_intro:"Anyone can build a file-checking website, connect it to PK Checker, and send and receive files instantly, with no manual checking.", mf_hlw_btn:"AI Highlights Report", mf_hlw_gen_btn:"Generate AI Highlights", mf_hl_gen_btn:"Generate Highlights", mf_hl_gen_busy:"Generating…", mf_hl_gen_tip:"Generate sentence-by-sentence AI Highlights", mf_hl_gen_fail:"Couldn't generate the highlights report for this file right now, please try again later.", mf_hl_tip:"AI Highlights report: the sentences Turnitin flagged, highlighted in the document", sf_notice_title:"Your file is not saved in any repository",
     sf_notice_body:"Your file is 100% safe. It will NOT be saved in any student database or institutional repository.", sf_upload_btn:"Upload File",
     slot_unit:"slot", slot_none_msg:"You have no slots of this type. Buy a package and it will show here.", slot_buy_btn:"Buy a package",
     slot_maint_btn:"System under maintenance", slot_maint_default:"The system is under maintenance right now. Please try again shortly.",
