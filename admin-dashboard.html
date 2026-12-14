@@ -5023,11 +5023,15 @@ function initOnlinePresence(){
   .subscribe();
 }
 
+// Each missing profile is asked for once (a customer without a profile row would otherwise be
+// fetched again on every render, in a loop).
+const _onlineProfileTried = new Set();
 async function _fetchMissingOnlineProfiles(){
-  const missing = Object.values(_onlinePresenceMap)
-    .filter(u => u.user_id && !profilesByUserId[u.user_id])
-    .map(u => u.user_id);
+  const missing = [...new Set(Object.values(_onlinePresenceMap)
+    .filter(u => u.user_id && !profilesByUserId[u.user_id] && !_onlineProfileTried.has(u.user_id))
+    .map(u => u.user_id))];
   if (!missing.length) return;
+  missing.forEach(id => _onlineProfileTried.add(id));
   const { data } = await supabaseClient
     .from('users_profile_numbered')
     .select('user_id,credits,full_name,pk_number,email,whatsapp,avatar_url')
@@ -5061,9 +5065,13 @@ function _renderOnlineUsers(){
   }
 
   tbody.innerHTML = page.map(u => {
-    const pk = u.pk >= 1 ? 'PK' + String(u.pk).padStart(3, '0') : '—';
-    const name = escapeHtml(u.name || '—');
-    const email = escapeHtml(u.email || '—');
+    // The customer's page may send its presence before its profile loaded: the customer's
+    // profile fills the code, name and email in that case.
+    const prof = profilesByUserId[u.user_id] || {};
+    const pkN = u.pk >= 1 ? u.pk : Number(prof.pk_number);
+    const pk = pkN >= 1 ? 'PK' + String(pkN).padStart(3, '0') : '—';
+    const name = escapeHtml(u.name || prof.full_name || '—');
+    const email = escapeHtml(u.email || prof.email || '—');
     const since = timeAgo(u.joined_at);
     const credits = slotTotal(u.user_id);
     const creditsHtml = credits > 0

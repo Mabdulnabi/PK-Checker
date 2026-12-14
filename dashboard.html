@@ -15549,6 +15549,14 @@ function applyProfileRowFields(data){
   currentUser.id = (pkNum >= 1)
     ? 'PK' + String(pkNum).padStart(3, '0')
     : (PROKEYS_USER_ID ? PROKEYS_USER_ID.slice(0,8).toUpperCase() : 'PK???');
+  // The admin's online-users list: the presence may have been sent before the profile loaded
+  // (no code / email yet), so it is sent again with them.
+  try {
+    if (window._pkOnlineCh && window._pkPresence) {
+      Object.assign(window._pkPresence, { pk: pkNum >= 1 ? pkNum : 0, email: currentUser.email || window._pkPresence.email || '', name: currentUser.name || window._pkPresence.name || '' });
+      window._pkOnlineCh.track(window._pkPresence);
+    }
+  } catch (e) {}
   // Language: localStorage (the user's own toggle on THIS device) wins over
   // whatever is stored in users_profile — otherwise, if the DB still has an
   // old value, it overwrites the user's live choice the moment this async
@@ -15985,7 +15993,7 @@ async function refreshCheckSettings(){
     // Admin online-users panel — join shared presence channel with profile data.
     // We defer slightly so currentUser is populated by loadUserProfile().
     setTimeout(() => {
-      const pkNum = currentUser && currentUser.id
+      const pkNum = currentUser && /^PK\d+$/.test(currentUser.id || '')
         ? parseInt(currentUser.id.replace('PK',''), 10)
         : 0;
       const onlineCh = supabaseClient.channel('prokeys-online');
