@@ -179,6 +179,60 @@ export function matchSmsPayment(
   return { ok: false, reason: 'not_found' };
 }
 
+async function logIssue(adminClient: any, payment: { id: string; user_id: string; gateway: string }, ref: string, error: string) {
+  try {
+    await adminClient.rpc('log_payment_issue', {
+      p_payment_id: payment.id, p_user_id: payment.user_id, p_gateway: payment.gateway, p_ref: ref, p_error: error,
+    });
+  } catch (e) {
+    console.warn('[SMS] log issue error:', e);
+  }
+}
+
+// Checks every waiting reference against the sheet (one sheet read for all of them).
+export async function recheckAwaitingRefs(adminClient: any) {
+  const { data: waiting, error } = await adminClient.from('payments')
+    .select('id, user_id, amount, credits, gateway, pending_ref')
+    .eq('status', 'pending').eq('failure_reason', 'awaiting_ref')
+    .order('created_at', { ascending: true }).limit(100);
+  if (error) return { success: false, error: error.message };
+  if (!waiting || waiting.length === 0) return { success: true, checked: 0 };
+
+  const rows = await getAllRows();
+  if (rows.length === 0) return { success: true, checked: 0, sheet: 'unavailable' };
+
+  let confirmed = 0;
+  for (const p of waiting) {
+    const ref = String(p.pending_ref || '');
+    if (!ref) continue;
+    const result = matchSmsPayment(rows, ref, Number(p.amount));
+    if (result.ok) {
+      const c = await confirmTopup({
+        adminClient, userId: p.user_id, paymentId: p.id, credits: p.credits ?? 0,
+        gateway: p.gateway, providerRef: `sheet:${result.ref}`,
+      });
+      if (c.ok) {
+        await markUsed(result.row!);
+        confirmed++;
+      } else if (!c.alreadyProcessed) {
+        await adminClient.from('payments').update({ failure_reason: String(c.error || 'confirm failed').slice(0, 300) })
+          .eq('id', p.id).eq('status', 'pending');
+        await logIssue(adminClient, p, ref, `Reference found but the top-up could not be confirmed: ${c.error || 'unknown'}`);
+      }
+      // Mark this sheet row as used for the rest of this run.
+      if (result.row) rows[result.row - 1][4] = 'TRUE';
+    } else if (result.reason === 'wrong_amount' || result.reason === 'already_used') {
+      await adminClient.from('payments')
+        .update({ status: 'failed', failure_reason: result.reason, updated_at: new Date().toISOString() })
+        .eq('id', p.id).eq('status', 'pending');
+      await logIssue(adminClient, p, ref, result.reason === 'wrong_amount'
+        ? `Wrong amount: paid ${result.paid} EGP, expected ${p.amount} EGP`
+        : 'Reference was already used');
+    }
+  }
+  return { success: true, checked: waiting.length, confirmed };
+}
+
 export async function handleVerifySms(req: Request, makeSupabaseClient: typeof createClient): Promise<Response> {
   const jsonResponse = (body: unknown, status = 200) =>
     new Response(JSON.stringify(body), { status, headers: { 'Content-Type': 'application/json', ...CORS_HEADERS } });
@@ -188,6 +242,17 @@ export async function handleVerifySms(req: Request, makeSupabaseClient: typeof c
   }
 
   try {
+    // Every 10 seconds the database asks for the waiting references to be checked again.
+    if (req.headers.get('x-internal-secret') !== null) {
+      const adminClient = makeSupabaseClient(
+        Deno.env.get('PROKEYS_SUPABASE_URL') ?? '',
+        Deno.env.get('PROKEYS_SERVICE_ROLE_KEY') ?? ''
+      );
+      const { data: expected } = await adminClient.rpc('get_internal_cron_secret');
+      if (!expected || req.headers.get('x-internal-secret') !== expected) return jsonResponse({ success: false, error: 'Forbidden' }, 403);
+      return jsonResponse(await recheckAwaitingRefs(adminClient));
+    }
+
     const authHeader = req.headers.get('Authorization');
     if (!authHeader) return jsonResponse({ success: false, error: 'Missing Authorization header' }, 401);
 
@@ -222,13 +287,22 @@ export async function handleVerifySms(req: Request, makeSupabaseClient: typeof c
     const expectedEgp = Number(payment.amount);
 
     const rows = await getAllRows();
-    if (rows.length === 0) {
-      return jsonResponse({ success: true, verified: false, reason: 'sheet_unavailable' });
-    }
-
-    const result = matchSmsPayment(rows, ref_number, expectedEgp);
+    const result: SmsVerifyResult = rows.length === 0
+      ? { ok: false, reason: 'sheet_unavailable' }
+      : matchSmsPayment(rows, ref_number, expectedEgp);
 
     if (!result.ok) {
+      // Not in the sheet yet (the SMS can arrive late) or the sheet could not be read:
+      // the payment waits and is checked again every 10 seconds.
+      if (result.reason === 'not_found' || result.reason === 'sheet_unavailable') {
+        await adminClient.from('payments')
+          .update({ failure_reason: 'awaiting_ref', pending_ref: String(ref_number).trim().slice(0, 120) })
+          .eq('id', payment_id).eq('status', 'pending');
+        if (result.reason === 'sheet_unavailable') {
+          await logIssue(adminClient, payment, String(ref_number), 'Google Sheet could not be read (sheet_unavailable)');
+        }
+        return jsonResponse({ success: true, verified: false, reason: 'pending_check' });
+      }
       if (result.reason === 'wrong_amount') {
         await adminClient.from('payments').update({ failure_reason: 'wrong_amount' }).eq('id', payment_id);
       }

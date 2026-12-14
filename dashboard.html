@@ -7781,8 +7781,8 @@ async function createPendingPayment(gateway, amountForDb, isEgp, credits){
   // instead of leaving several pending payments behind.
   const open = readOpenTopup();
   if (open && open.rowId && selectedPack && !selectedPack.store && open.packId === selectedPack.id && (open.qty || 1) === (selectedPack.qty || 1) && open.rowGateway === gateway) {
-    const { data: prev } = await supabaseClient.from('payments').select('id, gateway, status, transaction_id').eq('id', open.rowId).maybeSingle();
-    if (prev && prev.status === 'pending' && !prev.transaction_id) return { id: prev.id, gateway: prev.gateway };
+    const { data: prev } = await supabaseClient.from('payments').select('id, gateway, status, transaction_id, failure_reason').eq('id', open.rowId).maybeSingle();
+    if (prev && prev.status === 'pending' && !prev.transaction_id && prev.failure_reason !== 'awaiting_ref') return { id: prev.id, gateway: prev.gateway };
   }
   const lockGateway = !!(PAYMENT_DETAILS[gateway] && PAYMENT_DETAILS[gateway].lock);
   const reference = lockGateway ? (currentPayRef || newPayReference()) : null;
@@ -7822,9 +7822,11 @@ async function markPaymentForManualReview(paymentRow, refValue){
   const { error: updErr } = await supabaseClient.from('payments').update({ transaction_id: refValue }).eq('id', paymentRow.id);
   if (updErr) {
     if (updErr.code === '23505') {   // this Transaction ID was already sent
-      await appAlert(currentLang==='ar'
+      const dupMsg = currentLang==='ar'
         ? 'رقم العملية هذا مُستخدم من قبل. تأكد من إدخال رقم العملية الخاص بهذا التحويل.'
-        : 'This Transaction ID was already used. Please enter the ID of this transfer.', {icon:'warning'});
+        : 'This Transaction ID was already used. Please enter the ID of this transfer.';
+      reportPaymentIssue(paymentRow.id, paymentRow.gateway, refValue, dupMsg + ' [duplicate_txid]');
+      await appAlert(dupMsg, {icon:'warning'});
       return;
     }
     throw updErr;
@@ -7862,7 +7864,102 @@ async function callVerifyEdgeFunction(cfg, paymentRow, refValue){
 
 // Step 3: handles both outcomes of a returned verify-edge-function result —
 // verified (credit the wallet) or not verified (show the specific reason).
-async function handleVerificationResult(json, credits){
+// The message for a payment that was not confirmed (also used when a waiting reference fails later).
+function payReasonMessage(reason, paid){
+  const reasonMessages = {
+    tx_not_found: { ar: 'لم يتم العثور على هذه العملية. تأكد من صحة الرقم وحاول مرة أخرى.', en: 'Transaction not found. Check the ID and try again.' },
+    wrong_amount: paid != null
+      ? { ar: `المبلغ المدفوع (${Number(paid).toFixed(2)}) أقل من المطلوب. تواصل مع الدعم.`, en: `Amount paid (${Number(paid).toFixed(2)}) is less than required. Contact support.` }
+      : { ar: 'المبلغ المدفوع غير صحيح. تواصل مع الدعم.', en: 'Wrong amount paid. Contact support.' },
+    not_paid: { ar: 'العملية لم تكتمل بعد. انتظر قليلاً وحاول مرة أخرى.', en: 'Payment not completed yet. Wait a moment and try again.' },
+    not_found: { ar: 'لم يتم العثور على الرقم المرجعي في سجلاتنا. تأكد من الرقم.', en: 'Reference number not found. Please check and try again.' },
+    already_used: { ar: 'هذا الرقم المرجعي استُخدم مسبقاً. تواصل مع الدعم.', en: 'This reference number has already been used. Contact support.' },
+    wrong_amount_egp: { ar: `المبلغ المدفوع (${Number(paid || 0).toFixed(0)} جنيه) غير صحيح. تواصل مع الدعم.`, en: `Wrong amount paid. Contact support.` },
+  };
+  const msg = reasonMessages[reason] || reasonMessages['tx_not_found'];
+  return currentLang==='ar' ? msg.ar : msg.en;
+}
+
+// A failed payment confirmation is sent to the admin (Problem orders + a notification)
+// with the payment code and the error text the customer saw.
+async function reportPaymentIssue(paymentId, gateway, ref, error){
+  try {
+    await supabaseClient.rpc('report_payment_issue', {
+      p_payment_id: paymentId || null, p_gateway: gateway || null,
+      p_ref: ref ? String(ref).slice(0, 120) : null, p_error: String(error || 'Unknown error').slice(0, 500),
+    });
+  } catch (e) { console.warn('reportPaymentIssue failed:', e); }
+}
+
+/* InstaPay / Vodafone Cash: the transfer SMS can reach the sheet after the customer confirms.
+   The server checks the reference again every 10 seconds; this page follows the payment
+   and tells the customer when it is confirmed, fails or expires. */
+const PAY_WATCH = new Map();   // payment id -> { credits }
+let _payWatchTimer = null;
+function watchAwaitingPayment(id, info){
+  if (!id) return;
+  PAY_WATCH.set(id, info || {});
+  if (!_payWatchTimer) _payWatchTimer = setInterval(checkAwaitingPayments, 10000);
+}
+let _payWatchBusy = false;
+async function checkAwaitingPayments(){
+  const ids = [...PAY_WATCH.keys()];
+  if (!ids.length) { clearInterval(_payWatchTimer); _payWatchTimer = null; return; }
+  if (_payWatchBusy) return;
+  _payWatchBusy = true;
+  try {
+    const { data, error } = await supabaseClient.from('payments').select('id, status, failure_reason, credits, pack_id').in('id', ids);
+    if (error || !data) return;
+    for (const p of data) {
+      if (p.status === 'pending' && p.failure_reason === 'awaiting_ref') continue;
+      const info = PAY_WATCH.get(p.id) || {};
+      PAY_WATCH.delete(p.id);
+      const ar = currentLang === 'ar';
+      if (p.status === 'completed') {
+        Promise.all([typeof loadSlots === 'function' ? loadSlots() : null, typeof loadPaymentHistory === 'function' ? loadPaymentHistory() : null]).catch(() => {});
+        if (String(p.pack_id || '').startsWith('store')) {
+          if (selectedPack && selectedPack.store && typeof acCheckoutPaid === 'function') acCheckoutPaid();
+          else toast(ar ? 'تم استلام الدفع' : 'Payment received', 'success');
+          continue;
+        }
+        const credits = info.credits ?? p.credits ?? 0;
+        if (typeof launchConfetti === 'function') launchConfetti();
+        appAlert(ar ? `تم الدفع بنجاح ✅ واتضاف ${credits} فحص لرصيدك.` : `Payment successful ✅ ${credits} checks were added to your balance.`, { icon: 'success' });
+      } else if (p.status === 'expired') {
+        const code = payCodeFromId(p.id);
+        appAlert(ar
+          ? `انتهت مهلة التحقق دون العثور على الرقم المرجعي. إذا خُصم المبلغ من حسابك، يُرجى التواصل مع الدعم وذكر كود العملية ${code}.`
+          : `The verification period has ended and the reference number was not found. If you were charged, please contact support and mention the payment code ${code}.`, { icon: 'warning' });
+      } else if (p.status === 'failed') {
+        appAlert(payReasonMessage(p.failure_reason), { icon: 'error' });
+      }
+      // Any other state (rejected by the admin, superseded, ...) shows in the payment history.
+      if (typeof loadPaymentHistory === 'function') loadPaymentHistory();
+    }
+  } finally { _payWatchBusy = false; }
+}
+// After a reload: keep following this customer's payments that are still being verified.
+async function resumeAwaitingPayments(){
+  if (!PROKEYS_USER_ID) return;
+  const { data } = await supabaseClient.from('payments').select('id, credits')
+    .eq('user_id', PROKEYS_USER_ID).eq('status', 'pending').eq('failure_reason', 'awaiting_ref')
+    .gt('created_at', new Date(Date.now() - 86400000).toISOString());
+  (data || []).forEach(p => watchAwaitingPayment(p.id, { credits: p.credits }));
+}
+function showPaymentVerifying(paymentId){
+  const ar = currentLang === 'ar';
+  const code = paymentId ? payCodeFromId(paymentId) : '';
+  return showAppModal({
+    icon: 'info',
+    title: ar ? 'جارٍ التحقق من عملية الدفع' : 'Verifying your payment',
+    body: ar
+      ? `لم يصل إشعار التحويل إلى نظامنا بعد، ونقوم بالتحقق من الرقم المرجعي تلقائيًا كل 10 ثوانٍ. ستُضاف الفحوصات إلى رصيدك فور تأكيد العملية.\n\nيمكنك إغلاق هذه النافذة، وسيستمر التحقق تلقائيًا.${code ? `\nكود العملية: ${code}` : ''}`
+      : `The transfer notice has not reached our system yet, so we are checking your reference number automatically every 10 seconds. The checks will be added to your balance as soon as the payment is confirmed.\n\nYou can close this window; verification will continue automatically.${code ? `\nPayment code: ${code}` : ''}`,
+    buttons: [{ label: ar ? 'حسنًا' : 'OK', value: true, style: 'primary' }],
+  });
+}
+
+async function handleVerificationResult(json, credits, paymentRow, refValue){
   if (json.verified && selectedPack && selectedPack.store) { // Academic Tools checkout order
     const inp = document.getElementById('walletTxidInput');
     if (inp) inp.value = '';
@@ -7880,19 +7977,19 @@ async function handleVerificationResult(json, credits){
       {icon:'success'}
     );
     loadPaymentHistory?.();
+  } else if (json.reason === 'pending_check') {
+    // The reference is not in the sheet yet: it is checked again automatically.
+    clearOpenTopup();
+    document.getElementById('walletTxidInput').value = '';
+    watchAwaitingPayment(paymentRow && paymentRow.id, { credits });
+    loadPaymentHistory?.();
+    await showPaymentVerifying(paymentRow && paymentRow.id);
   } else {
     // Not verified — show specific reason
-    const reasonMessages = {
-      tx_not_found: { ar: 'لم يتم العثور على هذه العملية. تأكد من صحة الرقم وحاول مرة أخرى.', en: 'Transaction not found. Check the ID and try again.' },
-      wrong_amount: { ar: `المبلغ المدفوع (${json.paid?.toFixed(2)}) أقل من المطلوب. تواصل مع الدعم.`, en: `Amount paid (${json.paid?.toFixed(2)}) is less than required. Contact support.` },
-      not_paid: { ar: 'العملية لم تكتمل بعد. انتظر قليلاً وحاول مرة أخرى.', en: 'Payment not completed yet. Wait a moment and try again.' },
-      not_found: { ar: 'لم يتم العثور على الرقم المرجعي في سجلاتنا. تأكد من الرقم.', en: 'Reference number not found. Please check and try again.' },
-      already_used: { ar: 'هذا الرقم المرجعي استُخدم مسبقاً. تواصل مع الدعم.', en: 'This reference number has already been used. Contact support.' },
-      wrong_amount_egp: { ar: `المبلغ المدفوع (${json.paid?.toFixed(0)} جنيه) غير صحيح. تواصل مع الدعم.`, en: `Wrong amount paid. Contact support.` },
-    };
     const reason = json.reason || 'tx_not_found';
-    const msg = reasonMessages[reason] || reasonMessages['tx_not_found'];
-    await appAlert(currentLang==='ar' ? msg.ar : msg.en, {icon:'error'});
+    const shown = payReasonMessage(reason, json.paid);
+    reportPaymentIssue(paymentRow && paymentRow.id, paymentRow && paymentRow.gateway, refValue, `${shown} [${reason}]`);
+    await appAlert(shown, {icon:'error'});
   }
 }
 
@@ -7952,9 +8049,10 @@ async function _confirmWalletPurchaseOnce(){
   confirmBtn.disabled = true;
   confirmBtn.textContent = currentLang==='ar' ? 'جاري التحقق...' : 'Verifying...';
 
+  let paymentRow = null;
   try {
     // Step 1: create pending payment row
-    const paymentRow = await createPendingPayment(gateway, amountForDb, isEgp, credits);
+    paymentRow = await createPendingPayment(gateway, amountForDb, isEgp, credits);
 
     if (!cfg.edge_fn) {
       await markPaymentForManualReview(paymentRow, refValue);
@@ -7967,7 +8065,7 @@ async function _confirmWalletPurchaseOnce(){
     const json = await callVerifyEdgeFunction(cfg, paymentRow, refValue);
 
     // Step 3: handle the result
-    await handleVerificationResult(json, credits);
+    await handleVerificationResult(json, credits, paymentRow, refValue);
   } catch (err) {
     console.error('confirmWalletPurchase failed:', err);
     let msg = currentLang==='ar' ? 'حدث خطأ أثناء التحقق. حاول مرة أخرى.' : 'Verification error. Please try again.';
@@ -7976,6 +8074,7 @@ async function _confirmWalletPurchaseOnce(){
     } else if (err && err.message) {
       msg += ` (${err.message})`;
     }
+    reportPaymentIssue(paymentRow && paymentRow.id, gateway, refValue, msg);
     await appAlert(msg, {icon:'error'});
   } finally {
     confirmBtn.disabled = false;
@@ -15867,8 +15966,10 @@ async function refreshCheckSettings(){
       .channel('payments-realtime')
       .on('postgres_changes', { event: '*', schema: 'public', table: 'payments', filter: `user_id=eq.${PROKEYS_USER_ID}` }, () => {
         loadPaymentHistory();
+        if (PAY_WATCH.size) checkAwaitingPayments();
       })
       .subscribe();
+    resumeAwaitingPayments().catch(() => {});
 
     // Site-wide presence (separate from the chat-window-only presence
     // above) — lets the admin see "online" on the tickets header too,

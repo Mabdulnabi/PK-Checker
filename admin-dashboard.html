@@ -563,6 +563,7 @@
   .ma-label{font-size:10.5px;color:var(--muted);font-weight:700;}
 
   /* problem-orders table (item 3) */
+  .pi-badge{background:#FEF3C7;color:#B45309;font-size:9.5px;font-weight:800;padding:2px 6px;border-radius:6px;}
   .prob-tbl{width:100%;border-collapse:collapse;-webkit-text-size-adjust:100%;text-size-adjust:100%;}
   .prob-tbl th{font-size:10px;color:var(--muted);font-weight:700;padding:0 8px 8px;text-align:right;border-bottom:1px solid var(--paper-line);white-space:nowrap;}
   .prob-tbl td{padding:8px;border-bottom:1px solid var(--paper-line);font-size:12px;vertical-align:middle;text-align:right;}
@@ -3470,6 +3471,9 @@ function subscribeWalletChannel(){
       if (typeof admOnPaymentEvent === 'function') admOnPaymentEvent(payload);
       if (document.getElementById('tab-payments')?.classList.contains('on')) loadCreditsTab();
     })
+    .on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'payment_issues' }, (payload) => {
+      if (typeof admOnPaymentIssueEvent === 'function') admOnPaymentIssueEvent(payload);
+    })
     .subscribe();
 }
 
@@ -4850,6 +4854,33 @@ function clearProblemLog(){
   try { localStorage.setItem('prokeys-problem-cutoff', new Date().toISOString()); } catch (e) {}
   renderProblemOrdersList();
 }
+// Failed payment confirmations (payment_issues): they stay in the list until marked as resolved.
+let payIssues = [];
+const payIssueCode = (id) => id ? 'PKC-' + String(id).replace(/-/g, '').slice(0, 8).toUpperCase() : 'PKC-?';
+async function loadPaymentIssues(){
+  const { data, error } = await supabaseClient.from('payment_issues')
+    .select('id, payment_id, user_id, gateway, ref, error, created_at')
+    .is('resolved_at', null).order('created_at', { ascending: false }).limit(20);
+  if (error) { console.error('loadPaymentIssues failed:', error); return; }
+  payIssues = data || [];
+  renderProblemOrdersList();
+}
+async function resolvePaymentIssue(id){
+  const { data: { user } } = await supabaseClient.auth.getUser();
+  const { error } = await supabaseClient.from('payment_issues')
+    .update({ resolved_at: new Date().toISOString(), resolved_by: user ? user.id : null }).eq('id', id);
+  if (error) { console.error('resolvePaymentIssue failed:', error); return; }
+  payIssues = payIssues.filter(x => x.id !== id);
+  renderProblemOrdersList();
+}
+function admOnPaymentIssueEvent(payload){
+  const row = payload.new || {};
+  if (!row.id) return;
+  const ar = admAr();
+  activityToast('fail', ar ? `مشكلة في تأكيد دفع ${actWho(row.user_id)}` : `Payment confirmation problem · ${actWho(row.user_id)}`,
+    `${payIssueCode(row.payment_id)} · ${row.error || ''}`, () => switchTab('overview'), `pi-${row.id}`);
+  loadPaymentIssues();
+}
 function renderProblemOrdersList(){
   const problems = allOrders
     .filter(o => ['error','failed_invalid','rejected'].includes(o.status))
@@ -4857,12 +4888,27 @@ function renderProblemOrdersList(){
     .filter(o => !problemCutoff() || new Date(o.submitted_at) > problemCutoff())
     .slice(0, 5);
   const el = document.getElementById('problemOrdersList');
-  if (problems.length === 0) { el.innerHTML = `<div class="q-item">${t('no_data')}</div>`; return; }
+  if (!el) return;
+  if (problems.length === 0 && payIssues.length === 0) { el.innerHTML = `<div class="q-item">${t('no_data')}</div>`; return; }
+  const ar = currentLang === 'ar';
+  const issueRows = payIssues.map(x => {
+    const p = profilesByUserId[x.user_id] || {};
+    const code = payIssueCode(x.payment_id);
+    const err = x.error || '';
+    return `<tr class="row-bad">
+      <td class="mono" style="font-size:10.5px;color:var(--muted);white-space:nowrap;"><span class="badge pi-badge">${ar ? 'دفع' : 'Payment'}</span> ${escapeHtml(code)}${cpBtn(code)}</td>
+      <td class="mono" style="color:var(--blue-deep);font-weight:700;white-space:nowrap;">${x.user_id ? clickablePk(x.user_id, p.pk_number) : '—'}</td>
+      <td style="white-space:nowrap;"><b style="font-size:12px;">${escapeHtml(p.full_name||'—')}</b></td>
+      <td class="prob-file"><div class="prob-file-name">${escapeHtml(x.gateway||'—')}${x.ref ? ` · <span class="mono">${escapeHtml(x.ref)}</span>${cpBtn(x.ref)}` : ''}</div></td>
+      <td class="prob-reason"><span class="prob-reason-txt">${escapeHtml(err)}</span>${err ? cpBtn(err) : ''}</td>
+      <td class="prob-act" style="white-space:nowrap;">${x.user_id ? `<button class="msg-btn" onclick="composeMessage('${x.user_id}','${code}')">✉</button>` : ''}<button class="msg-btn" title="${ar ? 'تم الحل' : 'Resolved'}" onclick="resolvePaymentIssue('${x.id}')">✓</button></td>
+    </tr>`;
+  }).join('');
   el.innerHTML = `<div class="prob-wrap"><table class="tbl prob-tbl">
     <thead><tr>
       <th>${t('th_order')}</th><th>PK</th><th>${t('cr_col_name')}</th><th>${t('th_file')}</th><th>${t('reason_label')}</th><th></th>
     </tr></thead>
-    <tbody>` + problems.map(o => {
+    <tbody>` + issueRows + problems.map(o => {
     const p = profilesByUserId[o.user_id] || {};
     const shown = o.provider_error || localizeAdminOrderError(o.error_reason);
     const reason = shown ? escapeHtml(shown) : (currentLang === 'ar' ? 'غير معروف' : 'Unknown');
@@ -4906,6 +4952,7 @@ async function loadOrders(){
   renderOrdersTable();
   renderProblemOrdersList();
   renderTodayOrders();
+  loadPaymentIssues();
   if (typeof markOrdersRefreshed === 'function') markOrdersRefreshed();
 }
 
