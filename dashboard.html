@@ -7943,7 +7943,7 @@ async function resumeAwaitingPayments(){
   if (!PROKEYS_USER_ID) return;
   const { data } = await supabaseClient.from('payments').select('id, credits')
     .eq('user_id', PROKEYS_USER_ID).eq('status', 'pending').eq('failure_reason', 'awaiting_ref')
-    .gt('created_at', new Date(Date.now() - 86400000).toISOString());
+    .gt('created_at', new Date(Date.now() - 2 * 86400000).toISOString());
   (data || []).forEach(p => watchAwaitingPayment(p.id, { credits: p.credits }));
 }
 function showPaymentVerifying(paymentId){

@@ -6,7 +6,7 @@
 --    the error text.
 -- 2) A reference that is not in the Google Sheet yet no longer fails: the payment waits
 --    (failure_reason = 'awaiting_ref', the reference in pending_ref) and verify-sms checks it
---    again every 10 seconds. After 24 hours without a match it expires, as other unpaid top-ups do.
+--    again every 10 seconds. It expires when no match is found in time (see 20261214140000_awaiting_ref_one_hour.sql).
 
 alter table public.payments add column if not exists pending_ref text;
 
