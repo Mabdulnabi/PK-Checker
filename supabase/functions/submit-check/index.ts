@@ -138,10 +138,11 @@ type SubmitResult =
   | { ok: true; fileId: string }
   | { ok: false; unavailable: boolean; ambiguous: boolean; detail: string; providerMessage: string };
 
-function buildProviderForm(file: File, orderId: string, service: ServiceKey, o: SendOpts): FormData {
+// customId: the order id, or "<order id>-r<N>" for a send from the queue (see sendQueuedOrder).
+function buildProviderForm(file: File, customId: string, service: ServiceKey, o: SendOpts): FormData {
   const f = new FormData();
   f.append("file", file, file.name);
-  f.append("custom_id", orderId);
+  f.append("custom_id", customId);
   f.append("service_type", service === "plag_only" ? "Turnitin Plagiarism" : "Both");
   if (o.exQuotes) f.append("exclude_quotes", "1");
   if (o.exBiblio) f.append("exclude_biblio", "1");
@@ -248,7 +249,7 @@ const QUEUE_MAX_HOURS = 12;   // a queued file still not accepted after this fai
 async function processQueue(admin: any) {
   const out: Record<string, unknown>[] = [];
   const { data: rows } = await admin.from("orders")
-    .select("id, user_id, file_name, check_type, source_file_path, exclude_quotes, exclude_bibliography, exclude_small_matches_word_limit, submitted_at, ai_highlights, exclude_citations, small_match_mode, report_view")
+    .select("id, user_id, file_name, check_type, source_file_path, exclude_quotes, exclude_bibliography, exclude_small_matches_word_limit, submitted_at, ai_highlights, exclude_citations, small_match_mode, report_view, queue_tries")
     .eq("status", "queued").order("submitted_at", { ascending: true }).limit(5);
   for (const o of rows ?? []) {
     const ageH = (Date.now() - new Date(o.submitted_at).getTime()) / 3600000;
@@ -278,8 +279,14 @@ async function sendQueuedOrder(admin: any, o: any): Promise<string | null> {
   const { data: claimed } = await admin.from("orders").update({ queue_attempt_at: new Date().toISOString() })
     .eq("id", o.id).eq("status", "queued")
     .or(`queue_attempt_at.is.null,queue_attempt_at.lt.${staleClaim}`)
-    .select("id");
+    .select("id, queue_tries");
   if (!claimed || !claimed.length) return null;
+  // A retry with the same id stays refused at TurniScan for several minutes after a failed send,
+  // while the same file under a new id is accepted at once. So every queue send gets its own id:
+  // "<order id>-r2", "-r3", ... (the first send used the plain order id). The webhook strips "-rN".
+  const tries = Number(claimed[0].queue_tries || 0) + 1;
+  await admin.from("orders").update({ queue_tries: tries }).eq("id", o.id);
+  const customId = `${o.id}-r${tries + 1}`;
   const release = () => admin.from("orders").update({ queue_attempt_at: null }).eq("id", o.id);
 
   const { data: blob, error: dlErr } = await admin.storage.from("order-source-files").download(o.source_file_path);
@@ -289,7 +296,7 @@ async function sendQueuedOrder(admin: any, o: any): Promise<string | null> {
   }
   const file = new File([blob], o.file_name || "document", { type: blob.type || "application/octet-stream" });
   const service: ServiceKey = o.check_type === "sim_only" ? "plag_only" : "plag_ai";
-  const form = buildProviderForm(file, o.id, service, {
+  const form = buildProviderForm(file, customId, service, {
     exQuotes: !!o.exclude_quotes, exBiblio: !!o.exclude_bibliography, exCit: !!o.exclude_citations,
     exSmallLim: o.exclude_small_matches_word_limit ? String(o.exclude_small_matches_word_limit) : null,
     aiHighlights: !!o.ai_highlights, smallMode: o.small_match_mode, reportView: o.report_view,
@@ -301,7 +308,7 @@ async function sendQueuedOrder(admin: any, o: any): Promise<string | null> {
   const before = await providerBalance();
   const r = await sendToProvider(form, sandbox);
   const after = await providerBalance();
-  await logApiCredit(admin, o.id, "submit", before, after, (sandbox ? "[sandbox] " : "") + (r.ok ? "accepted (from queue)" : (isTemporaryRefusal(r) ? "still busy (queue)" : "provider refused (queue)")));
+  await logApiCredit(admin, o.id, "submit", before, after, (sandbox ? "[sandbox] " : "") + (r.ok ? "accepted (from queue)" : (isTemporaryRefusal(r) ? "still busy (queue)" : "provider refused (queue)")) + ` [${customId.slice(-4)}]`);
 
   if (r.ok) {
     // Accepted: "Checking" starts now (sent_at is set when the status becomes 'run').
@@ -362,7 +369,7 @@ Deno.serve(async (req: Request) => {
       const { data: isAdm } = await admin.from("admins").select("id").eq("id", user.id).maybeSingle();
       if (!isAdm) return cors_json({ success: false, error: "Forbidden" }, 403);
       const { data: o } = await admin.from("orders")
-        .select("id, user_id, status, external_order_id, file_name, check_type, source_file_path, exclude_quotes, exclude_bibliography, exclude_small_matches_word_limit, ai_highlights, exclude_citations, small_match_mode, report_view")
+        .select("id, user_id, status, external_order_id, file_name, check_type, source_file_path, exclude_quotes, exclude_bibliography, exclude_small_matches_word_limit, ai_highlights, exclude_citations, small_match_mode, report_view, queue_tries")
         .eq("id", body.order_id).maybeSingle();
       if (!o) return cors_json({ success: false, error: "Order not found" }, 404);
       if (o.status !== "queued" || o.external_order_id) return cors_json({ success: false, code: "NOT_QUEUED", error: "This order is no longer queued." }, 409);

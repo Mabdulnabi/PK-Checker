@@ -526,7 +526,8 @@ Deno.serve(async (req: Request) => {
   }
 
   const fileId   = typeof payload.file_id === "string" ? payload.file_id : undefined;
-  const customId = typeof payload.custom_id === "string" ? payload.custom_id : undefined;
+  // A send from the queue uses "<order id>-r<N>" (see submit-check sendQueuedOrder): the order is the id part.
+  const customId = typeof payload.custom_id === "string" ? payload.custom_id.replace(/-r\d+$/, "") : undefined;
   if (!customId || !fileId) {
     console.error("webhook: missing custom_id or file_id");
     return new Response("OK", { status: 200 });
