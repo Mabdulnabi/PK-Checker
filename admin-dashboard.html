@@ -1193,6 +1193,8 @@
   .act-ic{width:30px;height:30px;border-radius:9px;background:var(--act,#2563EB);display:flex;align-items:center;justify-content:center;flex:none;}
   .act-ic svg{width:16px;height:16px;stroke:#fff;fill:none;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round;}
   .act-txt{display:flex;flex-direction:column;min-width:0;}
+  .act-acts{margin:8px 0 0 !important;}
+  .act-acts button{padding:6px 14px !important;font-size:12px !important;}
   .act-txt b{font-size:12.5px;font-weight:800;color:var(--navy);line-height:1.4;}
   .act-txt span{font-size:11.5px;color:var(--muted);line-height:1.45;overflow-wrap:anywhere;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;}
   [data-theme="dark"] .act-txt b{color:var(--ink);}
@@ -9682,6 +9684,9 @@ async function loadCreditsTab(){
     });
   });
   rows.sort((a, b) => new Date(b.created_at) - new Date(a.created_at));
+  // Manual payments waiting for the admin (pending, with the customer's Transaction ID) stay on top.
+  const waits = r => r.kind === 'pending' && !!r.txid && !!r.payment_id;
+  rows.sort((a, b) => waits(b) - waits(a));
   allTxRows = rows;
   applyLogFilters();
 }
@@ -9761,6 +9766,8 @@ async function reviewManualPayment(paymentId, approve){
   await logAdminActivity('setting_change', null, '', `${approve ? 'تأكيد' : 'رفض'} دفعة يدوية: ${paymentId.slice(0, 8)}`);
   toast(approve ? (ar ? 'اتأكدت الدفعة واتضافت الفحوصات' : 'Payment confirmed, checks added') : (ar ? 'اترفضت الدفعة' : 'Payment rejected'));
   if (typeof loadCreditsTab === 'function') loadCreditsTab();
+  // Customer profile open: show the new status there too.
+  if (ppState && ppState.userId && document.getElementById('profilePopup')?.classList.contains('open')) loadProfileData(ppState.userId, ppState.pkStr);
 }
 
 // ── User lookup by PK ──
@@ -11042,7 +11049,7 @@ function ppPane(){
           <td data-label="${pt('c_amount')}" class="pp-money">${ppMoney(p.amount, p.currency)}</td>
           <td data-label="${pt('c_method')}"><span class="pp-gw">${escapeHtml(PP_GATEWAYS[p.gateway] || p.gateway || '—')}</span></td>
           <td data-label="${pt('c_status')}"><span class="badge ${bc}">● ${escapeHtml(PPT['p_' + p.status] ? pt('p_' + p.status) : (p.status || '—'))}</span>${p.failure_reason ? `<small class="pp-sub pp-bad">${escapeHtml(p.failure_reason)}</small>` : ''}</td>
-          <td data-label="${pt('c_ref')}" class="mono pp-ref">${p.reference ? `<span>${escapeHtml(p.reference)}</span>${cpBtn(p.reference)}` : '—'}</td>
+          <td data-label="${pt('c_ref')}" class="mono pp-ref">${p.reference ? `<span>${escapeHtml(p.reference)}</span>${cpBtn(p.reference)}` : '—'}${p.status === 'pending' && p.reference && ['paypal_manual', 'bank_transfer'].includes(p.gateway) ? `<div class="pay-review" style="margin-top:6px;"><button type="button" class="pay-ok" onclick="reviewManualPayment('${p.id}', true)">${L2('تأكيد', 'Confirm')}</button><button type="button" class="pay-no" onclick="reviewManualPayment('${p.id}', false)">${L2('رفض', 'Reject')}</button></div>` : ''}</td>
         </tr>`; }).join('')}</tbody></table></div>`;
   }
   if (S.tab === 'store') {
@@ -12191,7 +12198,7 @@ const ACT_ICONS = {
   store: '<path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"/><path d="M3 6h18M16 10a4 4 0 0 1-8 0"/>',
 };
 const _actSeen = new Set();
-function activityToast(kind, title, body, onClick, dedupeKey){
+function activityToast(kind, title, body, onClick, dedupeKey, actions){
   if (dedupeKey) { if (_actSeen.has(dedupeKey)) return; _actSeen.add(dedupeKey); }
   if (!actToastsOn() || !window.Toastify) return;
   const node = document.createElement('div');
@@ -12200,8 +12207,15 @@ function activityToast(kind, title, body, onClick, dedupeKey){
   node.innerHTML = `<span class="act-ic"><svg viewBox="0 0 24 24">${ACT_ICONS[kind] || ACT_ICONS.order}</svg></span><span class="act-txt"><b></b><span></span></span>`;
   node.querySelector('b').textContent = title;
   node.querySelector('.act-txt span').textContent = body || '';
+  // Optional buttons (e.g. Confirm / Reject a manual payment): the toast then stays until used or closed.
+  if (actions && actions.length) {
+    const bar = document.createElement('span'); bar.className = 'act-acts pay-review';
+    actions.forEach(a => { const b = document.createElement('button'); b.type = 'button'; b.className = a.cls; b.textContent = a.label;
+      b.addEventListener('click', ev => { ev.stopPropagation(); tst.hideToast(); a.fn(); }); bar.appendChild(b); });
+    node.querySelector('.act-txt').appendChild(bar);
+  }
   const tst = Toastify({
-    node, duration: 6500, close: true, gravity: 'top', position: 'center', stopOnFocus: true,
+    node, duration: actions && actions.length ? -1 : 6500, close: true, gravity: 'top', position: 'center', stopOnFocus: true,
     className: 'act-toastify',
     style: { background: 'var(--paper)', color: 'var(--ink)', borderRadius: '12px', padding: '0', boxShadow: '0 14px 36px -12px rgba(15,23,42,.35)' },
     onClick: () => { try { onClick && onClick(); } finally { tst.hideToast(); } },
@@ -12240,7 +12254,14 @@ function admOnPaymentEvent(payload){
   const money = `${row.amount != null ? Number(row.amount) : '—'} ${row.currency || ''} · ${row.gateway || ''} · ${what}`;
   const go = () => switchTab('payments');
   const who = actWho(row.user_id);
-  if (payload.eventType === 'INSERT' && row.status === 'pending') activityToast('pay', admAr() ? `${who} بدأ عملية شحن` : `${who} started a payment`, money, go, `p-${row.id}-new`);
+  // A manual payment (PayPal manual / bank transfer) whose Transaction ID was just sent: Confirm / Reject right from the notification.
+  if (row.status === 'pending' && row.transaction_id && ['paypal_manual', 'bank_transfer'].includes(row.gateway)) {
+    const ar = admAr();
+    activityToast('pay', ar ? `${who} دفع يدوي وبانتظار تأكيدك` : `${who} paid manually and waits for your review`, `${money} · TXID ${row.transaction_id}`, go, `p-${row.id}-review`, [
+      { label: ar ? 'تأكيد' : 'Confirm', cls: 'pay-ok', fn: () => reviewManualPayment(row.id, true) },
+      { label: ar ? 'رفض' : 'Reject', cls: 'pay-no', fn: () => reviewManualPayment(row.id, false) },
+    ]);
+  } else if (payload.eventType === 'INSERT' && row.status === 'pending') activityToast('pay', admAr() ? `${who} بدأ عملية شحن` : `${who} started a payment`, money, go, `p-${row.id}-new`);
   else if (row.status === 'completed') activityToast('paid', admAr() ? `تم شحن رصيد ${who}` : `${who}'s payment was confirmed`, money, go, `p-${row.id}-done`);
   scheduleAdmRefresh('overview');
 }
