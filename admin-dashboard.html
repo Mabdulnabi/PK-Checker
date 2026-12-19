@@ -2236,11 +2236,13 @@
             <div class="hza-form" id="hzaAdjForm" style="display:none;">
               <label><span data-i18n="hza_words">عدد الكلمات</span><input type="number" id="hzaAdjWords" min="1" step="500" value="1000" style="width:120px;"></label>
               <label><span data-i18n="hza_days">صالحة (يوم)</span><input type="number" id="hzaAdjDays" min="0" value="30" style="width:90px;"></label>
+              <label><span data-i18n="hza_amount">المبلغ المدفوع (ج.م)</span><input type="number" id="hzaAdjAmount" min="0" step="1" value="0" style="width:120px;"></label>
               <label style="flex:1;min-width:160px;"><span data-i18n="hza_note">ملاحظة</span><input type="text" id="hzaAdjNote" maxlength="200"></label>
               <button class="hza-btn green" onclick="hzaAdjust(1)" data-i18n="hza_add">+ إضافة</button>
               <button class="hza-btn red" onclick="hzaAdjust(-1)" data-i18n="hza_deduct">− خصم</button>
             </div>
-            <p class="hza-muted" style="margin:8px 0 0;" data-i18n="hza_adjust_hint">الإضافة بتعمل رصيد كلمات جديد بمدة صلاحية (0 = بدون انتهاء). الخصم بياخد من الرصيد اللي هينتهي الأول.</p>
+            <p class="hza-muted" style="margin:8px 0 0;" data-i18n="hza_amount_hint">المبلغ اللي العميل دفعه بيتحسب في الإيرادات وكله ربح. سيبه 0 لو الكلمات هدية. في الخصم: اكتب المبلغ اللي رجعته للعميل عشان يتشال من الإيرادات.</p>
+            <p class="hza-muted" style="margin:6px 0 0;" data-i18n="hza_adjust_hint">الإضافة بتعمل رصيد كلمات جديد بمدة صلاحية (0 = بدون انتهاء). الخصم بياخد من الرصيد اللي هينتهي الأول.</p>
 
             <h4 style="margin-top:18px;" data-i18n="hza_settings_title">الخطة المجانية</h4>
             <div class="hza-form">
@@ -12226,6 +12228,9 @@ Object.assign(I18N.ar, {
   hza_not_enough: 'رصيد العميل أقل من الكلمات المطلوب خصمها', hza_saved: 'تم الحفظ',
   hza_bad_settings: 'العمليات من 0 لـ 100، والكلمات من 30 لـ 10,000',
   hza_confirm_settings: 'الخطة المجانية هتبقى {r} عمليات في اليوم، بحد {w} كلمة للعملية. حفظ؟',
+  hza_amount: 'المبلغ المدفوع (ج.م)', hza_col_amount: 'المبلغ', hza_bad_amount: 'اكتب مبلغ صحيح',
+  hza_amount_hint: 'المبلغ اللي العميل دفعه بيتحسب في الإيرادات وكله ربح. سيبه 0 لو الكلمات هدية. في الخصم: اكتب المبلغ اللي رجعته للعميل عشان يتشال من الإيرادات.',
+  hza_confirm_amt_add: 'المبلغ {a} ج.م هيتحسب في الإيرادات والأرباح.', hza_confirm_amt_deduct: 'المبلغ {a} ج.م هيتشال من الإيرادات والأرباح.',
   hza_make_all: 'إظهار لكل العملاء', hza_make_testers: 'إخفاء (حسابات الاختبار بس)',
   hza_confirm_all: 'تاب أنسنة النصوص هيظهر لكل العملاء المسجلين. متأكد؟', hza_confirm_testers: 'التاب هيختفي من عند العملاء ويفضل لحسابات الاختبار بس. متأكد؟',
   hza_confirm_refund: 'رد اللي اتخصم في العملية دي للعميل (الكلمات أو الفحوصات أو العملية المجانية)؟', hza_refunded_ok: 'تم رد الرصيد للعميل',
@@ -12260,6 +12265,9 @@ Object.assign(I18N.en, {
   hza_not_enough: "The customer's balance is lower than the words to deduct", hza_saved: 'Saved',
   hza_bad_settings: 'Runs 0 to 100, words 30 to 10,000',
   hza_confirm_settings: 'The free plan becomes {r} runs a day, up to {w} words per run. Save?',
+  hza_amount: 'Amount paid (EGP)', hza_col_amount: 'Amount', hza_bad_amount: 'Enter a valid amount',
+  hza_amount_hint: 'The amount the customer paid counts in revenue, all of it as profit. Leave 0 if the words are a gift. When deducting: enter the amount you gave back so it leaves revenue.',
+  hza_confirm_amt_add: '{a} EGP will count in revenue and profit.', hza_confirm_amt_deduct: '{a} EGP will be taken out of revenue and profit.',
   hza_make_all: 'Show to all customers', hza_make_testers: 'Hide (test accounts only)',
   hza_confirm_all: 'The AI Humanizer tab will show for every signed-in customer. Sure?', hza_confirm_testers: 'The tab will be hidden from customers and stay for test accounts only. Sure?',
   hza_confirm_refund: 'Give back what this run took (words, slots or the free run)?', hza_refunded_ok: 'Refunded to the customer',
@@ -12368,9 +12376,9 @@ async function hzaOpenCustomer(uid){
       <td>${g.expires_at ? hzaDate(g.expires_at) + (new Date(g.expires_at) < new Date() ? ` <span class="hza-pill off">${t('hza_expired')}</span>` : '') : '∞'}</td></tr>`).join('')
       : `<tr><td colspan="5" class="hza-empty">${t('hza_empty')}</td></tr>`}</tbody></table></div>
     <h4>${t('hza_adj_log')}</h4>
-    <div class="hza-tw"><table class="tbl"><thead><tr><th>${t('hza_col_date')}</th><th>${t('hza_col_action')}</th><th>${t('hza_words')}</th><th>${t('hza_note')}</th><th>${t('hza_col_admin')}</th></tr></thead><tbody>
-    ${(d.adjustments || []).length ? d.adjustments.map(a => `<tr><td>${hzaDate(a.created_at)}</td><td>${escapeHtml(act(a.action))}</td><td>${hzaN(a.words)}</td><td>${escapeHtml(a.note || '')}</td><td>${escapeHtml(a.admin || '')}</td></tr>`).join('')
-      : `<tr><td colspan="5" class="hza-empty">${t('hza_empty')}</td></tr>`}</tbody></table></div>
+    <div class="hza-tw"><table class="tbl"><thead><tr><th>${t('hza_col_date')}</th><th>${t('hza_col_action')}</th><th>${t('hza_words')}</th><th>${t('hza_col_amount')}</th><th>${t('hza_note')}</th><th>${t('hza_col_admin')}</th></tr></thead><tbody>
+    ${(d.adjustments || []).length ? d.adjustments.map(a => `<tr><td>${hzaDate(a.created_at)}</td><td>${escapeHtml(act(a.action))}</td><td>${hzaN(a.words)}</td><td>${Number(a.amount_egp) ? hzaN(a.amount_egp) + ' ' + t('hza_egp') : '—'}</td><td>${escapeHtml(a.note || '')}</td><td>${escapeHtml(a.admin || '')}</td></tr>`).join('')
+      : `<tr><td colspan="6" class="hza-empty">${t('hza_empty')}</td></tr>`}</tbody></table></div>
     <h4>${t('hza_last_runs')}</h4>
     <div class="hza-tw"><table class="tbl"><thead><tr><th>${t('hza_col_date')}</th><th>${t('hza_kind')}</th><th>${t('hza_status')}</th><th>${t('hza_words')}</th><th>${t('hza_charge')}</th><th></th></tr></thead><tbody>
     ${(d.runs || []).length ? d.runs.map(r => `<tr><td>${hzaDate(r.created_at)}</td><td>${hzaKind(r.kind)}</td><td>${hzaStatus(r.status)}</td><td>${hzaN(r.input_words)}</td><td>${hzaCharge(r)}</td>
@@ -12415,14 +12423,18 @@ async function hzaAdjust(sign){
   if (!(w > 0)) { toast(t('hza_bad_words'), 'error'); return; }
   const days = Math.max(0, Math.floor(Number(document.getElementById('hzaAdjDays').value || 0)));
   const note = document.getElementById('hzaAdjNote').value.trim();
+  const amt = Math.round(Math.max(0, Number(document.getElementById('hzaAdjAmount').value || 0)) * 100) / 100;
+  if (!isFinite(amt)) { toast(t('hza_bad_amount'), 'error'); return; }
   const who = `PK${u.pk_number} · ${u.full_name || u.email || ''}`;
-  const msg = (sign > 0 ? t('hza_confirm_add') : t('hza_confirm_deduct')).replace('{n}', hzaN(w)).replace('{who}', who);
+  let msg = (sign > 0 ? t('hza_confirm_add') : t('hza_confirm_deduct')).replace('{n}', hzaN(w)).replace('{who}', who);
+  if (amt > 0) msg += ' ' + t(sign > 0 ? 'hza_confirm_amt_add' : 'hza_confirm_amt_deduct').replace('{a}', hzaN(amt));
   if (!(await adminConfirm(msg, { icon: sign > 0 ? '➕' : '➖', danger: sign < 0, confirmLabel: t(sign > 0 ? 'hza_add' : 'hza_deduct') }))) return;
-  const { data, error } = await supabaseClient.rpc('admin_hz_adjust_words', { p_user: u.user_id, p_words: sign * w, p_note: note || null, p_days: days });
+  const { data, error } = await supabaseClient.rpc('admin_hz_adjust_words', { p_user: u.user_id, p_words: sign * w, p_note: note || null, p_days: days, p_amount: amt });
   if (error) { toast(/NOT_ENOUGH_WORDS/.test(error.message) ? t('hza_not_enough') : (error.message || 'Error'), 'error'); return; }
   u.words_balance = data.words_balance;
   const el = document.getElementById('hzaSelBal'); if (el) el.textContent = hzaN(data.words_balance);
   document.getElementById('hzaAdjNote').value = '';
+  document.getElementById('hzaAdjAmount').value = 0;
   toast(t('hza_saved'));
   hzaLoadCustomers(); hzaLoadPurchases();
   if (document.getElementById('hzaCust').classList.contains('open')) hzaOpenCustomer(u.user_id);
