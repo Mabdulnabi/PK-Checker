@@ -1131,6 +1131,92 @@
   .sid-violet{ background:#9333ea1a; color:#9333ea; }
   .sid-chip.sid-violet, .sidebar-item.on .sid-chip.sid-violet{ color:#9333ea !important; }
   .sidebar-item.on .sid-violet{ background:#9333ea29; }
+  /* ===== AI Humanizer tab ===== */
+  .sid-teal{ background:#0d94881c; color:#0d9488; }
+  .sid-chip.sid-teal, .sidebar-item.on .sid-chip.sid-teal{ color:#0d9488 !important; }
+  .sidebar-item.on .sid-teal{ background:#0d948829; }
+  .sidebar-item[data-tab="humanizer"]{ --tab-color:#0d9488; }
+  .mob-nav-item[data-tab="humanizer"]{ --tc:#0d9488; }
+  .sidebar-nav > .sidebar-item[data-tab="humanizer"]{ gap:9px; padding-inline-end:6px; }
+  .sidebar-item > span.nav-beta-badge{ background:#0d9488; color:#fff !important; padding:1px 5px; letter-spacing:.02em; }
+  .hz-card{background:var(--paper);border:1px solid var(--paper-line);border-radius:18px;padding:22px 22px 18px;box-shadow:0 1px 3px rgba(15,23,42,.04);font-family:'Cairo',sans-serif;}
+  .hz-card + .hz-card{margin-top:16px;}
+  .hz-head{text-align:center;margin-bottom:16px;}
+  .hz-title{display:inline-flex;align-items:center;gap:9px;margin:0;font-size:22px;font-weight:800;color:var(--navy);}
+  .hz-title-ic{display:inline-flex;width:34px;height:34px;border-radius:10px;align-items:center;justify-content:center;background:#0d94881c;color:#0d9488;flex:none;}
+  .hz-title-ic svg{width:19px;height:19px;}
+  .hz-beta{font-size:10px;font-weight:900;letter-spacing:.03em;background:#0d9488;color:#fff;border-radius:6px;padding:2px 7px;font-family:'Plus Jakarta Sans','Cairo',sans-serif;}
+  .hz-sub{margin:6px 0 0;font-size:13px;color:var(--muted);}
+  /* Inner tabs: same look as the wallet's payment tabs */
+  .hz-tabs{display:flex;gap:4px;background:var(--paper-soft);border:1px solid var(--paper-line);border-radius:14px;padding:4px;margin-bottom:14px;}
+  .hz-tab{flex:1;display:inline-flex;align-items:center;justify-content:center;gap:7px;border:1px solid transparent;background:transparent;border-radius:11px;padding:10px 8px;font-family:'Cairo',sans-serif;font-size:13px;font-weight:700;color:var(--muted);cursor:pointer;transition:background .2s,color .2s;}
+  .hz-tab:hover{color:var(--navy);}
+  .hz-tab.on{background:var(--paper);color:var(--navy);border-color:var(--paper-line);box-shadow:0 1px 4px rgba(15,23,42,0.08);}
+  .hz-tab-ic{width:16px;height:16px;flex:none;}
+  .hz-tab.on .hz-tab-ic{color:#0d9488;}
+  .hz-new{font-style:normal;font-size:9.5px;font-weight:900;color:#047857;background:#d1fae5;border:1px solid #6ee7b7;border-radius:6px;padding:0 6px;line-height:1.6;}
+  .hz-panel{display:none;}
+  .hz-panel.on{display:block;}
+  .hz-input{width:100%;box-sizing:border-box;min-height:300px;resize:vertical;padding:14px 16px;border:1.5px solid var(--paper-line);border-radius:14px;background:var(--paper);color:var(--navy);font-family:'Cairo',sans-serif;font-size:15px !important;line-height:1.8;}
+  .hz-input:focus{outline:none;border-color:#0d9488;box-shadow:0 0 0 3px #0d94881f;}
+  .hz-bar{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-top:12px;}
+  .hz-bar-l{display:flex;align-items:center;gap:12px;flex-wrap:wrap;font-size:12.5px;color:var(--muted);}
+  .hz-count b{color:var(--navy);font-weight:800;}
+  .hz-count.over b{color:var(--danger);}
+  .hz-sep{width:1px;height:18px;background:var(--paper-line);}
+  .hz-link{background:none;border:none;padding:2px 0;font-family:'Cairo',sans-serif;font-size:12.5px;font-weight:700;color:var(--navy);cursor:pointer;}
+  .hz-link:hover{color:#0d9488;}
+  .hz-go{display:inline-flex;align-items:center;gap:8px;border:none;border-radius:12px;background:#0d9488;color:#fff;padding:10px 22px;font-family:'Cairo',sans-serif;font-size:14px;font-weight:800;cursor:pointer;box-shadow:0 6px 16px -8px rgba(13,148,136,.8);}
+  .hz-go svg{width:17px;height:17px;}
+  .hz-go:disabled{background:var(--paper-soft);color:var(--muted);box-shadow:none;cursor:not-allowed;border:1px solid var(--paper-line);}
+  .hz-note{margin:12px 0 0;font-size:11.5px;color:var(--muted);}
+  .hz-result{margin-top:14px;border:1.5px solid #99f6e4;border-radius:14px;background:#f0fdfa;overflow:hidden;}
+  [data-theme="dark"] .hz-result{background:rgba(13,148,136,.08);border-color:rgba(45,212,191,.35);}
+  .hz-result-head{display:flex;align-items:center;gap:10px;padding:9px 14px;border-bottom:1px solid #99f6e4;}
+  [data-theme="dark"] .hz-result-head{border-color:rgba(45,212,191,.25);}
+  .hz-result-head b{font-size:13px;color:#0f766e;}
+  .hz-result-meta{font-size:11.5px;color:var(--muted);}
+  .hz-copy{margin-inline-start:auto;display:inline-flex;align-items:center;gap:5px;border:1px solid var(--paper-line);background:var(--paper);border-radius:9px;padding:4px 10px;font-family:'Cairo',sans-serif;font-size:12px;font-weight:700;color:var(--navy);cursor:pointer;}
+  .hz-copy svg{width:14px;height:14px;}
+  .hz-output{padding:12px 14px;font-size:14.5px;line-height:1.85;color:var(--navy);white-space:pre-wrap;max-height:420px;overflow:auto;}
+  .hz-drop{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:9px;text-align:center;border:2px dashed var(--paper-line);border-radius:16px;padding:44px 18px;cursor:pointer;background:var(--paper);transition:border-color .2s,background .2s;}
+  .hz-drop:hover{border-color:#0d9488;background:#0d948808;}
+  .hz-drop b{font-size:15px;color:var(--navy);}
+  .hz-drop small{font-size:12px;color:var(--muted);max-width:420px;line-height:1.7;}
+  .hz-drop-ic{width:54px;height:54px;border-radius:50%;display:flex;align-items:center;justify-content:center;background:#0d94881a;color:#0d9488;}
+  .hz-drop-ic svg{width:24px;height:24px;}
+  .hz-btn-out{display:inline-flex;border:1.5px solid var(--paper-line);border-radius:10px;padding:7px 18px;font-size:13px;font-weight:800;color:#0f766e;background:var(--paper);}
+  .hz-studio{display:grid;grid-template-columns:1fr 1fr;gap:14px;}
+  .hz-drop-sm{padding:28px 14px;}
+  .hz-drop-sm .hz-drop-ic{width:46px;height:46px;background:var(--paper-soft);color:var(--navy);}
+  .hz-drop-red .hz-drop-ic{background:var(--danger-wash);color:var(--danger);}
+  .hz-st-foot{display:flex;align-items:center;justify-content:space-between;gap:14px;margin-top:14px;padding:12px 16px;border:1px solid var(--paper-line);border-radius:14px;background:var(--paper-soft);}
+  .hz-st-foot p{margin:0;font-size:12.5px;color:var(--ink-soft,var(--navy));line-height:1.7;}
+  .hz-st-foot .hz-go{flex:none;}
+  .hz-runs-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:8px;}
+  .hz-runs-head h3{display:flex;align-items:center;gap:9px;margin:0;font-size:16px;font-weight:800;color:var(--navy);}
+  .hz-runs-head .hz-title-ic{width:30px;height:30px;}
+  .hz-runs-head .hz-title-ic svg{width:17px;height:17px;}
+  .hz-empty{margin:4px 0 0;font-size:13px;color:var(--muted);}
+  .hz-run{display:flex;align-items:center;gap:12px;width:100%;text-align:start;padding:10px 12px;border:1px solid var(--paper-line);border-radius:12px;background:var(--paper);cursor:pointer;font-family:'Cairo',sans-serif;margin-top:8px;}
+  .hz-run:hover{border-color:#0d9488;}
+  .hz-run-txt{flex:1;min-width:0;}
+  .hz-run-txt b{display:block;font-size:13px;color:var(--navy);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+  .hz-run-txt small{font-size:11.5px;color:var(--muted);}
+  .hz-run-w{flex:none;font-size:11.5px;font-weight:800;color:#0f766e;background:#ccfbf1;border-radius:8px;padding:2px 8px;direction:ltr;}
+  @media (max-width:640px){
+    .hz-card{padding:16px 14px 14px;border-radius:16px;}
+    .hz-title{font-size:18px;}
+    .hz-title-ic{width:30px;height:30px;}
+    .hz-tab{flex-direction:column;gap:3px;padding:8px 4px;font-size:12px;}
+    .hz-input{min-height:220px;}
+    .hz-bar{flex-direction:column;align-items:stretch;}
+    .hz-go{justify-content:center;}
+    .hz-studio{grid-template-columns:1fr;}
+    .hz-st-foot{flex-direction:column;align-items:stretch;}
+    .hz-st-foot .hz-go{justify-content:center;}
+    .hz-drop{padding:30px 14px;}
+  }
   .sidebar-item[data-tab="dev-api"]{ --tab-color:#9333ea; }
   /* "Active" badge on the Developer API tab once the customer has an API key */
   .sidebar.collapsed .sidebar-item > span.nav-badge{ display:none !important; }
@@ -3146,6 +3232,12 @@ if (new URLSearchParams(location.search).has('preview')) {
         </div>
         <span data-i18n="nav_new_check">فحص جديد</span>
       </div>
+      <div class="navtab sidebar-item hz-nav" data-tab="humanizer" style="display:none;">
+        <div class="sid-chip sid-teal">
+          <svg data-icon-key="tab_humanizer" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round" width="22" height="22"><path d="M8.457 5.957 L10.043 7.543 C10.433 7.933 10.433 8.567 10.043 8.957 L5.543 13.457 C5.355 13.645 5.101 13.75 4.836 13.75 L2.25 13.75 L2.25 11.164 C2.25 10.899 2.355 10.645 2.543 10.457 L7.043 5.957 C7.433 5.567 8.067 5.567 8.457 5.957 Z"/><line x1="6.25" y1="6.75" x2="9.25" y2="9.75"/><path d="M12 1.75 C12.225 3.212 12.787 3.775 14.25 4 C12.787 4.225 12.225 4.787 12 6.25 C11.775 4.787 11.213 4.225 9.75 4 C11.213 3.775 11.775 3.212 12 1.75 Z"/></svg>
+        </div>
+        <span data-i18n="nav_humanizer">أنسنة النصوص</span><span class="nav-badge nav-beta-badge">Beta</span>
+      </div>
       <div class="navtab sidebar-item" data-tab="orders">
         <div class="sid-chip sid-blue">
           <!-- ph-folder-open duotone -->
@@ -3516,6 +3608,89 @@ if (new URLSearchParams(location.search).has('preview')) {
     </div>
 
     <!-- ============ ORDERS WITH STATISTICS ============ -->
+    <!-- ===== AI Humanizer (beta; shown to test accounts until it launches) ===== -->
+    <div class="tabpane" id="pane-humanizer" style="display:none;">
+      <div class="hz-card">
+        <div class="hz-head">
+          <h2 class="hz-title"><span class="hz-title-ic"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.15" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8.457 5.957 L10.043 7.543 C10.433 7.933 10.433 8.567 10.043 8.957 L5.543 13.457 C5.355 13.645 5.101 13.75 4.836 13.75 L2.25 13.75 L2.25 11.164 C2.25 10.899 2.355 10.645 2.543 10.457 L7.043 5.957 C7.433 5.567 8.067 5.567 8.457 5.957 Z"/><line x1="6.25" y1="6.75" x2="9.25" y2="9.75"/><path d="M12 1.75 C12.225 3.212 12.787 3.775 14.25 4 C12.787 4.225 12.225 4.787 12 6.25 C11.775 4.787 11.213 4.225 9.75 4 C11.213 3.775 11.775 3.212 12 1.75 Z"/></svg></span><span data-i18n="hz_title">أنسنة النصوص من Pro Keys</span><span class="hz-beta">Beta</span></h2>
+          <p class="hz-sub" data-i18n="hz_sub">أعد صياغة النصوص المكتوبة بالذكاء الاصطناعي لتبدو وكأن إنسانًا كتبها.</p>
+        </div>
+        <div class="hz-tabs" role="tablist">
+          <button type="button" class="hz-tab on" data-hz="text" role="tab" onclick="hzTab('text')"><svg class="hz-tab-ic" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.15" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5.75 3 L4.375 3 C3.616 3 3 3.616 3 4.375 L3 12 C3 13.105 3.895 14 5 14 L11 14 C12.105 14 13 13.105 13 12 L13 4.375 C13 3.616 12.384 3 11.625 3 L10.25 3"/><rect x="5.75" y="1.75" width="4.5" height="2.5" rx="0.8"/><line x1="5.25" y1="6.5" x2="10.75" y2="6.5"/><line x1="8" y1="6.5" x2="8" y2="11.75"/></svg><span data-i18n="hz_tab_text">لصق النص</span></button>
+          <button type="button" class="hz-tab" data-hz="docs" role="tab" onclick="hzTab('docs')"><svg class="hz-tab-ic" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.15" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.25 9.25 L3.25 4 C3.25 2.895 4.145 2 5.25 2 L10.75 2 C11.855 2 12.75 2.895 12.75 4 L12.75 12 C12.75 13.105 11.855 14 10.75 14 L8 14"/><line x1="2" y1="14" x2="5.75" y2="10.25"/><path d="M8.5 4.75 C8.7 6.05 9.2 6.55 10.5 6.75 C9.2 6.95 8.7 7.45 8.5 8.75 C8.3 7.45 7.8 6.95 6.5 6.75 C7.8 6.55 8.3 6.05 8.5 4.75 Z"/></svg><span data-i18n="hz_tab_docs">أنسنة الملفات</span></button>
+          <button type="button" class="hz-tab" data-hz="studio" role="tab" onclick="hzTab('studio')"><svg class="hz-tab-ic" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.15" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5.25 2 L9 2 L12.75 5.75 L12.75 12 C12.75 13.105 11.855 14 10.75 14 L5.25 14 C4.145 14 3.25 13.105 3.25 12 L3.25 4 C3.25 2.895 4.145 2 5.25 2 Z"/><path d="M9 2 L9 4.75 C9 5.302 9.448 5.75 10 5.75 L12.75 5.75"/><path d="M4.75 9.5 C6.25 6.75 9.75 6.75 11.25 9.5 C9.75 12.25 6.25 12.25 4.75 9.5 Z"/><circle cx="8" cy="9.5" r="0.55" fill="currentColor" stroke="none"/></svg><span data-i18n="hz_tab_studio">الاستوديو</span><em class="hz-new" data-i18n="hz_new">جديد</em></button>
+        </div>
+
+        <!-- 1. Paste text -->
+        <div class="hz-panel on" data-hz-panel="text">
+          <textarea id="hzInput" class="hz-input" dir="auto" data-i18n-ph="hz_ph" placeholder="الصق النص المراد أنسنته (من 30 إلى 10,000 كلمة)." oninput="hzCount()"></textarea>
+          <div class="hz-bar">
+            <div class="hz-bar-l">
+              <span class="hz-count"><b id="hzWords">0</b> / 10,000 <span data-i18n="hz_words">كلمة</span></span>
+              <i class="hz-sep" aria-hidden="true"></i>
+              <button type="button" class="hz-link" onclick="hzPaste()" data-i18n="hz_paste">لصق</button>
+              <button type="button" class="hz-link" onclick="hzSample()" data-i18n="hz_sample">نموذج</button>
+              <button type="button" class="hz-link" onclick="hzClear()" data-i18n="hz_clear">مسح</button>
+            </div>
+            <button type="button" class="hz-go" id="hzGo" disabled onclick="hzRun()"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.15" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8.457 5.957 L10.043 7.543 C10.433 7.933 10.433 8.567 10.043 8.957 L5.543 13.457 C5.355 13.645 5.101 13.75 4.836 13.75 L2.25 13.75 L2.25 11.164 C2.25 10.899 2.355 10.645 2.543 10.457 L7.043 5.957 C7.433 5.567 8.067 5.567 8.457 5.957 Z"/><line x1="6.25" y1="6.75" x2="9.25" y2="9.75"/><path d="M12 1.75 C12.225 3.212 12.787 3.775 14.25 4 C12.787 4.225 12.225 4.787 12 6.25 C11.775 4.787 11.213 4.225 9.75 4 C11.213 3.775 11.775 3.212 12 1.75 Z"/></svg><span data-i18n="hz_go">أنسنة</span></button>
+          </div>
+          <div class="hz-result" id="hzResult" hidden>
+            <div class="hz-result-head">
+              <b data-i18n="hz_result">النص بعد الأنسنة</b>
+              <span class="hz-result-meta" id="hzResultMeta"></span>
+              <button type="button" class="hz-copy" onclick="hzCopy()"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.15" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5.25" y="5.25" width="8.5" height="8.5" rx="2"/><path d="M3.5 10.75 L2.875 10.75 C2.53 10.75 2.25 10.47 2.25 10.125 L2.25 4.25 C2.25 3.145 3.145 2.25 4.25 2.25 L10.125 2.25 C10.47 2.25 10.75 2.53 10.75 2.875 L10.75 3.5"/></svg><span data-i18n="hz_copy">نسخ</span></button>
+            </div>
+            <div class="hz-output" id="hzOutput" dir="auto"></div>
+          </div>
+          <p class="hz-note" data-i18n="hz_note">يُنصح بمراجعة سريعة للقواعد وصياغة الجمل قبل التسليم النهائي.</p>
+        </div>
+
+        <!-- 2. Documents -->
+        <div class="hz-panel" data-hz-panel="docs">
+          <label class="hz-drop">
+            <input type="file" accept=".docx,.pdf" hidden onchange="hzDocPicked(this)">
+            <span class="hz-drop-ic"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.15" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="8" y1="9.25" x2="8" y2="2.25"/><path d="M4.75 5.5 L8 2.25 L11.25 5.5"/><path d="M2.5 10.5 L2.5 12 C2.5 12.828 3.172 13.5 4 13.5 L12 13.5 C12.828 13.5 13.5 12.828 13.5 12 L13.5 10.5"/></svg></span>
+            <b data-i18n="hz_docs_drop">اسحب ملف ‎.docx‎ أو ‎.pdf‎ هنا</b>
+            <span class="hz-btn-out" data-i18n="hz_choose">اختر ملفًا</span>
+            <small data-i18n="hz_docs_hint">حتى 25 ميجابايت. يُقسَّم الملف إلى أجزاء (حتى 10,000 كلمة لكل جزء) وتختار منها ما تريد أنسنته.</small>
+          </label>
+        </div>
+
+        <!-- 3. Studio -->
+        <div class="hz-panel" data-hz-panel="studio">
+          <div class="hz-studio">
+            <label class="hz-drop hz-drop-sm">
+              <input type="file" accept=".docx,.pdf" hidden onchange="hzDocPicked(this)">
+              <span class="hz-drop-ic"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.15" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5.25 2 L9 2 L12.75 5.75 L12.75 12 C12.75 13.105 11.855 14 10.75 14 L5.25 14 C4.145 14 3.25 13.105 3.25 12 L3.25 4 C3.25 2.895 4.145 2 5.25 2 Z"/><path d="M9 2 L9 4.75 C9 5.302 9.448 5.75 10 5.75 L12.75 5.75"/><line x1="5.5" y1="5.75" x2="7" y2="5.75"/><line x1="5.5" y1="8.5" x2="10.5" y2="8.5"/><line x1="5.5" y1="11" x2="10.5" y2="11"/></svg></span>
+              <b data-i18n="hz_st_doc">1. ارفع الملف الأصلي</b>
+              <small data-i18n="hz_st_doc_hint">ملف ‎.docx‎ (يحتفظ بتنسيقه الأصلي كما هو)</small>
+              <span class="hz-btn-out" data-i18n="hz_st_doc_btn">اختر ‎.docx / .pdf</span>
+            </label>
+            <label class="hz-drop hz-drop-sm hz-drop-red">
+              <input type="file" accept=".pdf" hidden onchange="hzDocPicked(this)">
+              <span class="hz-drop-ic"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.15" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5.25 2 L9 2 L12.75 5.75 L12.75 12 C12.75 13.105 11.855 14 10.75 14 L5.25 14 C4.145 14 3.25 13.105 3.25 12 L3.25 4 C3.25 2.895 4.145 2 5.25 2 Z"/><path d="M9 2 L9 4.75 C9 5.302 9.448 5.75 10 5.75 L12.75 5.75"/><line x1="6.5" y1="12" x2="6.5" y2="7.75"/><path d="M6.5 7.75 H8.25 A1.5 1.5 0 0 1 8.25 10.75 H6.5"/></svg></span>
+              <b data-i18n="hz_st_rep">2. ارفع تقرير الاقتباس أو الذكاء الاصطناعي</b>
+              <small data-i18n="hz_st_rep_hint">تقرير Turnitin بصيغة PDF لتمييز الفقرات المرصودة</small>
+              <span class="hz-btn-out" data-i18n="hz_st_rep_btn">اختر التقرير ‎.pdf</span>
+            </label>
+          </div>
+          <div class="hz-st-foot">
+            <p data-i18n="hz_st_how">ارفع الملفين ← يُفتح ملفك وعليه الفقرات المرصودة في التقرير ← اضغط على أي فقرة مميزة لإعادة صياغتها، ثم حمّل الملف بعد التعديل.</p>
+            <button type="button" class="hz-go" disabled data-i18n="hz_st_go">تحليل وفتح الاستوديو</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Recent runs -->
+      <div class="hz-card hz-runs">
+        <div class="hz-runs-head">
+          <h3><span class="hz-title-ic"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.15" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.25 8 A5.75 5.75 0 1 0 8 2.25 C6.4 2.25 4.9 2.9 3.75 4 L2.25 5.5"/><path d="M2.25 2.25 L2.25 5.5 L5.5 5.5"/><path d="M9.75 5.25 L10.75 6.25 L7 10 L5.75 10.25 L6 9 L9.75 5.25 Z"/></svg></span><span data-i18n="hz_runs">آخر العمليات</span></h3>
+          <button type="button" class="hz-link" onclick="hzRenderRuns()" data-i18n="hz_refresh">تحديث</button>
+        </div>
+        <div id="hzRuns"><p class="hz-empty" data-i18n="hz_runs_empty">ستظهر عملياتك هنا. افتح أي عملية لعرض نصها مرة أخرى.</p></div>
+      </div>
+    </div>
+
     <div class="tabpane" id="pane-orders" style="display:none;">
       <div class="stats-section">
         <div class="stats-header">
@@ -5731,7 +5906,7 @@ const ICONS = {
 const ICON_SIZE_MAP = {
   logo_dashboard:'52px',
   header_notif:'18px', header_notif_dark:'18px', header_lightmode:'18px', header_darkmode:'18px', header_tour:'18px', header_tour_dark:'18px', header_profile:'16px', header_signout:'16px',
-  tab_home:'18px', tab_new_check:'18px', tab_orders:'18px', tab_wallet:'18px', tab_support:'18px', tab_academic:'24px', tab_my_orders:'24px', tab_focus:'24px', tab_dev_api:'24px',
+  tab_home:'18px', tab_new_check:'18px', tab_orders:'18px', tab_wallet:'18px', tab_support:'18px', tab_academic:'24px', tab_my_orders:'24px', tab_focus:'24px', tab_dev_api:'24px', tab_humanizer:'22px',
   ac_cat_all:'100%', badge_instant:'13px', badge_request:'13px', badge_shared:'13px', badge_private:'13px', badge_stock:'13px', badge_sold:'13px', badge_discount:'13px', ac_tab_store:'16px', ac_tab_orders:'16px', ac_tab_wallet:'16px', ac_kpi_active:'16px', ac_kpi_renewal:'16px', ac_kpi_spend:'16px', ac_kpi_savings:'16px', ac_buy:'16px', ac_help:'20px', fx_calc:'16px', fx_export:'16px', fx_import:'16px', fx_fullscreen:'16px', fx_lock:'16px', fx_bookmarks:'16px', fx_notes:'16px', fx_tasks:'16px', fx_calendar:'16px', fx_reminder:'16px', fx_timer_reset:'16px', fx_timer_settings:'16px',
   home_watch:'15px', home_g1:'20px', home_g2:'20px', home_g3:'20px',
   nc_balance:'18px', nc_floating:'18px', nc_api_active:'18px', nc_api_maintenance:'18px', nc_completed:'18px', redeem_code_icon:'18px',
@@ -5761,6 +5936,7 @@ function applyCustomIcons(){
 const I18N = {
   ar: {
     loading_ellipsis:"جاري التحميل...", lifetime_validity:"صلاحية مدى الحياة", profile_save_ok:"تم حفظ التغييرات", profile_pass_short:"كلمة المرور قصيرة (6 أحرف على الأقل)", profile_pass_error:"تعذر تغيير كلمة المرور",
+nav_humanizer:"أنسنة النصوص", hz_title:"أنسنة النصوص من Pro Keys", hz_sub:"أعد صياغة النصوص المكتوبة بالذكاء الاصطناعي لتبدو وكأن إنسانًا كتبها.", hz_tab_text:"لصق النص", hz_tab_docs:"أنسنة الملفات", hz_tab_studio:"الاستوديو", hz_new:"جديد", hz_ph:"الصق النص المراد أنسنته (من 30 إلى 10,000 كلمة).", hz_words:"كلمة", hz_paste:"لصق", hz_sample:"نموذج", hz_clear:"مسح", hz_go:"أنسنة", hz_result:"النص بعد الأنسنة", hz_copy:"نسخ", hz_copied:"تم النسخ", hz_note:"يُنصح بمراجعة سريعة للقواعد وصياغة الجمل قبل التسليم النهائي.", hz_docs_drop:"اسحب ملف ‎.docx‎ أو ‎.pdf‎ هنا", hz_choose:"اختر ملفًا", hz_docs_hint:"حتى 25 ميجابايت. يُقسَّم الملف إلى أجزاء (حتى 10,000 كلمة لكل جزء) وتختار منها ما تريد أنسنته.", hz_st_doc:"1. ارفع الملف الأصلي", hz_st_doc_hint:"ملف ‎.docx‎ (يحتفظ بتنسيقه الأصلي كما هو)", hz_st_doc_btn:"اختر ‎.docx / .pdf", hz_st_rep:"2. ارفع تقرير الاقتباس أو الذكاء الاصطناعي", hz_st_rep_hint:"تقرير Turnitin بصيغة PDF لتمييز الفقرات المرصودة", hz_st_rep_btn:"اختر التقرير ‎.pdf", hz_st_how:"ارفع الملفين ← يُفتح ملفك وعليه الفقرات المرصودة في التقرير ← اضغط على أي فقرة مميزة لإعادة صياغتها، ثم حمّل الملف بعد التعديل.", hz_st_go:"تحليل وفتح الاستوديو", hz_runs:"آخر العمليات", hz_refresh:"تحديث", hz_runs_empty:"ستظهر عملياتك هنا. افتح أي عملية لعرض نصها مرة أخرى.", hz_soon:"هذه الخاصية قيد التجهيز وستتوفر قريبًا.",
     nav_sec_checking:"منطقة الفحص", nav_sec_tools:"الأدوات والخدمات", nav_focus:"وضع التركيز", nav_academic:"الأدوات الأكاديمية", nav_reviews:"التقييمات", nav_badge_new:"جديد", nav_badge_active:"مفعّل", nav_my_orders:"طلباتي", ac_title:"الأدوات الأكاديمية", ac_wallet:"رصيد الأدوات الأكاديمية", ac_egp:"ج.م", ac_active_subs:"الاشتراكات النشطة", ac_all_orders:"كل الطلبات",
     nav_home:"الرئيسية", nav_new_check:"فحص جديد", nav_orders:"ملفاتي", nav_wallet:"المحفظة", nav_my_history:"السجل", plan_ai_tab:"فحص إقتباس + AI", plan_only_tab:"فحص إقتباس فقط", plan_soon:"قريباً", plan_title:"فحص Turnitin Plag + AI", plan_pill:"تقرير Plag + AI", plan_desc:"يشمل تقريرين PDF (الاقتباس + كتابة الذكاء الاصطناعي)", plan_auto:"تفعيل فوري تلقائي", nav_support:"الدعم", nav_my_profile:"حسابي",
     sup_lang:"اللغة", sup_currency:"العملة", sup_settings:"الإعدادات",
@@ -5984,6 +6160,7 @@ const I18N = {
   },
   en: {
     loading_ellipsis:"Loading...", lifetime_validity:"Lifetime validity", profile_save_ok:"Changes saved", profile_pass_short:"Password too short (at least 6 characters)", profile_pass_error:"Could not change the password",
+nav_humanizer:"AI Humanizer", hz_title:"AI Humanizer by Pro Keys", hz_sub:"Rewrite AI-generated text so it reads like a person wrote it.", hz_tab_text:"Paste text", hz_tab_docs:"Docs Humanizer", hz_tab_studio:"Studio", hz_new:"NEW", hz_ph:"Paste the text to humanize (30 to 10,000 words).", hz_words:"words", hz_paste:"Paste", hz_sample:"Sample", hz_clear:"Clear", hz_go:"Humanize", hz_result:"Humanized text", hz_copy:"Copy", hz_copied:"Copied", hz_note:"Please do a quick grammar and sentence check before final submission.", hz_docs_drop:"Drop a .docx or .pdf here", hz_choose:"Choose a file", hz_docs_hint:"Up to 25 MB. It opens in sections (up to 10,000 words each), where you choose what to humanize.", hz_st_doc:"1. Upload Original Document", hz_st_doc_hint:"Your .docx file (keeps its exact original formatting)", hz_st_doc_btn:"Choose .docx / .pdf", hz_st_rep:"2. Upload Turnitin Plag / AI Report", hz_st_rep_hint:"Turnitin Similarity or AI PDF report to highlight flagged text", hz_st_rep_btn:"Choose Report .pdf", hz_st_how:"Upload both files → your document opens with the report's flagged text marked → tap any highlighted paragraph to rewrite it, then download the updated file.", hz_st_go:"Analyze & Open Studio", hz_runs:"Recent runs", hz_refresh:"Refresh", hz_runs_empty:"Your runs show up here. Open one to see its text again.", hz_soon:"This feature is being prepared and will be available soon.",
     nav_sec_checking:"Checking Area", nav_sec_tools:"Tools & Services", nav_focus:"Focus mode", nav_academic:"Academic Tools", nav_reviews:"Reviews", nav_badge_new:"New", nav_badge_active:"Active", nav_my_orders:"My orders", ac_title:"Academic Tools", ac_wallet:"Academic Tools balance", ac_egp:"EGP", ac_active_subs:"Active subscriptions", ac_all_orders:"All orders",
     nav_home:"Home", nav_new_check:"New Check", nav_orders:"My orders", nav_wallet:"Wallet", nav_my_history:"History", plan_ai_tab:"Plag + AI Report", plan_only_tab:"Only Plag Report", plan_soon:"Soon", plan_title:"Turnitin Plag + AI Check", plan_pill:"PLAG + AI REPORT", plan_desc:"Includes 2 PDFs (Similarity + AI Writing)", plan_auto:"Automated Instant Activation", nav_support:"Support", nav_my_profile:"My Account",
     sup_lang:"Language", sup_currency:"Currency", sup_settings:"Settings",
@@ -15085,6 +15262,7 @@ async function loadTesterFlag(){
     if (PK_TESTER !== was && typeof renderFailAlerts === 'function') renderFailAlerts();
   } catch (e) { /* not a tester */ }
   if (typeof showDevApiNav === 'function') showDevApiNav();
+  if (typeof hzShowNav === 'function') { hzShowNav(); if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', () => hzShowNav(), { once: true }); }
   // The phones' bottom bar comes later in the page: shown again once the whole page is read.
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', () => showDevApiNav(), { once: true });
   if (typeof renderDevApi === 'function') renderDevApi();
@@ -15171,6 +15349,40 @@ function nextNotice(){ _nsIdx++; stackNotices(); }
 const DEV_API_BASE = 'https://www.pkchecker.com/v1';
 let _devNewKey = null;
 // The Developer API tab is offered to testing accounts only (for now).
+/* ===== AI Humanizer (beta). Design only for now: no request is sent yet. ===== */
+// Shown to test accounts (tester_accounts, PK001) until it launches for everyone.
+function hzShowNav(){
+  document.querySelectorAll('.hz-nav').forEach(el => { el.style.display = PK_TESTER ? '' : 'none'; });
+  if (!PK_TESTER && document.getElementById('pane-humanizer')?.style.display === 'block') goTab('new-check');
+}
+const HZ_MAX = 10000, HZ_MIN = 30;
+function hzWordCount(txt){ const m = (txt || '').trim().match(/\S+/g); return m ? m.length : 0; }
+function hzTab(k){
+  document.querySelectorAll('.hz-tab').forEach(b => b.classList.toggle('on', b.dataset.hz === k));
+  document.querySelectorAll('.hz-panel').forEach(p => p.classList.toggle('on', p.dataset.hzPanel === k));
+}
+function hzCount(){
+  const el = document.getElementById('hzInput'); if (!el) return;
+  const n = hzWordCount(el.value);
+  document.getElementById('hzWords').textContent = n.toLocaleString('en-US');
+  document.querySelector('.hz-count')?.classList.toggle('over', n > HZ_MAX);
+  document.getElementById('hzGo').disabled = n < HZ_MIN || n > HZ_MAX;
+}
+async function hzPaste(){
+  try { const txt = await navigator.clipboard.readText(); const el = document.getElementById('hzInput'); el.value = txt; hzCount(); el.focus(); } catch (e) {}
+}
+function hzSample(){
+  document.getElementById('hzInput').value = 'Artificial intelligence has significantly transformed the landscape of modern education. Furthermore, it provides students with personalized learning experiences that adapt to their individual needs and preferences. Moreover, educators can leverage these innovative tools to streamline administrative tasks, thereby allowing them to focus more on meaningful interactions with their students. In conclusion, the integration of artificial intelligence in education represents a pivotal shift that holds immense potential for enhancing learning outcomes.';
+  hzCount();
+}
+function hzClear(){ document.getElementById('hzInput').value = ''; document.getElementById('hzResult').hidden = true; hzCount(); }
+function hzRun(){ toast(t('hz_soon'), 'info'); }
+function hzCopy(){
+  const txt = document.getElementById('hzOutput').textContent;
+  navigator.clipboard?.writeText(txt).then(() => { toast(t('hz_copied')); }).catch(() => {});
+}
+function hzDocPicked(inp){ inp.value = ''; toast(t('hz_soon'), 'info'); }
+function hzRenderRuns(){ /* filled from our own runs table once the backend is agreed */ }
 function showDevApiNav(){
   if (typeof sfSyncHighlights === 'function') sfSyncHighlights();
   document.querySelectorAll('[data-tab="dev-api"]').forEach(el => { el.style.display = PK_API_ON ? '' : 'none'; });
@@ -16980,6 +17192,12 @@ function maybeShowOnboarding(profileData){
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" fill="currentColor" width="22" height="22"><circle cx="112" cy="112" r="72" opacity="0.2"/><path d="M229.66,218.34l-50.07-50.07a88.11,88.11,0,1,0-11.31,11.31l50.06,50.07a8,8,0,0,0,11.32-11.31ZM40,112a72,72,0,1,1,72,72A72.08,72.08,0,0,1,40,112Z"/></svg>
     </div>
     <span class="mob-label" data-i18n="nav_new_check">فحص جديد</span>
+  </div>
+  <div class="mob-nav-item hz-nav" data-tab="humanizer" onclick="goTab('humanizer')" style="display:none;">
+    <div class="mob-icon" data-icon-key="tab_humanizer">
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round" width="22" height="22"><path d="M8.457 5.957 L10.043 7.543 C10.433 7.933 10.433 8.567 10.043 8.957 L5.543 13.457 C5.355 13.645 5.101 13.75 4.836 13.75 L2.25 13.75 L2.25 11.164 C2.25 10.899 2.355 10.645 2.543 10.457 L7.043 5.957 C7.433 5.567 8.067 5.567 8.457 5.957 Z"/><line x1="6.25" y1="6.75" x2="9.25" y2="9.75"/><path d="M12 1.75 C12.225 3.212 12.787 3.775 14.25 4 C12.787 4.225 12.225 4.787 12 6.25 C11.775 4.787 11.213 4.225 9.75 4 C11.213 3.775 11.775 3.212 12 1.75 Z"/></svg>
+    </div>
+    <span class="mob-label" data-i18n="nav_humanizer">أنسنة النصوص</span>
   </div>
   <div class="mob-nav-item" data-tab="wallet" onclick="goTab('wallet')">
     <div class="mob-icon" data-icon-key="tab_wallet">
