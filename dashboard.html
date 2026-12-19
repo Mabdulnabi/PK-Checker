@@ -841,8 +841,9 @@
   .req-card-badge{font-size:10.5px;font-weight:700;font-family:'Cairo',sans-serif;padding:3px 10px;border-radius:20px;background:var(--blue-wash,#E8F0FF);color:var(--blue-deep,#1A3C7A);white-space:nowrap;}
   .req-grid{display:grid;grid-template-columns:1fr 1fr;gap:0;}
   .req-cell{display:flex;align-items:center;gap:8px;padding:9px 14px;font-size:12px;color:var(--ink-soft);border-bottom:1px solid var(--paper-line);}
-  .req-cell:nth-child(odd){border-inline-end:1px solid var(--paper-line);}
-  .req-cell:nth-last-child(-n+2){border-bottom:none;}
+  .req-cell.req-a{border-inline-end:1px solid var(--paper-line);}
+  .req-cell.req-wide{grid-column:1 / -1;}
+  .req-cell:last-child{border-bottom:none;}
   .req-cell .rc-icon{flex:none;width:18px;height:18px;border-radius:5px;display:flex;align-items:center;justify-content:center;font-size:11px;}
   .req-cell .rc-icon.blue{background:var(--blue-wash,#E8F0FF);color:var(--blue-deep,#1A3C7A);}
   .req-cell .rc-icon.green{background:var(--ok-wash);color:var(--ok);}
@@ -5312,21 +5313,21 @@ scanDocument();</pre>
             <span class="req-card-badge" data-i18n="req_card_badge">Turnitin Standard</span>
           </div>
           <div class="req-grid">
-            <div class="req-cell">
+            <div class="req-cell req-wide">
+              <div class="rc-icon blue">🔡</div>
+              <span><b data-i18n="req_lang_label">Languages:</b> <span data-i18n="req_lang_val">English, Spanish, Japanese, Arabic, German, Dutch, Turkish</span></span>
+            </div>
+            <div class="req-cell req-a">
               <div class="rc-icon blue">🗂</div>
               <span><b data-i18n="req_size_label">Size:</b> <span data-i18n="req_size_val">Below 50 MB</span></span>
             </div>
             <div class="req-cell">
-              <div class="rc-icon blue">🔡</div>
-              <span><b data-i18n="req_lang_label">Lang:</b> <span data-i18n="req_lang_val">EN, ES, JA, AR, DE, NL, TR</span></span>
-            </div>
-            <div class="req-cell">
-              <div class="rc-icon muted">≡</div>
-              <span><b data-i18n="req_min_label">Min:</b> <span data-i18n="req_min_val">300 words (para)</span></span>
-            </div>
-            <div class="req-cell">
               <div class="rc-icon green">🟩</div>
               <span><b data-i18n="req_max_label">AI Max:</b> <span data-i18n="req_max_val">30,000 words</span></span>
+            </div>
+            <div class="req-cell req-wide">
+              <div class="rc-icon muted">≡</div>
+              <span><b data-i18n="req_min_label">Min:</b> <span data-i18n="req_min_val">300 words (para)</span></span>
             </div>
           </div>
           <div class="req-privacy">
@@ -5882,8 +5883,8 @@ const I18N = {
     req_card_badge:"Turnitin Standard",
     req_size_label:"الحجم:",
     req_size_val:"أقل من 50 ميجابايت",
-    req_lang_label:"اللغة:",
-    req_lang_val:"EN, ES, JA, AR, DE, NL, TR",
+    req_lang_label:"اللغات:",
+    req_lang_val:"الإنجليزية، الإسبانية، اليابانية، العربية، الألمانية، الهولندية، التركية",
     req_min_label:"الحد الأدنى:",
     req_min_val:"300 كلمة (فقرة)",
     req_max_label:"حد الذكاء الاصطناعي:",
@@ -6104,8 +6105,8 @@ const I18N = {
     req_card_badge:"Turnitin Standard",
     req_size_label:"Size:",
     req_size_val:"Below 50 MB",
-    req_lang_label:"Lang:",
-    req_lang_val:"EN, ES, JA, AR, DE, NL, TR",
+    req_lang_label:"Languages:",
+    req_lang_val:"English, Spanish, Japanese, Arabic, German, Dutch, Turkish",
     req_min_label:"Min:",
     req_min_val:"300 words (para)",
     req_max_label:"AI Max:",

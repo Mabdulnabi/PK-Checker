@@ -218,6 +218,8 @@
   /* Check-type logo badge and filter badges share one height */
   .badge.adm-brand,.badge.adm-flt{box-sizing:border-box;height:20px;padding:0 8px;vertical-align:middle;}
   .badge.adm-flt{font-size:9px;margin-top:3px;}
+  .badge.adm-meta{box-sizing:border-box;height:20px;padding:0 7px;gap:3px;margin-top:3px;vertical-align:middle;background:var(--paper-soft,#F4F7FB);border:1px solid var(--paper-line,#E3E8F0);color:var(--muted);font-family:'Cairo',sans-serif;font-size:9.5px;font-weight:700;}
+  .badge.adm-meta svg{width:12px;height:12px;fill:none;stroke:currentColor;stroke-width:1.1;stroke-linecap:round;stroke-linejoin:round;color:var(--blue,#1F6FEB);flex:none;}
   .badge.adm-brand .adm-brand-img{height:14px;}
   .badge.adm-brand .adm-brand-img.it{height:9px;}
   [data-theme="dark"] .badge.adm-brand{background:#fff;}
@@ -1283,7 +1285,7 @@
     table.tbl.orders-tbl tbody tr td.oc-file{grid-area:file;padding-top:0 !important;border-top:none !important;padding-inline-end:104px !important;font-size:12px;}
     table.tbl.orders-tbl tbody tr td.oc-file .file-link, table.tbl.orders-tbl tbody tr td.oc-file > :first-child{font-size:15px;font-weight:800;line-height:1.35;}
     table.tbl.orders-tbl tbody tr td.oc-file .badge{margin-top:8px;font-size:11.5px !important;padding:4px 10px !important;}
-    table.tbl.orders-tbl tbody tr td.oc-file .badge.adm-brand,table.tbl.orders-tbl tbody tr td.oc-file .badge.adm-flt{height:26px;padding:0 10px !important;}
+    table.tbl.orders-tbl tbody tr td.oc-file .badge.adm-brand,table.tbl.orders-tbl tbody tr td.oc-file .badge.adm-flt,table.tbl.orders-tbl tbody tr td.oc-file .badge.adm-meta{height:26px;padding:0 10px !important;}
     table.tbl.orders-tbl tbody tr td.oc-file .badge.adm-brand .adm-brand-img{height:18px;}
     table.tbl.orders-tbl tbody tr td.oc-file .badge.adm-brand .adm-brand-img.it{height:11px;}
     table.tbl.orders-tbl tbody tr td.oc-mcode{grid-area:mcode;display:flex !important;flex-direction:row !important;flex-wrap:nowrap;align-items:center !important;justify-content:flex-start !important;gap:7px;}
@@ -5141,7 +5143,7 @@ function buildAdminOrderRow(o){
   return `<tr class="${rowCls}${o.source === 'api' ? ' row-api' : ''}">
     <td class="mono oc-order" style="font-size:11px;">${escapeHtml(o.display_id || o.id.slice(0,8))}${apiTag} ${cpBtn(o.display_id || o.id.slice(0,8))}${o.external_order_id ? `<div class="ts-id" title="${currentLang === 'ar' ? 'رقم الملف عند TurniScan' : 'TurniScan file id'}"><span>TS</span> <b>${escapeHtml(o.external_order_id)}</b>${cpBtn(o.external_order_id)}</div>` : ''}</td>
     <td class="u-cell oc-user">${userCell}</td>
-    <td class="file-col oc-file">${fileCell}<br>${apiTag ? `<span class="oc-mapi">${apiTag}</span>` : ''}${checkTypeBadge(o.check_type)}${filterBadges(o)}</td>
+    <td class="file-col oc-file">${fileCell}<br>${apiTag ? `<span class="oc-mapi">${apiTag}</span>` : ''}${checkTypeBadge(o.check_type)}${metaBadges(o)}${filterBadges(o)}</td>
     ${mCodeCell}
     <td class="oc-sim" data-l="${escapeHtml(t('th_sim'))}" data-ml="${escapeHtml(lblSim)}" style="white-space:nowrap;padding:6px 8px;">${reportButton(o, 'sim')}</td>
     <td class="oc-ai" data-l="${escapeHtml(t('th_ai'))}" data-ml="${escapeHtml(lblAi)}" style="white-space:nowrap;padding:6px 8px;">${reportButton(o, 'ai')}</td>
@@ -5372,7 +5374,7 @@ function renderManualQueue(){
       <td>📄</td>
       <td class="mono" style="font-size:11px;">${escapeHtml(o.display_id || o.id.slice(0,8))}${o.source === 'api' ? '<span class="api-row-tag">API</span>' : ''}</td>
       <td class="u-cell">${userCell}</td>
-      <td class="file-col">${escapeHtml(o.file_name || '—')}<br>${checkTypeBadge(o.check_type)}${filterBadges(o)}</td>
+      <td class="file-col">${escapeHtml(o.file_name || '—')}<br>${checkTypeBadge(o.check_type)}${metaBadges(o)}${filterBadges(o)}</td>
       <td style="font-size:11px;color:var(--muted);">${formatDate(o.submitted_at)}</td>
       <td>${sourceCell}</td>
       <td>${statusDropdown(o)}</td>
@@ -5849,6 +5851,20 @@ function checkTypeBadge(ct){
   };
   const info = map[ct] || { ar: ct, en: ct, cls: 'badge-wait' };
   return `<span class="badge ${info.cls}" style="margin-top:3px;font-size:8.5px;"><span class="dot"></span>${info[currentLang]}</span>`;
+}
+// File size and the word count TurniScan returned with the result (shown only once it came back).
+function admFmtSize(b){
+  const n = Number(b);
+  if (!Number.isFinite(n) || n <= 0) return '';
+  if (n < 1024 * 1024) return `${Math.max(1, Math.round(n / 1024))} KB`;
+  return `${(n / (1024 * 1024)).toFixed(n < 10 * 1024 * 1024 ? 1 : 0)} MB`;
+}
+function metaBadges(o){
+  const ar = currentLang === 'ar', out = [];
+  const size = admFmtSize(o.file_size), words = Number(o.provider_word_count);
+  if (size) out.push(`<span class="badge adm-meta" title="${ar ? 'حجم الملف' : 'File size'}"><svg viewBox="0 0 16 16" aria-hidden="true"><rect x="1.75" y="4" width="12.5" height="8" rx="2"/><line x1="4.5" y1="8" x2="7.5" y2="8"/><circle cx="11" cy="8" r="0.6" fill="currentColor" stroke="none"/></svg><span dir="ltr">${size}</span></span>`);
+  if (Number.isFinite(words) && words > 0) out.push(`<span class="badge adm-meta" title="${ar ? 'عدد الكلمات حسب Turnitin' : 'Word count from Turnitin'}"><svg viewBox="0 0 16 16" aria-hidden="true"><line x1="2.25" y1="2.75" x2="13.75" y2="2.75"/><line x1="2.25" y1="5.5" x2="10" y2="5.5"/><path d="M2.5 10 L4 8.75 L4 13.75"/><path d="M6.25 10.25 A1.625 1.625 0 0 1 9.5 10.25 C9.5 11.35 8.5 12.05 6.25 13.75 L9.375 13.75"/><path d="M10.75 8.75 H14 L12 11 A1.5 1.5 0 1 1 11.052 13.642"/></svg><span>${words.toLocaleString('en-US')} ${ar ? 'كلمة' : 'words'}</span></span>`);
+  return out.length ? ' ' + out.join(' ') : '';
 }
 function filterBadges(o){
   const tags = [];
