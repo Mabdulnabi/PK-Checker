@@ -978,7 +978,7 @@
   .sfa-head{display:flex;align-items:center;justify-content:space-between;gap:10px;width:100%;padding:10px 12px;background:none;border:none;cursor:pointer;font-family:'Cairo',sans-serif;text-align:start;}
   .sfa-h{display:flex;align-items:center;gap:8px;font-weight:800;font-size:14px;color:var(--navy);min-width:0;}
   .sfa-h svg{width:18px;height:18px;color:var(--blue);flex:none;}
-  .sfa-tag{font-size:11.5px;font-weight:800;color:var(--blue);background:var(--blue-wash);border:1px solid var(--paper-line);border-radius:999px;padding:1px 9px;max-width:150px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+  .sfa-tag{font-size:11px;font-weight:800;color:#fff;background:var(--blue);border:none;border-radius:999px;padding:2px 10px;max-width:150px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
   .sfa-tag:empty{display:none;}
   .sfa-chev{width:16px;height:16px;fill:none;stroke:var(--muted);stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:none;transition:transform .2s;}
   .sfa-head[aria-expanded="true"] .sfa-chev{transform:rotate(180deg);}
@@ -1026,6 +1026,28 @@
   .sf-notice span{font-size:12px;color:var(--navy);line-height:1.6;}
   .sf-upload-btn{width:100%;margin-top:12px;background:var(--blue);color:#fff;border:none;border-radius:12px;padding:13px;font-family:'Cairo',sans-serif;font-size:14px;font-weight:800;cursor:pointer;}
   .sf-upload-btn:disabled{opacity:.6;cursor:wait;}
+  /* Upload popup, compact: smaller spacing and text so it needs less scrolling (computer and phone). */
+  .sf-modal .sf-head{padding:11px 16px;gap:10px;}
+  .sf-modal .sf-head-icon{width:32px;height:32px;border-radius:10px;}
+  .sf-modal .sf-title{font-size:14px;}
+  .sf-modal .sf-body{padding:12px 16px 14px;gap:9px;}
+  .sf-modal .sf-dd-btn{padding:8px 12px;font-size:13px;border-radius:12px;}
+  .sf-modal .sf-chip{padding:7px 12px;}
+  .sf-modal .sf-chip-name{font-size:12.5px;}
+  .sf-modal .sfa,.sf-modal .sfx{margin-top:9px;border-radius:12px;}
+  .sf-modal .sfa-head,.sf-modal .sfx-head{padding:7px 12px;}
+  .sf-modal .sfa-h,.sf-modal .sfx-h{font-size:13px;}
+  .sf-modal .sfx-custom{padding:3px 10px;font-size:11.5px;}
+  .sf-modal .sfx-row{padding:6px 12px;gap:10px;}
+  .sf-modal .sfx .sf-hl{padding:6px 12px;}
+  .sf-modal .sfx-txt{gap:0;}
+  .sf-modal .sfx-txt b{font-size:12.5px;}
+  .sf-modal .sfx-txt small{font-size:11px;line-height:1.4;}
+  .sf-modal .sfx-row > input[type=checkbox]{width:18px;height:18px;}
+  .sf-modal .sfx-sub{margin:0 12px 7px;padding:6px 9px;}
+  .sf-modal .sfa-body{gap:8px;padding:8px 12px 10px;}
+  .sf-modal .sfa-f input{padding:6px 10px;font-size:12.5px;}
+  .sf-modal .sf-upload-btn{margin-top:9px;padding:10px;font-size:13.5px;}
   @media (max-width:600px){
     .sf-modal{max-height:92vh;border-radius:16px;}
     .sf-body{padding:14px;}
@@ -1769,8 +1791,8 @@
   .my-files-note{margin-top:10px;font-size:11.5px;color:var(--muted);text-align:center;font-family:'Cairo',sans-serif;}
   .mf-badges{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin-top:6px;}
   .mf-badges .mf-badge{margin-top:0;}
-  /* File size + Turnitin word count: their own line under the Turnitin badge (computer and phone). */
-  .mf-meta{display:flex;flex-wrap:wrap;gap:5px;flex-basis:100%;}
+  /* File size + Turnitin word count: next to the Turnitin badge on the computer, their own line on the phone. */
+  .mf-meta{display:contents;}
   .mf-meta-b{display:inline-flex;align-items:center;gap:4px;box-sizing:border-box;height:23px;padding:0 7px;border-radius:8px;background:var(--paper-soft);border:1px solid var(--paper-line);color:var(--muted);font:700 10.5px 'Cairo',sans-serif;white-space:nowrap;}
   .mf-meta-ic{width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:1.1;stroke-linecap:round;stroke-linejoin:round;flex:none;color:var(--blue);}
   .mf-badge-ic{display:none;}
@@ -5296,7 +5318,7 @@ scanDocument();</pre>
             </div>
             <div class="req-cell">
               <div class="rc-icon blue">🔡</div>
-              <span><b data-i18n="req_lang_label">Lang:</b> <span data-i18n="req_lang_val">EN, ES, JA</span></span>
+              <span><b data-i18n="req_lang_label">Lang:</b> <span data-i18n="req_lang_val">EN, ES, JA, AR, DE, NL, TR</span></span>
             </div>
             <div class="req-cell">
               <div class="rc-icon muted">≡</div>
@@ -5319,7 +5341,7 @@ scanDocument();</pre>
         <div class="sf-chip"><span class="sf-chip-name" id="sfChipName"></span><button class="sf-chip-remove" type="button" onclick="sfClearFile()" aria-label="Remove">×</button></div>
         <div class="sfa" id="sfa">
           <button type="button" class="sfa-head" id="sfaHead" aria-expanded="false" aria-controls="sfaBody" onclick="sfaToggle()">
-            <span class="sfa-h"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6.75 14 L5 14 C4.034 14 3.25 13.216 3.25 12.25 L3.25 4 C3.25 2.895 4.145 2 5.25 2 L9 2 L12.75 5.75"/><path d="M9 2 L9 4.75 C9 5.302 9.448 5.75 10 5.75 L12.75 5.75"/><path d="M12.75 9.75 A1.25 1.25 0 1 1 10.25 9.75 A1.25 1.25 0 1 1 12.75 9.75 Z M9 14.25 C9.3 12.75 10.3 12 11.5 12 C12.7 12 13.7 12.75 14 14.25"/></svg><span data-i18n="sf_au_title">بيانات الكاتب</span><span class="sfa-tag" id="sfaTag"></span></span>
+            <span class="sfa-h"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6.75 14 L5 14 C4.034 14 3.25 13.216 3.25 12.25 L3.25 4 C3.25 2.895 4.145 2 5.25 2 L9 2 L12.75 5.75"/><path d="M9 2 L9 4.75 C9 5.302 9.448 5.75 10 5.75 L12.75 5.75"/><path d="M12.75 9.75 A1.25 1.25 0 1 1 10.25 9.75 A1.25 1.25 0 1 1 12.75 9.75 Z M9 14.25 C9.3 12.75 10.3 12 11.5 12 C12.7 12 13.7 12.75 14 14.25"/></svg><span data-i18n="sf_au_title">بيانات الكاتب</span><span class="sfa-tag" id="sfaTag">Pro Keys</span></span>
             <svg class="sfa-chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>
           </button>
           <div class="sfa-body" id="sfaBody" hidden>
@@ -5861,7 +5883,7 @@ const I18N = {
     req_size_label:"الحجم:",
     req_size_val:"أقل من 50 ميجابايت",
     req_lang_label:"اللغة:",
-    req_lang_val:"EN, ES, JA",
+    req_lang_val:"EN, ES, JA, AR, DE, NL, TR",
     req_min_label:"الحد الأدنى:",
     req_min_val:"300 كلمة (فقرة)",
     req_max_label:"حد الذكاء الاصطناعي:",
@@ -6083,7 +6105,7 @@ const I18N = {
     req_size_label:"Size:",
     req_size_val:"Below 50 MB",
     req_lang_label:"Lang:",
-    req_lang_val:"EN, ES, JA",
+    req_lang_val:"EN, ES, JA, AR, DE, NL, TR",
     req_min_label:"Min:",
     req_min_val:"300 words (para)",
     req_max_label:"AI Max:",
@@ -14229,7 +14251,7 @@ function sfaToggle(){
 function sfaSyncTag(){
   const v = id => (document.getElementById(id)?.value || '').trim();
   const tag = document.getElementById('sfaTag');
-  if (tag) tag.textContent = [v('sfaFirst'), v('sfaLast')].filter(Boolean).join(' ');
+  if (tag) tag.textContent = [v('sfaFirst'), v('sfaLast')].filter(Boolean).join(' ') || 'Pro Keys';
 }
 // Values saved with the order; empty = TurniScan's own defaults.
 function sfaValues(){
