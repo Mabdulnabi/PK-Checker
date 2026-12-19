@@ -973,6 +973,25 @@
   .sf-hl .soon-badge{font-size:9px;padding:1px 7px;}
   html[dir="ltr"] .sf-switch input:checked + i::after{transform:translateX(18px);}
   html[dir="rtl"] .sf-switch input:checked + i::after{transform:translateX(-18px);}
+  /* Author details card (upload window): custom report title + author name on the report cover */
+  .sfa{border:1px solid var(--paper-line);border-radius:14px;margin-top:12px;background:var(--paper);overflow:hidden;}
+  .sfa-head{display:flex;align-items:center;justify-content:space-between;gap:10px;width:100%;padding:10px 12px;background:none;border:none;cursor:pointer;font-family:'Cairo',sans-serif;text-align:start;}
+  .sfa-h{display:flex;align-items:center;gap:8px;font-weight:800;font-size:14px;color:var(--navy);min-width:0;}
+  .sfa-h svg{width:18px;height:18px;color:var(--blue);flex:none;}
+  .sfa-tag{font-size:11.5px;font-weight:800;color:var(--blue);background:var(--blue-wash);border:1px solid var(--paper-line);border-radius:999px;padding:1px 9px;max-width:150px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+  .sfa-tag:empty{display:none;}
+  .sfa-chev{width:16px;height:16px;fill:none;stroke:var(--muted);stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:none;transition:transform .2s;}
+  .sfa-head[aria-expanded="true"] .sfa-chev{transform:rotate(180deg);}
+  .sfa-body{display:flex;flex-direction:column;gap:10px;padding:2px 12px 12px;border-top:1px solid var(--paper-line);padding-top:10px;}
+  .sfa-body[hidden]{display:none;}
+  .sfa-f{display:flex;flex-direction:column;gap:4px;min-width:0;}
+  .sfa-f label{font-size:12.5px;font-weight:800;color:var(--navy);}
+  .sfa-f label small{font-weight:600;color:var(--muted);}
+  .sfa-f input{width:100%;box-sizing:border-box;padding:8px 10px;border:1.5px solid var(--paper-line);border-radius:9px;font-family:'Cairo',sans-serif;font-size:13px;background:var(--paper);color:var(--navy);}
+  .sfa-f input:focus{outline:none;border-color:var(--blue);}
+  .sfa-row2{display:grid;grid-template-columns:1fr 1fr;gap:10px;}
+  .sfa-note{font-size:11.5px;color:var(--muted);line-height:1.55;margin:0;}
+  @media (max-width:480px){ .sfa-row2{grid-template-columns:1fr;} }
   /* Similarity filters card (upload window) */
   .sfx{border:1px solid var(--paper-line);border-radius:14px;margin-top:12px;background:var(--paper);overflow:hidden;}
   .sfx-head{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 12px;border-bottom:1px solid var(--paper-line);flex-wrap:wrap;}
@@ -5292,6 +5311,29 @@ scanDocument();</pre>
 
       <div id="sfStepFilters" style="display:none;">
         <div class="sf-chip"><span class="sf-chip-name" id="sfChipName"></span><button class="sf-chip-remove" type="button" onclick="sfClearFile()" aria-label="Remove">×</button></div>
+        <div class="sfa" id="sfa">
+          <button type="button" class="sfa-head" id="sfaHead" aria-expanded="false" aria-controls="sfaBody" onclick="sfaToggle()">
+            <span class="sfa-h"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6.75 14 L5 14 C4.034 14 3.25 13.216 3.25 12.25 L3.25 4 C3.25 2.895 4.145 2 5.25 2 L9 2 L12.75 5.75"/><path d="M9 2 L9 4.75 C9 5.302 9.448 5.75 10 5.75 L12.75 5.75"/><path d="M12.75 9.75 A1.25 1.25 0 1 1 10.25 9.75 A1.25 1.25 0 1 1 12.75 9.75 Z M9 14.25 C9.3 12.75 10.3 12 11.5 12 C12.7 12 13.7 12.75 14 14.25"/></svg><span data-i18n="sf_au_title">بيانات الكاتب</span><span class="sfa-tag" id="sfaTag"></span></span>
+            <svg class="sfa-chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>
+          </button>
+          <div class="sfa-body" id="sfaBody" hidden>
+            <div class="sfa-f">
+              <label for="sfaTitle"><span data-i18n="sf_au_rtitle">عنوان التقرير</span> <small data-i18n="sf_au_optional">(اختياري)</small></label>
+              <input type="text" id="sfaTitle" maxlength="200" autocomplete="off" dir="auto">
+            </div>
+            <div class="sfa-row2">
+              <div class="sfa-f">
+                <label for="sfaFirst" data-i18n="sf_au_first">الاسم الأول</label>
+                <input type="text" id="sfaFirst" maxlength="60" autocomplete="given-name" dir="auto" oninput="sfaSyncTag()">
+              </div>
+              <div class="sfa-f">
+                <label for="sfaLast" data-i18n="sf_au_last">الاسم الأخير</label>
+                <input type="text" id="sfaLast" maxlength="60" autocomplete="family-name" dir="auto" oninput="sfaSyncTag()">
+              </div>
+            </div>
+            <p class="sfa-note" data-i18n="sf_au_note">يظهر على غلاف التقرير. يمكنك كتابة اسم واحد فقط.</p>
+          </div>
+        </div>
         <div class="sfx" id="sfx">
           <div class="sfx-head">
             <span class="sfx-h"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6z"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg><span data-i18n="sf_ex_title">استبعاد من تقرير الاقتباس</span></span>
@@ -5730,6 +5772,8 @@ const I18N = {
     sf_filters_title:"فلاتر التحليل", sf_f_bib:"استبعاد المراجع", sf_f_quo:"استبعاد الاقتباسات", sf_f_cit:"استبعاد الاستشهادات داخل النص",
     sf_f_small:"استبعاد التطابقات الصغيرة أقل من", sf_f_words:"كلمة",
     sf_ex_title:"استبعاد من تقرير الاقتباس", sf_custom_btn:"فلاتر مخصصة",
+    sf_au_title:"بيانات الكاتب", sf_au_rtitle:"عنوان التقرير", sf_au_optional:"(اختياري)", sf_au_first:"الاسم الأول", sf_au_last:"الاسم الأخير",
+    sf_au_title_ph:"افتراضيًا: اسم الملف المرفوع", sf_au_note:"يظهر على غلاف التقرير. يمكنك كتابة اسم واحد فقط.",
     sf_f_bib_d:"يتجاهل قائمة المراجع والمصادر المذكورة في آخر المستند.", sf_f_quo_d:"يتخطى كل النص الموجود بين علامات التنصيص (\"…\").",
     sf_f_cit_d:"يتجاهل الإشارات للمصادر وأسماء المؤلفين داخل النص (مثل Smith, 2020).", sf_f_small_d:"يستبعد التطابقات البسيطة الأقل من الحد اللي تحدده.",
     sf_small_less:"استبعاد أقل من:", sf_unit_words:"كلمات", sf_unit_pct:"نسبة مئوية %",
@@ -5950,6 +5994,8 @@ const I18N = {
     sf_filters_title:"Analysis filters", sf_f_bib:"Exclude bibliography", sf_f_quo:"Exclude quotes", sf_f_cit:"Exclude citations",
     sf_f_small:"Exclude small matches under", sf_f_words:"words",
     sf_ex_title:"Exclude From Similarity Report", sf_custom_btn:"Custom Filters",
+    sf_au_title:"Author Details", sf_au_rtitle:"Custom Report Title", sf_au_optional:"(Optional)", sf_au_first:"Author First Name", sf_au_last:"Author Last Name",
+    sf_au_title_ph:"Defaults to uploaded file name", sf_au_note:"Shown on the report cover. A single name is fine.",
     sf_f_bib_d:"Ignores end-of-document reference lists and cited works.", sf_f_quo_d:"Skips all text placed inside quotation marks (\"…\").",
     sf_f_cit_d:"Ignores in-text source mentions and author credits (e.g., Smith, 2020).", sf_f_small_d:"Filters out minor phrase matches below your set limit.",
     sf_small_less:"Exclude less than:", sf_unit_words:"Words", sf_unit_pct:"Percentage %",
@@ -13103,6 +13149,7 @@ async function insertOrderRow(fileName, fileToSubmit, checkTypeDb, willUseApi){
       word_count: Number.isFinite(pendingWordCount) ? pendingWordCount : null,
       doc_lang: pendingDocLang || null,
       ai_highlights: checkTypeDb !== 'sim_only' && sfWantsHighlights(),
+      ...sfaValues(),
     })
     .select()
     .single();
@@ -14131,6 +14178,11 @@ function sfSetStep(step){
   document.getElementById('sfStepFile').style.display = showFilters ? 'none' : '';
   document.getElementById('sfStepFilters').style.display = showFilters ? '' : 'none';
   document.getElementById('sfChipName').textContent = sfFile ? sfFile.name : '';
+  const sfaT = document.getElementById('sfaTitle');
+  if (sfaT) {
+    if (sfaT.dataset.forFile !== (sfFile ? sfFile.name : '')) { sfaT.value = ''; sfaT.dataset.forFile = sfFile ? sfFile.name : ''; }
+    sfaT.placeholder = sfFile ? sfFile.name : t('sf_au_title_ph');
+  }
   if (showFilters) sfxSmallSync();
 }
 
@@ -14161,6 +14213,23 @@ function sfSyncHighlights(){
   if (show && !box.dataset.init) { box.dataset.init = '1'; try { box.checked = localStorage.getItem('pk_ai_hl') === '1'; } catch (e) {} }
 }
 // Similarity filters card: collapse ("Custom Filters"), and the small-matches limit in words or percent.
+function sfaToggle(){
+  const b = document.getElementById('sfaBody'), btn = document.getElementById('sfaHead');
+  if (!b || !btn) return;
+  b.hidden = !b.hidden;
+  btn.setAttribute('aria-expanded', b.hidden ? 'false' : 'true');
+}
+// The author name as it will read on the report cover (shown on the card's header).
+function sfaSyncTag(){
+  const v = id => (document.getElementById(id)?.value || '').trim();
+  const tag = document.getElementById('sfaTag');
+  if (tag) tag.textContent = [v('sfaFirst'), v('sfaLast')].filter(Boolean).join(' ');
+}
+// Values saved with the order; empty = TurniScan's own defaults.
+function sfaValues(){
+  const v = (id, n) => ((document.getElementById(id)?.value || '').trim().slice(0, n)) || null;
+  return { report_title: v('sfaTitle', 200), author_first_name: v('sfaFirst', 60), author_last_name: v('sfaLast', 60) };
+}
 function sfxToggle(){
   const b = document.getElementById('sfxBody'), btn = document.getElementById('sfxCustom');
   if (!b || !btn) return;
