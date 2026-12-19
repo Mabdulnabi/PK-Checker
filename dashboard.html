@@ -5944,7 +5944,7 @@ scanDocument();</pre>
 })();
 // Public API docs: pkchecker.com/api-docs (or ?docs) opens the Developer API tab, signed in or not.
 var PK_DOCS = /^\/api-docs\/?$/.test(location.pathname) || new URLSearchParams(location.search).has('docs');
-// Each tab has its own address (dashboard.html#store, #wallet, ...): a link, the landing page's buttons
+// Each tab has its own address (/store, /wallet, ...; old links dashboard.html#store still work): a link, the landing page's buttons
 // or a bookmark opens that tab, after login when needed. The pane ids stay as they are.
 var PK_TAB_SLUGS = { 'new-check': 'new-check', 'orders': 'orders', 'wallet': 'wallet', 'my-history': 'history', 'academic': 'store',
   'focus': 'focus', 'dev-api': 'api', 'reviews': 'reviews', 'support': 'support', 'my-profile': 'account', 'humanizer': 'humanizer' };
@@ -5954,11 +5954,24 @@ function pkTabFromHash(h){
   for (const t in PK_TAB_SLUGS) if (h === PK_TAB_SLUGS[t] || h === t) return t;
   return null;
 }
+// Clean address: pkchecker.com/humanizer, /store, /wallet... (vercel.json serves dashboard.html on these
+// paths). Old links (dashboard.html#store) still open the tab, then the address becomes /store.
+function pkTabFromPath(p){
+  const m = String(p || '').match(/^\/([a-z-]+)\/?$/i);
+  return m ? pkTabFromHash(m[1]) : null;
+}
+var PK_CLEAN_URLS = location.protocol !== 'file:';
 function pkSetTabHash(tab){
   if (PK_DOCS || new URLSearchParams(location.search).has('preview') || /access_token=/.test(location.hash)) return;
   const slug = PK_TAB_SLUGS[tab];
-  if (!slug || location.hash === '#' + slug) return;
-  try { history.replaceState(history.state, '', location.pathname + location.search + '#' + slug); } catch (e) {}
+  if (!slug) return;
+  if (!PK_CLEAN_URLS) {
+    if (location.hash === '#' + slug) return;
+    try { history.replaceState(history.state, '', location.pathname + location.search + '#' + slug); } catch (e) {}
+    return;
+  }
+  if (location.pathname === '/' + slug && !location.hash) return;
+  try { history.replaceState(history.state, '', '/' + slug + location.search); } catch (e) {}
 }
 (function showCorrectTabImmediately(){
   // A refresh keeps the tab the customer was on; opening the dashboard fresh (first visit, a link,
@@ -5973,7 +5986,7 @@ function pkSetTabHash(tab){
   try { const q = new URLSearchParams(location.search); if (!q.has('preview') && q.get('tab') === 'reviews') savedTab = 'reviews'; } catch (e) {}
   // A tab in the address (#store, #wallet...) wins. Not signed in yet: it is kept for right after login.
   try {
-    const fromHash = PK_DOCS ? null : pkTabFromHash(location.hash);
+    const fromHash = PK_DOCS ? null : (pkTabFromHash(location.hash) || pkTabFromPath(location.pathname));
     if (fromHash && document.getElementById('pane-' + fromHash)) {
       savedTab = fromHash;
       if (!localStorage.getItem('prokeys-user-id')) localStorage.setItem('pk-after-login-tab', fromHash);
@@ -15462,6 +15475,7 @@ const AI_LIMIT_DISMISS_KEY = 'pk-ai-limit-dismissed';
 var PK_TESTER = false;   // var: read by applyLang, which can run before this line
 // Developer API: open to every signed-in customer (the server checks it again on every call).
 var PK_API_ON = false;
+var HZ_PUBLIC = false;
 async function loadTesterFlag(){
   if (!PROKEYS_USER_ID) return;
   PK_API_ON = true;
@@ -15475,6 +15489,8 @@ async function loadTesterFlag(){
     if (PK_TESTER !== was && typeof renderFailAlerts === 'function') renderFailAlerts();
   } catch (e) { /* not a tester */ }
   if (typeof showDevApiNav === 'function') showDevApiNav();
+  // AI Humanizer: open to every signed-in customer once the admin switch (hz_settings.is_public) is on.
+  try { const { data: hs } = await supabaseClient.from('hz_settings').select('is_public').eq('id', 1).maybeSingle(); HZ_PUBLIC = !!(hs && hs.is_public); } catch (e) {}
   if (typeof hzShowNav === 'function') { hzShowNav(); if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', () => hzShowNav(), { once: true }); }
   // The phones' bottom bar comes later in the page: shown again once the whole page is read.
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', () => showDevApiNav(), { once: true });
@@ -15562,15 +15578,16 @@ function nextNotice(){ _nsIdx++; stackNotices(); }
 const DEV_API_BASE = 'https://www.pkchecker.com/v1';
 let _devNewKey = null;
 // The Developer API tab is offered to testing accounts only (for now).
-/* ===== AI Humanizer (beta). Design only for now: no request is sent yet. ===== */
-// Shown to test accounts (tester_accounts, PK001) until it launches for everyone.
+/* ===== AI Humanizer (beta) ===== */
+// Shown to everyone when hz_settings.is_public is on (admin switch), else only to test accounts (tester_accounts, PK001).
 let hzBooted = false;
 function hzShowNav(){
-  document.querySelectorAll('.hz-nav').forEach(el => { el.style.display = PK_TESTER ? '' : 'none'; });
+  const on = PK_TESTER || HZ_PUBLIC;
+  document.querySelectorAll('.hz-nav').forEach(el => { el.style.display = on ? '' : 'none'; });
   const open = document.getElementById('pane-humanizer')?.style.display === 'block';
-  if (!PK_TESTER && open) { goTab('new-check'); return; }
-  // Opened straight on the tab (refresh or a #humanizer link): load it once the account is known.
-  if (PK_TESTER && open && !hzBooted) { hzBooted = true; hzSyncBalance(); hzRenderRuns(); hzLoadWallet(); hzDocRestore(); hzStRestore(); }
+  if (!on && open) { goTab('new-check'); return; }
+  // Opened straight on the tab (refresh or a /humanizer link): load it once the account is known.
+  if (on && open && !hzBooted) { hzBooted = true; hzSyncBalance(); hzRenderRuns(); hzLoadWallet(); hzDocRestore(); hzStRestore(); }
 }
 const HZ_MAX = 10000, HZ_MIN = 30;
 function hzWordCount(txt){ const m = (txt || '').trim().match(/\S+/g); return m ? m.length : 0; }
