@@ -5908,7 +5908,7 @@ var PK_DOCS = /^\/api-docs\/?$/.test(location.pathname) || new URLSearchParams(l
 // Each tab has its own address (dashboard.html#store, #wallet, ...): a link, the landing page's buttons
 // or a bookmark opens that tab, after login when needed. The pane ids stay as they are.
 var PK_TAB_SLUGS = { 'new-check': 'new-check', 'orders': 'orders', 'wallet': 'wallet', 'my-history': 'history', 'academic': 'store',
-  'focus': 'focus', 'dev-api': 'api', 'reviews': 'reviews', 'support': 'support', 'my-profile': 'account' };
+  'focus': 'focus', 'dev-api': 'api', 'reviews': 'reviews', 'support': 'support', 'my-profile': 'account', 'humanizer': 'humanizer' };
 function pkTabFromHash(h){
   h = String(h || '').replace(/^#/, '').trim().toLowerCase();
   if (!h) return null;
@@ -15525,9 +15525,13 @@ let _devNewKey = null;
 // The Developer API tab is offered to testing accounts only (for now).
 /* ===== AI Humanizer (beta). Design only for now: no request is sent yet. ===== */
 // Shown to test accounts (tester_accounts, PK001) until it launches for everyone.
+let hzBooted = false;
 function hzShowNav(){
   document.querySelectorAll('.hz-nav').forEach(el => { el.style.display = PK_TESTER ? '' : 'none'; });
-  if (!PK_TESTER && document.getElementById('pane-humanizer')?.style.display === 'block') goTab('new-check');
+  const open = document.getElementById('pane-humanizer')?.style.display === 'block';
+  if (!PK_TESTER && open) { goTab('new-check'); return; }
+  // Opened straight on the tab (refresh or a #humanizer link): load it once the account is known.
+  if (PK_TESTER && open && !hzBooted) { hzBooted = true; hzSyncBalance(); hzRenderRuns(); hzLoadWallet(); hzDocRestore(); }
 }
 const HZ_MAX = 10000, HZ_MIN = 30;
 function hzWordCount(txt){ const m = (txt || '').trim().match(/\S+/g); return m ? m.length : 0; }
