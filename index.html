@@ -334,6 +334,17 @@
   .plan-meta span{direction:ltr;unicode-bidi:isolate;}
   .plan-perfile{display:inline-block;align-self:flex-start;margin-top:8px;font-size:12px;font-weight:800;color:var(--blue-deep,#0B5FC9);background:var(--blue-wash,#E2EFFF);border-radius:999px;padding:3px 10px;}
   .plan-sep{height:1px;background:var(--paper-line);margin:18px 0;}
+  .hz-bonus{margin:16px 0 0;padding:10px 12px;border-radius:12px;border:1px solid rgba(13,148,136,.28);
+    background:linear-gradient(135deg,rgba(20,184,166,.10),rgba(6,182,212,.06));text-align:start;}
+  .plan-custom .hz-bonus{margin:0 0 16px;}
+  .hz-bonus-top{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:2px 8px;margin-bottom:4px;}
+  .hz-bonus-tag{display:inline-flex;align-items:center;gap:5px;color:#0f766e;font-size:10.5px;font-weight:800;letter-spacing:.3px;text-transform:uppercase;white-space:nowrap;}
+  .hz-bonus-tag svg{width:13px;height:13px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:none;}
+  .hz-bonus-kind{color:var(--muted,#64748b);font-size:10.5px;font-weight:700;}
+  .hz-bonus-title{color:var(--ink,#0f172a);font-size:12.5px;font-weight:800;line-height:1.5;}
+  .hz-bonus-sub{color:var(--muted,#64748b);font-size:11px;font-weight:600;line-height:1.5;margin-top:2px;}
+  [data-theme="dark"] .hz-bonus{border-color:rgba(45,212,191,.3);background:linear-gradient(135deg,rgba(20,184,166,.14),rgba(6,182,212,.08));}
+  [data-theme="dark"] .hz-bonus-tag{color:#5eead4;}
   .plan-feats{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:12px;}
   .plan-feats li{display:flex;align-items:flex-start;gap:10px;font-size:14px;color:var(--ink-soft);line-height:1.5;}
   .plan-feats li b{color:var(--navy);}
@@ -1248,11 +1259,28 @@ const PLANS_USD_RATE = 50; // EGP per USD, same rate as the dashboard
 let landingPlans = null;
 // Lifetime validity follows the admin switch (check_settings.slot_expiry_enabled = false), as in the dashboard.
 let landingLifetime = false;
+let landingHz = null;   // AI Humanizer settings: the bonus box shows only once it is open to everyone
+// AI Humanizer limits a package unlocks (slots bought in the last 30 days, as hz_plan on the server).
+function landingHzBox(slots, ar){
+  if (!landingHz || !landingHz.is_public) return '';
+  const b = slots >= 100 ? { w: 10000, r: null } : slots >= 50 ? { w: 5000, r: 50 } : slots >= 25 ? { w: 3000, r: 25 }
+          : slots >= 10 ? { w: 1000, r: 10 } : slots >= 5 ? { w: 1000, r: 5 } : { w: Number(landingHz.free_max_words), r: Number(landingHz.free_runs_per_day) };
+  const w = b.w.toLocaleString('en-US');
+  const runs = b.r == null ? (ar ? 'عدد غير محدود يوميًا' : 'Unlimited rewrites/day') : (ar ? `${b.r} ${b.r <= 10 ? 'مرات' : 'مرة'} يوميًا` : `${b.r} Rewrites/day`);
+  return `<div class="hz-bonus">
+      <div class="hz-bonus-top"><span class="hz-bonus-tag"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="8" width="18" height="4" rx="1"/><path d="M12 8v13M5 12v8h14v-8M7.5 8a2.5 2.5 0 0 1 0-5C10 3 12 8 12 8s2-5 4.5-5a2.5 2.5 0 0 1 0 5"/></svg>${ar ? 'أداة مجانية إضافية' : 'FREE BONUS TOOL'}</span>
+        <span class="hz-bonus-kind">${ar ? 'إعادة صياغة بالذكاء الاصطناعي' : 'AI Text Rewriter'}</span></div>
+      <div class="hz-bonus-title"><bdi>AI Humanizer</bdi>: <bdi>${w} ${ar ? 'كلمة للنص' : 'Words/text'}</bdi> • <bdi>${runs}</bdi></div>
+      <div class="hz-bonus-sub">${ar ? 'أداة إضافية لإعادة صياغة النصوص (منفصلة عن فحوصات Turnitin)' : 'Extra AI text rewriter (separate from Turnitin checks)'}</div>
+    </div>`;
+}
 async function loadLandingPlans(){
-  const [{ data, error }, settings] = await Promise.all([
+  const [{ data, error }, settings, hzs] = await Promise.all([
     supabaseClient.rpc('list_slot_packages'),
     supabaseClient.from('check_settings').select('slot_expiry_enabled').maybeSingle(),
+    supabaseClient.from('hz_settings').select('is_public,free_runs_per_day,free_max_words').eq('id', 1).maybeSingle(),
   ]);
+  landingHz = hzs?.data || null;
   if (error || !Array.isArray(data) || !data.length) {
     console.error('loadLandingPlans failed:', error);
     document.getElementById('plans')?.style.setProperty('display', 'none');
@@ -1276,6 +1304,7 @@ function landingCustomPlan(ar, CK){
       <div class="plan-meta">${ar ? 'أفضل سعر للكميات الكبيرة • صلاحية مرنة' : 'Best Bulk Deal • Flexible validity'}</div>
       <div class="plan-sep"></div>
       <ul class="plan-feats">${feats.map(f => `<li>${CK}<span>${f}</span></li>`).join('')}</ul>
+      ${landingHzBox(200, ar)}
       <a class="plan-custom-btn" href="${href}" target="_blank" rel="noopener">${ar ? 'تواصل مع الأدمن' : 'Contact admin'}</a>
     </div>`;
 }
@@ -1453,6 +1482,7 @@ function renderLandingPlans(){
       ${n > 1 ? `<div class="plan-perfile">${ar ? `${Math.round(egp / n * 10) / 10} ج.م للملف` : `${Math.round(egp / n * 10) / 10} EGP / file`} · <bdi dir="ltr">$${(Number(usd) / n).toFixed(2)}</bdi></div>` : ''}
       <div class="plan-sep"></div>
       <ul class="plan-feats">${feats.map(f => `<li>${CK}<span>${f}</span></li>`).join('')}</ul>
+      ${landingHzBox(n, ar)}
     </div>`;
   }).join('') + landingCustomPlan(ar, CK);
   if (window.AOS) AOS.refreshHard();
