@@ -1203,6 +1203,13 @@
   .hz-run-txt{flex:1;min-width:0;}
   .hz-run-txt b{display:block;font-size:13px;color:var(--navy);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
   .hz-run-txt small{font-size:11.5px;color:var(--muted);}
+  .hz-run-st{flex:none;font-size:11px;font-weight:800;border-radius:8px;padding:2px 8px;}
+  .hz-st-done{color:#047857;background:#d1fae5;}
+  .hz-st-running{color:#1d4ed8;background:#dbeafe;}
+  .hz-st-failed{color:#b91c1c;background:#fee2e2;}
+  .hz-result.is-running .hz-output{color:var(--muted);display:flex;align-items:center;gap:10px;}
+  .hz-spin{width:18px;height:18px;border-radius:50%;border:2.5px solid #99f6e4;border-top-color:#0d9488;animation:hzspin .8s linear infinite;flex:none;}
+  @keyframes hzspin{to{transform:rotate(360deg)}}
   .hz-run-w{flex:none;font-size:11.5px;font-weight:800;color:#0f766e;background:#ccfbf1;border-radius:8px;padding:2px 8px;direction:ltr;}
   .hz-layout{display:grid;grid-template-columns:minmax(0,1fr) 330px;gap:16px;align-items:start;}
   .hz-side{position:sticky;top:16px;}
@@ -3753,7 +3760,7 @@ if (new URLSearchParams(location.search).has('preview')) {
             <span class="hz-bal-pill"><b id="hzWordBal">0</b> <span data-i18n="hz_words">كلمة</span></span>
           </div>
           <div class="hz-bal-rows">
-            <div class="hz-bal-row"><span class="hz-bal-ic hz-ic-gift"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2.25" y="5.5" width="11.5" height="3" rx="0.8"/><path d="M3.25 8.5v4.25c0 .55.45 1 1 1h7.5c.55 0 1-.45 1-1V8.5"/><line x1="8" y1="5.5" x2="8" y2="13.75"/><path d="M8 5.5C6.5 5.5 5 4.9 5 3.6c0-.9.8-1.4 1.6-1.2C7.5 2.7 8 4 8 5.5zM8 5.5c1.5 0 3-.6 3-1.9 0-.9-.8-1.4-1.6-1.2C8.5 2.7 8 4 8 5.5z"/></svg></span><span data-i18n="hz_bal_free">المجاني اليوم</span><b class="hz-bal-v"><span id="hzFreeLeft">3</span> / 3 <small data-i18n="hz_bal_free_unit">عمليات (حتى 500 كلمة)</small></b></div>
+            <div class="hz-bal-row"><span class="hz-bal-ic hz-ic-gift"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2.25" y="5.5" width="11.5" height="3" rx="0.8"/><path d="M3.25 8.5v4.25c0 .55.45 1 1 1h7.5c.55 0 1-.45 1-1V8.5"/><line x1="8" y1="5.5" x2="8" y2="13.75"/><path d="M8 5.5C6.5 5.5 5 4.9 5 3.6c0-.9.8-1.4 1.6-1.2C7.5 2.7 8 4 8 5.5zM8 5.5c1.5 0 3-.6 3-1.9 0-.9-.8-1.4-1.6-1.2C8.5 2.7 8 4 8 5.5z"/></svg></span><span id="hzPlanLbl" data-i18n="hz_bal_free">المجاني اليوم</span><b class="hz-bal-v"><span id="hzFreeLeft">3 / 3</span> <small id="hzFreeUnit">عمليات (حتى 500 كلمة)</small></b></div>
             <div class="hz-bal-row"><span class="hz-bal-ic hz-ic-words"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.5 3.5h11M2.5 6.5h11M2.5 9.5h7M2.5 12.5h5"/></svg></span><span data-i18n="hz_bal_words">باقة الكلمات</span><b class="hz-bal-v"><span id="hzWordBal2">0</span> <small data-i18n="hz_words">كلمة</small></b></div>
             <div class="hz-bal-row"><span class="hz-bal-ic hz-ic-slots"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><ellipse cx="8" cy="4.5" rx="5" ry="2.25"/><path d="M3 4.5v3.5c0 1.24 2.24 2.25 5 2.25s5-1.01 5-2.25V4.5"/><path d="M3 8v3.5c0 1.24 2.24 2.25 5 2.25s5-1.01 5-2.25V8"/></svg></span><span data-i18n="hz_bal_slots">رصيد الفحوصات</span><b class="hz-bal-v"><span id="hzSlotBal">0</span> <small data-i18n="kpi_credits_unit">فحص</small></b></div>
           </div>
@@ -6043,7 +6050,7 @@ function applyCustomIcons(){
 const I18N = {
   ar: {
     loading_ellipsis:"جاري التحميل...", lifetime_validity:"صلاحية مدى الحياة", profile_save_ok:"تم حفظ التغييرات", profile_pass_short:"كلمة المرور قصيرة (6 أحرف على الأقل)", profile_pass_error:"تعذر تغيير كلمة المرور",
-hz_bal_title:"رصيد الأنسنة", hz_bal_free:"المجاني اليوم", hz_bal_free_unit:"عمليات (حتى 500 كلمة)", hz_bal_words:"باقة الكلمات", hz_bal_slots:"رصيد الفحوصات", hz_bal_rule:"يُخصم المجاني أولًا، ثم باقة الكلمات، ثم رصيد الفحوصات (فحص لكل 3,000 كلمة). العمليات الفاشلة تُرد بالكامل.", hz_pack_per:"9.9 ج.م لكل 1,000", hz_pack_per50:"8 ج.م لكل 1,000", hz_pack_per150:"6.7 ج.م لكل 1,000", hz_pack_30d:"صالحة 30 يوم", hz_pack_popular:"الأكثر طلبًا", hz_pack_best:"أفضل قيمة", hz_buy:"شراء الباقة", hz_buy_note:"دفعة واحدة بدون تجديد تلقائي. الباقة تبدأ فور تأكيد الدفع.",
+hz_bal_title:"رصيد الأنسنة", hz_bal_free:"المجاني اليوم", hz_bal_free_unit:"عمليات (حتى {n} كلمة)", hz_bal_tier:"حد باقتك اليوم", hz_unlimited:"غير محدود", hz_running:"جارٍ الأنسنة… قد تستغرق العملية بضع دقائق، ويمكنك مغادرة الصفحة وستجدها في آخر العمليات.", hz_confirm_slots:"سيُخصم {n} فحص من رصيدك لهذا النص ({w} كلمة). متابعة؟", hz_err_no_balance:"رصيدك لا يكفي لهذا النص. اشترِ باقة كلمات أو أضف فحوصات لرصيدك.", hz_err_busy:"لديك عملية قيد التنفيذ بالفعل. انتظر حتى تنتهي.", hz_err_failed:"تعذّرت الأنسنة، ولم يُخصم أي شيء من رصيدك. حاول مرة أخرى.", hz_err_short:"النص قصير جدًا (30 كلمة على الأقل).", hz_err_long:"النص أطول من 10,000 كلمة. قسّمه إلى أجزاء.", hz_st_running:"قيد التنفيذ", hz_st_done:"تم", hz_st_failed:"فشلت (تم رد الرصيد)", hz_ch_free:"مجاني", hz_ch_tier:"ضمن باقتك", hz_ch_words:"من باقة الكلمات", hz_ch_slots:"{n} فحص", hz_in_words:"كلمة قبل", hz_out_words:"كلمة بعد", hz_bal_words:"باقة الكلمات", hz_bal_slots:"رصيد الفحوصات", hz_bal_rule:"يُخصم المجاني أولًا، ثم باقة الكلمات، ثم رصيد الفحوصات (فحص لكل 3,000 كلمة). العمليات الفاشلة تُرد بالكامل.", hz_pack_per:"9.9 ج.م لكل 1,000", hz_pack_per50:"8 ج.م لكل 1,000", hz_pack_per150:"6.7 ج.م لكل 1,000", hz_pack_30d:"صالحة 30 يوم", hz_pack_popular:"الأكثر طلبًا", hz_pack_best:"أفضل قيمة", hz_buy:"شراء الباقة", hz_buy_note:"دفعة واحدة بدون تجديد تلقائي. الباقة تبدأ فور تأكيد الدفع.",
     nav_humanizer:"أنسنة النصوص", hz_title:"أنسنة النصوص من Pro Keys", hz_sub:"أعد صياغة النصوص المكتوبة بالذكاء الاصطناعي لتبدو وكأن إنسانًا كتبها.", hz_tab_text:"لصق النص", hz_tab_docs:"أنسنة الملفات", hz_tab_studio:"الاستوديو", hz_new:"جديد", hz_ph:"الصق النص المراد أنسنته (من 30 إلى 10,000 كلمة).", hz_words:"كلمة", hz_paste:"لصق", hz_sample:"نموذج", hz_clear:"مسح", hz_go:"أنسنة", hz_result:"النص بعد الأنسنة", hz_copy:"نسخ", hz_copied:"تم النسخ", hz_note:"مدعوم بنموذج ذكاء اصطناعي دربناه بأنفسنا، ومُحسَّن لتجاوز كشف الاقتباس والذكاء الاصطناعي في Turnitin وDrillBit وiThenticate. يُنصح بمراجعة سريعة للقواعد وصياغة الجمل قبل التسليم النهائي.", hz_docs_drop:"اسحب ملف ‎.docx‎ أو ‎.pdf‎ هنا", hz_choose:"اختر ملفًا", hz_docs_hint:"حتى 25 ميجابايت. يُقسَّم الملف إلى أجزاء (حتى 10,000 كلمة لكل جزء) وتختار منها ما تريد أنسنته.", hz_st_doc:"1. ارفع الملف الأصلي", hz_st_doc_hint:"ملف ‎.docx‎ (يحتفظ بتنسيقه الأصلي كما هو)", hz_st_doc_btn:"اختر ‎.docx / .pdf", hz_st_rep:"2. ارفع تقرير الاقتباس أو الذكاء الاصطناعي", hz_st_rep_hint:"تقرير Turnitin بصيغة PDF لتمييز الفقرات المرصودة", hz_st_rep_btn:"اختر التقرير ‎.pdf", hz_st_how:"ارفع الملفين ← يُفتح ملفك وعليه الفقرات المرصودة في التقرير ← اضغط على أي فقرة مميزة لإعادة صياغتها، ثم حمّل الملف بعد التعديل.", hz_st_go:"تحليل وفتح الاستوديو", hz_runs:"آخر العمليات", hz_refresh:"تحديث", hz_runs_empty:"ستظهر عملياتك هنا. افتح أي عملية لعرض نصها مرة أخرى.", hz_soon:"هذه الخاصية قيد التجهيز وستتوفر قريبًا.",
     nav_sec_checking:"منطقة الفحص", nav_sec_tools:"الأدوات والخدمات", nav_focus:"وضع التركيز", nav_academic:"الأدوات الأكاديمية", nav_reviews:"التقييمات", nav_badge_new:"جديد", nav_badge_active:"مفعّل", nav_my_orders:"طلباتي", ac_title:"الأدوات الأكاديمية", ac_wallet:"رصيد الأدوات الأكاديمية", ac_egp:"ج.م", ac_active_subs:"الاشتراكات النشطة", ac_all_orders:"كل الطلبات",
     nav_home:"الرئيسية", nav_new_check:"فحص جديد", nav_orders:"ملفاتي", nav_wallet:"المحفظة", nav_my_history:"السجل", plan_ai_tab:"فحص إقتباس + AI", plan_only_tab:"فحص إقتباس فقط", plan_soon:"قريباً", plan_title:"فحص Turnitin Plag + AI", plan_pill:"تقرير Plag + AI", plan_desc:"يشمل تقريرين PDF (الاقتباس + كتابة الذكاء الاصطناعي)", plan_auto:"تفعيل فوري تلقائي", nav_support:"الدعم", nav_my_profile:"حسابي",
@@ -6268,7 +6275,7 @@ hz_bal_title:"رصيد الأنسنة", hz_bal_free:"المجاني اليوم",
   },
   en: {
     loading_ellipsis:"Loading...", lifetime_validity:"Lifetime validity", profile_save_ok:"Changes saved", profile_pass_short:"Password too short (at least 6 characters)", profile_pass_error:"Could not change the password",
-hz_bal_title:"Humanizer balance", hz_bal_free:"Free today", hz_bal_free_unit:"runs (up to 500 words)", hz_bal_words:"Word pack", hz_bal_slots:"Slots balance", hz_bal_rule:"Free runs are used first, then your word pack, then your slots (1 slot per 3,000 words). Failed runs are refunded in full.", hz_pack_per:"EGP 9.9 per 1,000", hz_pack_per50:"EGP 8 per 1,000", hz_pack_per150:"EGP 6.7 per 1,000", hz_pack_30d:"valid 30 days", hz_pack_popular:"Popular", hz_pack_best:"Best value", hz_buy:"Buy pack", hz_buy_note:"One-time payment, no auto-renewal. The pack starts once the payment is confirmed.",
+hz_bal_title:"Humanizer balance", hz_bal_free:"Free today", hz_bal_free_unit:"runs (up to {n} words)", hz_bal_tier:"Your plan today", hz_unlimited:"Unlimited", hz_running:"Humanizing… this can take a few minutes. You can leave this page; it will appear in Recent runs.", hz_confirm_slots:"{n} slot(s) will be deducted from your balance for this text ({w} words). Continue?", hz_err_no_balance:"Your balance isn't enough for this text. Buy a word pack or add slots to your balance.", hz_err_busy:"You already have a run in progress. Please wait until it finishes.", hz_err_failed:"Humanizing failed and nothing was deducted from your balance. Please try again.", hz_err_short:"The text is too short (at least 30 words).", hz_err_long:"The text is longer than 10,000 words. Split it into parts.", hz_st_running:"In progress", hz_st_done:"Done", hz_st_failed:"Failed (refunded)", hz_ch_free:"Free", hz_ch_tier:"Included in your plan", hz_ch_words:"From word pack", hz_ch_slots:"{n} slot(s)", hz_in_words:"words in", hz_out_words:"words out", hz_bal_words:"Word pack", hz_bal_slots:"Slots balance", hz_bal_rule:"Free runs are used first, then your word pack, then your slots (1 slot per 3,000 words). Failed runs are refunded in full.", hz_pack_per:"EGP 9.9 per 1,000", hz_pack_per50:"EGP 8 per 1,000", hz_pack_per150:"EGP 6.7 per 1,000", hz_pack_30d:"valid 30 days", hz_pack_popular:"Popular", hz_pack_best:"Best value", hz_buy:"Buy pack", hz_buy_note:"One-time payment, no auto-renewal. The pack starts once the payment is confirmed.",
     nav_humanizer:"AI Humanizer", hz_title:"AI Humanizer by Pro Keys", hz_sub:"Rewrite AI-generated text so it reads like a person wrote it.", hz_tab_text:"Paste text", hz_tab_docs:"Docs Humanizer", hz_tab_studio:"Studio", hz_new:"NEW", hz_ph:"Paste the text to humanize (30 to 10,000 words).", hz_words:"words", hz_paste:"Paste", hz_sample:"Sample", hz_clear:"Clear", hz_go:"Humanize", hz_result:"Humanized text", hz_copy:"Copy", hz_copied:"Copied", hz_note:"Powered by our self-trained AI model, optimized to bypass Turnitin, DrillBit, and iThenticate plagiarism & AI detection. Please do a quick grammar and sentence check before final submission.", hz_docs_drop:"Drop a .docx or .pdf here", hz_choose:"Choose a file", hz_docs_hint:"Up to 25 MB. It opens in sections (up to 10,000 words each), where you choose what to humanize.", hz_st_doc:"1. Upload Original Document", hz_st_doc_hint:"Your .docx file (keeps its exact original formatting)", hz_st_doc_btn:"Choose .docx / .pdf", hz_st_rep:"2. Upload Turnitin Plag / AI Report", hz_st_rep_hint:"Turnitin Similarity or AI PDF report to highlight flagged text", hz_st_rep_btn:"Choose Report .pdf", hz_st_how:"Upload both files → your document opens with the report's flagged text marked → tap any highlighted paragraph to rewrite it, then download the updated file.", hz_st_go:"Analyze & Open Studio", hz_runs:"Recent runs", hz_refresh:"Refresh", hz_runs_empty:"Your runs show up here. Open one to see its text again.", hz_soon:"This feature is being prepared and will be available soon.",
     nav_sec_checking:"Checking Area", nav_sec_tools:"Tools & Services", nav_focus:"Focus mode", nav_academic:"Academic Tools", nav_reviews:"Reviews", nav_badge_new:"New", nav_badge_active:"Active", nav_my_orders:"My orders", ac_title:"Academic Tools", ac_wallet:"Academic Tools balance", ac_egp:"EGP", ac_active_subs:"Active subscriptions", ac_all_orders:"All orders",
     nav_home:"Home", nav_new_check:"New Check", nav_orders:"My orders", nav_wallet:"Wallet", nav_my_history:"History", plan_ai_tab:"Plag + AI Report", plan_only_tab:"Only Plag Report", plan_soon:"Soon", plan_title:"Turnitin Plag + AI Check", plan_pill:"PLAG + AI REPORT", plan_desc:"Includes 2 PDFs (Similarity + AI Writing)", plan_auto:"Automated Instant Activation", nav_support:"Support", nav_my_profile:"My Account",
@@ -9207,7 +9214,7 @@ function goTab(tab, persist = true){
     if(tab === 'focus'){ loadFocus(); }
     if(tab === 'reviews'){ renderReviewsPane(); }
     if(tab === 'my-profile'){ openMyProfileTab(); }
-    if(tab === 'humanizer'){ hzSyncBalance(); }
+    if(tab === 'humanizer'){ hzSyncBalance(); hzRenderRuns(); }
     return;
   }
 
@@ -9234,7 +9241,7 @@ function goTab(tab, persist = true){
     if(tab === 'focus'){ loadFocus(); }
     if(tab === 'reviews'){ renderReviewsPane(); }
     if(tab === 'my-profile'){ openMyProfileTab(); }
-    if(tab === 'humanizer'){ hzSyncBalance(); }
+    if(tab === 'humanizer'){ hzSyncBalance(); hzRenderRuns(); }
   });
 }
 document.querySelectorAll('.navtab[data-tab]').forEach(el => {
@@ -15477,7 +15484,7 @@ function hzCount(){
   const n = hzWordCount(el.value);
   document.getElementById('hzWords').textContent = n.toLocaleString('en-US');
   document.querySelector('.hz-count')?.classList.toggle('over', n > HZ_MAX);
-  document.getElementById('hzGo').disabled = n < HZ_MIN || n > HZ_MAX;
+  document.getElementById('hzGo').disabled = n < HZ_MIN || n > HZ_MAX || (typeof hzActiveRun !== 'undefined' && !!hzActiveRun);
 }
 async function hzPaste(){
   try { const txt = await navigator.clipboard.readText(); const el = document.getElementById('hzInput'); el.value = txt; hzCount(); el.focus(); } catch (e) {}
@@ -15487,7 +15494,74 @@ function hzSample(){
   hzCount();
 }
 function hzClear(){ document.getElementById('hzInput').value = ''; document.getElementById('hzResult').hidden = true; hzCount(); }
-function hzRun(){ toast(t('hz_soon'), 'info'); }
+let hzState = null, hzPollTimer = null, hzActiveRun = null;
+const hzFmt = (n) => Number(n || 0).toLocaleString('en-US');
+async function hzToken(){ const { data: { session } } = await supabaseClient.auth.getSession(); return session?.access_token || ''; }
+// What this text would be charged, from the last balance read (the server decides for real).
+function hzPredict(words){
+  const st = hzState; if (!st) return { kind: 'plan' };
+  const p = st.plan || {};
+  if (words <= p.max_words && (p.runs_per_day == null || p.used_today < p.runs_per_day)) return { kind: 'plan' };
+  if (st.words_balance >= words) return { kind: 'words' };
+  return { kind: 'slots', slots: Math.ceil(words / (st.words_per_slot || 3000)) };
+}
+async function hzRun(){
+  const el = document.getElementById('hzInput'); const text = el.value.trim();
+  const words = hzWordCount(text);
+  if (words < HZ_MIN) { toast(t('hz_err_short'), 'error'); return; }
+  if (words > HZ_MAX) { toast(t('hz_err_long'), 'error'); return; }
+  const pre = hzPredict(words);
+  if (pre.kind === 'slots') {
+    if (!hzState || hzState.slots_balance < pre.slots) { toast(t('hz_err_no_balance'), 'error'); return; }
+    if (!confirm(t('hz_confirm_slots').replace('{n}', pre.slots).replace('{w}', hzFmt(words)))) return;
+  }
+  const btn = document.getElementById('hzGo'); btn.disabled = true;
+  try {
+    const res = await fetch(`${FN_BASE}/humanize`, {
+      method: 'POST', headers: { Authorization: `Bearer ${await hzToken()}`, 'Content-Type': 'application/json' },
+      body: JSON.stringify({ text, kind: 'text' }),
+    });
+    const j = await res.json().catch(() => ({}));
+    if (!res.ok || !j.run_id) {
+      const m = { NO_BALANCE: 'hz_err_no_balance', RUN_IN_PROGRESS: 'hz_err_busy', TEXT_TOO_SHORT: 'hz_err_short', WORD_LIMIT_EXCEEDED: 'hz_err_long', TEXT_TOO_LONG: 'hz_err_long' }[j.error];
+      toast(t(m || 'hz_err_failed'), 'error'); hzCount(); return;
+    }
+    hzShowRunning(j.run_id);
+    hzSyncBalance(); hzRenderRuns();
+  } catch (e) { toast(t('hz_err_failed'), 'error'); hzCount(); }
+}
+function hzShowRunning(runId){
+  hzActiveRun = runId;
+  const box = document.getElementById('hzResult'); box.hidden = false; box.classList.add('is-running');
+  document.getElementById('hzResultMeta').textContent = '';
+  document.getElementById('hzOutput').innerHTML = '<span class="hz-spin" aria-hidden="true"></span>' + escapeHtml(t('hz_running'));
+  document.getElementById('hzGo').disabled = true;
+  clearInterval(hzPollTimer); hzPollTimer = setInterval(hzPoll, 4000);
+}
+async function hzPoll(){
+  if (!hzActiveRun) return clearInterval(hzPollTimer);
+  const { data } = await supabaseClient.from('hz_runs').select('id,status,output_text,input_words,output_words,error_code').eq('id', hzActiveRun).maybeSingle();
+  if (!data || data.status === 'running') return;
+  clearInterval(hzPollTimer); hzActiveRun = null;
+  document.getElementById('hzResult').classList.remove('is-running');
+  if (data.status === 'done') hzShowOutput(data); else { document.getElementById('hzResult').hidden = true; toast(t('hz_err_failed'), 'error'); }
+  hzCount(); hzSyncBalance(); hzRenderRuns();
+}
+function hzShowOutput(run){
+  const box = document.getElementById('hzResult'); box.hidden = false; box.classList.remove('is-running');
+  document.getElementById('hzOutput').textContent = run.output_text || '';
+  document.getElementById('hzResultMeta').textContent = hzFmt(run.input_words) + ' ' + t('hz_in_words') + ' · ' + hzFmt(run.output_words) + ' ' + t('hz_out_words');
+}
+async function hzOpenRun(id){
+  const { data } = await supabaseClient.from('hz_runs').select('id,status,input_text,output_text,input_words,output_words').eq('id', id).maybeSingle();
+  if (!data) return;
+  hzTab('text');
+  document.getElementById('hzInput').value = data.input_text || ''; hzCount();
+  if (data.status === 'done') hzShowOutput(data);
+  else if (data.status === 'running') hzShowRunning(data.id);
+  else document.getElementById('hzResult').hidden = true;
+  document.getElementById('hzInput').scrollIntoView({ behavior: 'smooth', block: 'center' });
+}
 function hzCopy(){
   const txt = document.getElementById('hzOutput').textContent;
   navigator.clipboard?.writeText(txt).then(() => { toast(t('hz_copied')); }).catch(() => {});
@@ -15498,12 +15572,44 @@ function hzPickPack(){
   document.getElementById('hzTotalName').innerHTML = Number(inp.value).toLocaleString('en-US') + ' <span>' + t('hz_words') + '</span>';
   document.getElementById('hzTotalPrice').textContent = inp.dataset.price;
 }
-function hzSyncBalance(){
+async function hzSyncBalance(){
   const n = document.getElementById('supBalanceNum'); const el = document.getElementById('hzSlotBal');
   if (n && el) el.textContent = n.textContent;
+  try {
+    const { data, error } = await supabaseClient.rpc('hz_status');
+    if (error || !data) return;
+    hzState = data; const p = data.plan || {};
+    const tier = p.kind === 'tier';
+    const lbl = document.getElementById('hzPlanLbl'); lbl.dataset.i18n = tier ? 'hz_bal_tier' : 'hz_bal_free'; lbl.textContent = t(lbl.dataset.i18n);
+    document.getElementById('hzFreeLeft').textContent = p.runs_per_day == null ? t('hz_unlimited') : Math.max(0, p.runs_per_day - p.used_today) + ' / ' + p.runs_per_day;
+    document.getElementById('hzFreeUnit').textContent = t('hz_bal_free_unit').replace('{n}', hzFmt(p.max_words));
+    document.getElementById('hzWordBal').textContent = hzFmt(data.words_balance);
+    document.getElementById('hzWordBal2').textContent = hzFmt(data.words_balance);
+    if (el) el.textContent = data.slots_balance;
+  } catch (e) {}
 }
 function hzBuy(){ toast(t('hz_soon'), 'info'); }
-function hzRenderRuns(){ /* filled from our own runs table once the backend is agreed */ }
+async function hzRenderRuns(){
+  const box = document.getElementById('hzRuns'); if (!box) return;
+  const { data, error } = await supabaseClient.rpc('hz_my_runs', { p_limit: 20 });
+  if (error) return;
+  if (!data || !data.length) { box.innerHTML = '<p class="hz-empty">' + escapeHtml(t('hz_runs_empty')) + '</p>'; return; }
+  const loc = currentLang === 'ar' ? 'ar-EG' : 'en-GB';
+  box.innerHTML = data.map(r => {
+    const st = r.status === 'done' ? 'done' : (r.status === 'running' ? 'running' : 'failed');
+    const ch = r.charge_source === 'plan' ? t(r.plan_kind === 'tier' ? 'hz_ch_tier' : 'hz_ch_free')
+             : r.charge_source === 'words' ? t('hz_ch_words') : t('hz_ch_slots').replace('{n}', r.slots_charged);
+    const when = new Date(r.created_at).toLocaleString(loc, { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
+    return '<button type="button" class="hz-run" onclick="hzOpenRun(\'' + r.id + '\')">'
+      + '<span class="hz-run-txt"><b dir="auto">' + escapeHtml(r.title || r.preview || '') + '</b>'
+      + '<small>' + escapeHtml(when) + ' · ' + escapeHtml(r.refunded ? '' : ch) + '</small></span>'
+      + '<span class="hz-run-st hz-st-' + st + '">' + escapeHtml(t('hz_st_' + st)) + '</span>'
+      + '<span class="hz-run-w">' + hzFmt(r.input_words) + '</span></button>';
+  }).join('');
+  // A run still in progress (page reopened): follow it.
+  const live = data.find(r => r.status === 'running');
+  if (live && !hzActiveRun && !document.getElementById('hzInput').value) hzOpenRun(live.id);
+}
 function showDevApiNav(){
   if (typeof sfSyncHighlights === 'function') sfSyncHighlights();
   document.querySelectorAll('[data-tab="dev-api"]').forEach(el => { el.style.display = PK_API_ON ? '' : 'none'; });
