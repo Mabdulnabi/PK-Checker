@@ -13361,6 +13361,27 @@ async function loadMyHistory(){
   const { data, error } = await supabaseClient.rpc('my_history');
   if (error) { console.error('loadMyHistory failed:', error); return; }
   histData = data || { summary: {}, events: [] };
+  // AI Humanizer word packs (bought from the store wallet or added by the admin): shown in the same list.
+  // They change no check balance (change 0), so the running slot balance stays right.
+  try {
+    const [{ data: gr }, { data: packs }] = await Promise.all([
+      supabaseClient.from('hz_word_grants').select('id,pack_id,words_total,granted_at,expires_at,source,source_ref').order('granted_at', { ascending: false }).limit(200),
+      supabaseClient.from('hz_word_packs').select('id,name_ar,name_en,price_egp'),
+    ]);
+    const txIds = (gr || []).map(g => /^wallet_tx:(\d+)$/.exec(g.source_ref || '')).filter(Boolean).map(m => m[1]);
+    const txAmt = {};
+    if (txIds.length) {
+      const { data: txs } = await supabaseClient.from('store_wallet_tx').select('id,amount_egp').in('id', txIds);
+      (txs || []).forEach(x => { txAmt[x.id] = Math.abs(Number(x.amount_egp)); });
+    }
+    const pk = {}; (packs || []).forEach(x => { pk[x.id] = x; });
+    const hz = (gr || []).filter(g => g.source === 'purchase' || g.source === 'admin').map(g => {
+      const m = /^wallet_tx:(\d+)$/.exec(g.source_ref || ''), pack = pk[g.pack_id];
+      return { kind: 'hz', source: g.source, at: g.granted_at, change: 0, status: 'completed', words: g.words_total, expires_at: g.expires_at,
+               pack_ar: pack?.name_ar, pack_en: pack?.name_en, price: m ? (txAmt[m[1]] ?? pack?.price_egp) : null };
+    });
+    if (hz.length) histData.events = [...(histData.events || []), ...hz].sort((a, b) => new Date(b.at) - new Date(a.at));
+  } catch (e) { console.warn('humanizer history', e); }
   renderMyHistory();
 }
 
@@ -13368,11 +13389,14 @@ function histSlotLabel(t){ return t === 'plag_only' ? 'iThenticate Plag + AI' : 
 
 function histKind(e){
   if (e.kind === 'scan') return 'scan';
+  if (e.kind === 'hz') return 'added';
   if (e.kind === 'grant') return 'added';
   return 'orders';
 }
 
+const HIST_ICON_HZ = '<svg viewBox="0 0 16 16" aria-hidden="true" style="stroke-width:1.3"><path d="M8.457 5.957 L10.043 7.543 C10.433 7.933 10.433 8.567 10.043 8.957 L5.543 13.457 C5.355 13.645 5.101 13.75 4.836 13.75 L2.25 13.75 L2.25 11.164 C2.25 10.899 2.355 10.645 2.543 10.457 L7.043 5.957 C7.433 5.567 8.067 5.567 8.457 5.957 Z"/><line x1="6.25" y1="6.75" x2="9.25" y2="9.75"/><path d="M12 1.75 C12.225 3.212 12.787 3.775 14.25 4 C12.787 4.225 12.225 4.787 12 6.25 C11.775 4.787 11.213 4.225 9.75 4 C11.213 3.775 11.775 3.212 12 1.75 Z"/></svg>';
 function histActivity(e){
+  if (e.kind === 'hz') return { name: e.source === 'admin' ? hx('كلمات من الإدارة', 'Words from admin') : hx('شراء باقة كلمات', 'Word pack purchase'), sub: 'AI Humanizer', icon: HIST_ICON_HZ, cls: 'green' };
   if (e.kind === 'scan') return { name: hx('إرسال ملف', 'File Submission'), sub: e.order_number || '', icon: HIST_ICON_FILE, cls: 'blue' };
   if (e.kind === 'grant' && e.source === 'redeem') return { name: hx('كود خصم', 'Voucher Redeem'), sub: e.txn || '', icon: HIST_ICON_REDEEM, cls: 'green' };
   if (e.kind === 'grant' && e.source === 'migration') return { name: hx('رصيد مُرحّل', 'Migrated balance'), sub: '', icon: HIST_ICON_MIGRATED, cls: 'green' };
@@ -13407,6 +13431,22 @@ function histDate(iso){
     d: fmtDayMonthYear(d),
     t: fmtTime(d),
   };
+}
+
+// A word-pack row: words added, price paid from the store wallet; the check balance column stays empty.
+function histHzRow(e, act){
+  const dt = histDate(e.at), w = Number(e.words || 0).toLocaleString('en-US');
+  const name = (currentLang === 'ar' ? e.pack_ar : e.pack_en) || hx(w + ' كلمة', w + ' words');
+  const sub = [e.price != null ? `${hx('محفظة المتجر', 'Store wallet')} • ${e.price} ${hx('ج.م', 'EGP')}` : '',
+               e.expires_at ? hx('صالحة حتى ', 'Valid until ') + fmtDayMonthYear(new Date(e.expires_at)) : ''].filter(Boolean).join(' • ');
+  return `<div class="hist-row hist-entry is-purchase">
+      <div class="hist-cell start"><div class="hist-activity"><span class="hist-chip ${act.cls}">${act.icon}</span><div><div class="hist-act-name">${escapeHtml(act.name)}</div><div class="hist-act-sub">${escapeHtml(act.sub)}</div></div></div></div>
+      <div class="hist-cell start"><div class="hist-item-name">${escapeHtml(name)}</div>${sub ? `<div class="hist-sub">${escapeHtml(sub)}</div>` : ''}</div>
+      <div class="hist-cell" data-label="${escapeHtml(hx('التغيير', 'Change'))}"><span class="hist-change plus">+${escapeHtml(w)} ${escapeHtml(hx('كلمة', 'words'))}</span></div>
+      <div class="hist-cell" data-label="${escapeHtml(hx('الرصيد المتبقي', 'Balance left'))}"><span class="hist-bal">—</span></div>
+      <div class="hist-cell"><span class="hist-status ok">${escapeHtml(hx('مكتمل', 'Completed'))}</span></div>
+      <div class="hist-cell"><div class="hist-date">${escapeHtml(dt.d)}<small>${escapeHtml(dt.t)}</small></div></div>
+    </div>`;
 }
 
 function setHistFilter(f){ histFilter = f; renderMyHistory(); }
@@ -13478,7 +13518,7 @@ function renderMyHistory(){
     if (histFilter !== 'all' && histKind(e) !== histFilter && !(histFilter === 'scan' && e.kind === 'scan')) return false;
     if (!q) return true;
     const act = histActivity(e);
-    return [e.txn, e.order_number, e.file_name, act.name, act.sub].some(v => v && String(v).toLowerCase().includes(q));
+    return [e.txn, e.order_number, e.file_name, act.name, act.sub, e.pack_ar, e.pack_en].some(v => v && String(v).toLowerCase().includes(q));
   });
 
   const host = document.getElementById('histRows');
@@ -13490,6 +13530,7 @@ function renderMyHistory(){
   host.innerHTML = rows.map(e => {
     const act = histActivity(e);
     const isScan = e.kind === 'scan';
+    if (e.kind === 'hz') return histHzRow(e, act);
     const [chCls, chText] = histChange(e.change || 0);
     const [stCls, stText] = histStatus(e);
     const dt = histDate(e.at);
