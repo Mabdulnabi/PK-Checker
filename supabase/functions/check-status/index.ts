@@ -156,7 +156,7 @@ Deno.serve(async (req: Request) => {
         updates.completed_at = new Date().toISOString();
       }
       if (typeof tsData.similarity_score === "number") updates.similarity_score = tsData.similarity_score;
-      if (typeof tsData.word_count === "number" && tsData.word_count > 0) updates.word_count = tsData.word_count;
+      if (typeof tsData.word_count === "number" && tsData.word_count > 0) { updates.word_count = tsData.word_count; updates.provider_word_count = tsData.word_count; }
 
     } else if (internalStatus === "error") {
       console.error("check-status: provider reported failure", JSON.stringify(tsData));

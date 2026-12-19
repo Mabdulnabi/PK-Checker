@@ -387,7 +387,7 @@ async function handleProviderResult(supabase: any, fileId: string, customId: str
     if (!order.completed_at) updates.completed_at = new Date().toISOString();
     if (typeof scan.similarity_score === "number") updates.similarity_score = scan.similarity_score;
     // Turnitin's own word count replaces the estimate made in the customer's browser.
-    if (typeof scan.word_count === "number" && scan.word_count > 0) updates.word_count = scan.word_count;
+    if (typeof scan.word_count === "number" && scan.word_count > 0) { updates.word_count = scan.word_count; updates.provider_word_count = scan.word_count; }
   } else if (internalStatus === "error") {
     console.error("webhook: provider reported failure", JSON.stringify(scan));
     updates.error_reason = "The check could not be completed.";

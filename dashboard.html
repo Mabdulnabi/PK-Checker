@@ -1769,6 +1769,10 @@
   .my-files-note{margin-top:10px;font-size:11.5px;color:var(--muted);text-align:center;font-family:'Cairo',sans-serif;}
   .mf-badges{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin-top:6px;}
   .mf-badges .mf-badge{margin-top:0;}
+  /* File size + Turnitin word count: their own line under the Turnitin badge (computer and phone). */
+  .mf-meta{display:flex;flex-wrap:wrap;gap:5px;flex-basis:100%;}
+  .mf-meta-b{display:inline-flex;align-items:center;gap:4px;box-sizing:border-box;height:23px;padding:0 7px;border-radius:8px;background:var(--paper-soft);border:1px solid var(--paper-line);color:var(--muted);font:700 10.5px 'Cairo',sans-serif;white-space:nowrap;}
+  .mf-meta-ic{width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:1.1;stroke-linecap:round;stroke-linejoin:round;flex:none;color:var(--blue);}
   .mf-badge-ic{display:none;}
   .mf-code,.mf-lbl,.mf-sep,.mf-m-only,.mf-m-txt{display:none;}
   /* Order number on the computer: click to copy. */
@@ -1792,6 +1796,8 @@
     .mf-badge{font-size:12.5px;padding:5px 11px;border-radius:9px;gap:6px;}
     .mf-badge.mf-brand,.mf-badges .mf-code,.mf-badges .mf-api-badge{box-sizing:border-box;height:26px;margin:0;display:inline-flex;align-items:center;vertical-align:middle;}
     .mf-badge.mf-brand{padding:0 11px;}
+    .mf-meta{display:flex;flex-wrap:wrap;gap:6px;flex-basis:100%;order:9;}
+    .mf-meta-b{height:24px;font-size:11.5px;}
     .mf-badges .mf-code{padding:0 9px;}
     .mf-badges .mf-api-badge{padding:0 9px;font-size:11px;border-radius:9px;}
     .mf-badge.mf-brand .pk-brand{height:20px;}
@@ -5760,7 +5766,7 @@ const I18N = {
     tour_done_title:"كل حاجة واضحة؟", tour_done_desc:"الجولة التعريفية خلصت. تقدر تبدأ دلوقتي وترفع أول ملف بثقة. بالتوفيق! 🌟",
     kpi_slots_label:"فحوصات متبقية", kpi_expiry_label:"تاريخ انتهاء الفحوصات", kpi_api_status:"حالة الـ API",
     api_active:"نشط", api_inactive:"متوقف", api_maintenance:"صيانة", expiry_days_left:"باقي {d} يوم", sf_no_expiry:"بدون انتهاء", sf_no_slots_short:"لا توجد فحوصات",
-    mf_title:"ملفاتي", mf_col_doc:"الملف", mf_col_order:"رقم الطلب", mf_col_time:"تاريخ الإرسال / التسليم", mf_col_ai:"كشف الذكاء الاصطناعي", mf_col_sim:"التشابه", mf_copy_code:"اضغط لنسخ رقم الطلب", mf_col_action:"إجراء",
+    mf_title:"ملفاتي", mf_col_doc:"الملف", mf_col_order:"رقم الطلب", mf_col_time:"تاريخ الإرسال / التسليم", mf_col_ai:"كشف الذكاء الاصطناعي", mf_col_sim:"التشابه", mf_copy_code:"اضغط لنسخ رقم الطلب", mf_size_tip:"حجم الملف", mf_words_tip:"عدد الكلمات حسب Turnitin", mf_words:"كلمة", mf_col_action:"إجراء",
     mf_empty:"لسه مفيش ملفات. ابعت ملف عشان تشوف النتايج هنا.", mf_checking:"جاري الفحص", mf_uploading:"جاري الرفع", mf_delivered:"تم التسليم في", mf_delivered_plain:"تم التسليم",
     mf_failed:"فشل الفحص", mf_not_included:"غير مضمّن", mf_result_unavailable:"النتيجة غير متاحة", mf_download:"تحميل", mf_api_tip:"ملف مُرسل من موقعك عن طريق Developer API، وتحته الـ custom_id الخاص بك",
     mf_delete:"حذف الملف", mf_confirm_title:"حذف الملف؟", mf_confirm_body:"هيتمسح الملف {f} والتقارير بتاعته نهائياً. متأكد؟",
@@ -5982,7 +5988,7 @@ const I18N = {
     tour_done_title:"All set!", tour_done_desc:"The tour is complete. You're ready to upload your first file with confidence. Good luck! 🌟",
     kpi_slots_label:"Slots remaining", kpi_expiry_label:"Slots expiry date", kpi_api_status:"API status",
     api_active:"Active", api_inactive:"Inactive", api_maintenance:"Maintenance", expiry_days_left:"{d} days left", sf_no_expiry:"No expiry", sf_no_slots_short:"No slots",
-    mf_title:"My Files", mf_col_doc:"Document", mf_col_order:"Order #", mf_col_time:"Submitted / Delivery time", mf_col_ai:"AI detection", mf_col_sim:"Similarity", mf_copy_code:"Click to copy the order number", mf_col_action:"Action",
+    mf_title:"My Files", mf_col_doc:"Document", mf_col_order:"Order #", mf_col_time:"Submitted / Delivery time", mf_col_ai:"AI detection", mf_col_sim:"Similarity", mf_copy_code:"Click to copy the order number", mf_size_tip:"File size", mf_words_tip:"Word count from Turnitin", mf_words:"words", mf_col_action:"Action",
     mf_empty:"No files yet. Submit a file to see your results here.", mf_checking:"Checking", mf_uploading:"Uploading", mf_delivered:"Delivered in", mf_delivered_plain:"Delivered",
     mf_failed:"Failed", mf_not_included:"Not included", mf_result_unavailable:"Result unavailable", mf_download:"Download", mf_api_tip:"Sent from your site through the Developer API; your custom_id is shown under it",
     mf_delete:"Delete file", mf_confirm_title:"Delete this file?", mf_confirm_body:"File {f} and its reports will be permanently deleted. Are you sure?",
@@ -14420,6 +14426,21 @@ function pkBrandImg(slotOrType, extra){
     : `<img class="pk-brand${extra ? ' ' + extra : ''}" src="assets/brands/turnitin.png" alt="Turnitin" width="313" height="96">`;
 }
 function mfTypeLabel(f){ return f.check_type === 'sim_only' ? 'iThenticate Plag + AI' : 'Turnitin Plag + AI'; }
+// File size and the word count TurniScan returned with the result (shown only once it came back).
+function mfFmtSize(b){
+  const n = Number(b);
+  if (!Number.isFinite(n) || n <= 0) return '';
+  if (n < 1024 * 1024) return `${Math.max(1, Math.round(n / 1024))} KB`;
+  return `${(n / (1024 * 1024)).toFixed(n < 10 * 1024 * 1024 ? 1 : 0)} MB`;
+}
+function mfMetaBadges(f){
+  const size = mfFmtSize(f.file_size);
+  const words = Number(f.provider_word_count);
+  const out = [];
+  if (size) out.push(`<span class="mf-meta-b" title="${escapeHtml(t('mf_size_tip'))}"><svg class="mf-meta-ic" viewBox="0 0 16 16" aria-hidden="true"><rect x="1.75" y="4" width="12.5" height="8" rx="2"/><line x1="4.5" y1="8" x2="7.5" y2="8"/><circle cx="11" cy="8" r="0.6" fill="currentColor" stroke="none"/></svg><span dir="ltr">${size}</span></span>`);
+  if (Number.isFinite(words) && words > 0) out.push(`<span class="mf-meta-b" title="${escapeHtml(t('mf_words_tip'))}"><svg class="mf-meta-ic" viewBox="0 0 16 16" aria-hidden="true"><line x1="2.25" y1="2.75" x2="13.75" y2="2.75"/><line x1="2.25" y1="5.5" x2="10" y2="5.5"/><path d="M2.5 10 L4 8.75 L4 13.75"/><path d="M6.25 10.25 A1.625 1.625 0 0 1 9.5 10.25 C9.5 11.35 8.5 12.05 6.25 13.75 L9.375 13.75"/><path d="M10.75 8.75 H14 L12 11 A1.5 1.5 0 1 1 11.052 13.642"/></svg><span>${words.toLocaleString('en-US')} ${escapeHtml(t('mf_words'))}</span></span>`);
+  return out.length ? `<span class="mf-meta">${out.join('')}</span>` : '';
+}
 function mfBadge(f){
   const name = currentLang === 'ar' ? (f.name_ar || f.name_en) : (f.name_en || f.name_ar);
   return name ? `${name} (${mfTypeLabel(f)})` : mfTypeLabel(f);
@@ -14734,6 +14755,7 @@ function renderMyFiles(){
           <div class="mf-name">${escapeHtml(f.file_name || '')}</div>
           <div class="mf-badges">
             <span class="mf-badge mf-brand" title="${escapeHtml(mfBadge(f))}">${pkBrandImg(f.check_type)}</span>
+            ${mfMetaBadges(f)}
             ${f.display_id ? `<button type="button" class="mf-code copy-btn" data-clipboard-text="${escapeHtml(f.display_id)}" title="${escapeHtml(t('mf_copy_code'))}"><span>${escapeHtml(f.display_id)}</span><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V6a2 2 0 0 1 2-2h9"/></svg></button>` : ''}
             ${f.source === 'api' ? `<span class="mf-api-badge mf-m-only" title="${escapeHtml(t('mf_api_tip'))}">API</span>` : ''}
           </div>
