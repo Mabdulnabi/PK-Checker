@@ -1252,6 +1252,16 @@
   .hz-total b{font-size:22px;font-weight:900;color:var(--navy);font-family:'Plus Jakarta Sans','Cairo',sans-serif;}
   .hz-total b small{font-size:12px;font-family:'Cairo',sans-serif;}
   .hz-buy-btn{width:100%;justify-content:center;margin-top:10px;}
+  .hz-topup-btn{width:100%;margin-top:8px;border:1.5px solid var(--paper-line);background:var(--paper);color:#0f766e;border-radius:12px;padding:9px;font-family:'Cairo',sans-serif;font-size:13.5px;font-weight:800;cursor:pointer;}
+  .hz-topup-btn:hover{border-color:#0d9488;}
+  .hz-wal{display:flex;align-items:center;gap:10px;margin-top:12px;padding:10px 12px;border:1px solid var(--paper-line);border-radius:12px;background:var(--paper-soft);}
+  .hz-wal-t{display:flex;flex-direction:column;min-width:0;}
+  .hz-wal-t b{font-size:13px;color:var(--navy);}
+  .hz-wal-t small{font-size:10.5px;color:var(--muted);line-height:1.5;}
+  .hz-wal-v{margin-inline-start:auto;font-size:16px;font-weight:900;color:var(--navy);white-space:nowrap;font-family:'Plus Jakarta Sans','Cairo',sans-serif;}
+  .hz-wal-v small{font-size:11px;font-family:'Cairo',sans-serif;}
+  .hz-ic-wal{background:#ede9fe;color:#6d28d9;}
+  #hzCodeMsg{margin-top:6px;}
   .hz-code{margin-top:14px;padding-top:12px;border-top:1px solid var(--paper-line);}
   .hz-code-h{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--navy);margin-bottom:8px;}
   .hz-code-f{display:flex;gap:8px;}
@@ -3767,20 +3777,25 @@ if (new URLSearchParams(location.search).has('preview')) {
           <p class="hz-buy-sub" data-i18n="hz_bal_rule">يُخصم المجاني أولًا، ثم باقة الكلمات، ثم رصيد الفحوصات (فحص لكل 3,000 كلمة). العمليات الفاشلة تُرد بالكامل.</p>
 
           <div class="hz-packs" role="radiogroup">
-            <label class="hz-pack"><input type="radio" name="hzPack" value="10000" data-price="99" onchange="hzPickPack()">
+            <label class="hz-pack"><input type="radio" name="hzPack" value="10000" data-pack="hzw_10k" data-price="99" onchange="hzPickPack()">
               <span class="hz-pack-t"><b>10,000 <span data-i18n="hz_words">كلمة</span></b><small><span data-i18n="hz_pack_per">9.9 ج.م لكل 1,000</span> · <span data-i18n="hz_pack_30d">صالحة 30 يوم</span></small></span>
               <span class="hz-pack-p">99 <small data-i18n="pay_cur_egp">ج.م</small></span></label>
-            <label class="hz-pack"><input type="radio" name="hzPack" value="50000" data-price="399" onchange="hzPickPack()" checked>
+            <label class="hz-pack"><input type="radio" name="hzPack" value="50000" data-pack="hzw_50k" data-price="399" onchange="hzPickPack()" checked>
               <em class="hz-pack-tag" data-i18n="hz_pack_popular">الأكثر طلبًا</em>
               <span class="hz-pack-t"><b>50,000 <span data-i18n="hz_words">كلمة</span></b><small><span data-i18n="hz_pack_per50">8 ج.م لكل 1,000</span> · <span data-i18n="hz_pack_30d">صالحة 30 يوم</span></small></span>
               <span class="hz-pack-p">399 <small data-i18n="pay_cur_egp">ج.م</small></span></label>
-            <label class="hz-pack"><input type="radio" name="hzPack" value="150000" data-price="999" onchange="hzPickPack()">
+            <label class="hz-pack"><input type="radio" name="hzPack" value="150000" data-pack="hzw_150k" data-price="999" onchange="hzPickPack()">
               <em class="hz-pack-tag hz-tag-best" data-i18n="hz_pack_best">أفضل قيمة</em>
               <span class="hz-pack-t"><b>150,000 <span data-i18n="hz_words">كلمة</span></b><small><span data-i18n="hz_pack_per150">6.7 ج.م لكل 1,000</span> · <span data-i18n="hz_pack_30d">صالحة 30 يوم</span></small></span>
               <span class="hz-pack-p">999 <small data-i18n="pay_cur_egp">ج.م</small></span></label>
           </div>
 
-          <div class="hz-paym" role="radiogroup">
+          <div class="hz-wal">
+            <span class="hz-bal-ic hz-ic-wal"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.25 4.75c0-.83.67-1.5 1.5-1.5h7.5v2.5"/><rect x="2.25" y="4.75" width="11.5" height="8.5" rx="1.5"/><circle cx="10.75" cy="9" r=".6" fill="currentColor" stroke="none"/></svg></span>
+            <span class="hz-wal-t"><b data-i18n="hz_wal_title">رصيد المحفظة</b><small data-i18n="hz_wal_sub">تُدفع الباقات من رصيد المحفظة، واشحنها بأي وسيلة دفع.</small></span>
+            <b class="hz-wal-v"><span id="hzWalBal">0</span> <small data-i18n="pay_cur_egp">ج.م</small></b>
+          </div>
+          <div class="hz-paym" role="radiogroup" style="display:none">
             <label class="hz-pm"><input type="radio" name="hzPay" value="wallets" checked><span data-i18n="pay_tab_wallets">محافظ إلكترونية</span></label>
             <label class="hz-pm"><input type="radio" name="hzPay" value="card"><span data-i18n="pay_tab_card">Card</span></label>
             <label class="hz-pm"><input type="radio" name="hzPay" value="crypto"><span data-i18n="pay_tab_crypto">Crypto</span></label>
@@ -3790,15 +3805,17 @@ if (new URLSearchParams(location.search).has('preview')) {
             <span id="hzTotalName">50,000 <span data-i18n="hz_words">كلمة</span></span>
             <b><span id="hzTotalPrice">399</span> <small data-i18n="pay_cur_egp">ج.م</small></b>
           </div>
-          <button type="button" class="hz-go hz-buy-btn" onclick="hzBuy()" data-i18n="hz_buy">شراء الباقة</button>
-          <p class="hz-buy-sub" data-i18n="hz_buy_note">دفعة واحدة بدون تجديد تلقائي. الباقة تبدأ فور تأكيد الدفع.</p>
+          <button type="button" class="hz-go hz-buy-btn" id="hzBuyBtn" onclick="hzBuy()" data-i18n="hz_buy">شراء الباقة</button>
+          <button type="button" class="hz-topup-btn" onclick="hzTopup()" data-i18n="hz_topup">شحن المحفظة</button>
+          <p class="hz-buy-sub" data-i18n="hz_buy_note">تُخصم قيمة الباقة من رصيد المحفظة وتُضاف الكلمات فورًا. بدون تجديد تلقائي.</p>
 
           <div class="hz-code">
             <div class="hz-code-h"><span class="hz-bal-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 8a2 2 0 0 0 2-2h14a2 2 0 0 0 2 2v2a2 2 0 0 0 0 4v2a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-2a2 2 0 0 0 0-4z"/><path d="M14 6v12" stroke-dasharray="2 2"/></svg></span><b data-i18n="coupon_title">عندك كود؟</b></div>
-            <form class="hz-code-f" onsubmit="event.preventDefault();hzBuy();">
-              <input class="coupon-input" type="text" dir="ltr" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="19" placeholder="XXXX-XXXX-XXXX-XXXX">
-              <button class="coupon-btn" type="submit" data-i18n="coupon_btn">تفعيل</button>
+            <form class="hz-code-f" onsubmit="hzRedeem(event)">
+              <input class="coupon-input" id="hzCodeInput" type="text" dir="ltr" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="19" placeholder="XXXX-XXXX-XXXX-XXXX">
+              <button class="coupon-btn" id="hzCodeBtn" type="submit" data-i18n="coupon_btn">تفعيل</button>
             </form>
+            <div class="coupon-msg" id="hzCodeMsg" role="alert"></div>
           </div>
         </div>
       </aside>
@@ -6050,7 +6067,7 @@ function applyCustomIcons(){
 const I18N = {
   ar: {
     loading_ellipsis:"جاري التحميل...", lifetime_validity:"صلاحية مدى الحياة", profile_save_ok:"تم حفظ التغييرات", profile_pass_short:"كلمة المرور قصيرة (6 أحرف على الأقل)", profile_pass_error:"تعذر تغيير كلمة المرور",
-hz_bal_title:"رصيد الأنسنة", hz_bal_free:"المجاني اليوم", hz_bal_free_unit:"عمليات (حتى {n} كلمة)", hz_bal_tier:"حد باقتك اليوم", hz_unlimited:"غير محدود", hz_running:"جارٍ الأنسنة… قد تستغرق العملية بضع دقائق، ويمكنك مغادرة الصفحة وستجدها في آخر العمليات.", hz_confirm_slots:"سيُخصم {n} فحص من رصيدك لهذا النص ({w} كلمة). متابعة؟", hz_err_no_balance:"رصيدك لا يكفي لهذا النص. اشترِ باقة كلمات أو أضف فحوصات لرصيدك.", hz_err_busy:"لديك عملية قيد التنفيذ بالفعل. انتظر حتى تنتهي.", hz_err_failed:"تعذّرت الأنسنة، ولم يُخصم أي شيء من رصيدك. حاول مرة أخرى.", hz_err_short:"النص قصير جدًا (30 كلمة على الأقل).", hz_err_long:"النص أطول من 10,000 كلمة. قسّمه إلى أجزاء.", hz_st_running:"قيد التنفيذ", hz_st_done:"تم", hz_st_failed:"فشلت (تم رد الرصيد)", hz_ch_free:"مجاني", hz_ch_tier:"ضمن باقتك", hz_ch_words:"من باقة الكلمات", hz_ch_slots:"{n} فحص", hz_in_words:"كلمة قبل", hz_out_words:"كلمة بعد", hz_bal_words:"باقة الكلمات", hz_bal_slots:"رصيد الفحوصات", hz_bal_rule:"يُخصم المجاني أولًا، ثم باقة الكلمات، ثم رصيد الفحوصات (فحص لكل 3,000 كلمة). العمليات الفاشلة تُرد بالكامل.", hz_pack_per:"9.9 ج.م لكل 1,000", hz_pack_per50:"8 ج.م لكل 1,000", hz_pack_per150:"6.7 ج.م لكل 1,000", hz_pack_30d:"صالحة 30 يوم", hz_pack_popular:"الأكثر طلبًا", hz_pack_best:"أفضل قيمة", hz_buy:"شراء الباقة", hz_buy_note:"دفعة واحدة بدون تجديد تلقائي. الباقة تبدأ فور تأكيد الدفع.",
+hz_bal_title:"رصيد الأنسنة", hz_bal_free:"المجاني اليوم", hz_bal_free_unit:"عمليات (حتى {n} كلمة)", hz_bal_tier:"حد باقتك اليوم", hz_unlimited:"غير محدود", hz_running:"جارٍ الأنسنة… قد تستغرق العملية بضع دقائق، ويمكنك مغادرة الصفحة وستجدها في آخر العمليات.", hz_confirm_slots:"سيُخصم {n} فحص من رصيدك لهذا النص ({w} كلمة). متابعة؟", hz_err_no_balance:"رصيدك لا يكفي لهذا النص. اشترِ باقة كلمات أو أضف فحوصات لرصيدك.", hz_err_busy:"لديك عملية قيد التنفيذ بالفعل. انتظر حتى تنتهي.", hz_err_failed:"تعذّرت الأنسنة، ولم يُخصم أي شيء من رصيدك. حاول مرة أخرى.", hz_err_short:"النص قصير جدًا (30 كلمة على الأقل).", hz_err_long:"النص أطول من 10,000 كلمة. قسّمه إلى أجزاء.", hz_st_running:"قيد التنفيذ", hz_st_done:"تم", hz_st_failed:"فشلت (تم رد الرصيد)", hz_ch_free:"مجاني", hz_ch_tier:"ضمن باقتك", hz_ch_words:"من باقة الكلمات", hz_ch_slots:"{n} فحص", hz_in_words:"كلمة قبل", hz_out_words:"كلمة بعد", hz_bal_words:"باقة الكلمات", hz_bal_slots:"رصيد الفحوصات", hz_bal_rule:"يُخصم المجاني أولًا، ثم باقة الكلمات، ثم رصيد الفحوصات (فحص لكل 3,000 كلمة). العمليات الفاشلة تُرد بالكامل.", hz_pack_per:"9.9 ج.م لكل 1,000", hz_pack_per50:"8 ج.م لكل 1,000", hz_pack_per150:"6.7 ج.م لكل 1,000", hz_pack_30d:"صالحة 30 يوم", hz_pack_popular:"الأكثر طلبًا", hz_pack_best:"أفضل قيمة", hz_buy:"شراء الباقة", hz_buy_note:"تُخصم قيمة الباقة من رصيد المحفظة وتُضاف الكلمات فورًا. بدون تجديد تلقائي.", hz_wal_title:"رصيد المحفظة", hz_wal_sub:"تُدفع الباقات من رصيد المحفظة، واشحنها بأي وسيلة دفع.", hz_topup:"شحن المحفظة", hz_buy_confirm:"شراء باقة {w} كلمة مقابل {p} ج.م من رصيد المحفظة؟", hz_buy_ok:"تمت إضافة {w} كلمة لرصيدك.", hz_buy_low:"رصيد المحفظة لا يكفي. ينقصك {p} ج.م، اشحن المحفظة ثم أكمل الشراء.", hz_buy_fail:"تعذّر إتمام الشراء، ولم يُخصم شيء. حاول مرة أخرى.",
     nav_humanizer:"أنسنة النصوص", hz_title:"أنسنة النصوص من Pro Keys", hz_sub:"أعد صياغة النصوص المكتوبة بالذكاء الاصطناعي لتبدو وكأن إنسانًا كتبها.", hz_tab_text:"لصق النص", hz_tab_docs:"أنسنة الملفات", hz_tab_studio:"الاستوديو", hz_new:"جديد", hz_ph:"الصق النص المراد أنسنته (من 30 إلى 10,000 كلمة).", hz_words:"كلمة", hz_paste:"لصق", hz_sample:"نموذج", hz_clear:"مسح", hz_go:"أنسنة", hz_result:"النص بعد الأنسنة", hz_copy:"نسخ", hz_copied:"تم النسخ", hz_note:"مدعوم بنموذج ذكاء اصطناعي دربناه بأنفسنا، ومُحسَّن لتجاوز كشف الاقتباس والذكاء الاصطناعي في Turnitin وDrillBit وiThenticate. يُنصح بمراجعة سريعة للقواعد وصياغة الجمل قبل التسليم النهائي.", hz_docs_drop:"اسحب ملف ‎.docx‎ أو ‎.pdf‎ هنا", hz_choose:"اختر ملفًا", hz_docs_hint:"حتى 25 ميجابايت. يُقسَّم الملف إلى أجزاء (حتى 10,000 كلمة لكل جزء) وتختار منها ما تريد أنسنته.", hz_st_doc:"1. ارفع الملف الأصلي", hz_st_doc_hint:"ملف ‎.docx‎ (يحتفظ بتنسيقه الأصلي كما هو)", hz_st_doc_btn:"اختر ‎.docx / .pdf", hz_st_rep:"2. ارفع تقرير الاقتباس أو الذكاء الاصطناعي", hz_st_rep_hint:"تقرير Turnitin بصيغة PDF لتمييز الفقرات المرصودة", hz_st_rep_btn:"اختر التقرير ‎.pdf", hz_st_how:"ارفع الملفين ← يُفتح ملفك وعليه الفقرات المرصودة في التقرير ← اضغط على أي فقرة مميزة لإعادة صياغتها، ثم حمّل الملف بعد التعديل.", hz_st_go:"تحليل وفتح الاستوديو", hz_runs:"آخر العمليات", hz_refresh:"تحديث", hz_runs_empty:"ستظهر عملياتك هنا. افتح أي عملية لعرض نصها مرة أخرى.", hz_soon:"هذه الخاصية قيد التجهيز وستتوفر قريبًا.",
     nav_sec_checking:"منطقة الفحص", nav_sec_tools:"الأدوات والخدمات", nav_focus:"وضع التركيز", nav_academic:"الأدوات الأكاديمية", nav_reviews:"التقييمات", nav_badge_new:"جديد", nav_badge_active:"مفعّل", nav_my_orders:"طلباتي", ac_title:"الأدوات الأكاديمية", ac_wallet:"رصيد الأدوات الأكاديمية", ac_egp:"ج.م", ac_active_subs:"الاشتراكات النشطة", ac_all_orders:"كل الطلبات",
     nav_home:"الرئيسية", nav_new_check:"فحص جديد", nav_orders:"ملفاتي", nav_wallet:"المحفظة", nav_my_history:"السجل", plan_ai_tab:"فحص إقتباس + AI", plan_only_tab:"فحص إقتباس فقط", plan_soon:"قريباً", plan_title:"فحص Turnitin Plag + AI", plan_pill:"تقرير Plag + AI", plan_desc:"يشمل تقريرين PDF (الاقتباس + كتابة الذكاء الاصطناعي)", plan_auto:"تفعيل فوري تلقائي", nav_support:"الدعم", nav_my_profile:"حسابي",
@@ -6275,7 +6292,7 @@ hz_bal_title:"رصيد الأنسنة", hz_bal_free:"المجاني اليوم",
   },
   en: {
     loading_ellipsis:"Loading...", lifetime_validity:"Lifetime validity", profile_save_ok:"Changes saved", profile_pass_short:"Password too short (at least 6 characters)", profile_pass_error:"Could not change the password",
-hz_bal_title:"Humanizer balance", hz_bal_free:"Free today", hz_bal_free_unit:"runs (up to {n} words)", hz_bal_tier:"Your plan today", hz_unlimited:"Unlimited", hz_running:"Humanizing… this can take a few minutes. You can leave this page; it will appear in Recent runs.", hz_confirm_slots:"{n} slot(s) will be deducted from your balance for this text ({w} words). Continue?", hz_err_no_balance:"Your balance isn't enough for this text. Buy a word pack or add slots to your balance.", hz_err_busy:"You already have a run in progress. Please wait until it finishes.", hz_err_failed:"Humanizing failed and nothing was deducted from your balance. Please try again.", hz_err_short:"The text is too short (at least 30 words).", hz_err_long:"The text is longer than 10,000 words. Split it into parts.", hz_st_running:"In progress", hz_st_done:"Done", hz_st_failed:"Failed (refunded)", hz_ch_free:"Free", hz_ch_tier:"Included in your plan", hz_ch_words:"From word pack", hz_ch_slots:"{n} slot(s)", hz_in_words:"words in", hz_out_words:"words out", hz_bal_words:"Word pack", hz_bal_slots:"Slots balance", hz_bal_rule:"Free runs are used first, then your word pack, then your slots (1 slot per 3,000 words). Failed runs are refunded in full.", hz_pack_per:"EGP 9.9 per 1,000", hz_pack_per50:"EGP 8 per 1,000", hz_pack_per150:"EGP 6.7 per 1,000", hz_pack_30d:"valid 30 days", hz_pack_popular:"Popular", hz_pack_best:"Best value", hz_buy:"Buy pack", hz_buy_note:"One-time payment, no auto-renewal. The pack starts once the payment is confirmed.",
+hz_bal_title:"Humanizer balance", hz_bal_free:"Free today", hz_bal_free_unit:"runs (up to {n} words)", hz_bal_tier:"Your plan today", hz_unlimited:"Unlimited", hz_running:"Humanizing… this can take a few minutes. You can leave this page; it will appear in Recent runs.", hz_confirm_slots:"{n} slot(s) will be deducted from your balance for this text ({w} words). Continue?", hz_err_no_balance:"Your balance isn't enough for this text. Buy a word pack or add slots to your balance.", hz_err_busy:"You already have a run in progress. Please wait until it finishes.", hz_err_failed:"Humanizing failed and nothing was deducted from your balance. Please try again.", hz_err_short:"The text is too short (at least 30 words).", hz_err_long:"The text is longer than 10,000 words. Split it into parts.", hz_st_running:"In progress", hz_st_done:"Done", hz_st_failed:"Failed (refunded)", hz_ch_free:"Free", hz_ch_tier:"Included in your plan", hz_ch_words:"From word pack", hz_ch_slots:"{n} slot(s)", hz_in_words:"words in", hz_out_words:"words out", hz_bal_words:"Word pack", hz_bal_slots:"Slots balance", hz_bal_rule:"Free runs are used first, then your word pack, then your slots (1 slot per 3,000 words). Failed runs are refunded in full.", hz_pack_per:"EGP 9.9 per 1,000", hz_pack_per50:"EGP 8 per 1,000", hz_pack_per150:"EGP 6.7 per 1,000", hz_pack_30d:"valid 30 days", hz_pack_popular:"Popular", hz_pack_best:"Best value", hz_buy:"Buy pack", hz_buy_note:"The pack is paid from your wallet balance and the words are added at once. No auto-renewal.", hz_wal_title:"Wallet balance", hz_wal_sub:"Packs are paid from your wallet; top it up with any payment method.", hz_topup:"Top up wallet", hz_buy_confirm:"Buy {w} words for EGP {p} from your wallet balance?", hz_buy_ok:"{w} words were added to your balance.", hz_buy_low:"Your wallet balance isn't enough. You need EGP {p} more; top up your wallet, then buy the pack.", hz_buy_fail:"The purchase could not be completed and nothing was deducted. Please try again.",
     nav_humanizer:"AI Humanizer", hz_title:"AI Humanizer by Pro Keys", hz_sub:"Rewrite AI-generated text so it reads like a person wrote it.", hz_tab_text:"Paste text", hz_tab_docs:"Docs Humanizer", hz_tab_studio:"Studio", hz_new:"NEW", hz_ph:"Paste the text to humanize (30 to 10,000 words).", hz_words:"words", hz_paste:"Paste", hz_sample:"Sample", hz_clear:"Clear", hz_go:"Humanize", hz_result:"Humanized text", hz_copy:"Copy", hz_copied:"Copied", hz_note:"Powered by our self-trained AI model, optimized to bypass Turnitin, DrillBit, and iThenticate plagiarism & AI detection. Please do a quick grammar and sentence check before final submission.", hz_docs_drop:"Drop a .docx or .pdf here", hz_choose:"Choose a file", hz_docs_hint:"Up to 25 MB. It opens in sections (up to 10,000 words each), where you choose what to humanize.", hz_st_doc:"1. Upload Original Document", hz_st_doc_hint:"Your .docx file (keeps its exact original formatting)", hz_st_doc_btn:"Choose .docx / .pdf", hz_st_rep:"2. Upload Turnitin Plag / AI Report", hz_st_rep_hint:"Turnitin Similarity or AI PDF report to highlight flagged text", hz_st_rep_btn:"Choose Report .pdf", hz_st_how:"Upload both files → your document opens with the report's flagged text marked → tap any highlighted paragraph to rewrite it, then download the updated file.", hz_st_go:"Analyze & Open Studio", hz_runs:"Recent runs", hz_refresh:"Refresh", hz_runs_empty:"Your runs show up here. Open one to see its text again.", hz_soon:"This feature is being prepared and will be available soon.",
     nav_sec_checking:"Checking Area", nav_sec_tools:"Tools & Services", nav_focus:"Focus mode", nav_academic:"Academic Tools", nav_reviews:"Reviews", nav_badge_new:"New", nav_badge_active:"Active", nav_my_orders:"My orders", ac_title:"Academic Tools", ac_wallet:"Academic Tools balance", ac_egp:"EGP", ac_active_subs:"Active subscriptions", ac_all_orders:"All orders",
     nav_home:"Home", nav_new_check:"New Check", nav_orders:"My orders", nav_wallet:"Wallet", nav_my_history:"History", plan_ai_tab:"Plag + AI Report", plan_only_tab:"Only Plag Report", plan_soon:"Soon", plan_title:"Turnitin Plag + AI Check", plan_pill:"PLAG + AI REPORT", plan_desc:"Includes 2 PDFs (Similarity + AI Writing)", plan_auto:"Automated Instant Activation", nav_support:"Support", nav_my_profile:"My Account",
@@ -9214,7 +9231,7 @@ function goTab(tab, persist = true){
     if(tab === 'focus'){ loadFocus(); }
     if(tab === 'reviews'){ renderReviewsPane(); }
     if(tab === 'my-profile'){ openMyProfileTab(); }
-    if(tab === 'humanizer'){ hzSyncBalance(); hzRenderRuns(); }
+    if(tab === 'humanizer'){ hzSyncBalance(); hzRenderRuns(); hzLoadWallet(); }
     return;
   }
 
@@ -9241,7 +9258,7 @@ function goTab(tab, persist = true){
     if(tab === 'focus'){ loadFocus(); }
     if(tab === 'reviews'){ renderReviewsPane(); }
     if(tab === 'my-profile'){ openMyProfileTab(); }
-    if(tab === 'humanizer'){ hzSyncBalance(); hzRenderRuns(); }
+    if(tab === 'humanizer'){ hzSyncBalance(); hzRenderRuns(); hzLoadWallet(); }
   });
 }
 document.querySelectorAll('.navtab[data-tab]').forEach(el => {
@@ -15513,7 +15530,7 @@ async function hzRun(){
   const pre = hzPredict(words);
   if (pre.kind === 'slots') {
     if (!hzState || hzState.slots_balance < pre.slots) { toast(t('hz_err_no_balance'), 'error'); return; }
-    if (!confirm(t('hz_confirm_slots').replace('{n}', pre.slots).replace('{w}', hzFmt(words)))) return;
+    if (!(await appConfirm(t('hz_confirm_slots').replace('{n}', pre.slots).replace('{w}', hzFmt(words)), { confirmLabel: t('hz_go') }))) return;
   }
   const btn = document.getElementById('hzGo'); btn.disabled = true;
   try {
@@ -15588,7 +15605,59 @@ async function hzSyncBalance(){
     if (el) el.textContent = data.slots_balance;
   } catch (e) {}
 }
-function hzBuy(){ toast(t('hz_soon'), 'info'); }
+let hzWallet = 0;
+async function hzLoadWallet(){
+  const { data } = await supabaseClient.from('store_wallet').select('balance_egp').maybeSingle();
+  hzWallet = Number(data?.balance_egp || 0);
+  const el = document.getElementById('hzWalBal'); if (el) el.textContent = hzFmt(Math.round(hzWallet * 100) / 100);
+}
+function hzSelPack(){ return document.querySelector('input[name="hzPack"]:checked'); }
+async function hzBuy(){
+  const inp = hzSelPack(); if (!inp) return;
+  const price = Number(inp.dataset.price), words = Number(inp.value);
+  await hzLoadWallet();
+  if (hzWallet < price) { toast(t('hz_buy_low').replace('{p}', hzFmt(Math.ceil(price - hzWallet))), 'error'); return; }
+  const ok = await appConfirm(t('hz_buy_confirm').replace('{w}', hzFmt(words)).replace('{p}', hzFmt(price)), { confirmLabel: t('hz_buy') });
+  if (!ok) return;
+  const btn = document.getElementById('hzBuyBtn'); btn.disabled = true;
+  try {
+    const { data, error } = await supabaseClient.rpc('hz_buy_pack', { p_pack: inp.dataset.pack });
+    if (error || !data?.ok) {
+      if (data?.error === 'INSUFFICIENT_BALANCE') toast(t('hz_buy_low').replace('{p}', hzFmt(Math.ceil(data.price_egp - data.balance_egp))), 'error');
+      else toast(t('hz_buy_fail'), 'error');
+      return;
+    }
+    if (typeof launchConfetti === 'function') launchConfetti();
+    toast(t('hz_buy_ok').replace('{w}', hzFmt(data.words)), 'success');
+    hzLoadWallet(); hzSyncBalance();
+  } finally { btn.disabled = false; }
+}
+// Top-up goes through the store wallet's own top-up (same payment methods), with the missing amount filled in.
+function hzTopup(){
+  const inp = hzSelPack(); const need = inp ? Math.max(50, Math.ceil(Number(inp.dataset.price) - hzWallet)) : 0;
+  goTab('academic');
+  setTimeout(() => {
+    try {
+      acSub('wallet');
+      if (!acTop) acwToggleTopup();
+      if (need && acTop) { acTop.cur = 'EGP'; acTop.egp = need; renderAcwTopup(); }
+    } catch (e) {}
+  }, 700);
+}
+async function hzRedeem(e){
+  e.preventDefault();
+  const input = document.getElementById('hzCodeInput'), btn = document.getElementById('hzCodeBtn'), msg = document.getElementById('hzCodeMsg');
+  const show = (text, kind) => { msg.textContent = text; msg.className = 'coupon-msg' + (kind ? ' ' + kind : ''); };
+  const code = input.value.trim();
+  if (!code) { show(t('redeem_err_empty'), 'err'); input.focus(); return; }
+  btn.disabled = true; show('');
+  try {
+    const r = await performRedeem(code);
+    if (!r.ok) { show(r.msg, 'err'); return; }
+    input.value = ''; show(r.msg, 'ok'); toast(r.msg, 'success');
+    hzSyncBalance();
+  } finally { btn.disabled = false; }
+}
 async function hzRenderRuns(){
   const box = document.getElementById('hzRuns'); if (!box) return;
   const { data, error } = await supabaseClient.rpc('hz_my_runs', { p_limit: 20 });
