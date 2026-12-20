@@ -3864,6 +3864,7 @@ try { if (localStorage.getItem('pk-hz-nav') === '0') document.documentElement.cl
       <div id="queueAlerts"></div>
       <div id="aiLimitAlerts"></div>
       <div id="failAlerts"></div>
+      <div id="storeExpAlerts"></div>
       </div>
 
       <div class="sec-head">
@@ -6473,7 +6474,7 @@ const I18N = {
     loading_ellipsis:"جاري التحميل...", lifetime_validity:"صلاحية مدى الحياة", profile_save_ok:"تم حفظ التغييرات", profile_pass_short:"كلمة المرور قصيرة (6 أحرف على الأقل)", profile_pass_error:"تعذر تغيير كلمة المرور",
 hz_bal_title:"رصيد الأنسنة", hz_bal_free:"التجربة المجانية", hz_bal_free_unit:"عمليات (حتى {n} كلمة)", hz_bal_tier:"هدية باقتك (30 يوم)", hz_unlimited:"غير محدود", hz_running:"جارٍ الأنسنة… قد تستغرق العملية بضع دقائق، ويمكنك مغادرة الصفحة وستجدها في آخر العمليات.", hz_confirm_run_free:"سيتم استخدام {n} من عمليات التجربة المجانية (المتبقي {a}). كل عملية تُحسب كاملة حتى لو كان النص أقل من {m} كلمة، لذلك يُفضّل وضع نص حتى {m} كلمة في العملية الواحدة. متابعة؟", hz_confirm_run_tier:"سيتم استخدام {n} من عمليات هدية باقتك (المتبقي {a}). كل عملية تُحسب كاملة حتى لو كان النص أقل من {m} كلمة، لذلك يُفضّل وضع نص حتى {m} كلمة في العملية الواحدة. متابعة؟", hz_confirm_slots:"سيُخصم {n} فحص من رصيدك لهذا النص ({w} كلمة). متابعة؟", hz_err_no_balance:"رصيدك لا يكفي لهذا النص. اشترِ باقة كلمات أو أضف فحوصات لرصيدك.", hz_err_busy:"لديك عملية قيد التنفيذ بالفعل. انتظر حتى تنتهي.", hz_err_failed:"تعذّرت الأنسنة، ولم يُخصم أي شيء من رصيدك. حاول مرة أخرى.", hz_err_short:"النص قصير جدًا (30 كلمة على الأقل).", hz_err_long:"النص أطول من 10,000 كلمة. قسّمه إلى أجزاء.", hz_st_running:"قيد التنفيذ", hz_st_done:"تم", hz_st_failed:"فشلت (تم رد الرصيد)", hz_ch_free:"مجاني", hz_ch_tier:"ضمن باقتك", hz_ch_words:"من باقة الكلمات", hz_ch_slots:"{n} فحص", hz_in_words:"كلمة قبل", hz_out_words:"كلمة بعد", hz_bal_words:"باقة الكلمات", hz_bal_slots:"رصيد الفحوصات", hz_bal_rule:"يُخصم المجاني أولًا، ثم باقة الكلمات، ثم رصيد الفحوصات (فحص لكل 3,000 كلمة). العمليات الفاشلة تُرد بالكامل.", hz_pack_per:"9.9 ج.م لكل 1,000", hz_pack_per50:"8 ج.م لكل 1,000", hz_pack_per150:"6.7 ج.م لكل 1,000", hz_pack_30d:"صالحة 30 يوم", hz_pack_popular:"الأكثر طلبًا", hz_pack_best:"أفضل قيمة", hz_buy:"شراء الباقة", hz_buy_note:"تُخصم قيمة الباقة من رصيد المحفظة وتُضاف الكلمات فورًا. بدون تجديد تلقائي.", hz_wal_title:"رصيد المحفظة", hz_wal_sub:"تُدفع الباقات من رصيد المحفظة، واشحنها بأي وسيلة دفع.", hz_topup:"شحن المحفظة", hz_buy_confirm:"شراء باقة {w} كلمة مقابل {p} ج.م من رصيد المحفظة؟", hz_buy_ok:"تمت إضافة {w} كلمة لرصيدك.", hz_buy_low:"رصيد المحفظة لا يكفي. ينقصك {p} ج.م، اشحن المحفظة ثم أكمل الشراء.", hz_buy_fail:"تعذّر إتمام الشراء، ولم يُخصم شيء. حاول مرة أخرى.",
     nav_humanizer:"أنسنة النصوص", hz_title:"أنسنة النصوص من Pro Keys", hz_sub:"أعد صياغة النصوص المكتوبة بالذكاء الاصطناعي لتبدو وكأن إنسانًا كتبها.", hz_tab_text:"لصق النص", hz_tab_docs:"أنسنة الملفات", hz_tab_studio:"الاستوديو", hz_new:"جديد", hz_ph:"الصق النص المراد أنسنته (من 30 إلى 10,000 كلمة).", hz_words:"كلمة", hz_paste:"لصق", hz_sample:"نموذج", hz_clear:"مسح", hz_go:"أنسنة", hz_result:"النص بعد الأنسنة", hz_copy:"نسخ", hz_copied:"تم النسخ", hz_note:"مدعوم بنموذج ذكاء اصطناعي دربناه بأنفسنا، ومُحسَّن لتجاوز كشف الاقتباس والذكاء الاصطناعي في Turnitin وDrillBit وiThenticate. يُنصح بمراجعة سريعة للقواعد وصياغة الجمل قبل التسليم النهائي.", hz_docs_drop:"اسحب ملف ‎.docx‎ أو ‎.pdf‎ هنا", hz_choose:"اختر ملفًا", hz_docs_hint:"حتى 25 ميجابايت. يُقسَّم الملف إلى أجزاء (حتى 3,000 كلمة لكل جزء) وتختار منها ما تريد أنسنته.", hz_doc_reading:"جارٍ قراءة الملف…", hz_doc_err:"تعذّرت قراءة نص الملف. تأكد أنه ملف ‎.docx‎ أو ‎.pdf‎ يحتوي على نص وليس صورًا ممسوحة.", hz_doc_big:"حجم الملف أكبر من 25 ميجابايت.", hz_doc_type:"اختر ملف ‎.docx‎ أو ‎.pdf‎ فقط.", hz_doc_sum:"{w} كلمة · {n} أجزاء", hz_doc_other:"ملف آخر", hz_doc_part:"الجزء {i}", hz_doc_go:"أنسنة هذا الجزء", hz_doc_show:"عرض النتيجة", hz_doc_hide:"إخفاء النتيجة", hz_doc_copy_all:"نسخ كل النتائج", hz_doc_download:"تحميل النتائج (.txt)", hz_doc_none:"لم تتم أنسنة أي جزء بعد.", hz_doc_cost:"التكلفة: {c}", hz_doc_delete:"حذف الملف", hz_st_analyzing:"جارٍ تحليل التقرير ومطابقته مع ملفك…", hz_st_err_doc:"تعذّرت قراءة الملف الأصلي.", hz_st_err_rep:"تعذّرت قراءة التقرير. تأكد أنه تقرير Turnitin بصيغة PDF.", hz_st_none:"لم نعثر على فقرات مرصودة في التقرير تطابق ملفك. يمكنك مع ذلك الضغط على أي فقرة لإعادة صياغتها.", hz_st_sum:"{n} فقرة مرصودة من {t}", hz_st_leg_ai:"ذكاء اصطناعي", hz_st_leg_sim:"اقتباس", hz_st_leg_done:"تمت إعادة الصياغة", hz_st_tap:"اضغط على أي فقرة مرصودة لإعادة صياغتها.", hz_st_rewrite:"إعادة صياغة الفقرة", hz_st_short:"الفقرة أقصر من 30 كلمة ولا يمكن إعادة صياغتها وحدها.", hz_st_undo:"تراجع", hz_st_download:"تحميل الملف المعدّل (.docx)", hz_st_none_done:"لم تُعَد صياغة أي فقرة بعد.", hz_doc_del_q:"حذف الملف وتقسيمه من هذه الصفحة؟ النتائج المكتملة تظل محفوظة في آخر العمليات.", hz_doc_docx:"تحميل الملف بعد الأنسنة (.docx)", hz_doc_ocr:"الملف ممسوح ضوئيًا، جارٍ التعرف على النص (OCR) — صفحة {i} من {n}…", hz_doc_ocr_load:"جارٍ تجهيز التعرف على النص (OCR)…", hz_run_del:"حذف", hz_run_del_q:"حذف هذه العملية من آخر العمليات؟", hz_del_btn:"حذف", hz_st_doc:"1. ارفع الملف الأصلي", hz_st_doc_hint:"ملف ‎.docx‎ (يحتفظ بتنسيقه الأصلي كما هو)", hz_st_doc_btn:"اختر ‎.docx / .pdf", hz_st_rep:"2. ارفع تقرير الاقتباس أو الذكاء الاصطناعي", hz_st_rep_hint:"تقرير Turnitin بصيغة PDF لتمييز الفقرات المرصودة", hz_st_rep_btn:"اختر التقرير ‎.pdf", hz_st_how:"ارفع الملفين ← يُفتح ملفك وعليه الفقرات المرصودة في التقرير ← اضغط على أي فقرة مرصودة لإعادة صياغتها، ثم حمّل الملف بعد التعديل.", hz_st_go:"تحليل وفتح الاستوديو", hz_runs:"آخر العمليات", hz_refresh:"تحديث", hz_runs_empty:"ستظهر عملياتك هنا. افتح أي عملية لعرض نصها مرة أخرى.", hz_soon:"هذه الخاصية قيد التجهيز وستتوفر قريبًا.",
-    nav_sec_checking:"منطقة الفحص", nav_sec_tools:"المتجر و API", nav_sec_help:"الدعم والتقييمات", nav_focus:"وضع التركيز", nav_academic:"المتجر", nav_reviews:"التقييمات", nav_badge_new:"جديد", nav_badge_beta:"تجريبي", nav_badge_active:"مفعّل", nav_my_orders:"طلباتي", ac_title:"الأدوات الأكاديمية", ac_wallet:"رصيد الأدوات الأكاديمية", ac_egp:"ج.م", ac_active_subs:"الاشتراكات النشطة", ac_all_orders:"كل الطلبات",
+    nav_sec_checking:"منطقة الفحص", nav_sec_tools:"المتجر و API", nav_sec_help:"الدعم والتقييمات", nav_focus:"وضع التركيز", nav_academic:"المتجر", nav_reviews:"التقييمات", nav_badge_new:"جديد", nav_badge_beta:"تجريبي", nav_badge_active:"مفعّل", nav_my_orders:"طلباتي", ac_title:"المتجر", ac_wallet:"رصيد المتجر", ac_egp:"ج.م", ac_active_subs:"الاشتراكات النشطة", ac_all_orders:"كل الطلبات",
     nav_home:"الرئيسية", nav_new_check:"فحص جديد", nav_orders:"ملفاتي", nav_wallet:"المحفظة", nav_my_history:"السجل", plan_ai_tab:"فحص إقتباس + AI", plan_only_tab:"فحص إقتباس فقط", plan_soon:"قريباً", plan_title:"فحص Turnitin Plag + AI", plan_pill:"تقرير Plag + AI", plan_desc:"يشمل تقريرين PDF (الاقتباس + كتابة الذكاء الاصطناعي)", plan_auto:"تفعيل فوري تلقائي", nav_support:"الأسئلة الأكثر شيوعًا", nav_my_profile:"حسابي",
     sup_lang:"اللغة", sup_currency:"العملة", sup_settings:"الإعدادات",
     profile_modal_title:"الملف الشخصي", profile_save_btn:"حفظ", profile_cancel_btn:"إلغاء",
@@ -6502,7 +6503,7 @@ hz_bal_title:"رصيد الأنسنة", hz_bal_free:"التجربة المجان
     tour_submit_title:"أرسل للفحص", tour_submit_desc:"لما تكون الملف محمّل والخيارات محددة، اضغط هنا لترسل الطلب. هيظهر في تاب \"ملفاتي\" مباشرةً.",
     tour_result_title:"نتائجك هنا", tour_result_desc:"بعد ما الفحص يكتمل هتلاقي طلبك هنا بالحالة. الطلبات بتتحدث تلقائياً من غير ما تعيد تحميل الصفحة.",
     tour_download_title:"حمّل التقرير وقيّم تجربتك", tour_download_desc:"زرار التحميل بيحملك التقرير مباشرةً. بعده هتظهر لك نجوم التقييم — رأيك بيساعدنا نتحسن!",
- tour_academic_title:"الأدوات الأكاديمية 🎓", tour_academic_desc:"متجر لاشتراكات وأدوات بتساعدك في الدراسة والبحث، بأسعار خاصة لعملاء PK Checker. فيه 3 تابات: المتجر، وطلباتي، والمحفظة.",
+ tour_academic_title:"المتجر 🎓", tour_academic_desc:"متجر لاشتراكات وأدوات بتساعدك في الدراسة والبحث، بأسعار خاصة لعملاء PK Checker. فيه 3 تابات: المتجر، وطلباتي، والمحفظة.",
     tour_ac_store_title:"المتجر 🛍️", tour_ac_store_desc:"اختار الأداة اللي محتاجها ومدة الاشتراك، وشوف نوع الحساب (خاص أو مشترك) وطريقة التوصيل، وادفع من محفظة المتجر أو بأي طريقة دفع.",
     tour_ac_orders_title:"طلباتي 📦", tour_ac_orders_desc:"كل اشتراكاتك في مكان واحد: حالة كل طلب، وتاريخ انتهائه، وبيانات الدخول أول ما يتسلم.",
     tour_ac_wallet_title:"محفظة المتجر 👛", tour_ac_wallet_desc:"اشحن رصيد المتجر مرة واحدة وادفع بيه أي طلب بضغطة، وتابع كل عملياتك.",
@@ -6698,7 +6699,7 @@ hz_bal_title:"رصيد الأنسنة", hz_bal_free:"التجربة المجان
     loading_ellipsis:"Loading...", lifetime_validity:"Lifetime validity", profile_save_ok:"Changes saved", profile_pass_short:"Password too short (at least 6 characters)", profile_pass_error:"Could not change the password",
 hz_bal_title:"Humanizer balance", hz_bal_free:"Free trial", hz_bal_free_unit:"runs (up to {n} words)", hz_bal_tier:"Your plan bonus (30 days)", hz_unlimited:"Unlimited", hz_running:"Humanizing… this can take a few minutes. You can leave this page; it will appear in Recent runs.", hz_confirm_run_free:"This will use {n} of your free trial runs ({a} left). Each run counts in full even if the text is shorter than {m} words, so it’s best to put up to {m} words in one run. Continue?", hz_confirm_run_tier:"This will use {n} of your plan bonus runs ({a} left). Each run counts in full even if the text is shorter than {m} words, so it’s best to put up to {m} words in one run. Continue?", hz_confirm_slots:"{n} slot(s) will be deducted from your balance for this text ({w} words). Continue?", hz_err_no_balance:"Your balance isn't enough for this text. Buy a word pack or add slots to your balance.", hz_err_busy:"You already have a run in progress. Please wait until it finishes.", hz_err_failed:"Humanizing failed and nothing was deducted from your balance. Please try again.", hz_err_short:"The text is too short (at least 30 words).", hz_err_long:"The text is longer than 10,000 words. Split it into parts.", hz_st_running:"In progress", hz_st_done:"Done", hz_st_failed:"Failed (refunded)", hz_ch_free:"Free", hz_ch_tier:"Included in your plan", hz_ch_words:"From word pack", hz_ch_slots:"{n} slot(s)", hz_in_words:"words in", hz_out_words:"words out", hz_bal_words:"Word pack", hz_bal_slots:"Slots balance", hz_bal_rule:"Free runs are used first, then your word pack, then your slots (1 slot per 3,000 words). Failed runs are refunded in full.", hz_pack_per:"EGP 9.9 per 1,000", hz_pack_per50:"EGP 8 per 1,000", hz_pack_per150:"EGP 6.7 per 1,000", hz_pack_30d:"valid 30 days", hz_pack_popular:"Popular", hz_pack_best:"Best value", hz_buy:"Buy pack", hz_buy_note:"The pack is paid from your wallet balance and the words are added at once. No auto-renewal.", hz_wal_title:"Wallet balance", hz_wal_sub:"Packs are paid from your wallet; top it up with any payment method.", hz_topup:"Top up wallet", hz_buy_confirm:"Buy {w} words for EGP {p} from your wallet balance?", hz_buy_ok:"{w} words were added to your balance.", hz_buy_low:"Your wallet balance isn't enough. You need EGP {p} more; top up your wallet, then buy the pack.", hz_buy_fail:"The purchase could not be completed and nothing was deducted. Please try again.",
     nav_humanizer:"AI Humanizer", hz_title:"AI Humanizer by Pro Keys", hz_sub:"Rewrite AI-generated text so it reads like a person wrote it.", hz_tab_text:"Paste text", hz_tab_docs:"Docs Humanizer", hz_tab_studio:"Studio", hz_new:"NEW", hz_ph:"Paste the text to humanize (30 to 10,000 words).", hz_words:"words", hz_paste:"Paste", hz_sample:"Sample", hz_clear:"Clear", hz_go:"Humanize", hz_result:"Humanized text", hz_copy:"Copy", hz_copied:"Copied", hz_note:"Powered by our self-trained AI model, optimized to bypass Turnitin, DrillBit, and iThenticate plagiarism & AI detection. Please do a quick grammar and sentence check before final submission.", hz_docs_drop:"Drop a .docx or .pdf here", hz_choose:"Choose a file", hz_docs_hint:"Up to 25 MB. It opens in sections (up to 3,000 words each), where you choose what to humanize.", hz_doc_reading:"Reading the file…", hz_doc_err:"The file's text could not be read. Make sure it is a .docx or .pdf with text, not scanned images.", hz_doc_big:"The file is larger than 25 MB.", hz_doc_type:"Choose a .docx or .pdf file only.", hz_doc_sum:"{w} words · {n} sections", hz_doc_other:"Another file", hz_doc_part:"Section {i}", hz_doc_go:"Humanize this section", hz_doc_show:"Show result", hz_doc_hide:"Hide result", hz_doc_copy_all:"Copy all results", hz_doc_download:"Download results (.txt)", hz_doc_none:"No section has been humanized yet.", hz_doc_cost:"Cost: {c}", hz_doc_delete:"Delete file", hz_st_analyzing:"Analyzing the report and matching it to your file…", hz_st_err_doc:"The original file could not be read.", hz_st_err_rep:"The report could not be read. Make sure it is a Turnitin PDF report.", hz_st_none:"No highlighted paragraphs in the report matched your file. You can still tap any paragraph to rewrite it.", hz_st_sum:"{n} highlighted paragraphs of {t}", hz_st_leg_ai:"AI", hz_st_leg_sim:"Similarity", hz_st_leg_done:"Rewritten", hz_st_tap:"Tap any highlighted paragraph to rewrite it.", hz_st_rewrite:"Rewrite paragraph", hz_st_short:"This paragraph is under 30 words and can't be rewritten on its own.", hz_st_undo:"Undo", hz_st_download:"Download updated file (.docx)", hz_st_none_done:"No paragraph has been rewritten yet.", hz_doc_del_q:"Delete this file and its sections from this page? Finished results stay in Recent runs.", hz_doc_docx:"Download humanized file (.docx)", hz_doc_ocr:"Scanned file, reading the text (OCR) — page {i} of {n}…", hz_doc_ocr_load:"Preparing text recognition (OCR)…", hz_run_del:"Delete", hz_run_del_q:"Delete this run from Recent runs?", hz_del_btn:"Delete", hz_st_doc:"1. Upload Original Document", hz_st_doc_hint:"Your .docx file (keeps its exact original formatting)", hz_st_doc_btn:"Choose .docx / .pdf", hz_st_rep:"2. Upload Turnitin Plag / AI Report", hz_st_rep_hint:"Turnitin Similarity or AI PDF report to highlight flagged text", hz_st_rep_btn:"Choose Report .pdf", hz_st_how:"Upload both files → your document opens with the report's flagged text marked → tap any highlighted paragraph to rewrite it, then download the updated file.", hz_st_go:"Analyze & Open Studio", hz_runs:"Recent runs", hz_refresh:"Refresh", hz_runs_empty:"Your runs show up here. Open one to see its text again.", hz_soon:"This feature is being prepared and will be available soon.",
-    nav_sec_checking:"Checking Area", nav_sec_tools:"Store & API", nav_sec_help:"Support & Reviews", nav_focus:"Focus mode", nav_academic:"Store", nav_reviews:"Reviews", nav_badge_new:"New", nav_badge_beta:"Beta", nav_badge_active:"Active", nav_my_orders:"My orders", ac_title:"Academic Tools", ac_wallet:"Academic Tools balance", ac_egp:"EGP", ac_active_subs:"Active subscriptions", ac_all_orders:"All orders",
+    nav_sec_checking:"Checking Area", nav_sec_tools:"Store & API", nav_sec_help:"Support & Reviews", nav_focus:"Focus mode", nav_academic:"Store", nav_reviews:"Reviews", nav_badge_new:"New", nav_badge_beta:"Beta", nav_badge_active:"Active", nav_my_orders:"My orders", ac_title:"Store", ac_wallet:"Store balance", ac_egp:"EGP", ac_active_subs:"Active subscriptions", ac_all_orders:"All orders",
     nav_home:"Home", nav_new_check:"New Check", nav_orders:"My orders", nav_wallet:"Wallet", nav_my_history:"History", plan_ai_tab:"Plag + AI Report", plan_only_tab:"Only Plag Report", plan_soon:"Soon", plan_title:"Turnitin Plag + AI Check", plan_pill:"PLAG + AI REPORT", plan_desc:"Includes 2 PDFs (Similarity + AI Writing)", plan_auto:"Automated Instant Activation", nav_support:"FAQs", nav_my_profile:"My Account",
     sup_lang:"Language", sup_currency:"Currency", sup_settings:"Settings",
     profile_modal_title:"Account Settings", profile_save_btn:"Save", profile_cancel_btn:"Cancel",
@@ -6727,7 +6728,7 @@ hz_bal_title:"Humanizer balance", hz_bal_free:"Free trial", hz_bal_free_unit:"ru
     tour_submit_title:"Submit for checking", tour_submit_desc:"Once your file is uploaded and options selected, press here to submit. It will appear in \"My Files\" instantly.",
     tour_result_title:"Your results are here", tour_result_desc:"Once the check is complete you'll find your order here with its status. Orders update automatically without refreshing.",
     tour_download_title:"Download & rate your experience", tour_download_desc:"The download button fetches your report directly. Afterwards the star rating appears — your feedback helps us improve!",
- tour_academic_title:"Academic Tools 🎓", tour_academic_desc:"A store of subscriptions and tools for studying and research, at special prices for PK Checker customers. It has 3 tabs: Store, My orders and Wallet.",
+ tour_academic_title:"Store 🎓", tour_academic_desc:"A store of subscriptions and tools for studying and research, at special prices for PK Checker customers. It has 3 tabs: Store, My orders and Wallet.",
     tour_ac_store_title:"Store 🛍️", tour_ac_store_desc:"Pick the tool you need and its length, see the account type (private or shared) and how it is delivered, then pay from the store wallet or any payment method.",
     tour_ac_orders_title:"My orders 📦", tour_ac_orders_desc:"All your subscriptions in one place: each order's status, its end date and your login details once delivered.",
     tour_ac_wallet_title:"Store wallet 👛", tour_ac_wallet_desc:"Top up the store wallet once and pay for any order in one click, with every transaction listed.",
@@ -9410,6 +9411,7 @@ const NOTIF_ICONS = {
   // Academic Tools store
   store_order:    '<svg class="ic" viewBox="0 0 24 24" style="width:15px;height:15px;"><path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"/><path d="M3 6h18M16 10a4 4 0 0 1-8 0"/></svg>',
   store_delivery: '<svg class="ic" viewBox="0 0 24 24" style="width:15px;height:15px;"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/><path d="M9 12l2 2 4-4"/></svg>',
+  store_expired:  '<svg class="ic" viewBox="0 0 24 24" style="width:15px;height:15px;"><path d="M21 12a9 9 0 1 1-3-6.7L21 8"/><path d="M21 3v5h-5"/></svg>',
   store_topup:    '<svg class="ic" viewBox="0 0 24 24" style="width:15px;height:15px;"><rect x="2" y="6" width="20" height="14" rx="2"/><path d="M2 10h20M16 15h2"/></svg>',
   ticket_replied:   '<svg data-icon-key="notif_ticket_replied_icon" class="ic" viewBox="0 0 24 24" style="width:15px;height:15px;"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>',
 };
@@ -12078,7 +12080,8 @@ function acoCardHtml(o){
     renew: `<button class="aco-state renew" onclick="acRenew('${o.id}')">↻ ⚠ ${hx(`جدد الآن — ${left} يوم`, `Renew Now — ${left}d left`)}</button>`,
     refunded: `<button class="aco-state ordered" disabled>${hx('مسترجع', 'Refunded')}</button>`,
   }[st];
-  const canCreds = ['delivered', 'active', 'renew'].includes(st);
+  // Ended (renew) or refunded: the account details are no longer shown (the server refuses them too).
+  const canCreds = ['delivered', 'active'].includes(st);
   return `<div class="aco-card">
     <div class="aco-top"><div class="acp-logo">${acLogo(p || { name_en: o.product_name })}</div><div class="aco-badges">${daysBadge}${stBadge}</div></div>
     <div class="aco-name">${escapeHtml(p ? acName(p) : o.product_name)}</div>
@@ -12091,7 +12094,7 @@ function acoCardHtml(o){
       : (acoReviewed[o.id] ? `<div class="aco-rated">✓ ${hx('قيّمته', 'You rated it')} <span>${'★'.repeat(acoReviewed[o.id].rating || 0)}</span>${acoReviewed[o.id].approved ? '' : ` · ${hx('بانتظار موافقة الإدارة', 'waiting for approval')}`}</div>` : '')}
     <div class="aco-actions">
       <button class="aco-btn outline" onclick="acoDetails('${o.id}')">${hx('التفاصيل', 'View Details')} ›</button>
-      <button class="aco-btn cred" ${canCreds ? '' : 'disabled'} onclick="acoCreds('${o.id}')">👁 ${hx('عرض البيانات', 'View Credentials')}</button>
+      <button class="aco-btn cred" ${canCreds ? '' : 'disabled'} ${st === 'renew' ? `title="${hx('انتهى الاشتراك، جدّده عشان تشوف البيانات', 'Subscription ended — renew to see the credentials')}"` : ''} onclick="acoCreds('${o.id}')">👁 ${hx('عرض البيانات', 'View Credentials')}</button>
     </div>
     <div class="aco-panel" id="acoPanel_${o.id}"></div>
   </div>`;
@@ -12117,6 +12120,7 @@ async function acoCreds(id){
   const o = acOrders.find(x => x.id === id);
   if (!o) return;
   const { data, error } = await supabaseClient.rpc('store_my_order_details', { p_order_id: id });
+  if (error && /SUBSCRIPTION_EXPIRED/.test(error.message || '')) { toast(hx('انتهى الاشتراك، جدّده عشان تشوف البيانات', 'Subscription ended — renew to see the credentials'), 'error'); return; }
   if (error) { toast(hx('تعذر فتح البيانات', 'Could not open the credentials'), 'error'); return; }
   if (!data) { toast(hx('البيانات مش متاحة لسه', 'Credentials are not available yet'), 'info'); return; }
   if (!o.viewed_at) { o.viewed_at = new Date().toISOString(); renderAcOrders(); }
@@ -15868,6 +15872,62 @@ async function loadFailSlotStates(ids){
   renderFailAlerts();
 }
 // Amber notice for files waiting in the queue (the check service is busy). One notice, newest file first.
+/* Store: a subscription that ended in the last 30 days gets a renewal notice here (until dismissed). */
+let storeExpRows = [];
+async function loadStoreExpired(){
+  if (!PROKEYS_USER_ID) return;
+  try {
+    const now = new Date(), since = new Date(Date.now() - 30 * 86400000);
+    const { data } = await supabaseClient.from('store_orders').select('id,product_name,plan_name,plan_id,end_date,status,deliver_at')
+      .lte('end_date', now.toISOString()).gte('end_date', since.toISOString()).neq('status', 'refunded').order('end_date', { ascending: false });
+    // Already renewed (a newer order of the same product that is still running or waiting): no notice.
+    const { data: live } = await supabaseClient.from('store_orders').select('product_name,plan_id,end_date,status')
+      .or(`end_date.gt.${now.toISOString()},end_date.is.null`).not('status', 'in', '(refunded,expired,pending_payment)');
+    const renewed = new Set((live || []).map(x => x.product_name));
+    storeExpRows = (data || []).filter(o => o.deliver_at && !renewed.has(o.product_name));
+  } catch (e) { storeExpRows = []; }
+  renderStoreExpAlerts();
+}
+function storeExpDismissed(){ try { return JSON.parse(localStorage.getItem('pk-store-exp-dismissed') || '[]'); } catch { return []; } }
+function dismissStoreExp(id){
+  const l = storeExpDismissed(); if (!l.includes(id)) l.push(id);
+  try { localStorage.setItem('pk-store-exp-dismissed', JSON.stringify(l.slice(-100))); } catch {}
+  renderStoreExpAlerts();
+}
+function renderStoreExpAlerts(){
+  const box = document.getElementById('storeExpAlerts');
+  if (!box) return;
+  const ar = currentLang === 'ar', gone = storeExpDismissed();
+  const o = storeExpRows.find(x => !gone.includes(x.id));
+  const key = o ? currentLang + '|' + o.id : currentLang + '|';
+  if (box.dataset.key === key) return;
+  box.dataset.key = key;
+  if (!o) { box.innerHTML = ''; return; }
+  const name = escapeHtml(o.product_name + (o.plan_name ? ' - ' + o.plan_name : ''));
+  box.innerHTML = `<div class="fail-alert queue-alert" role="status">
+    <button type="button" class="fa-x" onclick="dismissStoreExp('${o.id}')" aria-label="${ar ? 'إغلاق' : 'Dismiss'}">×</button>
+    <div class="fa-ic"><svg viewBox="0 0 24 24"><path d="M21 12a9 9 0 1 1-3-6.7L21 8"/><path d="M21 3v5h-5"/></svg></div>
+    <div class="fa-main">
+      <div class="fa-top">
+        <span class="fa-tag">${ar ? 'تجديد الاشتراك' : 'RENEWAL'}</span>
+        <span class="fa-title">${ar ? 'انتهى اشتراك:' : 'Your subscription has ended:'} <b>${name}</b></span>
+      </div>
+      <div class="fa-reason">${ar
+        ? `انتهت مدة الاشتراك في ${acDate(o.end_date)}، ولم تعد بيانات الحساب متاحة. جدّده الآن لتستعيد الوصول فورًا.`
+        : `The subscription ended on ${acDate(o.end_date)} and the account details are no longer available. Renew it now to get access back right away.`}</div>
+      <div class="fa-actions"><button type="button" class="fa-btn qa-btn" onclick="storeExpRenew('${o.id}')">${ar ? 'جدّد الآن' : 'Renew now'}</button></div>
+    </div>
+  </div>`;
+}
+// Opens the Store on My orders, then the renewal checkout once the store has loaded.
+async function storeExpRenew(id){
+  goTab('academic', false);
+  for (let i = 0; i < 40; i++) {
+    if (acS.plans.length && acOrders.some(x => x.id === id)) { acRenew(id); return; }
+    if (i === 4 && acS.view !== 'orders') acSub('orders');
+    await new Promise(r => setTimeout(r, 250));
+  }
+}
 function renderQueueAlerts(){
   const box = document.getElementById('queueAlerts');
   if (!box) return;
@@ -15947,6 +16007,7 @@ async function loadTesterFlag(){
     if (PK_TESTER !== was && typeof renderFailAlerts === 'function') renderFailAlerts();
   } catch (e) { /* not a tester */ }
   if (typeof showDevApiNav === 'function') showDevApiNav();
+  loadStoreExpired();
   // AI Humanizer: open to every signed-in customer once the admin switch (hz_settings.is_public) is on.
   try {
     const { data: hs } = await supabaseClient.from('hz_settings').select('is_public,free_runs_per_day,free_max_words').eq('id', 1).maybeSingle();
@@ -17820,6 +17881,7 @@ async function renderDevApi(keepShown){
 
 function renderFailAlerts(){
   renderQueueAlerts();
+  renderStoreExpAlerts();
   renderAiLimitAlerts();
   const box = document.getElementById('failAlerts');
   if (!box) return;
