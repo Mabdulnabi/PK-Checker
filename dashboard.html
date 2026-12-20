@@ -4130,7 +4130,7 @@ if (new URLSearchParams(location.search).has('preview')) {
         <div class="hz-card hz-buy">
           <div class="hz-buy-head">
             <h3 data-i18n="hz_bal_title">رصيد الأنسنة</h3>
-            <span class="hz-bal-pill"><b id="hzWordBal">0</b> <span data-i18n="hz_words">كلمة</span></span>
+            <span class="hz-bal-pill"><b id="hzWordBal">0</b> <span id="hzWordBalUnit" data-i18n="hz_words">كلمة</span></span>
           </div>
           <div class="hz-bal-rows">
             <div class="hz-bal-row"><span class="hz-bal-ic hz-ic-gift"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2.25" y="5.5" width="11.5" height="3" rx="0.8"/><path d="M3.25 8.5v4.25c0 .55.45 1 1 1h7.5c.55 0 1-.45 1-1V8.5"/><line x1="8" y1="5.5" x2="8" y2="13.75"/><path d="M8 5.5C6.5 5.5 5 4.9 5 3.6c0-.9.8-1.4 1.6-1.2C7.5 2.7 8 4 8 5.5zM8 5.5c1.5 0 3-.6 3-1.9 0-.9-.8-1.4-1.6-1.2C8.5 2.7 8 4 8 5.5z"/></svg></span><span id="hzPlanLbl" data-i18n="hz_bal_free">التجربة المجانية</span><b class="hz-bal-v"><span id="hzFreeLeft">3 / 3</span> <small id="hzFreeUnit">عمليات (حتى 500 كلمة)</small></b></div>
@@ -17321,7 +17321,11 @@ async function hzSyncBalance(){
     const lbl = document.getElementById('hzPlanLbl'); lbl.dataset.i18n = tier ? 'hz_bal_tier' : 'hz_bal_free'; lbl.textContent = t(lbl.dataset.i18n);
     document.getElementById('hzFreeLeft').textContent = p.runs_per_day == null ? t('hz_unlimited') : Math.max(0, p.runs_per_day - p.used_today) + ' / ' + p.runs_per_day;
     document.getElementById('hzFreeUnit').textContent = t('hz_bal_free_unit').replace('{n}', hzFmt(p.max_words));
-    document.getElementById('hzWordBal').textContent = hzFmt(data.words_balance);
+    // Pill: every word the customer can still humanize = free trial / package bonus left + word pack.
+    const planLeft = p.runs_per_day == null ? Infinity : Math.max(0, p.runs_per_day - (p.used_today || 0)) * (p.max_words || 0);
+    const total = planLeft + (data.words_balance || 0);
+    document.getElementById('hzWordBal').textContent = total === Infinity ? t('hz_unlimited') : hzFmt(total);
+    document.getElementById('hzWordBalUnit').hidden = total === Infinity;
     document.getElementById('hzWordBal2').textContent = hzFmt(data.words_balance);
     if (el) el.textContent = data.slots_balance;
   } catch (e) {}
