@@ -790,66 +790,73 @@
   .kpi-subcaption{font-size:11px;color:var(--muted);margin-top:6px;font-weight:600;}
 
   /* ===== New Check: compact status cards (icon + label + value on one line, colored strip on top) ===== */
-  #pane-new-check .kpi-row.kpi-lite{gap:14px;margin-bottom:22px;}
+  :is(#pane-new-check,#pane-my-history) .kpi-row.kpi-lite{gap:14px;margin-bottom:22px;}
   /* Same look as the Store's My orders cards: 2px colored line on top, light diagonal tint of the same color */
-  #pane-new-check .kpi-row.kpi-lite > .kpi.kl{--kl:#6366f1;--kl-wash:rgba(99,102,241,.10);position:relative;overflow:hidden;display:flex;align-items:center;gap:14px;padding:16px 18px;min-height:0;text-align:start;
+  :is(#pane-new-check,#pane-my-history) .kpi-row.kpi-lite > .kpi.kl{--kl:#6366f1;--kl-wash:rgba(99,102,241,.10);position:relative;overflow:visible;display:flex;align-items:center;gap:14px;padding:22px 20px;min-height:104px;box-sizing:border-box;min-height:0;text-align:start;
     background:var(--paper,#fff) !important;border:1px solid var(--paper-line) !important;border-radius:16px;box-shadow:none;transition:transform .2s,box-shadow .2s;}
-  #pane-new-check .kpi-row.kpi-lite > .kpi.kl:hover{transform:translateY(-3px);box-shadow:0 10px 26px rgba(17,24,39,.08);}
-  #pane-new-check .kpi-row.kpi-lite > .kpi.kl::before{content:'';position:absolute;top:0;left:0;right:0;height:2px;background:var(--kl);}
-  #pane-new-check .kpi-row.kpi-lite > .kpi.kl::after{content:'';position:absolute;inset:0;background:linear-gradient(110deg,transparent 55%,var(--kl-wash));pointer-events:none;}
-  #pane-new-check .kpi-row.kpi-lite > .kpi.kl > *{position:relative;z-index:1;}
-  #pane-new-check .kpi-row.kpi-lite > .kpi.kl.kl-slots{--kl:#6366f1;--kl-wash:rgba(99,102,241,.10);}
-  #pane-new-check .kpi-row.kpi-lite > .kpi.kl.kl-plan{--kl:#f59e0b;--kl-wash:rgba(245,158,11,.12);}
-  #pane-new-check .kpi-row.kpi-lite > .kpi.kl.kl-api{--kl:#94A3B8;--kl-wash:rgba(148,163,184,.14);}
-  #pane-new-check .kpi-row.kpi-lite > .kpi.kl.kl-api.kl-ok{--kl:#10b981;--kl-wash:rgba(16,185,129,.12);}
-  #pane-new-check .kpi-row.kpi-lite > .kpi.kl.kl-api.kl-bad{--kl:#ef4444;--kl-wash:rgba(239,68,68,.10);}
-  #pane-new-check .kpi-row.kpi-lite > .kpi.kl.kl-done{--kl:#0ea5e9;--kl-wash:rgba(14,165,233,.10);}
-  #pane-new-check .kl .kl-ic{width:48px;height:48px;border-radius:14px;flex:none;display:flex;align-items:center;justify-content:center;background:var(--kl-wash);color:var(--kl);border:1px solid color-mix(in srgb,var(--kl) 22%,transparent);}
-  #pane-new-check .kl .kl-ic svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;}
-  #pane-new-check .kl .kl-ic > span{align-items:center;justify-content:center;}
-  #pane-new-check .kl .kl-body{flex:1 1 auto;min-width:0;display:flex;flex-direction:column;gap:2px;}
-  #pane-new-check .kl .lbl{order:-1;margin:0;font-size:12.5px;font-weight:600;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
-  #pane-new-check .kl .num{font-size:24px;line-height:1.15;color:var(--navy);justify-content:flex-start;}
-  #pane-new-check .kl .num small{font-size:12px;}
-  #pane-new-check .kl .kl-sub{font-size:11.5px;color:var(--muted);font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
-  #pane-new-check .kl .kl-link{color:#4F46E5;font-weight:800;text-decoration:none;}
-  #pane-new-check .kl .kl-link:hover{text-decoration:underline;}
-  html[dir="rtl"] #pane-new-check .kl .kl-arr{display:inline-block;transform:scaleX(-1);}
-  #pane-new-check .kl .kl-pill{display:inline-flex;align-items:center;padding:3px 12px;border-radius:999px;font-size:13px;font-weight:800;font-family:'Cairo',sans-serif;background:var(--kl-wash);color:var(--kl);border:1px solid color-mix(in srgb,var(--kl) 30%,transparent);}
-  #pane-new-check .kl.kl-api.kl-ok .kl-pill{color:#047857;}
-  #pane-new-check .kl.kl-api.kl-bad .kl-pill{color:#B91C1C;}
+  :is(#pane-new-check,#pane-my-history) .kpi-row.kpi-lite > .kpi.kl:hover{transform:translateY(-3px);box-shadow:0 10px 26px rgba(17,24,39,.08);}
+  /* Follows the mouse like the wallet packages and the Store cards: tilt, lift and a gold shine */
+  :is(#pane-new-check,#pane-my-history) .kpi-row.kpi-lite > .kpi.kl.tilt{transform:perspective(900px) rotateX(var(--rx,0deg)) rotateY(var(--ry,0deg)) translateY(-4px);transition:transform .12s ease-out,box-shadow .25s,border-color .25s;
+    border-color:#f0c265 !important;box-shadow:0 18px 36px -18px rgba(212,147,10,.55);background-image:radial-gradient(220px circle at var(--mx,50%) var(--my,50%),rgba(245,190,60,.22),rgba(245,190,60,.07) 40%,transparent 70%) !important;}
+  [data-theme="dark"] :is(#pane-new-check,#pane-my-history) .kpi-row.kpi-lite > .kpi.kl.tilt{border-color:rgba(240,194,101,.6) !important;}
+  @media (prefers-reduced-motion:reduce){ :is(#pane-new-check,#pane-my-history) .kpi-row.kpi-lite > .kpi.kl.tilt{transform:none;} }
+  :is(#pane-new-check,#pane-my-history) .kpi-row.kpi-lite > .kpi.kl::before{content:'';position:absolute;inset:0;border-radius:inherit;border-top:2px solid var(--kl);pointer-events:none;}
+  :is(#pane-new-check,#pane-my-history) .kpi-row.kpi-lite > .kpi.kl::after{content:'';position:absolute;inset:0;border-radius:inherit;background:linear-gradient(110deg,transparent 55%,var(--kl-wash));pointer-events:none;}
+  :is(#pane-new-check,#pane-my-history) .kpi-row.kpi-lite > .kpi.kl > *{position:relative;z-index:1;}
+  :is(#pane-new-check,#pane-my-history) .kpi-row.kpi-lite > .kpi.kl.kl-slots{--kl:#6366f1;--kl-wash:rgba(99,102,241,.10);}
+  :is(#pane-new-check,#pane-my-history) .kpi-row.kpi-lite > .kpi.kl.kl-plan{--kl:#f59e0b;--kl-wash:rgba(245,158,11,.12);}
+  :is(#pane-new-check,#pane-my-history) .kpi-row.kpi-lite > .kpi.kl.kl-api{--kl:#94A3B8;--kl-wash:rgba(148,163,184,.14);}
+  :is(#pane-new-check,#pane-my-history) .kpi-row.kpi-lite > .kpi.kl.kl-api.kl-ok{--kl:#10b981;--kl-wash:rgba(16,185,129,.12);}
+  :is(#pane-new-check,#pane-my-history) .kpi-row.kpi-lite > .kpi.kl.kl-api.kl-bad{--kl:#ef4444;--kl-wash:rgba(239,68,68,.10);}
+  :is(#pane-new-check,#pane-my-history) .kpi-row.kpi-lite > .kpi.kl.kl-done{--kl:#0ea5e9;--kl-wash:rgba(14,165,233,.10);}
+  :is(#pane-new-check,#pane-my-history) .kpi-lite .kl .kl-ic{width:48px;height:48px;border-radius:14px;flex:none;display:flex;align-items:center;justify-content:center;background:var(--kl-wash);color:var(--kl);border:1px solid color-mix(in srgb,var(--kl) 22%,transparent);}
+  :is(#pane-new-check,#pane-my-history) .kpi-lite .kl .kl-ic svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;}
+  :is(#pane-new-check,#pane-my-history) .kpi-lite .kl .kl-ic > span{align-items:center;justify-content:center;}
+  :is(#pane-new-check,#pane-my-history) .kpi-lite .kl .kl-body{flex:1 1 auto;min-width:0;display:flex;flex-direction:column;gap:2px;}
+  :is(#pane-new-check,#pane-my-history) .kpi-lite .kl .lbl{order:-1;margin:0;font-size:12.5px;font-weight:600;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+  :is(#pane-new-check,#pane-my-history) .kpi-lite .kl .num{font-size:24px;line-height:1.15;color:var(--navy);justify-content:flex-start;}
+  :is(#pane-new-check,#pane-my-history) .kpi-lite .kl .num small{font-size:12px;}
+  :is(#pane-new-check,#pane-my-history) .kpi-lite .kl .kl-sub{font-size:11.5px;color:var(--muted);font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+  :is(#pane-new-check,#pane-my-history) .kpi-lite .kl .kl-up{display:inline-flex;align-items:center;gap:6px;padding:7px 13px;border-radius:10px;border:1px solid rgba(245,158,11,.45);background:linear-gradient(135deg,#fbbf24,#f59e0b);color:#fff;font:800 12px 'Cairo',sans-serif;cursor:pointer;white-space:nowrap;box-shadow:0 6px 14px -8px rgba(217,119,6,.8);transition:transform .15s,filter .15s;}
+  :is(#pane-new-check,#pane-my-history) .kpi-lite .kl .kl-up:hover{filter:brightness(1.06);transform:translateY(-1px);}
+  :is(#pane-new-check,#pane-my-history) .kpi-lite .kl .kl-up svg{width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round;}
+  :is(#pane-new-check,#pane-my-history) .kpi-lite .kl .kl-link:hover{text-decoration:underline;}
+  html[dir="rtl"] :is(#pane-new-check,#pane-my-history) .kpi-lite .kl .kl-arr{display:inline-block;transform:scaleX(-1);}
+  :is(#pane-new-check,#pane-my-history) .kpi-lite .kl .kl-pill{display:inline-flex;align-items:center;padding:3px 12px;border-radius:999px;font-size:13px;font-weight:800;font-family:'Cairo',sans-serif;background:var(--kl-wash);color:var(--kl);border:1px solid color-mix(in srgb,var(--kl) 30%,transparent);}
+  :is(#pane-new-check,#pane-my-history) .kpi-lite .kl.kl-api.kl-ok .kl-pill{color:#047857;}
+  :is(#pane-new-check,#pane-my-history) .kpi-lite .kl.kl-api.kl-bad .kl-pill{color:#B91C1C;}
   /* Slots card: Top up and Redeem code as two small icon buttons with a tooltip */
-  #pane-new-check .kl .kl-acts{display:flex;gap:6px;flex:none;align-self:center;}
-  #pane-new-check .kl .kl-btn{position:relative !important;inset:auto !important;width:32px;height:32px;padding:0 !important;margin:0 !important;border-radius:10px !important;display:inline-flex;align-items:center;justify-content:center;border:1px solid transparent;box-shadow:none !important;cursor:pointer;}
-  #pane-new-check .kl .kl-btn.topup-btn{background:var(--blue,#2563EB);color:#fff;}
-  #pane-new-check .kl .kl-btn.redeem-code-btn{background:var(--ok,#0E9F6E);color:#fff;}
-  #pane-new-check .kl .kl-btn svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;}
-  #pane-new-check .kl .kl-btn:hover{filter:brightness(1.08);transform:translateY(-1px);}
-  #pane-new-check .kl .kl-btn::after{content:attr(data-tip);position:absolute;bottom:calc(100% + 7px);left:50%;transform:translateX(-50%) translateY(3px);background:#0F172A;color:#fff;font:700 11.5px 'Cairo',sans-serif;padding:4px 9px;border-radius:7px;white-space:nowrap;opacity:0;pointer-events:none;transition:opacity .15s,transform .15s;z-index:5;}
-  #pane-new-check .kl .kl-btn:hover::after,#pane-new-check .kl .kl-btn:focus-visible::after{opacity:1;transform:translateX(-50%) translateY(0);}
-  [data-theme="dark"] #pane-new-check .kpi-row.kpi-lite > .kpi.kl{background:rgba(15,20,36,.85) !important;border-color:rgba(255,255,255,.08) !important;}
-  [data-theme="dark"] #pane-new-check .kl .num{color:#E5ECFF;}
-  [data-theme="dark"] #pane-new-check .kl .kl-link{color:#A5B4FC;}
-  [data-theme="dark"] #pane-new-check .kl.kl-api.kl-ok .kl-pill{color:#6EE7B7;}
-  [data-theme="dark"] #pane-new-check .kl.kl-api.kl-bad .kl-pill{color:#FCA5A5;}
+  :is(#pane-new-check,#pane-my-history) .kpi-lite .kl .kl-acts{display:flex;gap:6px;flex:none;align-self:center;}
+  :is(#pane-new-check,#pane-my-history) .kpi-lite .kl .kl-btn{position:relative !important;inset:auto !important;width:32px;height:32px;padding:0 !important;margin:0 !important;border-radius:10px !important;display:inline-flex;align-items:center;justify-content:center;border:1px solid transparent;box-shadow:none !important;cursor:pointer;}
+  :is(#pane-new-check,#pane-my-history) .kpi-lite .kl .kl-btn.topup-btn{background:var(--blue,#2563EB);color:#fff;}
+  :is(#pane-new-check,#pane-my-history) .kpi-lite .kl .kl-btn.redeem-code-btn{background:var(--ok,#0E9F6E);color:#fff;}
+  :is(#pane-new-check,#pane-my-history) .kpi-lite .kl .kl-btn svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;}
+  :is(#pane-new-check,#pane-my-history) .kpi-lite .kl .kl-btn:hover{filter:brightness(1.08);transform:translateY(-1px);}
+  :is(#pane-new-check,#pane-my-history) .kpi-lite .kl .kl-btn::after{content:attr(data-tip);position:absolute;bottom:calc(100% + 7px);left:50%;transform:translateX(-50%) translateY(3px);background:#0F172A;color:#fff;font:700 11.5px 'Cairo',sans-serif;padding:4px 9px;border-radius:7px;white-space:nowrap;opacity:0;pointer-events:none;transition:opacity .15s,transform .15s;z-index:5;}
+  :is(#pane-new-check,#pane-my-history) .kpi-lite .kl .kl-btn:hover::after,:is(#pane-new-check,#pane-my-history) .kpi-lite .kl .kl-btn:focus-visible::after{opacity:1;transform:translateX(-50%) translateY(0);}
+  [data-theme="dark"] :is(#pane-new-check,#pane-my-history) .kpi-row.kpi-lite > .kpi.kl{background:rgba(15,20,36,.85) !important;border-color:rgba(255,255,255,.08) !important;}
+  [data-theme="dark"] :is(#pane-new-check,#pane-my-history) .kpi-lite .kl .num{color:#E5ECFF;}
+  [data-theme="dark"] :is(#pane-new-check,#pane-my-history) .kpi-lite .kl .kl-link{color:#A5B4FC;}
+  [data-theme="dark"] :is(#pane-new-check,#pane-my-history) .kpi-lite .kl.kl-api.kl-ok .kl-pill{color:#6EE7B7;}
+  [data-theme="dark"] :is(#pane-new-check,#pane-my-history) .kpi-lite .kl.kl-api.kl-bad .kl-pill{color:#FCA5A5;}
   @media (max-width:900px){
-    #pane-new-check .kpi-row.kpi-lite{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-bottom:18px;}
-    #pane-new-check .kpi-row.kpi-lite > .kpi.kl{gap:10px;padding:12px;border-radius:14px;}
-    #pane-new-check .kl .kl-ic{width:38px;height:38px;border-radius:11px;}
-    #pane-new-check .kl .kl-ic svg{width:18px;height:18px;}
-    #pane-new-check .kl .num{font-size:19px;}
-    #pane-new-check .kl .lbl{font-size:11px;}
-    #pane-new-check .kl .kl-sub{font-size:10.5px;}
-    #pane-new-check .kl .kl-pill{font-size:11.5px;padding:2px 10px;}
-    #pane-new-check .kl.kl-slots{flex-wrap:wrap;}
-    #pane-new-check .kpi-row.kpi-lite > .kpi.kl > .kl-acts{position:absolute;z-index:2;}
-    #pane-new-check .kl .kl-acts{position:absolute;bottom:12px;inset-inline-end:10px;gap:5px;}
-    #pane-new-check .kl .kl-sub{white-space:normal;line-height:1.5;}
-    #pane-new-check .kl .kl-dot{display:none;}
-    #pane-new-check .kl .kl-sub .kl-link{display:block;}
-    #pane-new-check .kl .kl-btn{width:26px;height:26px;border-radius:8px !important;}
-    #pane-new-check .kl .kl-btn svg{width:13px;height:13px;}
-    #pane-new-check .kl.kl-slots .kl-body{padding-top:0;}
+    :is(#pane-new-check,#pane-my-history) .kpi-row.kpi-lite{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-bottom:18px;}
+    :is(#pane-new-check,#pane-my-history) .kpi-row.kpi-lite > .kpi.kl{gap:10px;padding:16px 12px;min-height:96px;border-radius:14px;flex-wrap:wrap;}
+    :is(#pane-new-check,#pane-my-history) .kpi-lite .kl .kl-ic{width:38px;height:38px;border-radius:11px;}
+    :is(#pane-new-check,#pane-my-history) .kpi-lite .kl .kl-ic svg{width:18px;height:18px;}
+    :is(#pane-new-check,#pane-my-history) .kpi-lite .kl .num{font-size:19px;}
+    :is(#pane-new-check,#pane-my-history) .kpi-lite .kl .lbl{font-size:11px;}
+    :is(#pane-new-check,#pane-my-history) .kpi-lite .kl .kl-sub{font-size:10.5px;}
+    :is(#pane-new-check,#pane-my-history) .kpi-lite .kl .kl-pill{font-size:11.5px;padding:2px 10px;}
+    :is(#pane-new-check,#pane-my-history) .kpi-lite .kl.kl-slots{flex-wrap:wrap;}
+        :is(#pane-new-check,#pane-my-history) .kpi-lite .kl .kl-acts{flex:1 0 100%;justify-content:flex-end;gap:6px;margin-top:-2px;}
+    :is(#pane-new-check,#pane-my-history) .kpi-lite .kl .kl-up{padding:5px 10px;font-size:11px;}
+    :is(#pane-new-check,#pane-my-history) .kpi-lite .kl .kl-sub{white-space:normal;line-height:1.5;}
+    :is(#pane-new-check,#pane-my-history) .kpi-lite .kl .kl-dot{display:none;}
+    :is(#pane-new-check,#pane-my-history) .kpi-lite .kl .kl-sub .kl-link{display:block;}
+    :is(#pane-new-check,#pane-my-history) .kpi-lite .kl .kl-btn{width:26px;height:26px;border-radius:8px !important;}
+    :is(#pane-new-check,#pane-my-history) .kpi-lite .kl .kl-btn svg{width:13px;height:13px;}
+    :is(#pane-new-check,#pane-my-history) .kpi-lite .kl.kl-slots .kl-body{padding-top:0;}
   }
 
   /* ===== SECTION HEAD ===== */
@@ -3911,9 +3918,11 @@ try { if (localStorage.getItem('pk-hz-nav') === '0') document.documentElement.cl
         <div class="kpi kl kl-plan" data-i18n-tip="kpi_plan_tip">
           <div class="kl-ic"><svg class="ic" data-icon-key="nc_plan" viewBox="0 0 24 24"><path d="M3 8l4.5 4L12 5l4.5 7L21 8l-2 11H5z"/><path d="M5 19h14"/></svg></div>
           <div class="kl-body">
-            <div class="lbl" data-i18n="kpi_plan_label">الباقة</div>
+            <div class="lbl" data-i18n="kpi_plan_label">الخطة الحالية</div>
             <div class="num"><span class="latin" id="kpiPlanNum">—</span> <small data-i18n="kpi_credits_unit">فحص</small></div>
-            <div class="kl-sub"><span data-i18n="kpi_plan_sub">خلال آخر 30 يوم</span><span class="kl-dot"> · </span><a href="javascript:void(0)" class="kl-link" onclick="goTab('wallet')"><span data-i18n="kpi_plan_upgrade">ترقية</span> <span class="kl-arr">→</span></a></div>
+            <div class="kl-sub"><span data-i18n="kpi_plan_sub">خلال آخر 30 يوم</span></div>
+          </div>
+          <div class="kl-acts"><button type="button" class="kl-up" onclick="goTab('wallet')"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 17l6-6 4 4 8-8"/><path d="M15 7h6v6"/></svg><span data-i18n="kpi_plan_upgrade">ترقية</span></button>
           </div>
         </div>
         <div class="kpi kl kl-api" id="kpiApiCard">
@@ -4535,7 +4544,9 @@ try { if (localStorage.getItem('pk-hz-nav') === '0') document.documentElement.cl
     <!-- ============ SUPPORT (formal ticket) ============ -->
     <!-- ============ MY HISTORY (summary cards + account ledger) ============ -->
     <div class="tabpane" id="pane-my-history" style="display:none;">
-      <div class="kpi-row">
+      <!-- Same 4 cards as the New Check tab (a live copy, see klSyncHistory); the old History cards stay below, hidden -->
+      <div class="kpi-row kpi-lite" id="histKpiLite"></div>
+      <div class="kpi-row" style="display:none">
         <div class="kpi kpi-centered">
           <div class="icon-circle" style="background:rgba(0,186,247,0.16);"><svg data-icon-key="hist_kpi_avail_icon" class="ic" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v10M9 9.5c0-1.4 1.3-2.5 3-2.5s3 1 3 2.2c0 2.8-6 1.8-6 5 0 1.4 1.3 2.3 3 2.3s3-1 3-2.3"/></svg></div>
           <div class="num latin" id="histAvail">0</div>
@@ -6590,7 +6601,7 @@ hz_bal_title:"رصيد الأنسنة", hz_bal_free:"التجربة المجان
     tour_dev_api_title:"Developer API 🧩", tour_dev_api_desc:"عندك موقع أو بوت؟ اعمل API key وابعت الملفات لينا أوتوماتيك، وتوصلك النتيجة على الـ webhook. التوثيق وأمثلة الكود هنا.",
     tour_support_title:"محتاج مساعدة؟", tour_support_desc:"افتح تذكرة دعم أو كلمنا على اللايف شات من الفقاعة الزرقاء في أسفل الشاشة — فريقنا دايماً موجود.",
     tour_done_title:"كل حاجة واضحة؟", tour_done_desc:"الجولة التعريفية خلصت. تقدر تبدأ دلوقتي وترفع أول ملف بثقة. بالتوفيق! 🌟",
-    kpi_slots_label:"فحوصات متبقية", kpi_plan_label:"الباقة", kpi_plan_sub:"خلال آخر 30 يوم", kpi_plan_upgrade:"ترقية", kpi_plan_tip:"عدد الفحوصات التي اشتريتها خلال آخر 30 يومًا، وعلى أساسه تُحدَّد هدية الأنسنة.", kpi_expiry_label:"تاريخ انتهاء الفحوصات", kpi_api_status:"حالة الـ API",
+    kpi_slots_label:"فحوصات متبقية", kpi_plan_label:"الخطة الحالية", kpi_plan_sub:"خلال آخر 30 يوم", kpi_plan_upgrade:"ترقية", kpi_plan_tip:"عدد الفحوصات التي اشتريتها خلال آخر 30 يومًا، وعلى أساسه تُحدَّد هدية الأنسنة.", kpi_expiry_label:"تاريخ انتهاء الفحوصات", kpi_api_status:"حالة الـ API",
     api_active:"نشط", api_inactive:"متوقف", api_maintenance:"صيانة", expiry_days_left:"باقي {d} يوم", sf_no_expiry:"بدون انتهاء", sf_no_slots_short:"لا توجد فحوصات",
     mf_title:"ملفاتي", mf_col_doc:"الملف", mf_col_order:"رقم الطلب", mf_col_time:"تاريخ الإرسال / التسليم", mf_col_ai:"كشف الذكاء الاصطناعي", mf_col_sim:"التشابه", mf_copy_code:"اضغط لنسخ رقم الطلب", mf_size_tip:"حجم الملف", mf_words_tip:"عدد الكلمات حسب Turnitin", mf_words:"كلمة", mf_col_action:"إجراء",
     mf_empty:"لسه مفيش ملفات. ابعت ملف عشان تشوف النتايج هنا.", mf_checking:"جاري الفحص", mf_uploading:"جاري الرفع", mf_delivered:"تم التسليم في", mf_delivered_plain:"تم التسليم",
@@ -6815,7 +6826,7 @@ hz_bal_title:"Humanizer balance", hz_bal_free:"Free trial", hz_bal_free_unit:"ru
     tour_dev_api_title:"Developer API 🧩", tour_dev_api_desc:"Have a website or a bot? Create an API key, send files to us automatically and get the result on your webhook. The docs and code examples are here.",
     tour_support_title:"Need help?", tour_support_desc:"Open a support ticket or chat with us via the blue bubble at the bottom of the screen — our team is always here.",
     tour_done_title:"All set!", tour_done_desc:"The tour is complete. You're ready to upload your first file with confidence. Good luck! 🌟",
-    kpi_slots_label:"Slots remaining", kpi_plan_label:"Plan", kpi_plan_sub:"in the last 30 days", kpi_plan_upgrade:"Upgrade", kpi_plan_tip:"Checks you bought in the last 30 days. Your Humanizer bonus is based on this number.", kpi_expiry_label:"Slots expiry date", kpi_api_status:"API status",
+    kpi_slots_label:"Slots remaining", kpi_plan_label:"Current Plan", kpi_plan_sub:"in the last 30 days", kpi_plan_upgrade:"Upgrade", kpi_plan_tip:"Checks you bought in the last 30 days. Your Humanizer bonus is based on this number.", kpi_expiry_label:"Slots expiry date", kpi_api_status:"API status",
     api_active:"Active", api_inactive:"Inactive", api_maintenance:"Maintenance", expiry_days_left:"{d} days left", sf_no_expiry:"No expiry", sf_no_slots_short:"No slots",
     mf_title:"My Files", mf_col_doc:"Document", mf_col_order:"Order #", mf_col_time:"Submitted / Delivery time", mf_col_ai:"AI detection", mf_col_sim:"Similarity", mf_copy_code:"Click to copy the order number", mf_size_tip:"File size", mf_words_tip:"Word count from Turnitin", mf_words:"words", mf_col_action:"Action",
     mf_empty:"No files yet. Submit a file to see your results here.", mf_checking:"Checking", mf_uploading:"Uploading", mf_delivered:"Delivered in", mf_delivered_plain:"Delivered",
@@ -7931,7 +7942,7 @@ async function rvSaveMine(){
   if (!window.matchMedia || !matchMedia('(hover:hover) and (pointer:fine)').matches) return;
   let cur = null;
   document.addEventListener('mousemove', e => {
-    let c = e.target.closest && e.target.closest('#rvRoot .rvp-card:not(.rvp-edit), #rvRoot .rvp-stat, #acGrid .acp-card, .wplan-pack, .paycard, #acoGrid .aco-card');
+    let c = e.target.closest && e.target.closest('#rvRoot .rvp-card:not(.rvp-edit), #rvRoot .rvp-stat, #acGrid .acp-card, .wplan-pack, .paycard, #acoGrid .aco-card, .kpi-row.kpi-lite > .kpi.kl');
     if (c && c.closest('.wplan-grid.dragging')) c = null;
     if (cur && cur !== c) { cur.classList.remove('tilt'); cur.style.removeProperty('--rx'); cur.style.removeProperty('--ry'); }
     cur = c;
@@ -15866,6 +15877,22 @@ async function deleteMyFile(orderId){
   await Promise.all([loadMyFiles(), typeof loadMyHistory === 'function' ? loadMyHistory() : null, typeof loadOrders === 'function' ? loadOrders() : null]);
 }
 
+/* History tab shows the same 4 cards: a copy of the New Check row (ids dropped), refreshed whenever that row changes. */
+function klSyncHistory(){
+  const src = document.querySelector('#pane-new-check .kpi-row.kpi-lite'), dst = document.getElementById('histKpiLite');
+  if (!src || !dst) return;
+  // Drop ids, and the mouse-follow state (tilt class, --mx/--my/--rx/--ry) of the New Check cards
+  const html = src.innerHTML.replace(/ id="[^"]*"/g, '').replace(/ tilt(?=[ "])/g, '').replace(/ style="(?:\s*--[a-z]+:[^;"]*;?)*"/g, '');
+  if (dst.innerHTML !== html) dst.innerHTML = html;
+}
+(function(){
+  const src = document.querySelector('#pane-new-check .kpi-row.kpi-lite');
+  if (!src || !window.MutationObserver) return;
+  let q = false;
+  new MutationObserver(() => { if (q) return; q = true; requestAnimationFrame(() => { q = false; klSyncHistory(); }); })
+    .observe(src, { subtree: true, childList: true, characterData: true, attributes: true, attributeFilter: ['class', 'style', 'data-tip', 'title', 'aria-label'] });
+  klSyncHistory();
+})();
 /* Plan card: checks bought in the last 30 days (rolling, so it changes day by day); the Humanizer bonus uses the same number. */
 let _kpiPlanAt = 0;
 async function loadKpiPlan(force){
