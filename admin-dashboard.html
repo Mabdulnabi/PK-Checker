@@ -1575,7 +1575,7 @@
         </div>
 
         <!-- API CREDIT LOG: provider balance before and after each submission and result -->
-        <div class="section-title"><span data-i18n="api_log_title">API credit log</span> <span class="online-count-badge" id="apiLogCount">0</span></div>
+        <div class="section-title" style="display:flex;align-items:center;gap:6px;"><span data-i18n="api_log_title">API credit log</span> <span class="online-count-badge" id="apiLogCount">0</span><button class="btn btn-outline" style="margin-inline-start:auto;padding:5px 12px;font-size:12px;" onclick="clearApiCreditLog()" data-i18n="problem_clear_btn">🗑 تفضية السجل</button></div>
         <div class="panel">
           <div style="overflow-x:auto;">
             <table class="tbl">
@@ -5360,10 +5360,21 @@ function buildAdminOrderRow(o){
   </tr>`;
 }
 
+// Clear button: hides every row in the API credit log so far (sets cleared_at, nothing is deleted).
+async function clearApiCreditLog(){
+  const ar = currentLang === 'ar';
+  const ok = await adminConfirm(ar ? 'هتفضّي سجل الـ API من القائمة (السطور مش بتتمسح من قاعدة البيانات). متأكد؟'
+    : 'This clears the API credit log from the list (the rows are not deleted from the database). Are you sure?', { icon: '🗑', danger: true, confirmLabel: ar ? 'تفضية السجل' : 'Clear log' });
+  if (!ok) return;
+  const { error } = await supabaseClient.rpc('admin_api_credit_log_clear');
+  if (error) { toast(ar ? 'تعذّر تفضية السجل' : 'Could not clear the log', 'error'); return; }
+  toast(ar ? 'اتفضّى السجل' : 'Log cleared', 'success');
+  loadApiLog();
+}
 // API credit log: rows with the provider balance before and after each event.
 let _apiLogRows = [];
 async function loadApiLog(){
-  const { data, error } = await supabaseClient.from('api_credit_log').select('*')
+  const { data, error } = await supabaseClient.from('api_credit_log').select('*').is('cleared_at', null)
     .order('created_at', { ascending: false }).limit(1000);
   if (error) { console.error('loadApiLog failed:', error); return; }
   _apiLogRows = data || [];
