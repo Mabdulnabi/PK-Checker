@@ -6355,7 +6355,7 @@ scanDocument();</pre>
 var PK_DOCS = /^\/api-docs\/?$/.test(location.pathname) || new URLSearchParams(location.search).has('docs');
 // Each tab has its own address (/store, /wallet, ...; old links dashboard.html#store still work): a link, the landing page's buttons
 // or a bookmark opens that tab, after login when needed. The pane ids stay as they are.
-var PK_TAB_SLUGS = { 'new-check': 'new-check', 'orders': 'orders', 'wallet': 'wallet', 'my-history': 'history', 'academic': 'store',
+var PK_TAB_SLUGS = { 'new-check': 'check', 'orders': 'orders', 'wallet': 'wallet', 'my-history': 'history', 'academic': 'store',
   'focus': 'focus', 'dev-api': 'api', 'reviews': 'reviews', 'support': 'faqs', 'my-profile': 'account', 'humanizer': 'humanizer' };
 function pkTabFromHash(h){
   h = String(h || '').replace(/^#/, '').trim().toLowerCase();
