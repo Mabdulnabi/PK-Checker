@@ -1196,6 +1196,81 @@
   .hz-st-file:empty{display:none;}
   .hz-st[hidden],.hz-studio[hidden],.hz-st-foot[hidden]{display:none !important;}
 
+
+  /* ===== FAQs tab ===== */
+  #pane-support{font-family:'Plus Jakarta Sans','Cairo',sans-serif;}
+  .faq-top{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap;margin-bottom:14px;}
+  .faq-search{flex:0 1 420px;display:flex;align-items:center;gap:9px;background:var(--paper);border:1px solid var(--paper-line);border-radius:12px;padding:0 14px;height:46px;}
+  .faq-search svg{width:17px;height:17px;color:var(--muted);flex:none;}
+  .faq-search input{flex:1;min-width:0;border:none;outline:none;background:transparent;font-family:inherit;font-size:14px;color:var(--navy);}
+  .faq-search:focus-within{border-color:var(--navy);}
+  .faq-top-r{display:flex;align-items:center;gap:14px;}
+  .faq-showing{font-size:13.5px;color:var(--muted);font-weight:600;}
+  .faq-expand{border:1px solid var(--paper-line);background:var(--paper);border-radius:10px;padding:8px 15px;font-family:inherit;font-size:13.5px;font-weight:700;color:var(--navy);cursor:pointer;}
+  .faq-expand:hover{border-color:var(--navy);}
+  .faq-tabs{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:18px;}
+  .faq-tab{border:1px solid var(--paper-line);background:var(--paper);border-radius:999px;padding:8px 18px;font-family:inherit;font-size:14px;font-weight:600;color:var(--navy);cursor:pointer;white-space:nowrap;}
+  .faq-tab.on{background:#0f172a;border-color:#0f172a;color:#fff;font-weight:700;}
+  [data-theme="dark"] .faq-tab.on{background:#f1f5f9;border-color:#f1f5f9;color:#0f172a;}
+  .faq-grid{display:grid;grid-template-columns:minmax(0,1fr) 576px;gap:26px;align-items:start;}
+  .faq-list{display:flex;flex-direction:column;gap:13px;}
+  .faq-item{background:var(--paper);border:1px solid var(--paper-line);border-radius:16px;overflow:hidden;transition:box-shadow .15s;}
+  .faq-item.open{box-shadow:0 2px 10px -4px rgba(15,23,42,.12);}
+  .faq-q{width:100%;display:flex;align-items:center;gap:13px;border:none;background:transparent;padding:20px 24px;text-align:start;font-family:inherit;cursor:pointer;color:var(--navy);}
+  .faq-badge{flex:none;font-size:12px;font-weight:600;color:var(--muted);background:var(--paper-soft);border:1px solid var(--paper-line);border-radius:7px;padding:3px 10px;white-space:nowrap;}
+  .faq-qt{flex:1;font-size:16px;font-weight:700;line-height:1.45;}
+  .faq-chev{flex:none;width:30px;height:30px;border-radius:50%;background:var(--paper-soft);display:inline-flex;align-items:center;justify-content:center;color:var(--muted);transition:transform .2s;}
+  .faq-chev svg{width:15px;height:15px;}
+  .faq-item.open .faq-chev{transform:rotate(180deg);}
+  .faq-a{border-top:1px solid var(--paper-line);padding:20px 24px 22px;}
+  .faq-a p{margin:0;font-size:15px;line-height:1.75;color:var(--ink-soft,#3D4A6B);white-space:pre-line;}
+  .faq-link{display:inline-flex;align-items:center;gap:6px;margin-top:16px;font-size:14.5px;font-weight:700;color:var(--navy);text-decoration:none;}
+  .faq-link:hover{text-decoration:underline;}
+  .faq-empty{background:var(--paper);border:1px dashed var(--paper-line);border-radius:16px;padding:34px 20px;text-align:center;color:var(--muted);font-size:14px;}
+  .faq-empty p{margin:0 0 12px;}
+  .faq-side{display:flex;flex-direction:column;gap:18px;position:sticky;top:12px;}
+  .faq-card{background:var(--paper);border:1px solid var(--paper-line);border-radius:18px;padding:24px;}
+  .faq-ask-head{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;padding-bottom:18px;margin-bottom:18px;border-bottom:1px solid var(--paper-line);}
+  .faq-ask-head h3{margin:0;font-size:21px;font-weight:700;color:var(--navy);}
+  .faq-ask-head p{margin:5px 0 0;font-size:14px;color:var(--muted);}
+  .faq-ask-ic{flex:none;width:45px;height:45px;border-radius:12px;background:#0f172a;color:#fff;display:inline-flex;align-items:center;justify-content:center;}
+  .faq-ask-ic svg{width:19px;height:19px;}
+  .faq-row2{display:grid;grid-template-columns:1fr 1fr;gap:16px;}
+  .faq-field{display:flex;flex-direction:column;gap:7px;margin-bottom:16px;}
+  .faq-lbl{display:flex;align-items:center;justify-content:space-between;font-size:14px;font-weight:700;color:var(--navy);}
+  .faq-count{font-size:13px;font-weight:600;color:var(--muted);}
+  .faq-in{width:100%;box-sizing:border-box;border:1px solid var(--paper-line);background:var(--paper-soft);border-radius:12px;padding:12px 15px;font-family:inherit;font-size:14.5px;color:var(--navy);outline:none;}
+  .faq-in[readonly]{color:var(--navy);}
+  .faq-in:focus{border-color:var(--navy);background:var(--paper);}
+  .faq-sel{background:var(--paper);border-color:#94a3b8;cursor:pointer;}
+  .faq-ta{min-height:106px;resize:vertical;line-height:1.6;}
+  .faq-attach{margin-bottom:12px;}
+  .faq-ask-foot{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-top:4px;}
+  .faq-wa{display:inline-flex;align-items:center;gap:7px;font-size:14px;font-weight:700;color:#15803d;text-decoration:none;}
+  .faq-wa svg{width:17px;height:17px;}
+  .faq-submit{display:inline-flex;align-items:center;gap:8px;border:none;border-radius:12px;background:#0f172a;color:#fff;padding:13px 24px;font-family:inherit;font-size:15px;font-weight:700;cursor:pointer;}
+  .faq-submit svg{width:16px;height:16px;}
+  .faq-submit:disabled{opacity:.6;cursor:default;}
+  [data-theme="dark"] .faq-submit,[data-theme="dark"] .faq-ask-ic{background:#f1f5f9;color:#0f172a;}
+  .faq-recent{padding:0;overflow:hidden;}
+  .faq-recent-head{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:20px 24px;border-bottom:1px solid var(--paper-line);}
+  .faq-recent-head b{font-size:17px;color:var(--navy);}
+  .faq-recent-head small{font-size:13px;color:var(--muted);font-weight:600;}
+  .faq-recent .inbox-list{padding:4px 12px 12px;}
+  .faq-recent .inbox-empty{text-align:center;color:var(--muted);font-size:14px;padding:26px 10px;}
+  @media (max-width: 1280px){ .faq-grid{grid-template-columns:minmax(0,1fr) 440px;} }
+  @media (max-width: 980px){
+    .faq-grid{grid-template-columns:1fr;}
+    .faq-side{position:static;}
+    .faq-search{flex:1 1 100%;}
+    .faq-top-r{width:100%;justify-content:space-between;}
+    .faq-tabs{flex-wrap:nowrap;overflow-x:auto;padding-bottom:4px;scrollbar-width:none;}
+    .faq-q{padding:16px;gap:10px;flex-wrap:wrap;}
+    .faq-qt{flex:1 1 calc(100% - 50px);font-size:15px;}
+    .faq-a{padding:16px;}
+    .faq-row2{grid-template-columns:1fr;gap:0;}
+    .faq-card{padding:18px;}
+  }
   /* ===== Humanizer Studio (full screen) ===== */
   html.hzx-lock, html.hzx-lock body{overflow:hidden !important;}
   html.hzx-lock #chatBubble, html.hzx-lock .chat-panel, html.hzx-lock .mob-nav{display:none !important;}
@@ -5591,46 +5666,51 @@ scanDocument();</pre>
 
     <div class="tabpane" id="pane-reviews" style="display:none;"><div id="rvRoot" class="rvp"></div></div>
     <div class="tabpane" id="pane-support" style="display:none;">
-      <div class="sec-head"><h2 data-i18n="support_title">الدعم الفني</h2></div>
-      <p style="color:var(--muted);font-size:12.5px;margin-top:-8px;margin-bottom:18px;" data-i18n="support_hint">افتح تذكرة وسيردّ عليك فريق الدعم في أقرب وقت</p>
-
-      <!-- New-ticket form is hidden by default (it was always taking up a
-           lot of space above the ticket list, even for returning users who
-           just want to check their existing tickets) — revealed on demand. -->
-      <button type="button" class="btn-show-packs" id="showNewTicketBtn" onclick="toggleNewTicketForm()">
+      <!-- FAQs (questions from the faqs table, edited in the admin's UI design tab) + ask a question (a support ticket). -->
+      <div class="sec-head" style="display:none"><h2 data-i18n="support_title">الدعم الفني</h2></div>
+      <p style="display:none" data-i18n="support_hint">افتح تذكرة وسيردّ عليك فريق الدعم في أقرب وقت</p>
+      <button type="button" class="btn-show-packs" id="showNewTicketBtn" onclick="toggleNewTicketForm()" style="display:none">
         <span data-i18n="start_new_ticket">ابدأ تذكرة جديدة</span>
-        <svg data-icon-key="ticket_form_chevron" class="ic packs-toggle-chevron" viewBox="0 0 24 24" style="width:14px;height:14px;"><path d="M6 9l6 6 6-6"/></svg>
       </button>
-      <div id="newTicketCollapsible" style="display:none;">
-        <div class="panel-block">
-          <div class="panel-block-body">
-            <div class="sec-head" style="margin-top:0;margin-bottom:14px;"><h2 style="font-size:15px;" data-i18n="new_ticket_title">تذكرة جديدة</h2></div>
-            <div class="field-block">
-              <span class="glabel" data-i18n="support_name">الاسم</span>
-              <input id="supportName" class="ticket-input" placeholder="" readonly style="background:var(--paper-soft);color:var(--muted);">
+      <!-- Earlier ticket form labels, kept hidden (the form now lives in the "Ask a question" card below). -->
+      <div style="display:none" aria-hidden="true">
+        <h2 data-i18n="new_ticket_title">تذكرة جديدة</h2>
+        <span data-i18n="support_name">الاسم</span><span data-i18n="support_category">نوع المشكلة</span><span data-i18n="support_message">تفصيل المشكلة</span>
+        <span data-i18n="support_message_ph">اكتب مشكلتك بالتفصيل هنا...</span><span data-i18n="support_attach">إرفاق صورة أو ملف (اختياري)</span><span data-i18n="support_submit">إرسال التذكرة</span>
+        <div class="inbox-head"><svg class="ic" data-icon-key="sup_inbox" viewBox="0 0 24 24" style="width:17px;height:17px;"><path d="M3 8l9 6 9-6"/><rect x="3" y="5" width="18" height="14" rx="2"/></svg><b data-i18n="inbox_title">تذاكري السابقة</b></div>
+      </div>
+      <div class="faq-top">
+        <label class="faq-search"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" aria-hidden="true"><circle cx="7" cy="7" r="4.75"/><line x1="10.5" y1="10.5" x2="14" y2="14"/></svg><input type="search" id="faqSearch" autocomplete="off" data-i18n-ph="faq_search_ph" placeholder="ابحث في الأسئلة (مثل: *%، استرداد، InstaPay، أنسنة)" oninput="faqRender()"></label>
+        <div class="faq-top-r"><span class="faq-showing" id="faqShowing"></span><button type="button" class="faq-expand" id="faqExpandBtn" onclick="faqExpandAll()" data-i18n="faq_expand_all">فتح الكل</button></div>
+      </div>
+      <div class="faq-tabs" id="faqTabs" role="tablist"></div>
+      <div class="faq-grid">
+        <div class="faq-list" id="faqList"></div>
+        <div class="faq-side">
+          <div class="faq-card faq-ask" id="newTicketCollapsible">
+            <div class="faq-ask-head">
+              <div><h3 data-i18n="faq_ask_title">اسأل سؤالًا</h3><p data-i18n="faq_ask_sub">لم تجد ما تبحث عنه؟ اسأل هنا وسيرد عليك فريقنا مباشرة.</p></div>
+              <span class="faq-ask-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 2 11 13"/><path d="M22 2 15 22 11 13 2 9z"/></svg></span>
             </div>
-            <div class="field-block">
-              <span class="glabel" data-i18n="support_userid">رقم حسابك</span>
-              <input id="supportUserId" class="ticket-input mono" placeholder="PK001" readonly style="background:var(--paper-soft);color:var(--muted);">
+            <div class="faq-row2">
+              <div class="faq-field"><span class="faq-lbl" data-i18n="faq_your_name">اسمك</span><input id="supportName" class="faq-in" readonly></div>
+              <div class="faq-field"><span class="faq-lbl" data-i18n="support_userid">رقم حسابك</span><input id="supportUserId" class="faq-in mono" placeholder="PK001" readonly></div>
             </div>
-            <div class="field-block">
-              <span class="glabel" data-i18n="support_order">رقم الطلب (اختياري)</span>
-              <select id="supportOrderId" class="ticket-input mono"></select>
-            </div>
-            <div class="field-block">
-              <span class="glabel" data-i18n="support_category">نوع المشكلة</span>
-              <select id="supportCategory" class="ticket-input">
-                <option value="general" data-i18n="cat_general">💬 استفسار عام</option>
-                <option value="payment" data-i18n="cat_payment">💳 مشكلة دفع</option>
-                <option value="check" data-i18n="cat_check">📄 مشكلة فحص</option>
+            <div class="faq-field"><span class="faq-lbl" data-i18n="faq_topic">الموضوع</span>
+              <select id="supportCategory" class="faq-in faq-sel">
+                <option value="general" data-i18n="cat_general">استفسار عام</option>
+                <option value="check" data-i18n="cat_check">فحص الاقتباس والذكاء الاصطناعي</option>
+                <option value="humanizer" data-i18n="cat_humanizer">أنسنة النصوص (AI Humanizer)</option>
+                <option value="slots" data-i18n="cat_slots">الفحوصات وأكواد الخصم</option>
+                <option value="payment" data-i18n="cat_payment">الدفع (InstaPay / فودافون كاش / Card / Crypto)</option>
+                <option value="api" data-i18n="cat_api">Developer API والأدوات</option>
               </select>
             </div>
-            <div class="field-block">
-              <span class="glabel" data-i18n="support_message">تفصيل المشكلة</span>
-              <textarea id="supportMessage" class="ticket-input" rows="5" data-i18n-ph="support_message_ph" placeholder="اكتب مشكلتك بالتفصيل هنا..."></textarea>
+            <div class="faq-field"><span class="faq-lbl" data-i18n="support_order">رقم الطلب (اختياري)</span><select id="supportOrderId" class="faq-in faq-sel mono"></select></div>
+            <div class="faq-field"><span class="faq-lbl"><span data-i18n="faq_your_q">سؤالك</span><small class="faq-count" id="faqCount">0 / 600</small></span>
+              <textarea id="supportMessage" class="faq-in faq-ta" rows="4" maxlength="600" data-i18n-ph="faq_q_ph" placeholder="اكتب سؤالك بوضوح (مثال: كيف أقسّم رسالة 45,000 كلمة لفحص الذكاء الاصطناعي؟)..." oninput="faqCountUpd()"></textarea>
             </div>
-            <div class="field-block">
-              <span class="glabel" data-i18n="support_attach">إرفاق صورة أو ملف (اختياري)</span>
+            <div class="faq-field faq-attach">
               <div class="attach-row" id="ticketAttachRow">
                 <label class="attach-btn" for="ticketFileInput">
                   <svg class="ic" data-icon-key="sup_attach" viewBox="0 0 24 24"><path d="M21.44 11.05l-9.19 9.19a6 6 0 0 1-8.49-8.49l9.19-9.19a4 4 0 0 1 5.66 5.66l-9.2 9.19a2 2 0 0 1-2.83-2.83l8.49-8.48"/></svg>
@@ -5639,19 +5719,16 @@ scanDocument();</pre>
                 <input type="file" id="ticketFileInput" accept="image/*,.pdf,.doc,.docx" style="display:none;">
               </div>
             </div>
-            <button class="btn btn-gold" style="justify-content:center;" onclick="submitTicket()" data-i18n="support_submit">إرسال التذكرة</button>
+            <div class="faq-ask-foot">
+              <a class="faq-wa" id="faqWa" href="https://wa.me/201035707561" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 21l1.65-3.8a9 9 0 1 1 3.4 2.9L3 21"/><path d="M9 10a.5.5 0 0 0 1 0V9a.5.5 0 0 0-1 0v1a5 5 0 0 0 5 5h1a.5.5 0 0 0 0-1h-1a.5.5 0 0 0 0 1"/></svg><span data-i18n="faq_whatsapp">أو واتساب</span> <bdi dir="ltr">+20 10 3570 7561</bdi></a>
+              <button type="button" class="faq-submit" onclick="submitTicket()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 2 11 13"/><path d="M22 2 15 22 11 13 2 9z"/></svg><span data-i18n="faq_submit">إرسال السؤال</span></button>
+            </div>
+          </div>
+          <div class="faq-card faq-recent inbox-box">
+            <div class="faq-recent-head"><b data-i18n="faq_recent">أسئلتك الأخيرة والردود</b><span class="inbox-count" id="inboxCount" style="display:none">0</span><small data-i18n="faq_live">مباشر</small></div>
+            <div class="inbox-list" id="inboxList"></div>
           </div>
         </div>
-      </div>
-
-      <!-- Inbox: shows the user's submitted tickets + latest admin replies -->
-      <div class="inbox-box">
-        <div class="inbox-head">
-          <svg class="ic" data-icon-key="sup_inbox" viewBox="0 0 24 24" style="width:17px;height:17px;"><path d="M3 8l9 6 9-6"/><rect x="3" y="5" width="18" height="14" rx="2"/></svg>
-          <b data-i18n="inbox_title">تذاكري السابقة</b>
-          <span class="inbox-count" id="inboxCount">0</span>
-        </div>
-        <div class="inbox-list" id="inboxList"></div>
       </div>
     </div>
 
@@ -6547,7 +6624,7 @@ hz_bal_title:"رصيد الأنسنة", hz_bal_free:"المجاني اليوم",
     footer_rights:"Pro Keys Checker © 2026 — جميع الحقوق محفوظة",
     support_title:"الدعم الفني", support_hint:"افتح تذكرة وسيردّ عليك فريق الدعم في أقرب وقت",
     support_name:"الاسم", support_userid:"رقم حسابك", support_order:"رقم الطلب (اختياري)", support_message:"تفصيل المشكلة",
-    support_category:"نوع المشكلة", cat_general:"💬 استفسار عام", cat_payment:"💳 مشكلة دفع", cat_check:"📄 مشكلة فحص",
+    support_category:"نوع المشكلة", cat_general:"استفسار عام", cat_payment:"الدفع (InstaPay / فودافون كاش / Card / Crypto)", cat_check:"فحص الاقتباس والذكاء الاصطناعي", cat_humanizer:"أنسنة النصوص (AI Humanizer)", cat_slots:"الفحوصات وأكواد الخصم", cat_api:"Developer API والأدوات", faq_search_ph:"ابحث في الأسئلة (مثل: *%، استرداد، InstaPay، أنسنة)", faq_showing:"عدد الأسئلة: {n}", faq_expand_all:"فتح الكل", faq_collapse_all:"طي الكل", faq_all_topics:"كل المواضيع", faq_empty:"لا يوجد سؤال يطابق بحثك. امسح البحث أو اسألنا مباشرة.", faq_show_all:"عرض كل الأسئلة", faq_ask_title:"اسأل سؤالًا", faq_ask_sub:"لم تجد ما تبحث عنه؟ اسأل هنا وسيرد عليك فريقنا مباشرة.", faq_your_name:"اسمك", faq_topic:"الموضوع", faq_your_q:"سؤالك", faq_q_ph:"اكتب سؤالك بوضوح (مثال: كيف أقسّم رسالة 45,000 كلمة لفحص الذكاء الاصطناعي؟)...", faq_whatsapp:"أو واتساب", faq_submit:"إرسال السؤال", faq_recent:"أسئلتك الأخيرة والردود", faq_live:"مباشر", faq_recent_empty:"لم ترسل أي سؤال بعد. اسأل أي سؤال بالأعلى!",
     support_message_ph:"اكتب مشكلتك بالتفصيل هنا...", support_submit:"إرسال التذكرة",
     support_attach:"إرفاق صورة أو ملف (اختياري)", support_attach_cta:"اختر صورة أو ملف",
     chat_attach_image:"إرسال صورة", chat_attach_file:"إرسال ملف",
@@ -6772,7 +6849,7 @@ hz_bal_title:"Humanizer balance", hz_bal_free:"Free today", hz_bal_free_unit:"ru
     footer_rights:"Pro Keys Checker © 2026 — All rights reserved",
     support_title:"Technical support", support_hint:"Open a ticket and our support team will respond shortly",
     support_name:"Name", support_userid:"Account ID", support_order:"Order ID (optional)", support_message:"Describe the issue",
-    support_category:"Issue type", cat_general:"💬 General inquiry", cat_payment:"💳 Payment issue", cat_check:"📄 Check issue",
+    support_category:"Issue type", cat_general:"General Support", cat_payment:"Payments (InstaPay / Vodafone Cash / Card / Crypto)", cat_check:"Plagiarism & AI Detection", cat_humanizer:"AI Humanizer", cat_slots:"Slots & Redeem Codes", cat_api:"Developer API & Tools", faq_search_ph:"Search FAQs (e.g. *%, refund, InstaPay, humanize)", faq_showing:"Showing {n} questions", faq_expand_all:"Expand All", faq_collapse_all:"Collapse All", faq_all_topics:"All Topics", faq_empty:"No matching FAQ found for your search. Clear filters or ask your question directly.", faq_show_all:"Show All FAQs", faq_ask_title:"Ask a Question", faq_ask_sub:"Didn’t find what you need? Ask here — our team replies directly.", faq_your_name:"Your Name", faq_topic:"Topic", faq_your_q:"Your Question", faq_q_ph:"Type your question clearly (e.g. How do I split my 45,000 word thesis for AI detection?)...", faq_whatsapp:"Or WhatsApp", faq_submit:"Submit Question", faq_recent:"Your Recent & Answered Questions", faq_live:"Live Q&A", faq_recent_empty:"No submitted questions yet. Ask any question above!",
     support_message_ph:"Write your issue in detail here...", support_submit:"Submit ticket",
     support_attach:"Attach an image or file (optional)", support_attach_cta:"Choose an image or file",
     chat_attach_image:"Send a photo", chat_attach_file:"Send a file",
@@ -7264,6 +7341,78 @@ function buildPackCard(p, tab, index){
       <button class="pselect-btn" onclick='selectPack("${tab}","${p.id}")'>${t('choose')}</button>
     </div>
   `;
+}
+
+/* ===== FAQs tab: questions from the faqs table (edited in the admin's UI design tab), search, topics, accordion ===== */
+let FAQS = null, faqTopic = 'all', faqOpenSet = new Set(), faqLoading = false;
+async function loadFaqs(force){
+  if ((FAQS && !force) || faqLoading) { faqRender(); return; }
+  faqLoading = true;
+  try {
+    const { data, error } = await supabaseClient.from('faqs').select('id,sort,badge_ar,badge_en,q_ar,q_en,a_ar,a_en,link_ar,link_en,link_href').eq('archived', false).order('sort', { ascending: true });
+    if (!error) { FAQS = data || []; if (!faqOpenSet.size) FAQS.slice(0, 2).forEach(f => faqOpenSet.add(f.id)); }
+  } finally { faqLoading = false; }
+  faqRender();
+}
+const faqTx = (f, k) => (currentLang === 'ar' ? (f[k + '_ar'] || f[k + '_en']) : (f[k + '_en'] || f[k + '_ar'])) || '';
+const faqTopicKey = (f) => String(f.badge_en || f.badge_ar || '').trim().toLowerCase();
+function faqVisible(){
+  const q = (document.getElementById('faqSearch')?.value || '').trim().toLowerCase();
+  return (FAQS || []).filter(f => {
+    if (faqTopic !== 'all' && faqTopicKey(f) !== faqTopic) return false;
+    if (!q) return true;
+    return [f.q_ar, f.q_en, f.a_ar, f.a_en, f.badge_ar, f.badge_en].some(x => String(x || '').toLowerCase().includes(q));
+  });
+}
+function faqRender(){
+  const list = document.getElementById('faqList'); if (!list || !FAQS) return;
+  // Topic chips: one per badge, in the order the questions come.
+  const topics = [];
+  FAQS.forEach(f => { const k = faqTopicKey(f); if (k && !topics.some(x => x.k === k)) topics.push({ k, label: faqTx(f, 'badge'), n: 0 }); });
+  FAQS.forEach(f => { const x = topics.find(t => t.k === faqTopicKey(f)); if (x) x.n++; });
+  if (faqTopic !== 'all' && !topics.some(x => x.k === faqTopic)) faqTopic = 'all';
+  document.getElementById('faqTabs').innerHTML =
+    '<button type="button" class="faq-tab' + (faqTopic === 'all' ? ' on' : '') + '" onclick="faqSetTopic(\'all\')">' + escapeHtml(t('faq_all_topics')) + ' (' + FAQS.length + ')</button>'
+    + topics.map(x => '<button type="button" class="faq-tab' + (faqTopic === x.k ? ' on' : '') + '" onclick="faqSetTopic(\'' + escapeHtml(x.k).replace(/'/g, '&#39;') + '\')">' + escapeHtml(x.label) + ' (' + x.n + ')</button>').join('');
+  const vis = faqVisible();
+  document.getElementById('faqShowing').textContent = t('faq_showing').replace('{n}', vis.length);
+  const allOpen = vis.length && vis.every(f => faqOpenSet.has(f.id));
+  const eb = document.getElementById('faqExpandBtn'); eb.textContent = t(allOpen ? 'faq_collapse_all' : 'faq_expand_all');
+  if (!vis.length) {
+    list.innerHTML = '<div class="faq-empty"><p>' + escapeHtml(t('faq_empty')) + '</p><button type="button" class="faq-expand" onclick="faqShowAll()">' + escapeHtml(t('faq_show_all')) + '</button></div>';
+    return;
+  }
+  list.innerHTML = vis.map(f => {
+    const open = faqOpenSet.has(f.id), link = faqTx(f, 'link');
+    return '<div class="faq-item' + (open ? ' open' : '') + '">'
+      + '<button type="button" class="faq-q" aria-expanded="' + open + '" onclick="faqToggle(\'' + f.id + '\')">'
+      + (faqTx(f, 'badge') ? '<span class="faq-badge">' + escapeHtml(faqTx(f, 'badge')) + '</span>' : '')
+      + '<span class="faq-qt" dir="auto">' + escapeHtml(faqTx(f, 'q')) + '</span>'
+      + '<span class="faq-chev"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6l4 4 4-4"/></svg></span></button>'
+      + (open ? '<div class="faq-a"><p dir="auto">' + escapeHtml(faqTx(f, 'a')) + '</p>'
+        + (link && f.link_href ? '<a class="faq-link" href="' + escapeHtml(f.link_href) + '" onclick="return faqGo(event, this.getAttribute(\'href\'))">' + escapeHtml(link) + ' <span aria-hidden="true">' + (currentLang === 'ar' ? '←' : '→') + '</span></a>' : '')
+        + '</div>' : '')
+      + '</div>';
+  }).join('');
+}
+function faqToggle(id){ if (faqOpenSet.has(id)) faqOpenSet.delete(id); else faqOpenSet.add(id); faqRender(); }
+function faqSetTopic(k){ faqTopic = k; faqRender(); }
+function faqShowAll(){ faqTopic = 'all'; const i = document.getElementById('faqSearch'); if (i) i.value = ''; faqRender(); }
+function faqExpandAll(){
+  const vis = faqVisible(), allOpen = vis.length && vis.every(f => faqOpenSet.has(f.id));
+  vis.forEach(f => allOpen ? faqOpenSet.delete(f.id) : faqOpenSet.add(f.id));
+  faqRender();
+}
+// A link under an answer: a tab of this dashboard (/humanizer, /wallet...) opens here; anything else in a new tab.
+function faqGo(e, href){
+  const tab = pkTabFromPath(href) || pkTabFromHash(href);
+  if (tab) { e.preventDefault(); goTab(tab); return false; }
+  if (/^\/studio\/?$/.test(href)) { e.preventDefault(); goTab('humanizer'); setTimeout(() => { if (typeof hzxOpen === 'function' && hzSt) hzxOpen(); }, 600); return false; }
+  window.open(href, '_blank', 'noopener'); e.preventDefault(); return false;
+}
+function faqCountUpd(){
+  const m = document.getElementById('supportMessage'), c = document.getElementById('faqCount');
+  if (m && c) c.textContent = m.value.length + ' / 600';
 }
 
 function toggleNewTicketForm(){
@@ -8874,6 +9023,8 @@ function renderTicketAttachment(url, name){
   return `<a class="ticket-attach-chip" href="${escapeHtml(url)}" target="_blank" rel="noopener" style="display:inline-flex;align-items:center;gap:6px;margin-top:8px;padding:6px 10px;border:1px solid var(--paper-line);border-radius:8px;font-size:11px;color:var(--blue-deep);text-decoration:none;"><svg data-icon-key="chat_attachment_icon" class="ic" viewBox="0 0 24 24" style="width:13px;height:13px;"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/></svg>${escapeHtml(name || (currentLang==='ar'?'مرفق':'Attachment'))}</a>`;
 }
 function renderInbox(){
+  // Opened straight on /faqs (link or refresh): the questions load with the first render.
+  if (!FAQS && document.getElementById('pane-support')?.style.display === 'block') loadFaqs();
   const list = document.getElementById('inboxList');
   const countEl = document.getElementById('inboxCount');
   const userIdInput = document.getElementById('supportUserId');
@@ -8890,7 +9041,7 @@ function renderInbox(){
   if(!list || !countEl) return;
   countEl.textContent = tickets.length;
   if(tickets.length === 0){
-    list.innerHTML = `<div class="inbox-empty" data-i18n="inbox_empty">${t('inbox_empty')}</div>`;
+    list.innerHTML = `<div class="inbox-empty" data-i18n="faq_recent_empty">${t('faq_recent_empty')}</div>`;
     return;
   }
   list.innerHTML = tickets.map((tk,i) => `
@@ -9087,6 +9238,7 @@ async function uploadTicketAttachment(ticketId){
 function resetTicketForm(){
   document.getElementById('supportOrderId').value = '';
   document.getElementById('supportMessage').value = '';
+  faqCountUpd();
   ticketAttachedFile = null;
   ticketFileInput.value = '';
   renderTicketAttachChip();
@@ -9106,7 +9258,7 @@ async function submitTicket(){
   const submitBtn = document.querySelector('button[onclick="submitTicket()"]');
   let prevText;
   if (submitBtn) {
-    prevText = submitBtn.textContent;
+    prevText = submitBtn.innerHTML;   // the button has an icon: kept and put back after sending
     submitBtn.disabled = true;
     submitBtn.textContent = currentLang==='ar' ? 'جاري الإرسال...' : 'Submitting...';
   }
@@ -9159,7 +9311,7 @@ async function submitTicket(){
   } finally {
     if (submitBtn) {
       submitBtn.disabled = false;
-      submitBtn.textContent = prevText;
+      submitBtn.innerHTML = prevText;
     }
   }
 }
@@ -9537,6 +9689,7 @@ function goTab(tab, persist = true){
     if(tab === 'academic'){ loadAcademic(); }
     if(tab === 'focus'){ loadFocus(); }
     if(tab === 'reviews'){ renderReviewsPane(); }
+    if(tab === 'support'){ loadFaqs(); }
     if(tab === 'my-profile'){ openMyProfileTab(); }
     if(tab === 'humanizer'){ hzSyncBalance(); hzRenderRuns(); hzLoadWallet(); hzDocRestore(); hzStRestore(); }
     return;
@@ -9564,6 +9717,7 @@ function goTab(tab, persist = true){
     if(tab === 'academic'){ loadAcademic(); }
     if(tab === 'focus'){ loadFocus(); }
     if(tab === 'reviews'){ renderReviewsPane(); }
+    if(tab === 'support'){ loadFaqs(); }
     if(tab === 'my-profile'){ openMyProfileTab(); }
     if(tab === 'humanizer'){ hzSyncBalance(); hzRenderRuns(); hzLoadWallet(); hzDocRestore(); hzStRestore(); }
   });
@@ -11030,6 +11184,7 @@ function applyLang(){
   updateAllPrices();
   if (typeof paintReviewsTopBar === 'function' && typeof rvFeed !== 'undefined' && rvFeed) { paintReviewsTopBar(); if (document.getElementById('pane-reviews')?.style.display === 'block') renderReviewsPane(); }
   renderNotifications();
+  if (typeof faqRender === 'function' && FAQS) faqRender();
   renderInbox();
   applyCheckSettings();
   if (typeof renderDevApi === "function" && typeof PK_API_ON !== "undefined" && PK_API_ON) renderDevApi();

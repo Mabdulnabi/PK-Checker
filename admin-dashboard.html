@@ -271,6 +271,19 @@
   .uid-section-head h3{font-family:'Cairo',sans-serif;font-size:13.5px;font-weight:700;margin:0;color:var(--navy);display:flex;align-items:center;gap:10px;}
   .uid-section-head .uid-sec-icon{font-size:16px;}
   .uid-section-head .uid-toggle{font-size:14px;color:var(--muted);}
+  .faq-adm{border:1.5px solid var(--paper-line);border-radius:12px;padding:10px 14px;margin-bottom:12px;background:var(--paper);}
+  .faq-adm.is-arch{opacity:.65;border-style:dashed;}
+  .faq-adm-top{display:flex;gap:8px;align-items:center;font-size:13px;cursor:pointer;padding:2px 0;}
+  .faq-adm-top b{flex:1;min-width:0;}
+  .faq-adm-sort{font-size:11px;color:var(--muted);min-width:26px;}
+  .faq-adm-badge{font-size:11px;padding:2px 8px;border-radius:99px;background:var(--blue-wash);color:var(--blue-deep);font-weight:700;white-space:nowrap;}
+  .faq-adm-chev{color:var(--muted);transition:transform .2s;}
+  .faq-adm.open .faq-adm-chev{transform:rotate(180deg);}
+  .faq-adm-body{display:none;margin-top:8px;}
+  .faq-adm.open .faq-adm-body{display:block;}
+  .faq-adm-lab{font-size:12px;font-weight:700;color:var(--ink-soft);padding-top:8px;}
+  .faq-adm-tag{font-size:11px;padding:2px 8px;border-radius:99px;background:var(--danger-wash);color:var(--danger);font-weight:700;}
+  .faq-adm-btns{display:flex;gap:8px;justify-content:flex-end;padding-top:10px;}
   .uid-section-body{display:none;padding:0 18px 14px;}
   .uid-section-body.open{display:block;}
   .uid-row{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;padding:7px 0;border-bottom:1px solid var(--paper-line);align-items:start;font-size:12px;}
@@ -4234,7 +4247,7 @@ async function deleteCannedResponse(id){
 
 const PRIORITY_ORDER = { urgent: 0, high: 1, normal: 2, low: 3 };
 const PRIORITY_LABEL = { urgent: '🔴 عاجلة', high: '🟠 مرتفعة', normal: '🟡 عادية', low: '⚪ منخفضة' };
-const CATEGORY_LABEL = { payment: '💳 دفع', check: '📄 فحص', general: '💬 استفسار عام' };
+const CATEGORY_LABEL = { payment: '💳 دفع', check: '📄 فحص', general: '💬 استفسار عام', humanizer: '✍️ أنسنة النصوص', slots: '🎟️ الفحوصات والأكواد', api: '🧩 الأدوات و API' };
 
 async function loadTickets(){
   const { data, error } = await supabaseClient
@@ -6857,8 +6870,9 @@ async function initUIDesignTab(){
 }
 function renderUISections(){
   const c=document.getElementById('uiSectionsContainer');
-  c.innerHTML=UI_SECTIONS_MAP.map(sec=>buildSectionHTML(sec)).join('')+buildIconsSectionHTML()+buildColorsSectionHTML();
-  c.querySelectorAll('.uid-field').forEach(f=>{
+  c.innerHTML=buildFaqSectionHTML()+UI_SECTIONS_MAP.map(sec=>buildSectionHTML(sec)).join('')+buildIconsSectionHTML()+buildColorsSectionHTML();
+  renderFaqAdmin();
+  c.querySelectorAll('.uid-field[data-key]').forEach(f=>{
     f.addEventListener('input',()=>{
       const key=f.dataset.key,lang=f.dataset.lang,val=f.value,def=(DASH_I18N[lang]||{})[key]||'';
       if(val===def){delete uiConfigState[`i18n_${lang}`][key];f.classList.remove('modified');}
@@ -6866,6 +6880,102 @@ function renderUISections(){
       updateModifiedCount();
     });
   });
+}
+// ===== FAQs (customer FAQs tab) — rows of public.faqs. "Delete" only archives a row (archived = true); nothing is removed.
+let faqAdminRows = null, faqAdminShowArchived = false, faqAdminOpen = false;
+const faqAdminExpanded = new Set();
+function faqAdminToggle(id){ const c = document.querySelector(`.faq-adm[data-id="${id}"]`); if (!c) return; if (c.classList.toggle('open')) faqAdminExpanded.add(id); else faqAdminExpanded.delete(id); }
+function buildFaqSectionHTML(){
+  return `<div class="uid-section" id="uisec-faqs"><div class="uid-section-head" onclick="toggleUISec('faqs');faqAdminOpen=document.getElementById('uid-body-faqs').classList.contains('open');"><h3><span class="uid-sec-icon">❓</span>الأسئلة الأكثر شيوعًا<small style="font-weight:500;color:var(--muted);margin-right:8px;"> (FAQs)</small></h3><span class="uid-toggle" id="uid-toggle-faqs">${faqAdminOpen?'▾':'▸'}</span></div><div class="uid-section-body ${faqAdminOpen?'open':''}" id="uid-body-faqs">
+    <p style="font-size:12px;color:var(--muted);margin:0 0 12px;">الأسئلة اللي بتظهر للعميل في تاب FAQs. عدّل السؤال والإجابة والبادج باللغتين واضغط «حفظ». البادج هو اسم الموضوع، والأسئلة اللي ليها نفس البادج بتتجمع في نفس الموضوع. «حذف» بيأرشف السؤال (بيختفي عند العميل) وتقدر ترجعه في أي وقت.</p>
+    <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:12px;">
+      <button class="btn btn-primary" onclick="faqAdminAdd()">+ إضافة سؤال</button>
+      <label style="font-size:12.5px;display:flex;align-items:center;gap:6px;cursor:pointer;"><input type="checkbox" ${faqAdminShowArchived?'checked':''} onchange="faqAdminShowArchived=this.checked;renderFaqAdmin()"> عرض الأسئلة المخفية (المحذوفة والمسودات)</label>
+      <span id="faqAdminCount" style="font-size:12px;color:var(--muted);"></span>
+    </div>
+    <datalist id="faqBadgeAr"></datalist><datalist id="faqBadgeEn"></datalist>
+    <div id="faqAdminList"><div style="font-size:12px;color:var(--muted);">جاري التحميل…</div></div>
+  </div></div>`;
+}
+async function loadFaqAdmin(){
+  const { data, error } = await supabaseClient.from('faqs').select('*').order('sort', { ascending: true });
+  if (error) { const l = document.getElementById('faqAdminList'); if (l) l.innerHTML = `<div style="color:var(--danger);font-size:12px;">فشل تحميل الأسئلة: ${escapeHtml(error.message)}</div>`; return; }
+  faqAdminRows = data || [];
+  renderFaqAdmin();
+}
+function renderFaqAdmin(){
+  const list = document.getElementById('faqAdminList'); if (!list) return;
+  if (faqAdminRows === null) { loadFaqAdmin(); return; }
+  const rows = faqAdminRows.filter(r => faqAdminShowArchived || !r.archived);
+  const live = faqAdminRows.filter(r => !r.archived).length, arch = faqAdminRows.length - live;
+  const cnt = document.getElementById('faqAdminCount'); if (cnt) cnt.textContent = `${live} سؤال ظاهر${arch ? ` • ${arch} مخفي` : ''}`;
+  const uniq = k => [...new Set(faqAdminRows.map(r => r[k]).filter(Boolean))];
+  const dA = document.getElementById('faqBadgeAr'), dE = document.getElementById('faqBadgeEn');
+  if (dA) dA.innerHTML = uniq('badge_ar').map(b => `<option value="${escapeHtml(b)}">`).join('');
+  if (dE) dE.innerHTML = uniq('badge_en').map(b => `<option value="${escapeHtml(b)}">`).join('');
+  const v = (r, k) => escapeHtml(r[k] == null ? '' : String(r[k]));
+  const inp = (r, k, dir, ph, extra = '') => `<input type="text" class="uid-field" dir="${dir}" data-k="${k}" placeholder="${ph}" value="${v(r, k)}" ${extra}>`;
+  const ta = (r, k, dir, ph) => `<textarea class="uid-field" dir="${dir}" data-k="${k}" placeholder="${ph}" rows="4">${v(r, k)}</textarea>`;
+  const lab = t => `<span class="faq-adm-lab">${t}</span>`;
+  list.innerHTML = rows.length ? rows.map(r => `<div class="faq-adm${r.archived ? ' is-arch' : ''}${faqAdminExpanded.has(r.id) ? ' open' : ''}" data-id="${r.id}">
+      <div class="faq-adm-top" onclick="faqAdminToggle('${r.id}')"><span class="faq-adm-sort">${v(r, 'sort')}</span><span class="faq-adm-badge">${v(r, 'badge_ar')}</span><b>${escapeHtml(r.q_ar || r.q_en || 'سؤال جديد')}</b>${r.archived ? '<span class="faq-adm-tag">مخفي عن العملاء</span>' : ''}<span class="faq-adm-chev">▾</span></div>
+      <div class="faq-adm-body">
+      <div class="uid-row"><span class="uid-col-head"></span><span class="uid-col-head" dir="rtl">العربي 🇪🇬</span><span class="uid-col-head" dir="ltr">English 🇬🇧</span></div>
+      <div class="uid-row">${lab('البادج / الموضوع')}${inp(r, 'badge_ar', 'rtl', 'مثال: الدفع', 'list="faqBadgeAr"')}${inp(r, 'badge_en', 'ltr', 'e.g. Payments', 'list="faqBadgeEn"')}</div>
+      <div class="uid-row">${lab('السؤال')}${inp(r, 'q_ar', 'rtl', 'السؤال بالعربي')}${inp(r, 'q_en', 'ltr', 'Question in English')}</div>
+      <div class="uid-row">${lab('الإجابة')}${ta(r, 'a_ar', 'rtl', 'الإجابة بالعربي')}${ta(r, 'a_en', 'ltr', 'Answer in English')}</div>
+      <div class="uid-row">${lab('نص الرابط (اختياري)')}${inp(r, 'link_ar', 'rtl', 'مثال: شحن الرصيد')}${inp(r, 'link_en', 'ltr', 'e.g. Go to Wallet')}</div>
+      <div class="uid-row">${lab('الرابط والترتيب')}${inp(r, 'link_href', 'ltr', '/wallet أو https://…')}<input type="number" class="uid-field" dir="ltr" data-k="sort" placeholder="الترتيب" value="${v(r, 'sort')}" title="الترتيب: الرقم الأصغر يظهر الأول"></div>
+      <div class="faq-adm-btns">
+        <button class="btn btn-primary" onclick="faqAdminSave('${r.id}', this)">💾 حفظ</button>
+        ${r.archived ? `<button class="btn btn-outline" onclick="faqAdminArchive('${r.id}', false)">👁 إظهار للعملاء</button>` : `<button class="btn btn-outline" style="color:var(--danger);" onclick="faqAdminArchive('${r.id}', true)">🗑 حذف</button>`}
+      </div></div>
+    </div>`).join('') : '<div style="font-size:12px;color:var(--muted);">لا توجد أسئلة.</div>';
+}
+function faqAdminRead(id){
+  const card = document.querySelector(`.faq-adm[data-id="${id}"]`); if (!card) return null;
+  const o = {};
+  card.querySelectorAll('[data-k]').forEach(f => { const val = f.value.trim(); o[f.dataset.k] = f.dataset.k === 'sort' ? (parseInt(val, 10) || 0) : (val || null); });
+  return o;
+}
+async function faqAdminSave(id, btn){
+  const o = faqAdminRead(id); if (!o) return;
+  if (!o.q_ar || !o.q_en || !o.a_ar || !o.a_en) { toast('اكتب السؤال والإجابة باللغتين', 'error'); return; }
+  if (!o.badge_ar || !o.badge_en) { toast('اكتب البادج باللغتين', 'error'); return; }
+  if (btn) btn.disabled = true;
+  o.updated_at = new Date().toISOString();
+  const { data, error } = await supabaseClient.from('faqs').update(o).eq('id', id).select().single();
+  if (btn) btn.disabled = false;
+  if (error) { toast('فشل الحفظ: ' + error.message, 'error'); return; }
+  faqAdminRows = faqAdminRows.map(r => r.id === id ? data : r).sort((a, b) => (a.sort || 0) - (b.sort || 0));
+  renderFaqAdmin();
+  toast('تم حفظ السؤال ✓');
+}
+async function faqAdminAdd(){
+  const maxSort = Math.max(0, ...(faqAdminRows || []).map(r => r.sort || 0));
+  const row = { sort: maxSort + 10, badge_ar: 'عام', badge_en: 'General', q_ar: 'سؤال جديد', q_en: 'New question', a_ar: 'الإجابة', a_en: 'Answer', archived: true };
+  const { data, error } = await supabaseClient.from('faqs').insert(row).select().single();
+  if (error) { toast('فشل الإضافة: ' + error.message, 'error'); return; }
+  faqAdminRows = [...(faqAdminRows || []), data];
+  faqAdminShowArchived = true; faqAdminOpen = true; faqAdminExpanded.add(data.id);
+  renderUISections(); renderUIIcons(); renderUIColors();
+  const card = document.querySelector(`.faq-adm[data-id="${data.id}"]`);
+  if (card) { card.scrollIntoView({ behavior: 'smooth', block: 'center' }); card.querySelector('[data-k="q_ar"]')?.select(); }
+  toast('اتضاف سؤال جديد كمسودة: اكتبه واضغط «حفظ» ثم «إظهار للعملاء»');
+}
+async function faqAdminArchive(id, archived){
+  if (archived && !(await adminConfirm('حذف السؤال ده من صفحة العميل؟ هيتأرشف وتقدر ترجعه في أي وقت.', { danger: true, confirmLabel: 'حذف' }))) return;
+  let patch = { archived, updated_at: new Date().toISOString() };
+  if (!archived) {   // showing it: keep what was typed in the card too
+    const o = faqAdminRead(id) || {};
+    if (!o.q_ar || !o.q_en || !o.a_ar || !o.a_en || !o.badge_ar || !o.badge_en) { toast('اكتب البادج والسؤال والإجابة باللغتين', 'error'); return; }
+    patch = { ...o, ...patch };
+  }
+  const { data, error } = await supabaseClient.from('faqs').update(patch).eq('id', id).select().single();
+  if (error) { toast('فشل: ' + error.message, 'error'); return; }
+  faqAdminRows = faqAdminRows.map(r => r.id === id ? data : r);
+  renderFaqAdmin();
+  toast(archived ? 'تم حذف السؤال (مؤرشف)' : 'السؤال رجع يظهر للعملاء ✓');
 }
 // Text and icons the site no longer uses: hidden here (their saved values are kept, nothing is deleted).
 const UID_HIDDEN_KEYS = new Set(["nav_home", "welcome_message", "credit_unit_singular", "kpi_processing", "kpi_floating", "file_req_notice_title", "file_req_li1", "file_req_li2", "file_req_li3", "file_req_li4", "file_privacy_notice_title", "file_privacy_li1", "file_privacy_li2", "file_requirements_chip", "txid_label", "txid_placeholder", "col_completed", "wallet_available", "wallet_sim_credits", "wallet_daily_credits", "wallet_total_done", "topup_title", "most_popular", "packs_topup_tab", "packs_daily_tab", "packs_topup_desc", "packs_daily_desc", "chat_title", "faq_title", "sf_slot_label", "sf_opt_label", "sf_terms_title", "ph_col_method", "ph_col_credits", "ph_col_bal_before", "ph_col_bal_after", "ac_title", "ac_wallet", "ac_egp", "ac_active_subs", "ac_all_orders", "order_tx_title", "order_tx_desc", "order_tx_debit", "order_tx_credit", "sup_settings", "nav_my_orders", "loading_ellipsis", "hero_title", "srv_sim_unavailable", "how_title"]);
