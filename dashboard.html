@@ -1676,6 +1676,20 @@
   .dx-btn.dx-mode.prod{background:#dcfce7;border-color:#bbf7d0;color:#15803d;}
   .dx-btn.dx-mode.sbx{background:#fef3c7;border-color:#fcd34d;color:#92400e;}
   .dx-btn.dx-mode:disabled{opacity:.6;cursor:wait;}
+  /* Sandbox test mode row (key card) */
+  .dx-sbxrow{display:flex;gap:14px;align-items:flex-start;margin-top:18px;padding-top:16px;border-top:1px solid #f1f5f9;cursor:pointer;}
+  .dx-sbxrow input{width:19px;height:19px;margin:2px 0 0;flex:none;cursor:pointer;accent-color:#d97706;}
+  .dx-sbxrow input:disabled{cursor:wait;}
+  .dx-sbxrow .h{display:flex;align-items:center;gap:10px;}
+  .dx-sbxrow .h b{font-size:14px;font-weight:800;color:var(--dx-ink);}
+  .dx-sbxbadge{font-size:11px;font-weight:800;letter-spacing:.04em;padding:2px 8px;border-radius:6px;background:#f1f5f9;color:#475569;}
+  .dx-sbxrow.on .dx-sbxbadge{background:#fef3c7;color:#92400e;border:1px solid #fcd34d;}
+  .dx-sbxrow p{margin:5px 0 0;font-size:12.5px;line-height:1.7;color:var(--dx-muted);}
+  .dx-sbxrow p b{color:var(--dx-ink);}
+  .dx-sbxrow code{font:600 11.5px 'IBM Plex Mono',monospace;background:#f1f5f9;border-radius:5px;padding:1px 6px;color:var(--dx-ink);}
+  [data-theme="dark"] .dvx .dx-sbxbadge{background:rgba(148,163,184,.15);color:#cbd5e1;}
+  [data-theme="dark"] .dvx .dx-sbxrow.on .dx-sbxbadge{background:rgba(245,158,11,.16);border-color:rgba(245,158,11,.45);color:#fcd34d;}
+  [data-theme="dark"] .dvx .dx-sbxrow code{background:rgba(148,163,184,.15);}
   .dx-sbxnote{display:flex;gap:8px;align-items:center;margin-top:12px;padding:9px 12px;border-radius:12px;background:#fffbeb;border:1px solid #fde68a;color:#92400e;font-size:12.5px;font-weight:600;}
   .dx-sbxnote svg{width:15px;height:15px;flex:none;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;}
   [data-theme="dark"] .dvx .dx-btn.dx-mode.prod{background:rgba(34,197,94,.14);border-color:rgba(34,197,94,.35);color:#86efac;}
@@ -3575,6 +3589,11 @@ if (new URLSearchParams(location.search).has('preview')) {
   .mf-cancel-q:hover{background:#ffe4e6;}
   [data-theme="dark"] .mf-cancel-q{background:rgba(225,29,72,.12);border-color:rgba(251,113,133,.35);color:#fda4af;}
 </style>
+<script>
+/* AI Humanizer tab shows with the other tabs from the first paint; hidden only when the last check said it is closed for this account. */
+try { if (localStorage.getItem('pk-hz-nav') === '0') document.documentElement.classList.add('hz-nav-off'); } catch (e) {}
+</script>
+<style>html.hz-nav-off .hz-nav{display:none;}</style>
 </head>
 <body>
 
@@ -3600,7 +3619,7 @@ if (new URLSearchParams(location.search).has('preview')) {
         </div>
         <span data-i18n="nav_new_check">فحص جديد</span>
       </div>
-      <div class="navtab sidebar-item hz-nav" data-tab="humanizer" style="display:none;">
+      <div class="navtab sidebar-item hz-nav" data-tab="humanizer">
         <div class="sid-chip sid-teal">
           <svg data-icon-key="tab_humanizer" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round" width="22" height="22"><path d="M8.457 5.957 L10.043 7.543 C10.433 7.933 10.433 8.567 10.043 8.957 L5.543 13.457 C5.355 13.645 5.101 13.75 4.836 13.75 L2.25 13.75 L2.25 11.164 C2.25 10.899 2.355 10.645 2.543 10.457 L7.043 5.957 C7.433 5.567 8.067 5.567 8.457 5.957 Z"/><line x1="6.25" y1="6.75" x2="9.25" y2="9.75"/><path d="M12 1.75 C12.225 3.212 12.787 3.775 14.25 4 C12.787 4.225 12.225 4.787 12 6.25 C11.775 4.787 11.213 4.225 9.75 4 C11.213 3.775 11.775 3.212 12 1.75 Z"/></svg>
         </div>
@@ -5313,7 +5332,7 @@ if (new URLSearchParams(location.search).has('preview')) {
               <div class="dx-table-wrap"><table class="dx-table">
                 <thead><tr><th>How to turn it on</th><th>Description</th></tr></thead>
                 <tbody>
-                  <tr><td class="f">Sandbox switch</td><td>Press <b>Production Mode</b> on your API key card above to switch to <b>Sandbox Mode (ON)</b>. Every file you send is then a Sandbox file until you switch back.</td></tr>
+                  <tr><td class="f">Sandbox switch</td><td>Tick <b>Sandbox test mode</b> on your API key card above (its badge turns <b>ON</b>). Every file you send is then a Sandbox file until you untick it.</td></tr>
                   <tr><td class="f">X-Sandbox header</td><td>Send <code>X-Sandbox: 1</code> with a request to make that one file a Sandbox file, or <code>X-Sandbox: 0</code> to send a real file while the switch is on.</td></tr>
                 </tbody>
               </table></div>
@@ -16028,6 +16047,8 @@ let hzBooted = false;
 function hzShowNav(){
   const on = PK_TESTER || HZ_PUBLIC;
   document.querySelectorAll('.hz-nav').forEach(el => { el.style.display = on ? '' : 'none'; });
+  document.documentElement.classList.toggle('hz-nav-off', !on);
+  try { localStorage.setItem('pk-hz-nav', on ? '1' : '0'); } catch (e) {}   // read at the next load, so the tab shows with the others
   const open = document.getElementById('pane-humanizer')?.style.display === 'block';
   if (!on && open) { if (typeof hzxClose === 'function') hzxClose(false); goTab('new-check'); return; }
   // Opened straight on the tab (refresh or a /humanizer link): load it once the account is known.
@@ -17491,7 +17512,7 @@ const DX_ICON_FLASK = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor
 async function dvxToggleSandbox(btn){
   if (btn) btn.disabled = true;
   const { error } = await supabaseClient.rpc('api_set_sandbox', { p_on: !_dxSandbox });
-  if (error) { if (btn) btn.disabled = false; await appAlert('The mode could not be changed. Please try again.', { icon: 'error' }); return; }
+  if (error) { if (btn) { btn.disabled = false; if (btn.type === 'checkbox') btn.checked = _dxSandbox; } await appAlert('The mode could not be changed. Please try again.', { icon: 'error' }); return; }
   await renderDevApi(true);
 }
 async function dvxRegenerate(){
@@ -17649,7 +17670,7 @@ Verify every delivery: header X-PKChecker-Signature: t=<unix>,v1=<hex>; v1 must 
 
 ## Sandbox (test mode, 0 credits)
 Send header X-Sandbox: 1 on a request (or turn on the Sandbox switch on the Developer API page) to test without credits. X-Sandbox: 0 sends a real file even while the switch is on. A Sandbox file goes through the same validation but is never checked: file_id starts with "SBX-", every answer has "sandbox": true, status is Pending (5 s), Processing (until 30 s), then Completed with sample scores (similarity 14, AI 12) and sample PDF reports. The webhook is sent once (no retries) with "sandbox": true and header X-PKChecker-Sandbox: 1. Use it to test the whole flow before going live.${st.sandbox ? `
-My account's Sandbox switch is ON right now: files sent with my key are Sandbox files until I switch back to Production on the Developer API page.` : ''}
+My account's Sandbox switch is ON right now: files sent with my key are Sandbox files until I turn off Sandbox test mode on the Developer API page.` : ''}
 
 ## HTTP codes
 200 OK | 400 bad/missing parameters | 401 missing or invalid key | 402 no credits left | 404 not found | 409 report not ready / still checking | 410 report deleted | 422 file not accepted by the check service (no credit used) | 429 rate limit or same file just failed (retry after 60 s) | 503 check service temporarily unavailable (no credit used; retry later)
@@ -17764,13 +17785,18 @@ async function renderDevApi(keepShown){
       <div class="t"><div class="dx-badgeic">${KEY_SVG}</div>
         <div><h3>Production Secret API Key</h3><p>Bearer authentication header required for all requests.</p></div></div>
       <div style="display:flex;gap:8px;flex-wrap:wrap;">
-        <button type="button" class="dx-btn dx-mode ${_dxSandbox ? 'sbx' : 'prod'}" id="dx-modeBtn" onclick="dvxToggleSandbox(this)" title="Toggle between Sandbox (0 credits test mode) and Production mode">${_dxSandbox ? DX_ICON_FLASK + 'Sandbox Mode (ON)' : 'Production Mode'}</button>
+        <button type="button" class="dx-btn dx-mode ${_dxSandbox ? 'sbx' : 'prod'}" id="dx-modeBtn" style="display:none;" onclick="dvxToggleSandbox(this)" title="Toggle between Sandbox (0 credits test mode) and Production mode">${_dxSandbox ? DX_ICON_FLASK + 'Sandbox Mode (ON)' : 'Production Mode'}</button>
         ${_dxHasKey ? `<button type="button" class="dx-btn ghost" onclick="dvxRegenerate()">${REGEN_SVG}Regenerate</button>` : ''}
         <button type="button" class="dx-btn soft" onclick="dvxTab('console');document.getElementById('dx-tabs').scrollIntoView({behavior:'smooth',block:'start'})">${TERM_SVG}Test Console</button>
       </div>
     </div>
-    ${_dxSandbox ? `<div class="dx-sbxnote" role="note">${DX_ICON_FLASK}<span>Sandbox mode is on: files you send are not checked and use no credits. You get sample results and sample PDF reports to test your integration. Sandbox applies to API requests only. Files uploaded on the website are always real checks.</span></div>` : ''}
+    ${_dxSandbox && false ? `<div class="dx-sbxnote" role="note">${DX_ICON_FLASK}<span>Sandbox mode is on: files you send are not checked and use no credits. You get sample results and sample PDF reports to test your integration. Sandbox applies to API requests only. Files uploaded on the website are always real checks.</span></div>` : ''}
     ${keyBlock}
+    <label class="dx-sbxrow${_dxSandbox ? ' on' : ''}">
+      <input type="checkbox" id="dx-sbxChk" ${_dxSandbox ? 'checked' : ''} onchange="dvxToggleSandbox(this)">
+      <div><div class="h"><b>Sandbox test mode</b><span class="dx-sbxbadge">${_dxSandbox ? 'ON' : 'OFF'}</span></div>
+        <p>While enabled, files sent with your key use <b>0 credits</b> and are never checked: you get sample results and sample PDF reports instead of live checks. Files uploaded on the website are always real checks. You can also send header <code>X-Sandbox: 1</code> per request.</p></div>
+    </label>
     <div class="dx-hook">
       <div style="flex:1;min-width:260px;">
         <label for="dx-hookInput">Webhook Callback URL (Optional):</label>
@@ -19238,7 +19264,7 @@ function maybeShowOnboarding(profileData){
     </div>
     <span class="mob-label" data-i18n="nav_new_check">فحص جديد</span>
   </div>
-  <div class="mob-nav-item hz-nav" data-tab="humanizer" onclick="goTab('humanizer')" style="display:none;">
+  <div class="mob-nav-item hz-nav" data-tab="humanizer" onclick="goTab('humanizer')">
     <div class="mob-icon" data-icon-key="tab_humanizer">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round" width="22" height="22"><path d="M8.457 5.957 L10.043 7.543 C10.433 7.933 10.433 8.567 10.043 8.957 L5.543 13.457 C5.355 13.645 5.101 13.75 4.836 13.75 L2.25 13.75 L2.25 11.164 C2.25 10.899 2.355 10.645 2.543 10.457 L7.043 5.957 C7.433 5.567 8.067 5.567 8.457 5.957 Z"/><line x1="6.25" y1="6.75" x2="9.25" y2="9.75"/><path d="M12 1.75 C12.225 3.212 12.787 3.775 14.25 4 C12.787 4.225 12.225 4.787 12 6.25 C11.775 4.787 11.213 4.225 9.75 4 C11.213 3.775 11.775 3.212 12 1.75 Z"/></svg>
     </div>
