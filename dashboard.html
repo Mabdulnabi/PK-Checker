@@ -1139,6 +1139,7 @@
   .mob-nav-item[data-tab="humanizer"]{ --tc:#0d9488; }
   .sidebar-nav > .sidebar-item[data-tab="humanizer"]{ gap:9px; padding-inline-end:6px; }
   .sidebar-item > span.nav-beta-badge{ background:#0d9488; color:#fff !important; padding:1px 5px; letter-spacing:.02em; }
+  html[dir="rtl"] .sidebar-item > span.nav-beta-badge, html[dir="rtl"] .hz-beta{ letter-spacing:0; font-family:'Cairo',sans-serif; }
   .hz-card{background:var(--paper);border:1px solid var(--paper-line);border-radius:18px;padding:22px 22px 18px;box-shadow:0 1px 3px rgba(15,23,42,.04);font-family:'Cairo',sans-serif;}
   .hz-card + .hz-card{margin-top:16px;}
   .hz-head{text-align:center;margin-bottom:16px;}
@@ -1199,66 +1200,68 @@
 
   /* ===== FAQs tab ===== */
   #pane-support{font-family:'Plus Jakarta Sans','Cairo',sans-serif;}
-  .faq-top{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap;margin-bottom:14px;}
-  .faq-search{flex:0 1 420px;display:flex;align-items:center;gap:9px;background:var(--paper);border:1px solid var(--paper-line);border-radius:12px;padding:0 14px;height:46px;}
-  .faq-search svg{width:17px;height:17px;color:var(--muted);flex:none;}
-  .faq-search input{flex:1;min-width:0;border:none;outline:none;background:transparent;font-family:inherit;font-size:14px;color:var(--navy);}
+  .faq-top{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:12px;}
+  .faq-search{flex:0 1 365.5px;display:flex;align-items:center;gap:8px;background:var(--paper);border:1px solid var(--paper-line);border-radius:10.5px;padding:0 12px;height:40px;}
+  .faq-search svg{width:15px;height:15px;color:var(--muted);flex:none;}
+  .faq-search input{flex:1;min-width:0;border:none;outline:none;background:transparent;font-family:inherit;font-size:12px;color:var(--navy);}
   .faq-search:focus-within{border-color:var(--navy);}
-  .faq-top-r{display:flex;align-items:center;gap:14px;}
-  .faq-showing{font-size:13.5px;color:var(--muted);font-weight:600;}
-  .faq-expand{border:1px solid var(--paper-line);background:var(--paper);border-radius:10px;padding:8px 15px;font-family:inherit;font-size:13.5px;font-weight:700;color:var(--navy);cursor:pointer;}
+  .faq-top-r{display:flex;align-items:center;gap:12px;}
+  .faq-showing{font-size:11.5px;color:var(--muted);font-weight:600;}
+  .faq-expand{border:1px solid var(--paper-line);background:var(--paper);border-radius:8.5px;padding:7px 13px;font-family:inherit;font-size:11.5px;font-weight:700;color:var(--navy);cursor:pointer;}
   .faq-expand:hover{border-color:var(--navy);}
-  .faq-tabs{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:18px;}
-  .faq-tab{border:1px solid var(--paper-line);background:var(--paper);border-radius:999px;padding:8px 18px;font-family:inherit;font-size:14px;font-weight:600;color:var(--navy);cursor:pointer;white-space:nowrap;}
+  .faq-tabs{display:flex;gap:8.5px;flex-wrap:wrap;margin-bottom:15.5px;}
+  .faq-tab{border:1px solid var(--paper-line);background:var(--paper);border-radius:869px;padding:7px 15.5px;font-family:inherit;font-size:12px;font-weight:600;color:var(--navy);cursor:pointer;white-space:nowrap;}
   .faq-tab.on{background:#0f172a;border-color:#0f172a;color:#fff;font-weight:700;}
   [data-theme="dark"] .faq-tab.on{background:#f1f5f9;border-color:#f1f5f9;color:#0f172a;}
-  .faq-grid{display:grid;grid-template-columns:minmax(0,1fr) 576px;gap:26px;align-items:start;}
-  .faq-list{display:flex;flex-direction:column;gap:13px;}
-  .faq-item{background:var(--paper);border:1px solid var(--paper-line);border-radius:16px;overflow:hidden;transition:box-shadow .15s;}
-  .faq-item.open{box-shadow:0 2px 10px -4px rgba(15,23,42,.12);}
-  .faq-q{width:100%;display:flex;align-items:center;gap:13px;border:none;background:transparent;padding:20px 24px;text-align:start;font-family:inherit;cursor:pointer;color:var(--navy);}
-  .faq-badge{flex:none;font-size:12px;font-weight:600;color:var(--muted);background:var(--paper-soft);border:1px solid var(--paper-line);border-radius:7px;padding:3px 10px;white-space:nowrap;}
-  .faq-qt{flex:1;font-size:16px;font-weight:700;line-height:1.45;}
-  .faq-chev{flex:none;width:30px;height:30px;border-radius:50%;background:var(--paper-soft);display:inline-flex;align-items:center;justify-content:center;color:var(--muted);transition:transform .2s;}
-  .faq-chev svg{width:15px;height:15px;}
+  .faq-grid{display:grid;grid-template-columns:minmax(0,1fr) 470px;gap:22.5px;align-items:start;}
+  .faq-list{display:flex;flex-direction:column;gap:11.5px;}
+  .faq-item{background:var(--paper);border:1px solid var(--paper-line);border-radius:14px;overflow:hidden;transition:box-shadow .15s;}
+  .faq-item.open{box-shadow:0 2px 8.5px -3.5px rgba(15,23,42,.12);}
+  .faq-q{width:100%;display:flex;align-items:center;gap:11.5px;border:none;background:transparent;padding:17.5px 21px;text-align:start;font-family:inherit;cursor:pointer;color:var(--navy);}
+  .faq-badge{flex:none;font-size:10.5px;font-weight:600;color:var(--muted);background:var(--paper-soft);border:1px solid var(--paper-line);border-radius:6px;padding:2.5px 8.5px;white-space:nowrap;}
+  .faq-qt{flex:1;font-size:14px;font-weight:700;line-height:1.45;}
+  .faq-chev{flex:none;width:26px;height:26px;border-radius:50%;background:var(--paper-soft);display:inline-flex;align-items:center;justify-content:center;color:var(--muted);transition:transform .2s;}
+  .faq-chev svg{width:13px;height:13px;}
   .faq-item.open .faq-chev{transform:rotate(180deg);}
-  .faq-a{border-top:1px solid var(--paper-line);padding:20px 24px 22px;}
-  .faq-a p{margin:0;font-size:15px;line-height:1.75;color:var(--ink-soft,#3D4A6B);white-space:pre-line;}
-  .faq-link{display:inline-flex;align-items:center;gap:6px;margin-top:16px;font-size:14.5px;font-weight:700;color:var(--navy);text-decoration:none;}
+  .faq-a{border-top:1px solid var(--paper-line);padding:17.5px 21px 19px;}
+  .faq-a p{margin:0;font-size:13px;line-height:1.75;color:var(--ink-soft,#3D4A6B);white-space:pre-line;}
+  .faq-link{display:inline-flex;align-items:center;gap:5px;margin-top:14px;font-size:12.5px;font-weight:700;color:var(--navy);text-decoration:none;}
   .faq-link:hover{text-decoration:underline;}
-  .faq-empty{background:var(--paper);border:1px dashed var(--paper-line);border-radius:16px;padding:34px 20px;text-align:center;color:var(--muted);font-size:14px;}
-  .faq-empty p{margin:0 0 12px;}
-  .faq-side{display:flex;flex-direction:column;gap:18px;position:sticky;top:12px;}
-  .faq-card{background:var(--paper);border:1px solid var(--paper-line);border-radius:18px;padding:24px;}
-  .faq-ask-head{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;padding-bottom:18px;margin-bottom:18px;border-bottom:1px solid var(--paper-line);}
-  .faq-ask-head h3{margin:0;font-size:21px;font-weight:700;color:var(--navy);}
-  .faq-ask-head p{margin:5px 0 0;font-size:14px;color:var(--muted);}
-  .faq-ask-ic{flex:none;width:45px;height:45px;border-radius:12px;background:#0f172a;color:#fff;display:inline-flex;align-items:center;justify-content:center;}
-  .faq-ask-ic svg{width:19px;height:19px;}
-  .faq-row2{display:grid;grid-template-columns:1fr 1fr;gap:16px;}
-  .faq-field{display:flex;flex-direction:column;gap:7px;margin-bottom:16px;}
-  .faq-lbl{display:flex;align-items:center;justify-content:space-between;font-size:14px;font-weight:700;color:var(--navy);}
-  .faq-count{font-size:13px;font-weight:600;color:var(--muted);}
-  .faq-in{width:100%;box-sizing:border-box;border:1px solid var(--paper-line);background:var(--paper-soft);border-radius:12px;padding:12px 15px;font-family:inherit;font-size:14.5px;color:var(--navy);outline:none;}
+  .faq-empty{background:var(--paper);border:1px dashed var(--paper-line);border-radius:14px;padding:29.5px 17.5px;text-align:center;color:var(--muted);font-size:12px;}
+  .faq-empty p{margin:0 0 10.5px;}
+  .faq-side{display:flex;flex-direction:column;gap:15.5px;position:sticky;top:10.5px;}
+  .faq-card{background:var(--paper);border:1px solid var(--paper-line);border-radius:15.5px;padding:21px;}
+  .faq-ask-head{display:flex;align-items:flex-start;justify-content:space-between;gap:10.5px;padding-bottom:15.5px;margin-bottom:15.5px;border-bottom:1px solid var(--paper-line);}
+  .faq-ask-head h3{margin:0;font-size:18.5px;font-weight:700;color:var(--navy);}
+  .faq-ask-head p{margin:4.5px 0 0;font-size:12px;color:var(--muted);}
+  .faq-ask-ic{flex:none;width:39px;height:39px;border-radius:10.5px;background:#0f172a;color:#fff;display:inline-flex;align-items:center;justify-content:center;}
+  .faq-ask-ic svg{width:16.5px;height:16.5px;}
+  .faq-row2{display:grid;grid-template-columns:1fr 1fr;gap:14px;}
+  .faq-field{display:flex;flex-direction:column;gap:6px;margin-bottom:14px;}
+  .faq-lbl{display:flex;align-items:center;justify-content:space-between;font-size:12px;font-weight:700;color:var(--navy);}
+  .faq-count{font-size:11.5px;font-weight:600;color:var(--muted);}
+  .faq-in{width:100%;box-sizing:border-box;border:1px solid var(--paper-line);background:var(--paper-soft);border-radius:10.5px;padding:10.5px 13px;font-family:inherit;font-size:12.5px;color:var(--navy);outline:none;}
   .faq-in[readonly]{color:var(--navy);}
   .faq-in:focus{border-color:var(--navy);background:var(--paper);}
   .faq-sel{background:var(--paper);border-color:#94a3b8;cursor:pointer;}
-  .faq-ta{min-height:106px;resize:vertical;line-height:1.6;}
-  .faq-attach{margin-bottom:12px;}
-  .faq-ask-foot{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-top:4px;}
-  .faq-wa{display:inline-flex;align-items:center;gap:7px;font-size:14px;font-weight:700;color:#15803d;text-decoration:none;}
-  .faq-wa svg{width:17px;height:17px;}
-  .faq-submit{display:inline-flex;align-items:center;gap:8px;border:none;border-radius:12px;background:#0f172a;color:#fff;padding:13px 24px;font-family:inherit;font-size:15px;font-weight:700;cursor:pointer;}
-  .faq-submit svg{width:16px;height:16px;}
+  .faq-ta{min-height:92px;resize:vertical;line-height:1.6;}
+  .faq-attach{margin-bottom:10.5px;}
+  .faq-ask-foot{display:flex;align-items:center;justify-content:space-between;gap:10.5px;flex-wrap:wrap;margin-top:3.5px;}
+  .faq-wa{display:inline-flex;align-items:center;gap:6px;font-size:12px;font-weight:700;color:#15803d;text-decoration:none;}
+  .faq-wa svg{width:15px;height:15px;}
+  .faq-submit{display:inline-flex;align-items:center;gap:7px;border:none;border-radius:10.5px;background:#0f172a;color:#fff;padding:11.5px 21px;font-family:inherit;font-size:13px;font-weight:700;cursor:pointer;}
+  .faq-submit svg{width:14px;height:14px;}
   .faq-submit:disabled{opacity:.6;cursor:default;}
   [data-theme="dark"] .faq-submit,[data-theme="dark"] .faq-ask-ic{background:#f1f5f9;color:#0f172a;}
   .faq-recent{padding:0;overflow:hidden;}
-  .faq-recent-head{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:20px 24px;border-bottom:1px solid var(--paper-line);}
-  .faq-recent-head b{font-size:17px;color:var(--navy);}
-  .faq-recent-head small{font-size:13px;color:var(--muted);font-weight:600;}
-  .faq-recent .inbox-list{padding:4px 12px 12px;}
-  .faq-recent .inbox-empty{text-align:center;color:var(--muted);font-size:14px;padding:26px 10px;}
-  @media (max-width: 1280px){ .faq-grid{grid-template-columns:minmax(0,1fr) 440px;} }
+  .faq-recent-head{display:flex;align-items:center;justify-content:space-between;gap:8.5px;padding:17.5px 21px;border-bottom:1px solid var(--paper-line);}
+  .faq-recent-head b{font-size:15px;color:var(--navy);}
+  .faq-recent-head small{font-size:11.5px;color:var(--muted);font-weight:600;}
+  .faq-recent .inbox-list{padding:3.5px 10.5px 10.5px;}
+  .faq-recent .inbox-empty{text-align:center;color:var(--muted);font-size:12px;padding:22.5px 8.5px;}
+  @media (max-width: 1280px){ .faq-grid{grid-template-columns:minmax(0,1fr) 400px;} }
+  /* Desktop only: phones keep 16px so iOS does not zoom in on focus. */
+  @media (min-width: 900px){ #pane-support .faq-in{font-size:13px !important;} }
   @media (max-width: 980px){
     .faq-grid{grid-template-columns:1fr;}
     .faq-side{position:static;}
@@ -3601,7 +3604,7 @@ if (new URLSearchParams(location.search).has('preview')) {
         <div class="sid-chip sid-teal">
           <svg data-icon-key="tab_humanizer" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round" width="22" height="22"><path d="M8.457 5.957 L10.043 7.543 C10.433 7.933 10.433 8.567 10.043 8.957 L5.543 13.457 C5.355 13.645 5.101 13.75 4.836 13.75 L2.25 13.75 L2.25 11.164 C2.25 10.899 2.355 10.645 2.543 10.457 L7.043 5.957 C7.433 5.567 8.067 5.567 8.457 5.957 Z"/><line x1="6.25" y1="6.75" x2="9.25" y2="9.75"/><path d="M12 1.75 C12.225 3.212 12.787 3.775 14.25 4 C12.787 4.225 12.225 4.787 12 6.25 C11.775 4.787 11.213 4.225 9.75 4 C11.213 3.775 11.775 3.212 12 1.75 Z"/></svg>
         </div>
-        <span data-i18n="nav_humanizer">أنسنة النصوص</span><span class="nav-badge nav-beta-badge">Beta</span>
+        <span data-i18n="nav_humanizer">أنسنة النصوص</span><span class="nav-badge nav-beta-badge" data-i18n="nav_badge_beta">تجريبي</span>
       </div>
       <div class="navtab sidebar-item" data-tab="focus">
         <div class="sid-chip sid-cyan">
@@ -3634,7 +3637,7 @@ if (new URLSearchParams(location.search).has('preview')) {
         <div class="sid-chip sid-gold">
           <svg data-icon-key="tab_academic" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="24" height="24"><path d="M22 10L12 5 2 10l10 5 10-5z"/><path d="M6 12v5c0 1.5 2.7 3 6 3s6-1.5 6-3v-5"/></svg>
         </div>
-        <span data-i18n="nav_academic">الأدوات الأكاديمية</span><span class="nav-badge nav-new-badge" data-i18n="nav_badge_new">جديد</span>
+        <span data-i18n="nav_academic">المتجر</span><span class="nav-badge nav-new-badge" data-i18n="nav_badge_new">جديد</span>
       </div>
       <div class="navtab sidebar-item" data-tab="dev-api">
         <div class="sid-chip sid-violet">
@@ -3642,7 +3645,7 @@ if (new URLSearchParams(location.search).has('preview')) {
         </div>
         <span>Developer API</span><span class="nav-badge nav-active-badge" id="devApiActiveBadge" data-i18n="nav_badge_active" style="display:none;">مفعّل</span>
       </div>
-      <div class="sid-section" data-i18n="nav_sec_help">المساعدة والحساب</div>
+      <div class="sid-section" data-i18n="nav_sec_help">الدعم والتقييمات</div>
       <div class="navtab sidebar-item" data-tab="reviews">
         <div class="sid-chip sid-pink">
           <svg data-icon-key="tab_reviews" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" width="22" height="22"><path d="M12 2.5l2.9 6.1 6.6.8-4.9 4.6 1.3 6.6L12 17.3l-5.9 3.3 1.3-6.6L2.5 9.4l6.6-.8z"/></svg>
@@ -3656,7 +3659,7 @@ if (new URLSearchParams(location.search).has('preview')) {
         </div>
         <span data-i18n="nav_support">الأسئلة الأكثر شيوعًا</span>
       </div>
-      <div class="navtab sidebar-item" data-tab="my-profile">
+      <div class="navtab sidebar-item" data-tab="my-profile" style="display:none;"><!-- hidden: My Account opens from the user card -->
         <div class="sid-chip sid-red">
           <!-- ph-user-gear duotone -->
           <svg data-icon-key="tab_my_profile" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" fill="currentColor" width="24" height="24"><path d="M168,100a60,60,0,1,1-60-60A60,60,0,0,1,168,100Z" opacity="0.2"/><path d="M144,157.68a68,68,0,1,0-71.9,0c-20.65,6.76-39.23,19.39-54.17,37.17a8,8,0,1,0,12.24,10.3C50.25,181.19,77.91,168,108,168s57.75,13.19,77.87,37.15a8,8,0,0,0,12.26-10.3C183.18,177.07,164.6,164.44,144,157.68ZM56,100a52,52,0,1,1,52,52A52.06,52.06,0,0,1,56,100Zm196.25,43.07-4.66-2.69a23.6,23.6,0,0,0,0-8.76l4.66-2.69a8,8,0,1,0-8-13.86l-4.67,2.7a23.92,23.92,0,0,0-7.58-4.39V108a8,8,0,0,0-16,0v5.38a23.92,23.92,0,0,0-7.58,4.39l-4.67-2.7a8,8,0,1,0-8,13.86l4.66,2.69a23.6,23.6,0,0,0,0,8.76l-4.66,2.69a8,8,0,0,0,8,13.86l4.67-2.7a23.92,23.92,0,0,0,7.58,4.39V164a8,8,0,0,0,16,0v-5.38a23.92,23.92,0,0,0,7.58-4.39l4.67,2.7a7.92,7.92,0,0,0,4,1.07,8,8,0,0,0,4-14.93ZM224,144a8,8,0,1,1,8-8A8,8,0,0,1,224,144Z"/></svg>
@@ -4003,7 +4006,7 @@ if (new URLSearchParams(location.search).has('preview')) {
       <div class="hz-main">
       <div class="hz-card">
         <div class="hz-head">
-          <h2 class="hz-title"><span class="hz-title-ic"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.15" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8.457 5.957 L10.043 7.543 C10.433 7.933 10.433 8.567 10.043 8.957 L5.543 13.457 C5.355 13.645 5.101 13.75 4.836 13.75 L2.25 13.75 L2.25 11.164 C2.25 10.899 2.355 10.645 2.543 10.457 L7.043 5.957 C7.433 5.567 8.067 5.567 8.457 5.957 Z"/><line x1="6.25" y1="6.75" x2="9.25" y2="9.75"/><path d="M12 1.75 C12.225 3.212 12.787 3.775 14.25 4 C12.787 4.225 12.225 4.787 12 6.25 C11.775 4.787 11.213 4.225 9.75 4 C11.213 3.775 11.775 3.212 12 1.75 Z"/></svg></span><span data-i18n="hz_title">أنسنة النصوص من Pro Keys</span><span class="hz-beta">Beta</span></h2>
+          <h2 class="hz-title"><span class="hz-title-ic"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.15" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8.457 5.957 L10.043 7.543 C10.433 7.933 10.433 8.567 10.043 8.957 L5.543 13.457 C5.355 13.645 5.101 13.75 4.836 13.75 L2.25 13.75 L2.25 11.164 C2.25 10.899 2.355 10.645 2.543 10.457 L7.043 5.957 C7.433 5.567 8.067 5.567 8.457 5.957 Z"/><line x1="6.25" y1="6.75" x2="9.25" y2="9.75"/><path d="M12 1.75 C12.225 3.212 12.787 3.775 14.25 4 C12.787 4.225 12.225 4.787 12 6.25 C11.775 4.787 11.213 4.225 9.75 4 C11.213 3.775 11.775 3.212 12 1.75 Z"/></svg></span><span data-i18n="hz_title">أنسنة النصوص من Pro Keys</span><span class="hz-beta" data-i18n="nav_badge_beta">تجريبي</span></h2>
           <p class="hz-sub" data-i18n="hz_sub">أعد صياغة النصوص المكتوبة بالذكاء الاصطناعي لتبدو وكأن إنسانًا كتبها.</p>
         </div>
         <div class="hz-tabs" role="tablist">
@@ -6449,9 +6452,9 @@ function applyCustomIcons(){
 const I18N = {
   ar: {
     loading_ellipsis:"جاري التحميل...", lifetime_validity:"صلاحية مدى الحياة", profile_save_ok:"تم حفظ التغييرات", profile_pass_short:"كلمة المرور قصيرة (6 أحرف على الأقل)", profile_pass_error:"تعذر تغيير كلمة المرور",
-hz_bal_title:"رصيد الأنسنة", hz_bal_free:"التجربة المجانية", hz_bal_free_unit:"عمليات (حتى {n} كلمة)", hz_bal_tier:"هدية باقتك (30 يوم)", hz_unlimited:"غير محدود", hz_running:"جارٍ الأنسنة… قد تستغرق العملية بضع دقائق، ويمكنك مغادرة الصفحة وستجدها في آخر العمليات.", hz_confirm_slots:"سيُخصم {n} فحص من رصيدك لهذا النص ({w} كلمة). متابعة؟", hz_err_no_balance:"رصيدك لا يكفي لهذا النص. اشترِ باقة كلمات أو أضف فحوصات لرصيدك.", hz_err_busy:"لديك عملية قيد التنفيذ بالفعل. انتظر حتى تنتهي.", hz_err_failed:"تعذّرت الأنسنة، ولم يُخصم أي شيء من رصيدك. حاول مرة أخرى.", hz_err_short:"النص قصير جدًا (30 كلمة على الأقل).", hz_err_long:"النص أطول من 10,000 كلمة. قسّمه إلى أجزاء.", hz_st_running:"قيد التنفيذ", hz_st_done:"تم", hz_st_failed:"فشلت (تم رد الرصيد)", hz_ch_free:"مجاني", hz_ch_tier:"ضمن باقتك", hz_ch_words:"من باقة الكلمات", hz_ch_slots:"{n} فحص", hz_in_words:"كلمة قبل", hz_out_words:"كلمة بعد", hz_bal_words:"باقة الكلمات", hz_bal_slots:"رصيد الفحوصات", hz_bal_rule:"يُخصم المجاني أولًا، ثم باقة الكلمات، ثم رصيد الفحوصات (فحص لكل 3,000 كلمة). العمليات الفاشلة تُرد بالكامل.", hz_pack_per:"9.9 ج.م لكل 1,000", hz_pack_per50:"8 ج.م لكل 1,000", hz_pack_per150:"6.7 ج.م لكل 1,000", hz_pack_30d:"صالحة 30 يوم", hz_pack_popular:"الأكثر طلبًا", hz_pack_best:"أفضل قيمة", hz_buy:"شراء الباقة", hz_buy_note:"تُخصم قيمة الباقة من رصيد المحفظة وتُضاف الكلمات فورًا. بدون تجديد تلقائي.", hz_wal_title:"رصيد المحفظة", hz_wal_sub:"تُدفع الباقات من رصيد المحفظة، واشحنها بأي وسيلة دفع.", hz_topup:"شحن المحفظة", hz_buy_confirm:"شراء باقة {w} كلمة مقابل {p} ج.م من رصيد المحفظة؟", hz_buy_ok:"تمت إضافة {w} كلمة لرصيدك.", hz_buy_low:"رصيد المحفظة لا يكفي. ينقصك {p} ج.م، اشحن المحفظة ثم أكمل الشراء.", hz_buy_fail:"تعذّر إتمام الشراء، ولم يُخصم شيء. حاول مرة أخرى.",
+hz_bal_title:"رصيد الأنسنة", hz_bal_free:"التجربة المجانية", hz_bal_free_unit:"عمليات (حتى {n} كلمة)", hz_bal_tier:"هدية باقتك (30 يوم)", hz_unlimited:"غير محدود", hz_running:"جارٍ الأنسنة… قد تستغرق العملية بضع دقائق، ويمكنك مغادرة الصفحة وستجدها في آخر العمليات.", hz_confirm_run_free:"سيتم استخدام {n} من عمليات التجربة المجانية (المتبقي {a}). كل عملية تُحسب كاملة حتى لو كان النص أقل من {m} كلمة، لذلك يُفضّل وضع نص حتى {m} كلمة في العملية الواحدة. متابعة؟", hz_confirm_run_tier:"سيتم استخدام {n} من عمليات هدية باقتك (المتبقي {a}). كل عملية تُحسب كاملة حتى لو كان النص أقل من {m} كلمة، لذلك يُفضّل وضع نص حتى {m} كلمة في العملية الواحدة. متابعة؟", hz_confirm_slots:"سيُخصم {n} فحص من رصيدك لهذا النص ({w} كلمة). متابعة؟", hz_err_no_balance:"رصيدك لا يكفي لهذا النص. اشترِ باقة كلمات أو أضف فحوصات لرصيدك.", hz_err_busy:"لديك عملية قيد التنفيذ بالفعل. انتظر حتى تنتهي.", hz_err_failed:"تعذّرت الأنسنة، ولم يُخصم أي شيء من رصيدك. حاول مرة أخرى.", hz_err_short:"النص قصير جدًا (30 كلمة على الأقل).", hz_err_long:"النص أطول من 10,000 كلمة. قسّمه إلى أجزاء.", hz_st_running:"قيد التنفيذ", hz_st_done:"تم", hz_st_failed:"فشلت (تم رد الرصيد)", hz_ch_free:"مجاني", hz_ch_tier:"ضمن باقتك", hz_ch_words:"من باقة الكلمات", hz_ch_slots:"{n} فحص", hz_in_words:"كلمة قبل", hz_out_words:"كلمة بعد", hz_bal_words:"باقة الكلمات", hz_bal_slots:"رصيد الفحوصات", hz_bal_rule:"يُخصم المجاني أولًا، ثم باقة الكلمات، ثم رصيد الفحوصات (فحص لكل 3,000 كلمة). العمليات الفاشلة تُرد بالكامل.", hz_pack_per:"9.9 ج.م لكل 1,000", hz_pack_per50:"8 ج.م لكل 1,000", hz_pack_per150:"6.7 ج.م لكل 1,000", hz_pack_30d:"صالحة 30 يوم", hz_pack_popular:"الأكثر طلبًا", hz_pack_best:"أفضل قيمة", hz_buy:"شراء الباقة", hz_buy_note:"تُخصم قيمة الباقة من رصيد المحفظة وتُضاف الكلمات فورًا. بدون تجديد تلقائي.", hz_wal_title:"رصيد المحفظة", hz_wal_sub:"تُدفع الباقات من رصيد المحفظة، واشحنها بأي وسيلة دفع.", hz_topup:"شحن المحفظة", hz_buy_confirm:"شراء باقة {w} كلمة مقابل {p} ج.م من رصيد المحفظة؟", hz_buy_ok:"تمت إضافة {w} كلمة لرصيدك.", hz_buy_low:"رصيد المحفظة لا يكفي. ينقصك {p} ج.م، اشحن المحفظة ثم أكمل الشراء.", hz_buy_fail:"تعذّر إتمام الشراء، ولم يُخصم شيء. حاول مرة أخرى.",
     nav_humanizer:"أنسنة النصوص", hz_title:"أنسنة النصوص من Pro Keys", hz_sub:"أعد صياغة النصوص المكتوبة بالذكاء الاصطناعي لتبدو وكأن إنسانًا كتبها.", hz_tab_text:"لصق النص", hz_tab_docs:"أنسنة الملفات", hz_tab_studio:"الاستوديو", hz_new:"جديد", hz_ph:"الصق النص المراد أنسنته (من 30 إلى 10,000 كلمة).", hz_words:"كلمة", hz_paste:"لصق", hz_sample:"نموذج", hz_clear:"مسح", hz_go:"أنسنة", hz_result:"النص بعد الأنسنة", hz_copy:"نسخ", hz_copied:"تم النسخ", hz_note:"مدعوم بنموذج ذكاء اصطناعي دربناه بأنفسنا، ومُحسَّن لتجاوز كشف الاقتباس والذكاء الاصطناعي في Turnitin وDrillBit وiThenticate. يُنصح بمراجعة سريعة للقواعد وصياغة الجمل قبل التسليم النهائي.", hz_docs_drop:"اسحب ملف ‎.docx‎ أو ‎.pdf‎ هنا", hz_choose:"اختر ملفًا", hz_docs_hint:"حتى 25 ميجابايت. يُقسَّم الملف إلى أجزاء (حتى 3,000 كلمة لكل جزء) وتختار منها ما تريد أنسنته.", hz_doc_reading:"جارٍ قراءة الملف…", hz_doc_err:"تعذّرت قراءة نص الملف. تأكد أنه ملف ‎.docx‎ أو ‎.pdf‎ يحتوي على نص وليس صورًا ممسوحة.", hz_doc_big:"حجم الملف أكبر من 25 ميجابايت.", hz_doc_type:"اختر ملف ‎.docx‎ أو ‎.pdf‎ فقط.", hz_doc_sum:"{w} كلمة · {n} أجزاء", hz_doc_other:"ملف آخر", hz_doc_part:"الجزء {i}", hz_doc_go:"أنسنة هذا الجزء", hz_doc_show:"عرض النتيجة", hz_doc_hide:"إخفاء النتيجة", hz_doc_copy_all:"نسخ كل النتائج", hz_doc_download:"تحميل النتائج (.txt)", hz_doc_none:"لم تتم أنسنة أي جزء بعد.", hz_doc_cost:"التكلفة: {c}", hz_doc_delete:"حذف الملف", hz_st_analyzing:"جارٍ تحليل التقرير ومطابقته مع ملفك…", hz_st_err_doc:"تعذّرت قراءة الملف الأصلي.", hz_st_err_rep:"تعذّرت قراءة التقرير. تأكد أنه تقرير Turnitin بصيغة PDF.", hz_st_none:"لم نعثر على فقرات مرصودة في التقرير تطابق ملفك. يمكنك مع ذلك الضغط على أي فقرة لإعادة صياغتها.", hz_st_sum:"{n} فقرة مرصودة من {t}", hz_st_leg_ai:"ذكاء اصطناعي", hz_st_leg_sim:"اقتباس", hz_st_leg_done:"تمت إعادة الصياغة", hz_st_tap:"اضغط على أي فقرة مرصودة لإعادة صياغتها.", hz_st_rewrite:"إعادة صياغة الفقرة", hz_st_short:"الفقرة أقصر من 30 كلمة ولا يمكن إعادة صياغتها وحدها.", hz_st_undo:"تراجع", hz_st_download:"تحميل الملف المعدّل (.docx)", hz_st_none_done:"لم تُعَد صياغة أي فقرة بعد.", hz_doc_del_q:"حذف الملف وتقسيمه من هذه الصفحة؟ النتائج المكتملة تظل محفوظة في آخر العمليات.", hz_doc_docx:"تحميل الملف بعد الأنسنة (.docx)", hz_doc_ocr:"الملف ممسوح ضوئيًا، جارٍ التعرف على النص (OCR) — صفحة {i} من {n}…", hz_doc_ocr_load:"جارٍ تجهيز التعرف على النص (OCR)…", hz_run_del:"حذف", hz_run_del_q:"حذف هذه العملية من آخر العمليات؟", hz_del_btn:"حذف", hz_st_doc:"1. ارفع الملف الأصلي", hz_st_doc_hint:"ملف ‎.docx‎ (يحتفظ بتنسيقه الأصلي كما هو)", hz_st_doc_btn:"اختر ‎.docx / .pdf", hz_st_rep:"2. ارفع تقرير الاقتباس أو الذكاء الاصطناعي", hz_st_rep_hint:"تقرير Turnitin بصيغة PDF لتمييز الفقرات المرصودة", hz_st_rep_btn:"اختر التقرير ‎.pdf", hz_st_how:"ارفع الملفين ← يُفتح ملفك وعليه الفقرات المرصودة في التقرير ← اضغط على أي فقرة مرصودة لإعادة صياغتها، ثم حمّل الملف بعد التعديل.", hz_st_go:"تحليل وفتح الاستوديو", hz_runs:"آخر العمليات", hz_refresh:"تحديث", hz_runs_empty:"ستظهر عملياتك هنا. افتح أي عملية لعرض نصها مرة أخرى.", hz_soon:"هذه الخاصية قيد التجهيز وستتوفر قريبًا.",
-    nav_sec_checking:"منطقة الفحص", nav_sec_tools:"المتجر و API", nav_sec_help:"المساعدة والحساب", nav_focus:"وضع التركيز", nav_academic:"الأدوات الأكاديمية", nav_reviews:"التقييمات", nav_badge_new:"جديد", nav_badge_active:"مفعّل", nav_my_orders:"طلباتي", ac_title:"الأدوات الأكاديمية", ac_wallet:"رصيد الأدوات الأكاديمية", ac_egp:"ج.م", ac_active_subs:"الاشتراكات النشطة", ac_all_orders:"كل الطلبات",
+    nav_sec_checking:"منطقة الفحص", nav_sec_tools:"المتجر و API", nav_sec_help:"الدعم والتقييمات", nav_focus:"وضع التركيز", nav_academic:"المتجر", nav_reviews:"التقييمات", nav_badge_new:"جديد", nav_badge_beta:"تجريبي", nav_badge_active:"مفعّل", nav_my_orders:"طلباتي", ac_title:"الأدوات الأكاديمية", ac_wallet:"رصيد الأدوات الأكاديمية", ac_egp:"ج.م", ac_active_subs:"الاشتراكات النشطة", ac_all_orders:"كل الطلبات",
     nav_home:"الرئيسية", nav_new_check:"فحص جديد", nav_orders:"ملفاتي", nav_wallet:"المحفظة", nav_my_history:"السجل", plan_ai_tab:"فحص إقتباس + AI", plan_only_tab:"فحص إقتباس فقط", plan_soon:"قريباً", plan_title:"فحص Turnitin Plag + AI", plan_pill:"تقرير Plag + AI", plan_desc:"يشمل تقريرين PDF (الاقتباس + كتابة الذكاء الاصطناعي)", plan_auto:"تفعيل فوري تلقائي", nav_support:"الأسئلة الأكثر شيوعًا", nav_my_profile:"حسابي",
     sup_lang:"اللغة", sup_currency:"العملة", sup_settings:"الإعدادات",
     profile_modal_title:"الملف الشخصي", profile_save_btn:"حفظ", profile_cancel_btn:"إلغاء",
@@ -6674,9 +6677,9 @@ hz_bal_title:"رصيد الأنسنة", hz_bal_free:"التجربة المجان
   },
   en: {
     loading_ellipsis:"Loading...", lifetime_validity:"Lifetime validity", profile_save_ok:"Changes saved", profile_pass_short:"Password too short (at least 6 characters)", profile_pass_error:"Could not change the password",
-hz_bal_title:"Humanizer balance", hz_bal_free:"Free trial", hz_bal_free_unit:"runs (up to {n} words)", hz_bal_tier:"Your plan bonus (30 days)", hz_unlimited:"Unlimited", hz_running:"Humanizing… this can take a few minutes. You can leave this page; it will appear in Recent runs.", hz_confirm_slots:"{n} slot(s) will be deducted from your balance for this text ({w} words). Continue?", hz_err_no_balance:"Your balance isn't enough for this text. Buy a word pack or add slots to your balance.", hz_err_busy:"You already have a run in progress. Please wait until it finishes.", hz_err_failed:"Humanizing failed and nothing was deducted from your balance. Please try again.", hz_err_short:"The text is too short (at least 30 words).", hz_err_long:"The text is longer than 10,000 words. Split it into parts.", hz_st_running:"In progress", hz_st_done:"Done", hz_st_failed:"Failed (refunded)", hz_ch_free:"Free", hz_ch_tier:"Included in your plan", hz_ch_words:"From word pack", hz_ch_slots:"{n} slot(s)", hz_in_words:"words in", hz_out_words:"words out", hz_bal_words:"Word pack", hz_bal_slots:"Slots balance", hz_bal_rule:"Free runs are used first, then your word pack, then your slots (1 slot per 3,000 words). Failed runs are refunded in full.", hz_pack_per:"EGP 9.9 per 1,000", hz_pack_per50:"EGP 8 per 1,000", hz_pack_per150:"EGP 6.7 per 1,000", hz_pack_30d:"valid 30 days", hz_pack_popular:"Popular", hz_pack_best:"Best value", hz_buy:"Buy pack", hz_buy_note:"The pack is paid from your wallet balance and the words are added at once. No auto-renewal.", hz_wal_title:"Wallet balance", hz_wal_sub:"Packs are paid from your wallet; top it up with any payment method.", hz_topup:"Top up wallet", hz_buy_confirm:"Buy {w} words for EGP {p} from your wallet balance?", hz_buy_ok:"{w} words were added to your balance.", hz_buy_low:"Your wallet balance isn't enough. You need EGP {p} more; top up your wallet, then buy the pack.", hz_buy_fail:"The purchase could not be completed and nothing was deducted. Please try again.",
+hz_bal_title:"Humanizer balance", hz_bal_free:"Free trial", hz_bal_free_unit:"runs (up to {n} words)", hz_bal_tier:"Your plan bonus (30 days)", hz_unlimited:"Unlimited", hz_running:"Humanizing… this can take a few minutes. You can leave this page; it will appear in Recent runs.", hz_confirm_run_free:"This will use {n} of your free trial runs ({a} left). Each run counts in full even if the text is shorter than {m} words, so it’s best to put up to {m} words in one run. Continue?", hz_confirm_run_tier:"This will use {n} of your plan bonus runs ({a} left). Each run counts in full even if the text is shorter than {m} words, so it’s best to put up to {m} words in one run. Continue?", hz_confirm_slots:"{n} slot(s) will be deducted from your balance for this text ({w} words). Continue?", hz_err_no_balance:"Your balance isn't enough for this text. Buy a word pack or add slots to your balance.", hz_err_busy:"You already have a run in progress. Please wait until it finishes.", hz_err_failed:"Humanizing failed and nothing was deducted from your balance. Please try again.", hz_err_short:"The text is too short (at least 30 words).", hz_err_long:"The text is longer than 10,000 words. Split it into parts.", hz_st_running:"In progress", hz_st_done:"Done", hz_st_failed:"Failed (refunded)", hz_ch_free:"Free", hz_ch_tier:"Included in your plan", hz_ch_words:"From word pack", hz_ch_slots:"{n} slot(s)", hz_in_words:"words in", hz_out_words:"words out", hz_bal_words:"Word pack", hz_bal_slots:"Slots balance", hz_bal_rule:"Free runs are used first, then your word pack, then your slots (1 slot per 3,000 words). Failed runs are refunded in full.", hz_pack_per:"EGP 9.9 per 1,000", hz_pack_per50:"EGP 8 per 1,000", hz_pack_per150:"EGP 6.7 per 1,000", hz_pack_30d:"valid 30 days", hz_pack_popular:"Popular", hz_pack_best:"Best value", hz_buy:"Buy pack", hz_buy_note:"The pack is paid from your wallet balance and the words are added at once. No auto-renewal.", hz_wal_title:"Wallet balance", hz_wal_sub:"Packs are paid from your wallet; top it up with any payment method.", hz_topup:"Top up wallet", hz_buy_confirm:"Buy {w} words for EGP {p} from your wallet balance?", hz_buy_ok:"{w} words were added to your balance.", hz_buy_low:"Your wallet balance isn't enough. You need EGP {p} more; top up your wallet, then buy the pack.", hz_buy_fail:"The purchase could not be completed and nothing was deducted. Please try again.",
     nav_humanizer:"AI Humanizer", hz_title:"AI Humanizer by Pro Keys", hz_sub:"Rewrite AI-generated text so it reads like a person wrote it.", hz_tab_text:"Paste text", hz_tab_docs:"Docs Humanizer", hz_tab_studio:"Studio", hz_new:"NEW", hz_ph:"Paste the text to humanize (30 to 10,000 words).", hz_words:"words", hz_paste:"Paste", hz_sample:"Sample", hz_clear:"Clear", hz_go:"Humanize", hz_result:"Humanized text", hz_copy:"Copy", hz_copied:"Copied", hz_note:"Powered by our self-trained AI model, optimized to bypass Turnitin, DrillBit, and iThenticate plagiarism & AI detection. Please do a quick grammar and sentence check before final submission.", hz_docs_drop:"Drop a .docx or .pdf here", hz_choose:"Choose a file", hz_docs_hint:"Up to 25 MB. It opens in sections (up to 3,000 words each), where you choose what to humanize.", hz_doc_reading:"Reading the file…", hz_doc_err:"The file's text could not be read. Make sure it is a .docx or .pdf with text, not scanned images.", hz_doc_big:"The file is larger than 25 MB.", hz_doc_type:"Choose a .docx or .pdf file only.", hz_doc_sum:"{w} words · {n} sections", hz_doc_other:"Another file", hz_doc_part:"Section {i}", hz_doc_go:"Humanize this section", hz_doc_show:"Show result", hz_doc_hide:"Hide result", hz_doc_copy_all:"Copy all results", hz_doc_download:"Download results (.txt)", hz_doc_none:"No section has been humanized yet.", hz_doc_cost:"Cost: {c}", hz_doc_delete:"Delete file", hz_st_analyzing:"Analyzing the report and matching it to your file…", hz_st_err_doc:"The original file could not be read.", hz_st_err_rep:"The report could not be read. Make sure it is a Turnitin PDF report.", hz_st_none:"No highlighted paragraphs in the report matched your file. You can still tap any paragraph to rewrite it.", hz_st_sum:"{n} highlighted paragraphs of {t}", hz_st_leg_ai:"AI", hz_st_leg_sim:"Similarity", hz_st_leg_done:"Rewritten", hz_st_tap:"Tap any highlighted paragraph to rewrite it.", hz_st_rewrite:"Rewrite paragraph", hz_st_short:"This paragraph is under 30 words and can't be rewritten on its own.", hz_st_undo:"Undo", hz_st_download:"Download updated file (.docx)", hz_st_none_done:"No paragraph has been rewritten yet.", hz_doc_del_q:"Delete this file and its sections from this page? Finished results stay in Recent runs.", hz_doc_docx:"Download humanized file (.docx)", hz_doc_ocr:"Scanned file, reading the text (OCR) — page {i} of {n}…", hz_doc_ocr_load:"Preparing text recognition (OCR)…", hz_run_del:"Delete", hz_run_del_q:"Delete this run from Recent runs?", hz_del_btn:"Delete", hz_st_doc:"1. Upload Original Document", hz_st_doc_hint:"Your .docx file (keeps its exact original formatting)", hz_st_doc_btn:"Choose .docx / .pdf", hz_st_rep:"2. Upload Turnitin Plag / AI Report", hz_st_rep_hint:"Turnitin Similarity or AI PDF report to highlight flagged text", hz_st_rep_btn:"Choose Report .pdf", hz_st_how:"Upload both files → your document opens with the report's flagged text marked → tap any highlighted paragraph to rewrite it, then download the updated file.", hz_st_go:"Analyze & Open Studio", hz_runs:"Recent runs", hz_refresh:"Refresh", hz_runs_empty:"Your runs show up here. Open one to see its text again.", hz_soon:"This feature is being prepared and will be available soon.",
-    nav_sec_checking:"Checking Area", nav_sec_tools:"Store & API", nav_sec_help:"Help & Account", nav_focus:"Focus mode", nav_academic:"Academic Tools", nav_reviews:"Reviews", nav_badge_new:"New", nav_badge_active:"Active", nav_my_orders:"My orders", ac_title:"Academic Tools", ac_wallet:"Academic Tools balance", ac_egp:"EGP", ac_active_subs:"Active subscriptions", ac_all_orders:"All orders",
+    nav_sec_checking:"Checking Area", nav_sec_tools:"Store & API", nav_sec_help:"Support & Reviews", nav_focus:"Focus mode", nav_academic:"Store", nav_reviews:"Reviews", nav_badge_new:"New", nav_badge_beta:"Beta", nav_badge_active:"Active", nav_my_orders:"My orders", ac_title:"Academic Tools", ac_wallet:"Academic Tools balance", ac_egp:"EGP", ac_active_subs:"Active subscriptions", ac_all_orders:"All orders",
     nav_home:"Home", nav_new_check:"New Check", nav_orders:"My orders", nav_wallet:"Wallet", nav_my_history:"History", plan_ai_tab:"Plag + AI Report", plan_only_tab:"Only Plag Report", plan_soon:"Soon", plan_title:"Turnitin Plag + AI Check", plan_pill:"PLAG + AI REPORT", plan_desc:"Includes 2 PDFs (Similarity + AI Writing)", plan_auto:"Automated Instant Activation", nav_support:"FAQs", nav_my_profile:"My Account",
     sup_lang:"Language", sup_currency:"Currency", sup_settings:"Settings",
     profile_modal_title:"Account Settings", profile_save_btn:"Save", profile_cancel_btn:"Cancel",
@@ -16062,6 +16065,16 @@ function hzPredict(words){
   if (st.words_balance >= words) return { kind: 'words' };
   return { kind: 'slots', slots: Math.ceil(words / (st.words_per_slot || 3000)) };
 }
+// A run of the free trial / package bonus counts as one whole run however short the text is:
+// the customer is told before it is used (nothing to ask when the bonus is unlimited).
+async function hzPlanRunConfirm(nRuns){
+  const p = hzState?.plan || {};
+  if (!nRuns || p.runs_per_day == null) return true;
+  const left = Math.max(0, p.runs_per_day - (p.used_today || 0));
+  const msg = t(p.kind === 'tier' ? 'hz_confirm_run_tier' : 'hz_confirm_run_free')
+    .replace('{n}', nRuns).replace('{a}', left).replace(/\{m\}/g, hzFmt(p.max_words));
+  return appConfirm(msg, { confirmLabel: t('hz_go') });
+}
 // Charges and starts one run (the paste box and the document sections). Returns the run id, or null.
 async function hzStartRun(text, kind, title){
   text = String(text || '').trim();
@@ -16074,6 +16087,7 @@ async function hzStartRun(text, kind, title){
     if (!hzState || hzState.slots_balance < pre.slots) { toast(t('hz_err_no_balance'), 'error'); return null; }
     if (!(await appConfirm(t('hz_confirm_slots').replace('{n}', pre.slots).replace('{w}', hzFmt(words)), { confirmLabel: t('hz_go') }))) return null;
   }
+  if (pre.kind === 'plan' && !(await hzPlanRunConfirm(1))) return null;
   try {
     const res = await fetch(`${FN_BASE}/humanize`, {
       method: 'POST', headers: { Authorization: `Bearer ${await hzToken()}`, 'Content-Type': 'application/json' },
@@ -17154,6 +17168,7 @@ async function hzxRun(){
   }
   if (plan.short.length && !plan.chunks.length) { toast(hzxT('short'), 'info'); return; }
   if (!plan.chunks.length) { hzx.locked = true; hzxRender(); return; }
+  if (!(await hzPlanRunConfirm(plan.chunks.filter(c => c.src === 'plan').length))) return;
   await hzxRunChunks(plan.chunks, plan.left);
   if (plan.short.length) toast(hzxT('short'), 'info');
 }
@@ -17201,6 +17216,7 @@ async function hzxRunText(){
   const fake = hzxPlanText(w);
   if (!fake) { hzx.locked = true; hzxRender(); return; }
   if (fake === 'slots' && !(await appConfirm(t('hz_confirm_slots').replace('{n}', Math.ceil(w / (hzState.words_per_slot || 3000))).replace('{w}', hzFmt(w)), { confirmLabel: t('hz_go') }))) return;
+  if (fake === 'plan' && !(await hzPlanRunConfirm(1))) return;
   window.getSelection()?.removeAllRanges();
   await hzxRunChunks([{ idx: [ts.i], words: w }], [], ts.text);
 }
@@ -19242,7 +19258,7 @@ function maybeShowOnboarding(profileData){
     <div class="mob-icon" data-icon-key="tab_academic">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="22" height="22"><path d="M22 10L12 5 2 10l10 5 10-5z"/><path d="M6 12v5c0 1.5 2.7 3 6 3s6-1.5 6-3v-5"/></svg>
     </div>
-    <span class="mob-label" data-i18n="nav_academic">الأدوات الأكاديمية</span>
+    <span class="mob-label" data-i18n="nav_academic">المتجر</span>
   </div>
   <div class="mob-nav-item" data-tab="focus" onclick="goTab('focus')">
     <div class="mob-icon" data-icon-key="tab_focus">
@@ -19266,7 +19282,7 @@ function maybeShowOnboarding(profileData){
     </div>
     <span class="mob-label" data-i18n="nav_support">الأسئلة الأكثر شيوعًا</span>
   </div>
-  <div class="mob-nav-item" data-tab="my-profile" onclick="goTab('my-profile')">
+  <div class="mob-nav-item" data-tab="my-profile" onclick="goTab('my-profile')" style="display:none;">
     <div class="mob-icon" data-icon-key="tab_my_profile">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" fill="currentColor" width="22" height="22"><path d="M168,100a60,60,0,1,1-60-60A60,60,0,0,1,168,100Z" opacity="0.2"/><path d="M144,157.68a68,68,0,1,0-71.9,0c-20.65,6.76-39.23,19.39-54.17,37.17a8,8,0,1,0,12.24,10.3C50.25,181.19,77.91,168,108,168s57.75,13.19,77.87,37.15a8,8,0,0,0,12.26-10.3C183.18,177.07,164.6,164.44,144,157.68ZM56,100a52,52,0,1,1,52,52A52.06,52.06,0,0,1,56,100Z"/></svg>
     </div>
