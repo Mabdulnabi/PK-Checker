@@ -1190,6 +1190,156 @@
   .hz-st-file{display:block;font-style:normal;font-size:12px;font-weight:700;color:#0f766e;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
   .hz-st-file:empty{display:none;}
   .hz-st[hidden],.hz-studio[hidden],.hz-st-foot[hidden]{display:none !important;}
+
+  /* ===== Humanizer Studio (full screen) ===== */
+  html.hzx-lock, html.hzx-lock body{overflow:hidden !important;}
+  html.hzx-lock #chatBubble, html.hzx-lock .chat-panel, html.hzx-lock .mob-nav{display:none !important;}
+  .hzx{position:fixed;inset:0;z-index:100000;display:flex;flex-direction:column;background:var(--paper-soft,#f6f8fb);font-family:'Plus Jakarta Sans','Cairo',sans-serif;color:var(--navy);}
+  .hzx[hidden]{display:none !important;}
+  .hzx-head{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:12px;padding:10px 18px;background:var(--paper);border-bottom:1px solid var(--paper-line);}
+  .hzx-brand{display:flex;align-items:center;gap:9px;font-size:15px;font-weight:800;white-space:nowrap;}
+  .hzx-logo{width:32px;height:32px;border-radius:9px;background:#0d9488;color:#fff;display:inline-flex;align-items:center;justify-content:center;}
+  .hzx-logo svg{width:18px;height:18px;}
+  .hzx-file{font-size:13.5px;font-weight:700;color:var(--muted);max-width:42vw;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;text-align:center;}
+  .hzx-acts{display:flex;align-items:center;gap:6px;justify-content:flex-end;}
+  .hzx-ib{width:36px;height:36px;border-radius:10px;border:1px solid var(--paper-line);background:var(--paper);color:var(--navy);display:inline-flex;align-items:center;justify-content:center;cursor:pointer;font-size:22px;line-height:1;}
+  .hzx-ib svg{width:17px;height:17px;}
+  .hzx-ib:disabled{opacity:.4;cursor:default;}
+  .hzx-ib:not(:disabled):hover{border-color:#0d9488;color:#0d9488;}
+  [dir="rtl"] .hzx-ib svg{transform:scaleX(-1);}
+  .hzx-dl{display:inline-flex;align-items:center;gap:7px;height:36px;padding:0 16px;border-radius:10px;border:none;background:#0d9488;color:#fff;font-family:inherit;font-size:13.5px;font-weight:800;cursor:pointer;}
+  .hzx-dl svg{width:16px;height:16px;}
+  .hzx-filters{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;padding:10px 18px;background:var(--paper);border-bottom:1px solid var(--paper-line);}
+  .hzx-seg{display:flex;gap:4px;background:var(--paper-soft);border:1px solid var(--paper-line);border-radius:12px;padding:3px;}
+  .hzx-seg button{display:inline-flex;align-items:center;gap:6px;border:1px solid transparent;background:transparent;border-radius:9px;padding:7px 13px;font-family:inherit;font-size:13px;font-weight:700;color:var(--muted);cursor:pointer;}
+  .hzx-seg button svg{width:15px;height:15px;}
+  .hzx-seg button.on{background:var(--paper);color:var(--navy);border-color:var(--paper-line);box-shadow:0 1px 4px rgba(15,23,42,.08);}
+  .hzx-seg button.on svg{color:#0d9488;}
+  .hzx-legend{display:flex;align-items:center;gap:14px;font-size:12.5px;font-weight:700;color:var(--muted);}
+  .hzx-lg{display:inline-flex;align-items:center;gap:6px;}
+  .hzx-lg-w{padding-inline-start:14px;border-inline-start:1px solid var(--paper-line);}
+  .hzx-dot{width:10px;height:10px;border-radius:3px;display:inline-block;background:#22d3ee;}
+  .hzx-dot.sim{background:#f87171;}
+  .hzx-main{flex:1;min-height:0;display:grid;grid-template-columns:minmax(0,1fr) 360px;}
+  .hzx-scroll{overflow:auto;padding:20px 18px 110px;position:relative;}
+  .hzx-doc{max-width:860px;margin:0 auto;display:flex;flex-direction:column;gap:8px;}
+  .hzx-doc[hidden]{display:none;}
+  .hzx-pdf{width:100%;height:100%;min-height:70vh;border:1px solid var(--paper-line);border-radius:12px;background:#fff;}
+  .hzx-pdf[hidden]{display:none;}
+  .hzx-empty{text-align:center;color:var(--muted);font-size:13.5px;padding:40px 0;}
+  .hzx-hlbar{max-width:860px;margin:0 auto 12px;display:flex;align-items:center;gap:12px;flex-wrap:wrap;background:var(--paper);border:1px solid var(--paper-line);border-radius:12px;padding:9px 12px;position:sticky;top:-20px;z-index:2;font-size:12.5px;}
+  .hzx-hlbar[hidden]{display:none;}
+  .hzx-hb-pct{display:inline-flex;align-items:center;gap:6px;font-weight:800;}
+  .hzx-hb-n{color:var(--muted);font-weight:600;}
+  .hzx-hb-acts{margin-inline-start:auto;display:flex;gap:6px;}
+  .hzx-btn-o,.hzx-btn-p{border-radius:9px;padding:7px 13px;font-family:inherit;font-size:12.5px;font-weight:800;cursor:pointer;}
+  .hzx-btn-o{border:1px solid var(--paper-line);background:var(--paper);color:var(--navy);}
+  .hzx-btn-p{border:none;background:#0d9488;color:#fff;}
+  .hzx-btn-o:disabled,.hzx-btn-p:disabled{opacity:.45;cursor:default;}
+  .hzx-wide{width:100%;margin-top:8px;padding:10px;}
+  .hzx-p{position:relative;display:flex;gap:10px;align-items:flex-start;background:var(--paper);border:1px solid var(--paper-line);border-inline-start:4px solid transparent;border-radius:12px;padding:12px 44px 12px 12px;cursor:pointer;transition:border-color .15s,box-shadow .15s,background .15s;}
+  [dir="rtl"] .hzx-p{padding:12px 12px 12px 44px;}
+  .hzx-p:hover{box-shadow:0 2px 10px -4px rgba(15,23,42,.15);}
+  .hzx-p.is-flag.f-ai{border-inline-start-color:#06b6d4;}
+  .hzx-p.is-flag.f-sim{border-inline-start-color:#ef4444;}
+  .hzx-p.is-upd{border-inline-start-color:#10b981;background:#f0fdf4;}
+  .hzx-p.is-sel{border-color:#0d9488;border-inline-start-color:#0d9488;box-shadow:0 0 0 2px #0d948833;}
+  .hzx-p.is-focus{outline:2.5px solid #3b82f6;outline-offset:2px;}
+  .hzx-p.is-run{opacity:.75;cursor:default;}
+  .hzx-p.is-edit{border-color:#94a3b8;}
+  .hzx-cb{flex:none;margin-top:3px;cursor:pointer;display:inline-flex;}
+  .hzx-cb input{position:absolute;opacity:0;pointer-events:none;}
+  .hzx-cb i{width:18px;height:18px;border-radius:5px;border:1.6px solid #94a3b8;background:var(--paper);display:inline-block;position:relative;}
+  .hzx-cb input:checked + i{background:#0d9488;border-color:#0d9488;}
+  .hzx-cb input:checked + i::after{content:'';position:absolute;left:5px;top:1.5px;width:5px;height:9px;border:solid #fff;border-width:0 2px 2px 0;transform:rotate(45deg);}
+  .hzx-cb input:disabled + i{opacity:.45;}
+  .hzx-pb{flex:1;min-width:0;}
+  .hzx-tags{display:flex;gap:6px;margin-bottom:6px;}
+  .hzx-tag{display:inline-flex;align-items:center;gap:5px;font-size:11px;font-weight:800;border-radius:999px;padding:2px 9px;}
+  .hzx-tag svg{width:12px;height:12px;}
+  .hzx-tag.t-flag.f-ai{background:#cffafe;color:#0e7490;}
+  .hzx-tag.t-flag.f-sim{background:#fee2e2;color:#b91c1c;}
+  .hzx-tag.t-upd{background:#d1fae5;color:#047857;}
+  .hzx-tag.t-run{background:#e0f2fe;color:#0369a1;}
+  .hzx-tag.t-q{background:#f1f5f9;color:#64748b;}
+  .hzx-pt{font-family:'Times New Roman',Georgia,'Cairo',serif;font-size:15.5px;line-height:1.75;color:var(--navy);outline:none;cursor:text;white-space:pre-wrap;word-break:break-word;border-radius:6px;}
+  .hzx-pt:focus{background:var(--paper-soft);box-shadow:0 0 0 6px var(--paper-soft);}
+  .hzx-pt mark{background:#a5f3fc;color:inherit;border-radius:2px;padding:0 1px;}
+  .hzx-p.f-sim .hzx-pt mark{background:#fecaca;}
+  .hzx-pen{position:absolute;top:10px;inset-inline-end:10px;width:28px;height:28px;border-radius:8px;border:1px solid transparent;background:transparent;color:var(--muted);display:inline-flex;align-items:center;justify-content:center;cursor:pointer;opacity:.55;}
+  .hzx-pen svg{width:15px;height:15px;}
+  .hzx-p:hover .hzx-pen{opacity:1;border-color:var(--paper-line);background:var(--paper);}
+  .hzx-panel{overflow:auto;background:var(--paper);border-inline-start:1px solid var(--paper-line);padding:18px 18px 110px;font-family:'Cairo',sans-serif;}
+  .hzx-ph{display:flex;align-items:center;gap:8px;margin:0 0 12px;font-size:16px;font-weight:800;}
+  .hzx-ph svg{width:18px;height:18px;color:#0d9488;}
+  .hzx-info,.hzx-ok,.hzx-lock{display:flex;gap:9px;align-items:flex-start;border-radius:12px;padding:11px 12px;margin-bottom:12px;font-size:12.5px;line-height:1.7;}
+  .hzx-info p,.hzx-ok p,.hzx-lock p{margin:0;}
+  .hzx-info svg,.hzx-ok svg,.hzx-lock svg{width:17px;height:17px;flex:none;margin-top:2px;}
+  .hzx-info{background:#ecfeff;border:1px solid #a5f3fc;color:#155e75;}
+  .hzx-ok{background:#ecfdf5;border:1px solid #6ee7b7;color:#065f46;}
+  .hzx-lock{background:#fff7ed;border:1px solid #fdba74;color:#9a3412;}
+  .hzx-lock b{display:block;font-size:13.5px;margin-bottom:2px;}
+  .hzx-what{display:flex;flex-direction:column;gap:7px;margin-bottom:12px;}
+  .hzx-what > b{font-size:13px;}
+  .hzx-opt{display:flex;gap:9px;align-items:flex-start;border:1.5px solid var(--paper-line);border-radius:11px;padding:10px 11px;cursor:pointer;}
+  .hzx-opt.on{border-color:#0d9488;background:#f0fdfa;}
+  .hzx-opt input{accent-color:#0d9488;margin-top:4px;}
+  .hzx-opt span{display:flex;flex-direction:column;}
+  .hzx-opt b{font-size:13px;}
+  .hzx-opt small{font-size:11.5px;color:var(--muted);}
+  .hzx-go{width:100%;display:inline-flex;align-items:center;justify-content:center;gap:8px;border:none;border-radius:12px;background:#0d9488;color:#fff;padding:12px 14px;font-family:'Cairo',sans-serif;font-size:14px;font-weight:800;cursor:pointer;box-shadow:0 6px 16px -8px rgba(13,148,136,.8);}
+  .hzx-go svg{width:17px;height:17px;}
+  .hzx-go:disabled{background:#94a3b8;box-shadow:none;cursor:default;}
+  .hzx-warn{margin:8px 0 0;font-size:12px;color:#b45309;line-height:1.6;}
+  .hzx-bal{margin:8px 0 0;font-size:12px;color:var(--muted);line-height:1.6;text-align:center;}
+  .hzx-cont{margin:8px 0 0;font-size:12px;color:#047857;font-weight:700;text-align:center;}
+  .hzx-tip{display:flex;gap:7px;margin:16px 0 0;font-size:11.5px;color:var(--muted);line-height:1.65;}
+  .hzx-tip svg{width:15px;height:15px;flex:none;color:#d97706;margin-top:2px;}
+  .hzx-packs{display:flex;flex-direction:column;gap:7px;margin:2px 0 10px;}
+  .hzx-pack{position:relative;display:flex;align-items:center;gap:9px;border:1.5px solid var(--paper-line);border-radius:11px;padding:10px 11px;cursor:pointer;}
+  .hzx-pack.on{border-color:#0d9488;background:#f0fdfa;}
+  .hzx-pack input{accent-color:#0d9488;}
+  .hzx-pack em{position:absolute;top:-9px;inset-inline-end:10px;font-style:normal;font-size:10px;font-weight:800;background:#0d9488;color:#fff;border-radius:6px;padding:0 7px;}
+  .hzx-pack-t{flex:1;display:flex;flex-direction:column;}
+  .hzx-pack-t b{font-size:13px;}
+  .hzx-pack-t small{font-size:11px;color:var(--muted);}
+  .hzx-pack-p{font-weight:800;font-size:14px;white-space:nowrap;}
+  .hzx-pack-p small{font-size:11px;color:var(--muted);}
+  .hzx-wal{margin:0 0 8px;font-size:12px;color:var(--muted);text-align:center;}
+  .hzx-float{position:fixed;bottom:22px;left:calc((100% - 360px) / 2);transform:translateX(-50%);z-index:3;display:flex;align-items:center;gap:12px;background:#0f172a;color:#fff;border-radius:14px;padding:9px 10px 9px 12px;box-shadow:0 14px 36px -12px rgba(15,23,42,.55);font-family:'Cairo',sans-serif;max-width:calc(100% - 400px);}
+  [dir="rtl"] .hzx-float{left:auto;right:calc((100% - 360px) / 2);transform:translateX(50%);}
+  .hzx-float[hidden]{display:none;}
+  .hzx-bx{width:30px;height:30px;border-radius:8px;border:none;background:#ffffff1f;color:#fff;font-size:18px;cursor:pointer;flex:none;}
+  .hzx-bt{display:flex;flex-direction:column;padding-inline:4px 8px;border-inline-start:1px solid #ffffff2e;padding-inline-start:12px;}
+  .hzx-bt b{font-size:13px;white-space:nowrap;}
+  .hzx-bt small{font-size:11px;color:#cbd5e1;white-space:nowrap;}
+  .hzx-bgo{display:inline-flex;align-items:center;gap:7px;border:none;border-radius:10px;background:#14b8a6;color:#fff;padding:9px 16px;font-family:inherit;font-size:13.5px;font-weight:800;cursor:pointer;}
+  .hzx-bgo svg{width:16px;height:16px;}
+  .hzx-bgo:disabled{background:#475569;cursor:default;}
+  .hzx-card-acts{display:flex;justify-content:center;padding:14px 0 4px;}
+  [data-theme="dark"] .hzx-p.is-upd{background:#052e1f;}
+  [data-theme="dark"] .hzx-pt mark{background:#155e75;}
+  [data-theme="dark"] .hzx-p.f-sim .hzx-pt mark{background:#7f1d1d;}
+  [data-theme="dark"] .hzx-info{background:#083344;border-color:#155e75;color:#a5f3fc;}
+  [data-theme="dark"] .hzx-ok{background:#052e1f;border-color:#047857;color:#a7f3d0;}
+  [data-theme="dark"] .hzx-lock{background:#431407;border-color:#9a3412;color:#fed7aa;}
+  [data-theme="dark"] .hzx-opt.on,[data-theme="dark"] .hzx-pack.on{background:#042f2e;}
+  @media (max-width: 900px){
+    .hzx-head{grid-template-columns:auto 1fr auto;padding:8px 10px;}
+    .hzx-brand b{display:none;}
+    .hzx-dl span{display:none;}
+    .hzx-dl{padding:0 10px;}
+    .hzx-filters{padding:8px 10px;}
+    .hzx-main{grid-template-columns:1fr;grid-template-rows:minmax(0,1fr) auto;}
+    .hzx-panel{border-inline-start:none;border-top:1px solid var(--paper-line);max-height:42vh;padding:12px 12px 90px;}
+    .hzx-scroll{padding:12px 10px 20px;}
+    .hzx-float,[dir="rtl"] .hzx-float{left:10px;right:10px;transform:none;max-width:none;bottom:12px;}
+    .hzx-bt small{display:none;}
+    .hzx-bt{flex:1;min-width:0;}
+    .hzx-bt b{overflow:hidden;text-overflow:ellipsis;font-size:12px;}
+    .hzx-bgo{flex:none;padding:9px 12px;}
+    .hzx-panel{max-height:38vh;}
+  }
   .hz-st-legend{display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin:10px 2px;font-size:12px;color:var(--muted);font-weight:600;}
   .hz-st-legend > span{display:inline-flex;align-items:center;gap:6px;}
   .hz-st-legend small{margin-inline-start:auto;font-size:11.5px;}
@@ -3735,6 +3885,29 @@ if (new URLSearchParams(location.search).has('preview')) {
 
     <!-- ============ ORDERS WITH STATISTICS ============ -->
     <!-- ===== AI Humanizer (beta; shown to test accounts until it launches) ===== -->
+    <!-- Humanizer Studio: full screen (pkchecker.com/studio), drawn by hzxRender() -->
+    <div class="hzx" id="hzx" hidden role="dialog" aria-modal="true" aria-label="Humanizer Studio">
+      <header class="hzx-head">
+        <div class="hzx-brand"><span class="hzx-logo"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8.457 5.957 L10.043 7.543 C10.433 7.933 10.433 8.567 10.043 8.957 L5.543 13.457 C5.355 13.645 5.101 13.75 4.836 13.75 L2.25 13.75 L2.25 11.164 C2.25 10.899 2.355 10.645 2.543 10.457 L7.043 5.957 C7.433 5.567 8.067 5.567 8.457 5.957 Z"/><line x1="6.25" y1="6.75" x2="9.25" y2="9.75"/><path d="M12 1.75 C12.225 3.212 12.787 3.775 14.25 4 C12.787 4.225 12.225 4.787 12 6.25 C11.775 4.787 11.213 4.225 9.75 4 C11.213 3.775 11.775 3.212 12 1.75 Z"/></svg></span><b>Humanizer Studio</b></div>
+        <div class="hzx-file" id="hzxFile" dir="auto"></div>
+        <div class="hzx-acts">
+          <button type="button" class="hzx-ib" id="hzxUndo" onclick="hzxUndo()"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5.5 3.5 L2.75 6.25 L5.5 9"/><path d="M2.75 6.25 H10 A3.25 3.25 0 0 1 10 12.75 H7"/></svg></button>
+          <button type="button" class="hzx-ib" id="hzxRedo" onclick="hzxRedo()"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10.5 3.5 L13.25 6.25 L10.5 9"/><path d="M13.25 6.25 H6 A3.25 3.25 0 0 0 6 12.75 H9"/></svg></button>
+          <button type="button" class="hzx-dl" onclick="hzStDownload()"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="8" y1="2.25" x2="8" y2="9.75"/><path d="M4.75 6.5 L8 9.75 L11.25 6.5"/><path d="M2.5 10.5 V12 C2.5 12.83 3.17 13.5 4 13.5 H12 C12.83 13.5 13.5 12.83 13.5 12 V10.5"/></svg><span id="hzxDlLbl"></span></button>
+          <button type="button" class="hzx-ib hzx-x" id="hzxX" onclick="hzxClose()">×</button>
+        </div>
+      </header>
+      <div class="hzx-filters"><div class="hzx-seg" id="hzxSeg"></div><div class="hzx-legend" id="hzxLegend"></div></div>
+      <div class="hzx-main">
+        <div class="hzx-scroll" id="hzxScroll">
+          <div class="hzx-hlbar" id="hzxHlBar" hidden></div>
+          <div class="hzx-doc" id="hzxDoc"></div>
+          <iframe class="hzx-pdf" id="hzxPdf" title="PDF" hidden></iframe>
+        </div>
+        <aside class="hzx-panel" id="hzxPanel"></aside>
+      </div>
+      <div class="hzx-float" id="hzxFloat" hidden></div>
+    </div>
     <div class="tabpane" id="pane-humanizer" style="display:none;">
      <div class="hz-layout">
       <div class="hz-main">
@@ -3782,6 +3955,14 @@ if (new URLSearchParams(location.search).has('preview')) {
             <span class="hz-btn-out" data-i18n="hz_choose">اختر ملفًا</span>
             <small data-i18n="hz_docs_hint">حتى 25 ميجابايت. يُقسَّم الملف إلى أجزاء (حتى 3,000 كلمة لكل جزء) وتختار منها ما تريد أنسنته.</small>
           </label>
+          <div class="hz-st" id="hzDocSt" hidden>
+            <div class="hz-doc-head">
+              <span class="hz-bal-ic hz-ic-words"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5.25 2 L9 2 L12.75 5.75 L12.75 12 C12.75 13.105 11.855 14 10.75 14 L5.25 14 C4.145 14 3.25 13.105 3.25 12 L3.25 4 C3.25 2.895 4.145 2 5.25 2 Z"/><path d="M9 2 L9 4.75 C9 5.302 9.448 5.75 10 5.75 L12.75 5.75"/><line x1="5.5" y1="8.5" x2="10.5" y2="8.5"/><line x1="5.5" y1="11" x2="10.5" y2="11"/></svg></span>
+              <span class="hz-doc-t"><b id="hzDocStName" dir="auto"></b><small id="hzDocStSum"></small></span>
+              <button type="button" class="hz-del" onclick="hzStDelete()"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.75 4.25h10.5M6.25 4.25V2.75h3.5v1.5M4.25 4.25l.6 8.4c.06.9.8 1.6 1.7 1.6h2.9c.9 0 1.64-.7 1.7-1.6l.6-8.4"/></svg><span data-i18n="hz_doc_delete">حذف الملف</span></button>
+            </div>
+            <div class="hzx-card-acts"><button type="button" class="hz-go" onclick="hzxOpen()"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9.5 2.25 H13.75 V6.5"/><line x1="13.75" y1="2.25" x2="8.25" y2="7.75"/><path d="M12 9.5 V12.5 C12 13.19 11.44 13.75 10.75 13.75 H3.5 C2.81 13.75 2.25 13.19 2.25 12.5 V5.25 C2.25 4.56 2.81 4 3.5 4 H6.5"/></svg><span class="hzx-open-lbl">فتح الاستوديو</span></button></div>
+          </div>
           <div class="hz-doc" id="hzDoc" hidden>
             <div class="hz-doc-head">
               <span class="hz-bal-ic hz-ic-words"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5.25 2 L9 2 L12.75 5.75 L12.75 12 C12.75 13.105 11.855 14 10.75 14 L5.25 14 C4.145 14 3.25 13.105 3.25 12 L3.25 4 C3.25 2.895 4.145 2 5.25 2 Z"/><path d="M9 2 L9 4.75 C9 5.302 9.448 5.75 10 5.75 L12.75 5.75"/><line x1="5.5" y1="8.5" x2="10.5" y2="8.5"/><line x1="5.5" y1="11" x2="10.5" y2="11"/></svg></span>
@@ -3828,14 +4009,15 @@ if (new URLSearchParams(location.search).has('preview')) {
               <span class="hz-doc-t"><b id="hzStName" dir="auto"></b><small id="hzStSum"></small></span>
               <button type="button" class="hz-del" onclick="hzStDelete()"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.75 4.25h10.5M6.25 4.25V2.75h3.5v1.5M4.25 4.25l.6 8.4c.06.9.8 1.6 1.7 1.6h2.9c.9 0 1.64-.7 1.7-1.6l.6-8.4"/></svg><span data-i18n="hz_doc_delete">حذف الملف</span></button>
             </div>
-            <div class="hz-st-legend">
+            <div class="hzx-card-acts"><button type="button" class="hz-go" onclick="hzxOpen()"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9.5 2.25 H13.75 V6.5"/><line x1="13.75" y1="2.25" x2="8.25" y2="7.75"/><path d="M12 9.5 V12.5 C12 13.19 11.44 13.75 10.75 13.75 H3.5 C2.81 13.75 2.25 13.19 2.25 12.5 V5.25 C2.25 4.56 2.81 4 3.5 4 H6.5"/></svg><span class="hzx-open-lbl">فتح الاستوديو</span></button></div>
+            <div class="hz-st-legend" style="display:none">
               <span><i class="hz-lg hz-lg-ai"></i><span data-i18n="hz_st_leg_ai">ذكاء اصطناعي</span></span>
               <span><i class="hz-lg hz-lg-sim"></i><span data-i18n="hz_st_leg_sim">اقتباس</span></span>
               <span><i class="hz-lg hz-lg-done"></i><span data-i18n="hz_st_leg_done">تمت إعادة الصياغة</span></span>
               <small data-i18n="hz_st_tap">اضغط على أي فقرة مميزة لإعادة صياغتها.</small>
             </div>
-            <div class="hz-st-doc" id="hzStDoc"></div>
-            <div class="hz-doc-foot">
+            <div class="hz-st-doc" id="hzStDoc" style="display:none"></div>
+            <div class="hz-doc-foot" style="display:none">
               <button type="button" class="hz-go hz-go-sm" onclick="hzStDownload()"><span data-i18n="hz_st_download">تحميل الملف المعدّل (.docx)</span></button>
             </div>
           </div>
@@ -5973,8 +6155,11 @@ function pkTabFromPath(p){
   return m ? pkTabFromHash(m[1]) : null;
 }
 var PK_CLEAN_URLS = location.protocol !== 'file:';
+// pkchecker.com/studio: the Humanizer tab, with the full-screen studio reopened from this browser's saved file.
+var PK_HZX_BOOT = !PK_DOCS && (/^\/studio\/?$/i.test(location.pathname) || location.hash === '#studio');
 function pkSetTabHash(tab){
   if (PK_DOCS || new URLSearchParams(location.search).has('preview') || /access_token=/.test(location.hash)) return;
+  if (tab === 'humanizer' && (PK_HZX_BOOT || (typeof hzx !== 'undefined' && hzx.open))) return;
   const slug = PK_TAB_SLUGS[tab];
   if (!slug) return;
   if (!PK_CLEAN_URLS) {
@@ -5994,11 +6179,12 @@ function pkSetTabHash(tab){
   // Came from the public API docs, then signed in: back to the API tab once.
   try { const back = localStorage.getItem('pk-after-login-tab'); if (back) { localStorage.removeItem('pk-after-login-tab'); if (!PK_DOCS) savedTab = back; } } catch (e) {}
   if (PK_DOCS) savedTab = 'dev-api';
+  if (PK_HZX_BOOT) savedTab = 'humanizer';
   // A link can open a tab (e.g. the home page's "See all reviews": ?tab=reviews).
   try { const q = new URLSearchParams(location.search); if (!q.has('preview') && q.get('tab') === 'reviews') savedTab = 'reviews'; } catch (e) {}
   // A tab in the address (#store, #wallet...) wins. Not signed in yet: it is kept for right after login.
   try {
-    const fromHash = PK_DOCS ? null : (pkTabFromHash(location.hash) || pkTabFromPath(location.pathname));
+    const fromHash = PK_DOCS ? null : (PK_HZX_BOOT ? 'humanizer' : (pkTabFromHash(location.hash) || pkTabFromPath(location.pathname)));
     if (fromHash && document.getElementById('pane-' + fromHash)) {
       savedTab = fromHash;
       if (!localStorage.getItem('prokeys-user-id')) localStorage.setItem('pk-after-login-tab', fromHash);
@@ -15667,7 +15853,7 @@ function hzShowNav(){
   const on = PK_TESTER || HZ_PUBLIC;
   document.querySelectorAll('.hz-nav').forEach(el => { el.style.display = on ? '' : 'none'; });
   const open = document.getElementById('pane-humanizer')?.style.display === 'block';
-  if (!on && open) { goTab('new-check'); return; }
+  if (!on && open) { if (typeof hzxClose === 'function') hzxClose(false); goTab('new-check'); return; }
   // Opened straight on the tab (refresh or a /humanizer link): load it once the account is known.
   if (on && open && !hzBooted) { hzBooted = true; hzSyncBalance(); hzRenderRuns(); hzLoadWallet(); hzDocRestore(); hzStRestore(); }
 }
@@ -15827,15 +16013,22 @@ async function hzDocLoad(file){
   if (file.size > HZ_DOC_MAX_BYTES) { toast(t('hz_doc_big'), 'error'); return; }
   const drop = document.getElementById('hzDocDrop'); drop.classList.add('is-busy');
   drop.querySelector('b').textContent = t('hz_doc_reading');
-  let paras = null;
-  try { paras = await hzReadFile(file, msg => { drop.querySelector('b').textContent = msg; }); } catch (e) { console.warn('hz read', e); }
+  // The text is read from the file, cut into its paragraphs and opened in the studio (no report: nothing highlighted).
+  // A .docx keeps its own structure, so the download is the same file with the paragraphs changed.
+  let doc = null;
+  try {
+    if (/\.docx$/i.test(file.name)) doc = await hzStReadDoc(file);
+    else { const ps = await hzReadFile(file, msg => { drop.querySelector('b').textContent = msg; }); doc = ps ? { kind: 'pdf', paras: ps.map((text, idx) => ({ idx, text })) } : null; }
+  } catch (e) { console.warn('hz read', e); }
   drop.classList.remove('is-busy'); drop.querySelector('b').textContent = t('hz_docs_drop');
-  const secs = paras ? hzSplitSections(paras) : [];
-  if (!secs.length || secs.reduce((a, s) => a + s.words, 0) < HZ_MIN) { toast(t('hz_doc_err'), 'error'); return; }
-  hzDoc = { name: file.name, secs, at: Date.now() };
+  const paras = (doc?.paras || []).filter(p => p.text).map(p => ({ idx: p.idx, text: p.text, cur: p.text, words: hzWordCount(p.text), flag: null, marks: null, pct: 0, state: 'ready' }));
+  if (!paras.length || paras.reduce((a, p) => a + p.words, 0) < HZ_MIN) { toast(t('hz_doc_err'), 'error'); return; }
+  if (hzSt && hzSt.paras.some(hzxUpd) && !(await appConfirm(hzxT('replace_q'), { confirmLabel: hzxT('replace_btn') }))) return;
+  hzxClose(false); hzx.sel = new Set(); hzx.locked = false;
+  hzSt = { src: 'docs', name: file.name, kind: doc.kind, file, rep: null, aiPct: null, simPct: null, paras, undo: [], redo: [], at: Date.now() };
+  await hzStSave();
   if (!hzState) await hzSyncBalance();
-  drop.hidden = true; document.getElementById('hzDoc').hidden = false;
-  hzDocRender();
+  hzStOpen();
 }
 // The sections are kept in this browser (per account), so a refresh does not lose them.
 function hzDocKey(){ return 'pk-hz-doc:' + (typeof PROKEYS_USER_ID !== 'undefined' ? PROKEYS_USER_ID : ''); }
@@ -16015,6 +16208,13 @@ async function hzReportShingles(file){
   const shingles = new Map();
   for (let p = 1; p <= doc.numPages; p++) {
     const page = await doc.getPage(p);
+    // The report's own score, from its first pages ("36% detected as AI" / "12% Overall Similarity").
+    if (p <= 3 && shingles.aiPct == null) {
+      const tx = (await page.getTextContent()).items.map(it => it.str || '').join(' ').replace(/\s+/g, ' ');
+      const ai = tx.match(/(\d{1,3})\s*%\s*detected as AI/i), sim = tx.match(/(\d{1,3})\s*%\s*Overall Similarity/i);
+      if (ai) shingles.aiPct = Number(ai[1]);
+      if (sim && shingles.simPct == null) shingles.simPct = Number(sim[1]);
+    }
     const hl = await hzPageHighlights(page);
     if (!hl.length) continue;
     const items = (await page.getTextContent()).items;
@@ -16075,23 +16275,20 @@ async function hzStAnalyze(){
     if (!doc || !doc.paras.some(p => p.text)) { toast(t('hz_st_err_doc'), 'error'); return; }
     let sh; try { sh = await hzReportShingles(hzStFiles.rep); } catch (e) { console.warn(e); toast(t('hz_st_err_rep'), 'error'); return; }
     const paras = doc.paras.filter(p => p.text).map(p => {
-      const w = hzNormWords(p.text); let hit = 0; const cats = { ai: 0, sim: 0 };
-      for (let i = 0; i + 3 < w.length; i++) { const c = sh.get(w[i] + ' ' + w[i + 1] + ' ' + w[i + 2] + ' ' + w[i + 3]); if (c) { hit++; cats[c]++; } }
-      const total = Math.max(1, w.length - 3);
-      const flagged = hit >= 2 && (hit / total >= 0.2 || hit >= 12);
-      return { idx: p.idx, text: p.text, words: hzWordCount(p.text), flag: flagged ? (cats.ai >= cats.sim ? 'ai' : 'sim') : null, out: '', run: null, state: 'ready' };
+      const m = hzxMarks(p.text, sh);
+      return { idx: p.idx, text: p.text, cur: p.text, words: hzWordCount(p.text), flag: m.flag, marks: m.marks, pct: m.pct, state: 'ready' };
     });
-    hzSt = { name: hzStFiles.doc.name, kind: doc.kind, file: hzStFiles.doc, paras, at: Date.now() };
-    hzStSel = -1;
+    hzSt = { src: 'report', name: hzStFiles.doc.name, kind: doc.kind, file: hzStFiles.doc, rep: hzStFiles.rep, aiPct: sh.aiPct ?? null, simPct: sh.simPct ?? null, paras, undo: [], redo: [], at: Date.now() };
+    hzStSel = -1; hzx.open = false;
     await hzStSave();
     hzStOpen();
     if (!paras.some(p => p.flag)) toast(t('hz_st_none'), 'info');
   } finally { btn.textContent = label; btn.disabled = !(hzStFiles.doc && hzStFiles.rep); }
 }
+// The studio opens full screen (hzxOpen); the tab keeps a card to reopen it.
 function hzStOpen(){
-  document.getElementById('hzStPick').hidden = true; document.getElementById('hzStFoot').hidden = true;
-  document.getElementById('hzSt').hidden = false;
-  hzStRender();
+  hzxCards();
+  hzxOpen();
 }
 function hzStRender(){
   if (!hzSt) return;
@@ -16140,17 +16337,17 @@ async function hzStPoll(){
 // The rewritten paragraphs put back into the customer's own .docx: the paragraph's settings and the
 // main run's formatting are kept; footnote marks, images and bookmarks in the paragraph stay.
 async function hzStDownload(){
-  if (!hzSt || !hzSt.paras.some(p => p.state === 'done')) { toast(t('hz_st_none_done'), 'info'); return; }
+  if (!hzSt || !hzSt.paras.some(hzxUpd)) { toast(t('hz_st_none_done'), 'info'); return; }
   const outName = hzSt.name.replace(/\.(docx|pdf)$/i, '') + ' - Updated.docx';
   try {
-    if (hzSt.kind !== 'docx') { hzSaveBlob(await hzMakeDocx(hzSt.paras.map(p => p.state === 'done' ? p.out : p.text)), outName); return; }
+    if (hzSt.kind !== 'docx') { hzSaveBlob(await hzMakeDocx(hzSt.paras.map(hzxCur)), outName); return; }
     await hzLoadScript(HZ_JSZIP);
     const zip = await JSZip.loadAsync(await hzSt.file.arrayBuffer());
     const dom = new DOMParser().parseFromString(await zip.file('word/document.xml').async('string'), 'application/xml');
     const ps = [...dom.getElementsByTagNameNS(HZ_W_NS, 'p')].filter(p => !p.getElementsByTagNameNS(HZ_W_NS, 'p').length && !hzInFallback(p));
     const KEEP = ['footnoteReference', 'endnoteReference', 'drawing', 'pict', 'object'];
     for (const p of hzSt.paras) {
-      if (p.state !== 'done') continue;
+      if (!hzxUpd(p)) continue;
       const el = ps[p.idx]; if (!el) continue;
       // Formatting of the run holding most of the paragraph's text (not a bold lead-in word).
       let main = null, most = -1;
@@ -16168,7 +16365,7 @@ async function hzStDownload(){
       }
       const r = dom.createElementNS(HZ_W_NS, 'w:r');
       if (rPr) r.appendChild(rPr.cloneNode(true));
-      const tt = dom.createElementNS(HZ_W_NS, 'w:t'); tt.setAttribute('xml:space', 'preserve'); tt.textContent = p.out;
+      const tt = dom.createElementNS(HZ_W_NS, 'w:t'); tt.setAttribute('xml:space', 'preserve'); tt.textContent = hzxCur(p);
       r.appendChild(tt); el.appendChild(r);
       kept.forEach(k => el.appendChild(k));
     }
@@ -16191,19 +16388,637 @@ async function hzStRestore(){
   try {
     const db = await hzIdb();
     const d = await new Promise(ok => { const q = db.transaction('studio').objectStore('studio').get(hzDocKey()); q.onsuccess = () => ok(q.result); q.onerror = () => ok(null); });
-    if (!d || !Array.isArray(d.paras) || !d.file) return;
-    hzSt = d; hzStOpen();
-    if (hzSt.paras.some(p => p.state === 'running' && p.run)) { clearInterval(hzStTimer); hzStTimer = setInterval(hzStPoll, 4000); hzStPoll(); }
-  } catch (e) {}
+    if (!d || !Array.isArray(d.paras) || !d.file) { hzxBootDone(); return; }
+    hzSt = d; if (!hzSt.src) hzSt.src = 'report';
+    hzSt.paras.forEach(hzxCur);
+    hzxCards();
+    // Opened on pkchecker.com/studio (link or refresh while it was open): straight back into the studio.
+    if (PK_HZX_BOOT) { PK_HZX_BOOT = false; hzxOpen(); }
+    hzxResume();
+  } catch (e) { hzxBootDone(); }
 }
+// /studio with nothing saved in this browser: the Humanizer tab's own address.
+function hzxBootDone(){ if (PK_HZX_BOOT) { PK_HZX_BOOT = false; pkSetTabHash('humanizer'); } }
 async function hzStDelete(){
   if (!(await appConfirm(t('hz_doc_del_q'), { danger: true, confirmLabel: t('hz_del_btn') }))) return;
+  hzxClose(); hzx.sel = new Set(); hzx.locked = false;
   hzSt = null; hzStSel = -1; clearInterval(hzStTimer); hzStSave();
   hzStFiles = { doc: null, rep: null };
   document.getElementById('hzStDocName').textContent = ''; document.getElementById('hzStRepName').textContent = '';
   document.getElementById('hzStGo').disabled = true;
   document.getElementById('hzSt').hidden = true; document.getElementById('hzStPick').hidden = false; document.getElementById('hzStFoot').hidden = false;
+  hzxCards();
 }
+/* ===== Humanizer Studio: full screen, its own address (pkchecker.com/studio) =====
+   One studio for both entries: a file + its Turnitin report (highlights), or a file alone (Docs tab).
+   Paragraphs are ticked and humanized in place; runs are cut to what the customer's balance covers,
+   and when it runs out, editing locks and the word packs are offered in the side panel. */
+const HZX_T = {
+  brand:        ['Humanizer Studio', 'Humanizer Studio'],
+  undo:         ['تراجع', 'Undo'],
+  redo:         ['إعادة', 'Redo'],
+  download:     ['تحميل', 'Download'],
+  close:        ['إغلاق', 'Close'],
+  f_doc:        ['المستند', 'Document'],
+  f_hl:         ['المميزة فقط ({n})', 'Highlighted Only ({n})'],
+  f_pdf:        ['عرض التقرير PDF', 'View PDF'],
+  leg_ai:       ['{p}% مرصود كذكاء اصطناعي', '{p}% detected as AI'],
+  leg_sim:      ['{p}% تشابه', '{p}% similarity'],
+  leg_words:    ['{w} كلمة', '{w} words'],
+  flagged:      ['{p}% مرصودة', '{p}% Flagged'],
+  updated:      ['تم التحديث', 'Updated'],
+  running:      ['جاري الأنسنة…', 'Humanizing…'],
+  waiting:      ['في الانتظار', 'Queued'],
+  edit:         ['تعديل الفقرة', 'Edit paragraph'],
+  hl_bar:       ['{n} مميزة • {c} سليمة (مطابقة لتقرير PDF)', '{n} highlighted • {c} clean (exact PDF match)'],
+  hl_next:      ['المميزة التالية ↓', 'Next Highlight ↓'],
+  hl_sel:       ['تحديد المميزة ({n})', 'Select Highlighted ({n})'],
+  hl_none:      ['لا توجد فقرات مميزة في هذا الملف.', 'No highlighted paragraphs in this file.'],
+  p_title:      ['أنسنة الفقرات', 'Humanize paragraphs'],
+  p_info_rep:   ['تقرير Turnitin: {p}% مرصود كذكاء اصطناعي. تمت مطابقة {n} فقرة مميزة من ملف PDF. اضغط على أي فقرة مميزة أو على «تحديد المميزة».', 'Turnitin Report: {p}% detected as AI. {n} highlighted section(s) matched from your PDF. Tap any highlighted paragraph or click Select Highlighted.'],
+  p_info_rep2:  ['تقرير Turnitin: تمت مطابقة {n} فقرة مميزة من ملف PDF. اضغط على أي فقرة مميزة أو على «تحديد المميزة».', 'Turnitin Report: {n} highlighted section(s) matched from your PDF. Tap any highlighted paragraph or click Select Highlighted.'],
+  p_info_doc:   ['تم تقسيم ملفك إلى {n} فقرة ({w} كلمة). أنسن الملف كله، أو حدد الفقرات التي تريدها.', 'Your file is split into {n} paragraphs ({w} words). Humanize the whole file, or tick the paragraphs you want.'],
+  p_what:       ['ماذا تريد أن تؤنسن؟', 'What to humanize'],
+  p_pick:       ['فقرات تختارها', 'Paragraphs you choose'],
+  p_pick_sub:   ['{n} محددة • {w} كلمة', '{n} selected • {w} words'],
+  p_whole:      ['المستند كله', 'The whole document'],
+  p_whole_sub:  ['{n} فقرة • {w} كلمة', '{n} paragraphs • {w} words'],
+  btn_sel:      ['أنسنة {n} محددة ({w} كلمة)', 'Humanize {n} selected ({w}w)'],
+  btn_whole:    ['أنسنة المستند كله ({w} كلمة)', 'Humanize whole document ({w}w)'],
+  btn_tick:     ['حدد الفقرات المراد أنسنتها', 'Tick paragraphs to humanize'],
+  btn_run:      ['جاري الأنسنة… {i} من {n}', 'Humanizing… {i} of {n}'],
+  btn_none:     ['كل الفقرات تمت أنسنتها', 'Every paragraph is humanized'],
+  bal:          ['رصيدك: {r} • {w} كلمة في باقة الكلمات', 'Balance: {r} • {w} words in word packs'],
+  bal_free:     ['المجاني اليوم {a} من {b} (حتى {m} كلمة للمرة)', 'free today {a} of {b} (up to {m} words each)'],
+  bal_tier:     ['باقتك اليوم {a} من {b} (حتى {m} كلمة للمرة)', 'your plan today {a} of {b} (up to {m} words each)'],
+  bal_unl:      ['باقتك: غير محدود (حتى {m} كلمة للمرة)', 'your plan: unlimited (up to {m} words each)'],
+  ok_t:         ['تم التحديث بنجاح!', 'Updated cleanly!'],
+  ok_b:         ['حدد فقرات أخرى أو اضغط «تحميل» للحصول على ملف «{f}».', 'Tap more paragraphs or click Download for your "{f}" file.'],
+  part:         ['رصيدك الحالي يغطي حوالي {a} من {b} كلمة. الباقي ينتظر حتى تحصل على باقة كلمات.', 'Your balance covers about {a} of {b} words. The rest waits until you get a word pack.'],
+  lock_t:       ['انتهت الكوتة المتاحة لك', 'Your available quota is used up'],
+  lock_b:       ['{n} فقرة ({w} كلمة) في انتظار الأنسنة. اشترِ باقة كلمات لاستكمال التعديل؛ تُضاف الكلمات فورًا وتكمل من حيث توقفت.', '{n} paragraph(s) ({w} words) are waiting. Get a word pack to continue; the words are added at once and you carry on where you stopped.'],
+  lock_b0:      ['اشترِ باقة كلمات لاستكمال التعديل؛ تُضاف الكلمات فورًا وتكمل من حيث توقفت.', 'Get a word pack to continue; the words are added at once and you carry on where you stopped.'],
+  wal:          ['رصيد المحفظة: {p} ج.م', 'Wallet balance: {p} EGP'],
+  buy:          ['شراء الباقة', 'Buy pack'],
+  topup:        ['شحن المحفظة', 'Top up wallet'],
+  cont:         ['تم تفعيل الباقة. اضغط «أنسنة» لاستكمال التعديل.', 'Pack active. Click Humanize to continue.'],
+  tip:          ['نصيحة: حدد أي نص في الصفحة (30 كلمة أو أكثر) لأنسنته وحده. اضغط على أي فقرة لتعديلها مباشرة.', 'Tip: select any text on the page (30+ words) to humanize just that. Click any paragraph to edit it directly.'],
+  bar_n:        ['{n} فقرة محددة ({w} كلمة)', '{n} paragraph(s) selected ({w} words)'],
+  bar_txt:      ['نص محدد ({w} كلمة)', 'Selected text ({w} words)'],
+  bar_sub_docx: ['يتم التعديل مباشرة في ملف ‎.docx‎ الخاص بك', 'Updates directly in your .docx file'],
+  bar_sub:      ['يتم التعديل مباشرة في ملفك', 'Updates directly in your file'],
+  bar_go:       ['أنسنة', 'Humanize'],
+  short:        ['بعض الفقرات أقصر من 30 كلمة فلم تُرسل وحدها. حددها مع فقرات أخرى.', 'Some paragraphs are under 30 words and were not sent alone. Select them with other paragraphs.'],
+  txt_miss:     ['تعذر العثور على النص المحدد في الفقرة. حدده مرة أخرى.', 'The selected text was not found in the paragraph. Select it again.'],
+  replace_q:    ['لديك ملف مفتوح في الاستوديو وعليه تعديلات. فتح ملف جديد سيستبدله. هل تريد المتابعة؟', 'A file with edits is open in the studio. Opening a new file replaces it. Continue?'],
+  replace_btn:  ['استبدال', 'Replace'],
+  card_open:    ['فتح الاستوديو', 'Open studio'],
+  card_sum:     ['{n} فقرة • {u} تم تحديثها', '{n} paragraphs • {u} updated'],
+};
+function hzxT(k, v){
+  let s = (HZX_T[k] || [k, k])[currentLang === 'ar' ? 0 : 1];
+  if (v) for (const x in v) s = s.split('{' + x + '}').join(v[x]);
+  return s;
+}
+const HZX_SV = (d, sw) => '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="' + (sw || 1.3) + '" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + d + '</svg>';
+const HZX_IC = {
+  wand: HZX_SV('<path d="M8.457 5.957 L10.043 7.543 C10.433 7.933 10.433 8.567 10.043 8.957 L5.543 13.457 C5.355 13.645 5.101 13.75 4.836 13.75 L2.25 13.75 L2.25 11.164 C2.25 10.899 2.355 10.645 2.543 10.457 L7.043 5.957 C7.433 5.567 8.067 5.567 8.457 5.957 Z"/><line x1="6.25" y1="6.75" x2="9.25" y2="9.75"/><path d="M12 1.75 C12.225 3.212 12.787 3.775 14.25 4 C12.787 4.225 12.225 4.787 12 6.25 C11.775 4.787 11.213 4.225 9.75 4 C11.213 3.775 11.775 3.212 12 1.75 Z"/>'),
+  doc: HZX_SV('<path d="M5.25 2 L9 2 L12.75 5.75 L12.75 12 C12.75 13.105 11.855 14 10.75 14 L5.25 14 C4.145 14 3.25 13.105 3.25 12 L3.25 4 C3.25 2.895 4.145 2 5.25 2 Z"/><path d="M9 2 L9 5.75 L12.75 5.75"/><line x1="5.5" y1="8.5" x2="10.5" y2="8.5"/><line x1="5.5" y1="11" x2="9" y2="11"/>'),
+  hl: HZX_SV('<path d="M9.5 2.5 L13.5 6.5 L7.5 12.5 L3.5 12.5 L3.5 8.5 Z"/><line x1="2" y1="14.25" x2="14" y2="14.25"/>'),
+  pdf: HZX_SV('<path d="M1.5 8 C3 4.75 5.25 3.25 8 3.25 C10.75 3.25 13 4.75 14.5 8 C13 11.25 10.75 12.75 8 12.75 C5.25 12.75 3 11.25 1.5 8 Z"/><circle cx="8" cy="8" r="2"/>'),
+  check: HZX_SV('<path d="M3.5 8.5 L6.5 11.5 L12.5 4.5"/>', 1.8),
+  pen: HZX_SV('<path d="M10.5 2.75 L13.25 5.5 L6 12.75 L2.75 13.25 L3.25 10 Z"/><line x1="9" y1="4.25" x2="11.75" y2="7"/>'),
+  info: HZX_SV('<circle cx="8" cy="8" r="6.25"/><line x1="8" y1="7.25" x2="8" y2="11"/><circle cx="8" cy="5" r=".5" fill="currentColor"/>'),
+  lock: HZX_SV('<rect x="3" y="7" width="10" height="7" rx="1.6"/><path d="M5.25 7 V5 A2.75 2.75 0 0 1 10.75 5 V7"/>'),
+  bulb: HZX_SV('<path d="M6 11.5 h4 M6.5 13.75 h3 M5.25 9.25 A4 4 0 1 1 10.75 9.25 C10.1 9.8 10 10.4 10 11.5 H6 C6 10.4 5.9 9.8 5.25 9.25 Z"/>'),
+};
+const hzx = { open: false, filter: 'doc', sel: new Set(), mode: 'pick', focus: -1, success: false, busy: false, prog: null, locked: false, textSel: null, pdfUrl: null, pushed: false };
+
+// The paragraph's text now (older saved studios kept the result in `out`).
+function hzxCur(p){ if (p.cur == null) p.cur = p.state === 'done' && p.out ? p.out : p.text; return p.cur; }
+function hzxUpd(p){ return hzxCur(p) !== p.text; }
+function hzxWords(p){ return hzWordCount(hzxCur(p)); }
+const hzxRtl = () => currentLang === 'ar';
+
+// Words of a paragraph that the report highlights: token ranges on the original text.
+function hzxMarks(text, sh){
+  const toks = String(text).split(/(\s+)/), map = [], norm = [];
+  toks.forEach((tk, ti) => { if (ti % 2) return; hzNormWords(tk).forEach(w => { norm.push(w); map.push(ti); }); });
+  const on = new Set(); let hit = 0; const cats = { ai: 0, sim: 0 };
+  for (let i = 0; i + 3 < norm.length; i++) {
+    const c = sh.get(norm[i] + ' ' + norm[i + 1] + ' ' + norm[i + 2] + ' ' + norm[i + 3]);
+    if (!c) continue;
+    hit++; cats[c]++;
+    for (let k = 0; k < 4; k++) on.add(map[i + k]);
+  }
+  const total = Math.max(1, norm.length - 3);
+  const flag = hit >= 2 && (hit / total >= 0.2 || hit >= 12) ? (cats.ai >= cats.sim ? 'ai' : 'sim') : null;
+  const idx = [...on].sort((a, b) => a - b), ranges = [];
+  for (const t of idx) { const last = ranges[ranges.length - 1]; if (last && t - last[1] <= 2) last[1] = t; else ranges.push([t, t]); }
+  const wordToks = toks.filter((tk, ti) => !(ti % 2) && tk).length || 1;
+  return { flag, marks: flag ? ranges : null, pct: flag ? Math.min(100, Math.round(on.size / wordToks * 100)) : 0 };
+}
+function hzxTextHtml(p){
+  const cur = hzxCur(p);
+  if (hzxUpd(p) || !p.marks || !p.marks.length) return escapeHtml(cur);
+  const toks = p.text.split(/(\s+)/); let out = '', r = 0;
+  toks.forEach((tk, ti) => {
+    const rg = p.marks[r];
+    if (rg && ti === rg[0]) out += '<mark>';
+    out += escapeHtml(tk);
+    if (rg && ti === rg[1]) { out += '</mark>'; r++; }
+  });
+  return out;
+}
+
+/* ---- open / close, address ---- */
+function hzxUrl(open){
+  if (PK_DOCS) return;
+  try {
+    if (open) {
+      const target = PK_CLEAN_URLS ? '/studio' : location.pathname + '#studio';
+      if ((PK_CLEAN_URLS ? location.pathname : location.hash) === (PK_CLEAN_URLS ? '/studio' : '#studio')) return;
+      history.pushState({ hzx: 1 }, '', target + (PK_CLEAN_URLS ? location.search : '')); hzx.pushed = true;
+    } else if (hzx.pushed && history.state?.hzx) { hzx.pushed = false; history.back(); }
+    else { hzx.pushed = false; pkSetTabHash('humanizer'); }
+  } catch (e) {}
+}
+function hzxOpen(){
+  if (!hzSt) return;
+  const el = document.getElementById('hzx'); if (!el) return;
+  hzSt.paras.forEach(hzxCur);
+  if (!hzx.open) { hzx.filter = 'doc'; hzx.sel = new Set(); hzx.focus = -1; hzx.success = false; hzx.textSel = null; hzx.mode = hzSt.src === 'docs' ? 'whole' : 'pick'; }
+  if (el.parentNode !== document.body) document.body.appendChild(el);   // above every layer of the page
+  hzx.open = true; el.hidden = false; document.documentElement.classList.add('hzx-lock');
+  el.setAttribute('dir', hzxRtl() ? 'rtl' : 'ltr');
+  hzxUrl(true);
+  if (!hzState) hzSyncBalance().then(hzxPanel);
+  hzLoadWallet().then(hzxPanel);
+  hzxRender();
+}
+function hzxClose(nav = true){
+  const el = document.getElementById('hzx'); if (!el || !hzx.open) return;
+  hzx.open = false; el.hidden = true; document.documentElement.classList.remove('hzx-lock');
+  if (hzx.pdfUrl) { URL.revokeObjectURL(hzx.pdfUrl); hzx.pdfUrl = null; }
+  if (nav) hzxUrl(false);
+  hzxCards();
+}
+window.addEventListener('popstate', () => {
+  const at = PK_CLEAN_URLS ? /^\/studio\/?$/.test(location.pathname) : location.hash === '#studio';
+  if (hzx.open && !at) { hzx.pushed = false; hzxClose(false); pkSetTabHash('humanizer'); }
+  else if (!hzx.open && at && hzSt) hzxOpen();
+});
+document.addEventListener('keydown', e => {
+  if (!hzx.open || e.key !== 'Escape' || document.activeElement?.isContentEditable) return;
+  if (hzx.sel.size || hzx.textSel) { hzx.sel.clear(); hzx.textSel = null; hzxRender(); }
+});
+
+/* ---- cards in the Docs and Studio tabs (the studio itself is the overlay) ---- */
+function hzxCards(){
+  const has = !!hzSt, src = hzSt?.src || 'report';
+  const sum = has ? hzxT('card_sum', { n: hzFmt(hzSt.paras.length), u: hzFmt(hzSt.paras.filter(hzxUpd).length) }) : '';
+  // Studio tab
+  const st = document.getElementById('hzSt'), pick = document.getElementById('hzStPick'), foot = document.getElementById('hzStFoot');
+  const onSt = has && src === 'report';
+  if (st) { st.hidden = !onSt; pick.hidden = onSt; foot.hidden = onSt; }
+  if (onSt) { document.getElementById('hzStName').textContent = hzSt.name; document.getElementById('hzStSum').textContent = sum; }
+  // Docs tab
+  const dc = document.getElementById('hzDocSt'), drop = document.getElementById('hzDocDrop');
+  const onDoc = has && src === 'docs';
+  if (dc) {
+    dc.hidden = !onDoc;
+    if (onDoc) { document.getElementById('hzDocStName').textContent = hzSt.name; document.getElementById('hzDocStSum').textContent = sum; }
+    if (drop && !hzDoc) drop.hidden = onDoc;
+  }
+  document.querySelectorAll('.hzx-open-lbl').forEach(e => { e.textContent = hzxT('card_open'); });
+}
+
+/* ---- render ---- */
+function hzxRender(){
+  if (!hzx.open || !hzSt) return;
+  hzxHead(); hzxDoc(); hzxPanel(); hzxBar();
+}
+function hzxHead(){
+  const P = hzSt.paras, hl = P.filter(p => p.flag).length, words = P.reduce((a, p) => a + hzxWords(p), 0);
+  const isRep = hzSt.src !== 'docs';
+  document.getElementById('hzxFile').textContent = hzSt.name;
+  const u = document.getElementById('hzxUndo'), r = document.getElementById('hzxRedo');
+  u.disabled = hzx.busy || !(hzSt.undo || []).length; r.disabled = hzx.busy || !(hzSt.redo || []).length;
+  u.title = hzxT('undo'); r.title = hzxT('redo');
+  document.getElementById('hzxDlLbl').textContent = hzxT('download');
+  document.getElementById('hzxX').title = hzxT('close');
+  if (hzx.filter !== 'doc' && !isRep) hzx.filter = 'doc';
+  const seg = (k, label, ic) => '<button type="button" class="' + (hzx.filter === k ? 'on' : '') + '" onclick="hzxFilter(\'' + k + '\')">' + ic + '<span>' + escapeHtml(label) + '</span></button>';
+  document.getElementById('hzxSeg').innerHTML = seg('doc', hzxT('f_doc'), HZX_IC.doc)
+    + (isRep ? seg('hl', hzxT('f_hl', { n: hl }), HZX_IC.hl) + (hzSt.rep ? seg('pdf', hzxT('f_pdf'), HZX_IC.pdf) : '') : '');
+  let leg = '';
+  if (isRep && hzSt.aiPct != null) leg += '<span class="hzx-lg"><i class="hzx-dot ai"></i>' + escapeHtml(hzxT('leg_ai', { p: hzSt.aiPct })) + '</span>';
+  else if (isRep && hzSt.simPct != null) leg += '<span class="hzx-lg"><i class="hzx-dot sim"></i>' + escapeHtml(hzxT('leg_sim', { p: hzSt.simPct })) + '</span>';
+  leg += '<span class="hzx-lg hzx-lg-w">' + escapeHtml(hzxT('leg_words', { w: hzFmt(words) })) + '</span>';
+  document.getElementById('hzxLegend').innerHTML = leg;
+}
+function hzxFilter(k){
+  hzx.filter = k;
+  if (k === 'pdf' && hzSt?.rep && !hzx.pdfUrl) hzx.pdfUrl = URL.createObjectURL(hzSt.rep);
+  hzxRender();
+  document.getElementById('hzxScroll').scrollTop = 0;
+}
+function hzxParaHtml(p, i){
+  const sel = hzx.sel.has(i), upd = hzxUpd(p), run = p.state === 'running', q = p.state === 'queued';
+  const cls = 'hzx-p' + (p.flag && !upd ? ' is-flag f-' + p.flag : '') + (upd ? ' is-upd' : '') + (sel ? ' is-sel' : '') + (run || q ? ' is-run' : '') + (i === hzx.focus ? ' is-focus' : '');
+  let tags = '';
+  if (run) tags += '<span class="hzx-tag t-run"><span class="hz-spin hz-spin-sm"></span>' + escapeHtml(hzxT('running')) + '</span>';
+  else if (q) tags += '<span class="hzx-tag t-q">' + escapeHtml(hzxT('waiting')) + '</span>';
+  else if (upd) tags += '<span class="hzx-tag t-upd">' + HZX_IC.check + escapeHtml(hzxT('updated')) + '</span>';
+  else if (p.flag) tags += '<span class="hzx-tag t-flag f-' + p.flag + '">' + escapeHtml(hzxT('flagged', { p: p.pct || 0 })) + '</span>';
+  return '<div class="' + cls + '" id="hzxp' + i + '" data-i="' + i + '" onclick="hzxParaClick(event,' + i + ')">'
+    + '<label class="hzx-cb" onclick="event.stopPropagation()"><input type="checkbox" ' + (sel ? 'checked ' : '') + (run || q || hzx.busy ? 'disabled ' : '') + 'onchange="hzxToggle(' + i + ')"><i></i></label>'
+    + '<div class="hzx-pb">' + (tags ? '<div class="hzx-tags">' + tags + '</div>' : '')
+    + '<div class="hzx-pt" dir="auto" ' + (run || q ? '' : 'contenteditable="true" spellcheck="false" ') + 'data-i="' + i + '" onfocus="hzxEditStart(this)" onblur="hzxEditEnd(this)" onpaste="hzxPaste(event)">' + hzxTextHtml(p) + '</div></div>'
+    + (run || q ? '' : '<button type="button" class="hzx-pen" title="' + escapeHtml(hzxT('edit')) + '" onclick="event.stopPropagation();hzxEdit(' + i + ')">' + HZX_IC.pen + '</button>')
+    + '</div>';
+}
+function hzxDoc(){
+  const box = document.getElementById('hzxDoc'), bar = document.getElementById('hzxHlBar'), pdf = document.getElementById('hzxPdf');
+  const P = hzSt.paras;
+  pdf.hidden = hzx.filter !== 'pdf'; box.hidden = hzx.filter === 'pdf';
+  if (hzx.filter === 'pdf') { bar.hidden = true; if (pdf.dataset.src !== hzx.pdfUrl) { pdf.src = hzx.pdfUrl || 'about:blank'; pdf.dataset.src = hzx.pdfUrl || ''; } return; }
+  const hlIdx = P.map((p, i) => p.flag ? i : -1).filter(i => i >= 0);
+  if (hzx.filter === 'hl') {
+    const open = hlIdx.filter(i => !hzxUpd(P[i]) && P[i].state !== 'running' && P[i].state !== 'queued');
+    bar.hidden = false;
+    bar.innerHTML = (hzSt.aiPct != null ? '<b class="hzx-hb-pct"><i class="hzx-dot ai"></i>' + escapeHtml(hzxT('leg_ai', { p: hzSt.aiPct })) + '</b>' : '')
+      + '<span class="hzx-hb-n">' + escapeHtml(hzxT('hl_bar', { n: hzFmt(hlIdx.length), c: hzFmt(P.length - hlIdx.length) })) + '</span>'
+      + '<span class="hzx-hb-acts"><button type="button" class="hzx-btn-o" onclick="hzxNext()" ' + (hlIdx.length ? '' : 'disabled') + '>' + escapeHtml(hzxT('hl_next')) + '</button>'
+      + '<button type="button" class="hzx-btn-p" onclick="hzxSelHl()" ' + (open.length && !hzx.busy ? '' : 'disabled') + '>' + escapeHtml(hzxT('hl_sel', { n: open.length })) + '</button></span>';
+    box.innerHTML = hlIdx.length ? hlIdx.map(i => hzxParaHtml(P[i], i)).join('') : '<p class="hzx-empty">' + escapeHtml(hzxT('hl_none')) + '</p>';
+    return;
+  }
+  bar.hidden = true;
+  box.innerHTML = P.map(hzxParaHtml).join('');
+}
+// Only one paragraph is redrawn (typing elsewhere is not disturbed).
+function hzxRedrawPara(i){
+  const el = document.getElementById('hzxp' + i); if (!el || !hzSt.paras[i]) return;
+  const tmp = document.createElement('div'); tmp.innerHTML = hzxParaHtml(hzSt.paras[i], i);
+  el.replaceWith(tmp.firstChild);
+}
+function hzxTargets(){
+  const P = hzSt.paras;
+  const idx = hzx.mode === 'whole'
+    ? P.map((p, i) => i).filter(i => !hzxUpd(P[i]) && P[i].state !== 'running' && P[i].state !== 'queued')
+    : [...hzx.sel].filter(i => P[i] && P[i].state !== 'running' && P[i].state !== 'queued').sort((a, b) => a - b);
+  return { idx, words: idx.reduce((a, i) => a + hzxWords(P[i]), 0) };
+}
+function hzxBalLine(){
+  const st = hzState; if (!st) return '';
+  const p = st.plan || {}, m = hzFmt(p.max_words || 0);
+  const r = p.runs_per_day == null ? hzxT('bal_unl', { m })
+    : hzxT(p.kind === 'tier' ? 'bal_tier' : 'bal_free', { a: Math.max(0, p.runs_per_day - (p.used_today || 0)), b: p.runs_per_day, m });
+  return hzxT('bal', { r, w: hzFmt(st.words_balance || 0) });
+}
+function hzxPanel(){
+  if (!hzx.open || !hzSt) return;
+  const P = hzSt.paras, isRep = hzSt.src !== 'docs';
+  const hl = P.filter(p => p.flag).length, totalW = P.reduce((a, p) => a + hzxWords(p), 0);
+  const tg = hzxTargets(), selW = [...hzx.sel].reduce((a, i) => a + (P[i] ? hzxWords(P[i]) : 0), 0);
+  const allOpen = P.filter(p => !hzxUpd(p));
+  let h = '<h3 class="hzx-ph">' + HZX_IC.wand + '<span>' + escapeHtml(hzxT('p_title')) + '</span></h3>';
+  const info = isRep ? (hzSt.aiPct != null ? hzxT('p_info_rep', { p: hzSt.aiPct, n: hl }) : hzxT('p_info_rep2', { n: hl })) : hzxT('p_info_doc', { n: hzFmt(P.length), w: hzFmt(totalW) });
+  h += '<div class="hzx-info">' + HZX_IC.info + '<p>' + escapeHtml(info) + '</p></div>';
+  if (hzx.success && !hzx.busy) h += '<div class="hzx-ok">' + HZX_IC.check + '<p><b>' + escapeHtml(hzxT('ok_t')) + '</b> ' + escapeHtml(hzxT('ok_b', { f: hzxOutName() })) + '</p></div>';
+  h += '<div class="hzx-what"><b>' + escapeHtml(hzxT('p_what')) + '</b>'
+    + '<label class="hzx-opt' + (hzx.mode === 'pick' ? ' on' : '') + '"><input type="radio" name="hzxMode" ' + (hzx.mode === 'pick' ? 'checked ' : '') + (hzx.busy ? 'disabled ' : '') + 'onchange="hzxSetMode(\'pick\')"><span><b>' + escapeHtml(hzxT('p_pick')) + '</b><small>' + escapeHtml(hzxT('p_pick_sub', { n: hzx.sel.size, w: hzFmt(selW) })) + '</small></span></label>'
+    + '<label class="hzx-opt' + (hzx.mode === 'whole' ? ' on' : '') + '"><input type="radio" name="hzxMode" ' + (hzx.mode === 'whole' ? 'checked ' : '') + (hzx.busy ? 'disabled ' : '') + 'onchange="hzxSetMode(\'whole\')"><span><b>' + escapeHtml(hzxT('p_whole')) + '</b><small>' + escapeHtml(hzxT('p_whole_sub', { n: hzFmt(allOpen.length), w: hzFmt(allOpen.reduce((a, p) => a + hzxWords(p), 0)) })) + '</small></span></label>'
+    + '</div>';
+  // What the balance covers right now (without using check credits).
+  const cover = tg.idx.length ? hzxPlan(tg.idx, false) : null;
+  const coverW = cover ? cover.chunks.reduce((a, c) => a + c.words, 0) : 0;
+  // Balance came back (pack bought here or in the side bar, a code, words added by support): editing opens again.
+  if (hzx.locked && !hzx.busy && cover && cover.chunks.length) { hzx.locked = false; hzx.cont = true; }
+  const lock = !hzx.busy && (hzx.locked || hzxEmpty());
+  let label, dis = false;
+  if (hzx.busy) { label = hzxT('btn_run', { i: hzx.prog?.i || 1, n: hzx.prog?.n || 1 }); dis = true; }
+  else if (hzx.mode === 'whole') { label = tg.idx.length ? hzxT('btn_whole', { w: hzFmt(tg.words) }) : hzxT('btn_none'); dis = !tg.idx.length; }
+  else { label = tg.idx.length ? hzxT('btn_sel', { n: tg.idx.length, w: hzFmt(tg.words) }) : hzxT('btn_tick'); dis = !tg.idx.length; }
+  if (!lock) h += '<button type="button" class="hzx-go" ' + (dis ? 'disabled ' : '') + 'onclick="hzxRun()">' + (hzx.busy ? '<span class="hz-spin hz-spin-sm"></span>' : HZX_IC.wand) + '<span>' + escapeHtml(label) + '</span></button>';
+  if (!lock && !hzx.busy && cover && coverW < tg.words && !(hzState && hzState.slots_balance > 0)) h += '<p class="hzx-warn">' + escapeHtml(hzxT('part', { a: hzFmt(coverW), b: hzFmt(tg.words) })) + '</p>';
+  if (hzState) h += '<p class="hzx-bal">' + escapeHtml(hzxBalLine()) + '</p>';
+  if (lock) h += hzxLockHtml(tg);
+  if (hzx.cont && !lock && !hzx.busy) h += '<p class="hzx-cont">' + escapeHtml(hzxT('cont')) + '</p>';
+  h += '<p class="hzx-tip">' + HZX_IC.bulb + '<span>' + escapeHtml(hzxT('tip')) + '</span></p>';
+  document.getElementById('hzxPanel').innerHTML = h;
+}
+function hzxLockHtml(tg){
+  const packs = [...document.querySelectorAll('input[name="hzPack"]')];
+  const cur = document.querySelector('input[name="hzPack"]:checked');
+  let h = '<div class="hzx-lock">' + HZX_IC.lock + '<div><b>' + escapeHtml(hzxT('lock_t')) + '</b><p>'
+    + escapeHtml(tg.idx.length ? hzxT('lock_b', { n: tg.idx.length, w: hzFmt(tg.words) }) : hzxT('lock_b0')) + '</p></div></div>';
+  h += '<div class="hzx-packs">' + packs.map(inp => {
+    const lbl = inp.closest('.hz-pack'), tag = lbl?.querySelector('.hz-pack-tag')?.textContent || '', per = lbl?.querySelector('.hz-pack-t small')?.textContent || '';
+    return '<label class="hzx-pack' + (inp === cur ? ' on' : '') + '"><input type="radio" name="hzxPack" ' + (inp === cur ? 'checked ' : '') + 'onchange="hzxPickPack(\'' + inp.dataset.pack + '\')">'
+      + (tag ? '<em>' + escapeHtml(tag) + '</em>' : '')
+      + '<span class="hzx-pack-t"><b>' + hzFmt(inp.value) + ' ' + escapeHtml(t('hz_words')) + '</b><small>' + escapeHtml(per) + '</small></span>'
+      + '<span class="hzx-pack-p">' + escapeHtml(inp.dataset.price) + ' <small>' + escapeHtml(t('pay_cur_egp')) + '</small></span></label>';
+  }).join('') + '</div>';
+  h += '<p class="hzx-wal">' + escapeHtml(hzxT('wal', { p: hzFmt(Math.round(hzWallet * 100) / 100) })) + '</p>';
+  h += '<button type="button" class="hzx-go" id="hzxBuyBtn" onclick="hzxBuy()">' + escapeHtml(hzxT('buy')) + '</button>';
+  h += '<button type="button" class="hzx-btn-o hzx-wide" onclick="hzxTopup()">' + escapeHtml(hzxT('topup')) + '</button>';
+  return h;
+}
+function hzxBar(){
+  const bar = document.getElementById('hzxFloat'); if (!bar) return;
+  const P = hzSt.paras;
+  let n = '', w = 0;
+  if (hzx.textSel) { w = hzWordCount(hzx.textSel.text); n = hzxT('bar_txt', { w: hzFmt(w) }); }
+  else if (hzx.sel.size && hzx.mode === 'pick') { w = [...hzx.sel].reduce((a, i) => a + (P[i] ? hzxWords(P[i]) : 0), 0); n = hzxT('bar_n', { n: hzx.sel.size, w: hzFmt(w) }); }
+  if (!n || hzx.busy) { bar.hidden = true; return; }
+  const lock = hzx.locked || hzxEmpty();
+  bar.hidden = false;
+  bar.innerHTML = '<button type="button" class="hzx-bx" onclick="hzxClearSel()" aria-label="×">×</button>'
+    + '<span class="hzx-bt"><b>' + escapeHtml(n) + '</b><small>' + escapeHtml(hzxT(hzSt.kind === 'docx' ? 'bar_sub_docx' : 'bar_sub')) + '</small></span>'
+    + '<button type="button" class="hzx-bgo" ' + (lock ? 'disabled ' : '') + 'onclick="' + (hzx.textSel ? 'hzxRunText()' : 'hzxRun()') + '">' + HZX_IC.wand + '<span>' + escapeHtml(hzxT('bar_go')) + '</span></button>';
+}
+
+/* ---- selection ---- */
+function hzxToggle(i){
+  if (hzx.busy) return;
+  if (hzx.sel.has(i)) hzx.sel.delete(i); else hzx.sel.add(i);
+  hzx.mode = 'pick'; hzx.success = false; hzx.textSel = null; hzx.cont = false;
+  hzxRedrawPara(i); hzxPanel(); hzxBar();
+}
+function hzxParaClick(e, i){
+  if (e.target.closest('.hzx-pt') || e.target.closest('.hzx-pen')) return;   // the text itself is for editing
+  const s = window.getSelection(); if (s && !s.isCollapsed) return;
+  const p = hzSt.paras[i]; if (!p || p.state === 'running' || p.state === 'queued') return;
+  hzxToggle(i);
+}
+function hzxClearSel(){ hzx.sel.clear(); hzx.textSel = null; window.getSelection()?.removeAllRanges(); hzxRender(); }
+function hzxSetMode(m){ hzx.mode = m; hzx.success = false; hzx.textSel = null; hzxRender(); }
+function hzxSelHl(){
+  hzSt.paras.forEach((p, i) => { if (p.flag && !hzxUpd(p) && p.state !== 'running' && p.state !== 'queued') hzx.sel.add(i); });
+  hzx.mode = 'pick'; hzx.success = false; hzxRender();
+}
+function hzxNext(){
+  const P = hzSt.paras, list = P.map((p, i) => p.flag ? i : -1).filter(i => i >= 0);
+  if (!list.length) return;
+  // Paragraphs still to do come first; once all are updated, it walks through every highlighted one.
+  const open = list.filter(i => !hzxUpd(P[i])), pool = open.length ? open : list;
+  const nx = pool.find(i => i > hzx.focus); hzx.focus = nx == null ? pool[0] : nx;
+  document.querySelectorAll('#hzxDoc .hzx-p.is-focus').forEach(el => el.classList.remove('is-focus'));
+  const el = document.getElementById('hzxp' + hzx.focus);
+  if (el) { el.classList.add('is-focus'); el.scrollIntoView({ behavior: 'smooth', block: 'center' }); }
+}
+// Text selected inside one paragraph (30+ words): humanize just that part.
+document.addEventListener('selectionchange', () => {
+  if (!hzx.open || hzx.busy) return;
+  clearTimeout(hzxSelTimer); hzxSelTimer = setTimeout(hzxReadSel, 220);
+});
+let hzxSelTimer = null;
+function hzxReadSel(){
+  const s = window.getSelection(); let ts = null;
+  if (s && !s.isCollapsed && s.rangeCount) {
+    const a = s.anchorNode?.parentElement?.closest('.hzx-pt'), b = s.focusNode?.parentElement?.closest('.hzx-pt');
+    const txt = s.toString().replace(/\s+/g, ' ').trim();
+    if (a && a === b && hzWordCount(txt) >= HZ_MIN) {
+      const i = Number(a.dataset.i), p = hzSt.paras[i];
+      if (p && hzWordCount(txt) < hzxWords(p)) ts = { i, text: txt };
+    }
+  }
+  const had = !!hzx.textSel;
+  if (!ts && !had) return;
+  if (ts && had && ts.text === hzx.textSel.text) return;
+  hzx.textSel = ts; hzxBar();
+}
+
+/* ---- direct editing ---- */
+function hzxEdit(i){ const el = document.querySelector('#hzxp' + i + ' .hzx-pt'); if (el) { el.focus(); const r = document.createRange(); r.selectNodeContents(el); r.collapse(false); const s = getSelection(); s.removeAllRanges(); s.addRange(r); } }
+function hzxEditStart(el){ el.dataset.before = el.innerText; el.closest('.hzx-p')?.classList.add('is-edit'); }
+function hzxEditEnd(el){
+  el.closest('.hzx-p')?.classList.remove('is-edit');
+  const i = Number(el.dataset.i), p = hzSt?.paras[i]; if (!p) return;
+  const txt = el.innerText.replace(/\s+/g, ' ').trim();
+  if (el.dataset.before != null && txt === el.dataset.before.replace(/\s+/g, ' ').trim()) return;
+  if (!txt || txt === hzxCur(p)) { hzxRedrawPara(i); return; }
+  hzxDo([{ i, from: { cur: hzxCur(p), state: p.state }, to: { cur: txt, state: txt === p.text ? 'ready' : 'edited' } }]);
+  hzxRedrawPara(i); hzxHead(); hzxPanel(); hzxBar();
+}
+function hzxPaste(e){
+  e.preventDefault();
+  const txt = (e.clipboardData || window.clipboardData)?.getData('text') || '';
+  document.execCommand('insertText', false, txt.replace(/\s+/g, ' '));
+}
+
+/* ---- undo / redo: each step is a list of paragraph changes ---- */
+function hzxDo(changes){
+  hzSt.undo = hzSt.undo || []; hzSt.redo = [];
+  changes.forEach(c => { const p = hzSt.paras[c.i]; p.cur = c.to.cur; p.state = c.to.state; });
+  hzSt.undo.push(changes); if (hzSt.undo.length > 100) hzSt.undo.shift();
+  hzStSave();
+}
+function hzxUndo(){
+  if (hzx.busy || !(hzSt?.undo || []).length) return;
+  const step = hzSt.undo.pop(); step.forEach(c => { const p = hzSt.paras[c.i]; p.cur = c.from.cur; p.state = c.from.state; });
+  (hzSt.redo = hzSt.redo || []).push(step); hzx.success = false; hzStSave(); hzxRender();
+}
+function hzxRedo(){
+  if (hzx.busy || !(hzSt?.redo || []).length) return;
+  const step = hzSt.redo.pop(); step.forEach(c => { const p = hzSt.paras[c.i]; p.cur = c.to.cur; p.state = c.to.state; });
+  hzSt.undo.push(step); hzStSave(); hzxRender();
+}
+
+/* ---- the balance: what each run is charged from (same order as the server: plan, word packs, check credits) ---- */
+function hzxEmpty(){
+  const st = hzState; if (!st) return false;
+  const p = st.plan || {}; const runs = p.runs_per_day == null ? Infinity : p.runs_per_day - (p.used_today || 0);
+  return !(runs > 0 && (p.max_words || 0) >= HZ_MIN) && (st.words_balance || 0) < HZ_MIN && !(st.slots_balance > 0);
+}
+function hzxPlan(idx, useSlots){
+  const st = hzState || {}, p = st.plan || {}, P = hzSt.paras;
+  let runs = p.runs_per_day == null ? Infinity : Math.max(0, p.runs_per_day - (p.used_today || 0));
+  const maxW = Math.min(p.max_words || 0, HZ_MAX), wps = st.words_per_slot || 3000;
+  let wb = st.words_balance || 0, sl = useSlots ? (st.slots_balance || 0) : 0, slots = 0;
+  const chunks = [], left = [], short = [];
+  const items = idx.map(i => ({ i, words: hzxWords(P[i]) }));
+  let k = 0;
+  while (k < items.length) {
+    const f = items[k];
+    let src = null, cap = 0;
+    if (f.words > HZ_MAX) { left.push(f.i); k++; continue; }
+    if (runs > 0 && f.words <= maxW) { src = 'plan'; cap = maxW; }
+    else if (wb >= f.words) { src = 'words'; cap = Math.min(wb, HZ_MAX); }
+    else if (sl * wps >= f.words) { src = 'slots'; cap = Math.min(HZ_MAX, sl * wps); }
+    else { left.push(f.i); k++; continue; }
+    const ch = { idx: [f.i], words: f.words, src }; k++;
+    while (k < items.length && ch.words + items[k].words <= cap) { ch.idx.push(items[k].i); ch.words += items[k].words; k++; }
+    if (ch.words < HZ_MIN) { short.push(...ch.idx); continue; }
+    if (src === 'plan') runs--; else if (src === 'words') wb -= ch.words; else { const n = Math.ceil(ch.words / wps); sl -= n; slots += n; }
+    chunks.push(ch);
+  }
+  return { chunks, left, short, slots };
+}
+
+/* ---- humanize ---- */
+async function hzxStart(text, title){
+  try {
+    const res = await fetch(`${FN_BASE}/humanize`, {
+      method: 'POST', headers: { Authorization: `Bearer ${await hzToken()}`, 'Content-Type': 'application/json' },
+      body: JSON.stringify({ text, kind: 'studio', title }),
+    });
+    const j = await res.json().catch(() => ({}));
+    return res.ok && j.run_id ? { id: j.run_id } : { error: j.error || 'FAILED' };
+  } catch (e) { return { error: 'FAILED' }; }
+}
+async function hzxWait(id){
+  for (let n = 0; n < 200; n++) {
+    await new Promise(r => setTimeout(r, n < 3 ? 2500 : 4000));
+    const { data } = await supabaseClient.from('hz_runs').select('id,status,output_text').eq('id', id).maybeSingle();
+    if (data && data.status !== 'running') return data;
+  }
+  return null;
+}
+// One run's output put back into its paragraphs: blank lines first, then line breaks, then sentences by length.
+function hzxSplit(out, weights){
+  out = String(out || '').trim(); const n = weights.length;
+  if (n === 1) return [out.replace(/\s*\n\s*/g, ' ')];
+  let parts = out.split(/\n\s*\n/).map(s => s.replace(/\s*\n\s*/g, ' ').trim()).filter(Boolean);
+  if (parts.length === n) return parts;
+  parts = out.split(/\n/).map(s => s.trim()).filter(Boolean);
+  if (parts.length === n) return parts;
+  const sents = out.replace(/\s+/g, ' ').match(/[^.!?؟]+[.!?؟]+["'”’)\]]*\s*|[^.!?؟]+$/g) || [out];
+  const tot = weights.reduce((a, b) => a + b, 0) || 1, all = hzWordCount(out), res = [];
+  let si = 0, acc = 0, goal = 0;
+  for (let k = 0; k < n; k++) {
+    if (k === n - 1) { res.push(sents.slice(si).join('').trim()); break; }
+    goal += all * weights[k] / tot; const buf = [];
+    while (si < sents.length - (n - 1 - k) && (!buf.length || acc + hzWordCount(sents[si]) / 2 <= goal)) { buf.push(sents[si]); acc += hzWordCount(sents[si]); si++; }
+    res.push(buf.join('').trim());
+  }
+  return res;
+}
+function hzxOutName(){ return (hzSt?.name || 'file').replace(/\.(docx|pdf)$/i, '') + ' - Updated.docx'; }
+function hzxApply(r, idxs){
+  const P = hzSt.paras, changes = [];
+  if (r.status === 'done') {
+    const parts = hzxSplit(r.output_text, idxs.map(i => hzWordCount(P[i].src || hzxCur(P[i]))));
+    idxs.forEach((i, k) => {
+      const p = P[i], before = p.src != null ? p.src : hzxCur(p), part = (parts[k] || '').trim();
+      const prev = { cur: before, state: p.prev || 'ready' };
+      let now = part ? part : before;
+      if (p.part) { now = part ? before.split(p.part).join(part) : before; }
+      changes.push({ i, from: prev, to: { cur: now, state: part ? 'done' : prev.state } });
+      p.cur = before;
+    });
+    hzxDo(changes);
+  } else {
+    idxs.forEach(i => { const p = P[i]; p.state = p.prev || 'ready'; });
+  }
+  idxs.forEach(i => { const p = P[i]; delete p.run; delete p.src; delete p.prev; delete p.part; });
+  hzStSave();
+}
+async function hzxRun(){
+  if (hzx.busy || !hzSt) return;
+  const tg = hzxTargets(); if (!tg.idx.length) return;
+  for (const i of tg.idx) if (hzxWords(hzSt.paras[i]) > HZ_MAX) { toast(t('hz_err_long'), 'error'); return; }
+  await hzSyncBalance();
+  let plan = hzxPlan(tg.idx, false);
+  if (plan.left.length && hzState?.slots_balance > 0) {
+    const wide = hzxPlan(tg.idx, true);
+    if (wide.chunks.length > plan.chunks.length && wide.slots > 0) {
+      const extraW = wide.chunks.filter(c => c.src === 'slots').reduce((a, c) => a + c.words, 0);
+      if (await appConfirm(t('hz_confirm_slots').replace('{n}', wide.slots).replace('{w}', hzFmt(extraW)), { confirmLabel: t('hz_go') })) plan = wide;
+    }
+  }
+  if (plan.short.length && !plan.chunks.length) { toast(hzxT('short'), 'info'); return; }
+  if (!plan.chunks.length) { hzx.locked = true; hzxRender(); return; }
+  await hzxRunChunks(plan.chunks, plan.left);
+  if (plan.short.length) toast(hzxT('short'), 'info');
+}
+async function hzxRunChunks(chunks, left, part){
+  const P = hzSt.paras;
+  hzx.busy = true; hzx.success = false; hzx.cont = false; hzx.textSel = null;
+  chunks.forEach(c => c.idx.forEach(i => { const p = P[i]; p.prev = p.state; p.src = hzxCur(p); p.state = 'queued'; }));
+  hzStSave(); hzxRender();
+  let stop = false, done = 0;
+  for (let k = 0; k < chunks.length; k++) {
+    const c = chunks[k];
+    if (stop) { c.idx.forEach(i => { const p = P[i]; p.state = p.prev || 'ready'; delete p.src; delete p.prev; }); continue; }
+    hzx.prog = { i: k + 1, n: chunks.length };
+    c.idx.forEach(i => { P[i].state = 'running'; if (part) P[i].part = part; });
+    hzxRender();
+    const text = part || c.idx.map(i => P[i].src).join('\n\n');
+    const title = hzSt.name.replace(/\.(docx|pdf)$/i, '') + ' — ¶' + c.idx.map(i => i + 1).join(',').slice(0, 60);
+    const st = await hzxStart(text, title);
+    if (!st.id) {
+      c.idx.forEach(i => { const p = P[i]; p.state = p.prev || 'ready'; delete p.src; delete p.prev; delete p.part; });
+      if (st.error === 'NO_BALANCE') { hzx.locked = true; left = left.concat(c.idx); }
+      else toast(t({ RUN_IN_PROGRESS: 'hz_err_busy', TEXT_TOO_SHORT: 'hz_err_short', WORD_LIMIT_EXCEEDED: 'hz_err_long' }[st.error] || 'hz_err_failed'), 'error');
+      stop = true; continue;
+    }
+    c.idx.forEach(i => { P[i].run = st.id; }); hzStSave();
+    const r = await hzxWait(st.id);
+    if (!r) { stop = true; toast(t('hz_err_failed'), 'error'); continue; }   // still running: picked up again on next open
+    hzxApply(r, c.idx);
+    if (r.status === 'done') { done++; c.idx.forEach(i => hzx.sel.delete(i)); }
+    else toast(t('hz_err_failed'), 'error');
+    hzSyncBalance(); hzxRender();
+  }
+  hzx.busy = false; hzx.prog = null;
+  await hzSyncBalance();
+  if (left.length) { hzx.locked = true; hzx.mode = 'pick'; left.forEach(i => hzx.sel.add(i)); }
+  hzx.success = done > 0;
+  hzRenderRuns(); hzStSave(); hzxRender(); hzxCards();
+}
+async function hzxRunText(){
+  const ts = hzx.textSel; if (!ts || hzx.busy) return;
+  const p = hzSt.paras[ts.i]; const cur = hzxCur(p).replace(/\s+/g, ' ');
+  if (!cur.includes(ts.text)) { toast(hzxT('txt_miss'), 'error'); hzx.textSel = null; hzxBar(); return; }
+  await hzSyncBalance();
+  const w = hzWordCount(ts.text);
+  const fake = hzxPlanText(w);
+  if (!fake) { hzx.locked = true; hzxRender(); return; }
+  if (fake === 'slots' && !(await appConfirm(t('hz_confirm_slots').replace('{n}', Math.ceil(w / (hzState.words_per_slot || 3000))).replace('{w}', hzFmt(w)), { confirmLabel: t('hz_go') }))) return;
+  window.getSelection()?.removeAllRanges();
+  await hzxRunChunks([{ idx: [ts.i], words: w }], [], ts.text);
+}
+function hzxPlanText(w){
+  const st = hzState || {}, p = st.plan || {};
+  const runs = p.runs_per_day == null ? Infinity : p.runs_per_day - (p.used_today || 0);
+  if (runs > 0 && w <= (p.max_words || 0)) return 'plan';
+  if ((st.words_balance || 0) >= w) return 'words';
+  if ((st.slots_balance || 0) * (st.words_per_slot || 3000) >= w) return 'slots';
+  return null;
+}
+// Page reopened during a run: follow the runs still open, put back what never started.
+async function hzxResume(){
+  if (!hzSt) return;
+  const P = hzSt.paras, runs = {};
+  P.forEach((p, i) => {
+    if (p.state !== 'running' && p.state !== 'queued') return;
+    if (p.run) (runs[p.run] = runs[p.run] || []).push(i);
+    else { p.state = p.prev || 'ready'; if (p.src != null) p.cur = p.src; delete p.src; delete p.prev; delete p.part; }
+  });
+  const ids = Object.keys(runs); if (!ids.length) { hzStSave(); return; }
+  hzx.busy = true; hzxRender();
+  for (const id of ids) { const r = await hzxWait(id); if (r) hzxApply(r, runs[id]); else runs[id].forEach(i => { P[i].state = P[i].prev || 'ready'; }); }
+  hzx.busy = false; hzSyncBalance(); hzStSave(); hzxRender(); hzxCards();
+}
+
+/* ---- word packs inside the studio (the same packs and wallet as the side bar) ---- */
+function hzxPickPack(pack){
+  const inp = document.querySelector('input[name="hzPack"][data-pack="' + pack + '"]');
+  if (inp) { inp.checked = true; hzPickPack(); }
+  hzxPanel();
+}
+async function hzxBuy(){
+  const before = hzState?.words_balance || 0;
+  const b = document.getElementById('hzxBuyBtn'); if (b) b.disabled = true;
+  await hzBuy();
+  await hzSyncBalance(); await hzLoadWallet();
+  if ((hzState?.words_balance || 0) > before) { hzx.locked = false; hzx.cont = true; }
+  hzxRender();
+}
+function hzxTopup(){ hzxClose(); hzTopup(); }
 function hzDocCopyAll(){
   const txt = hzDocResults(); if (!txt) { toast(t('hz_doc_none'), 'info'); return; }
   navigator.clipboard?.writeText(txt).then(() => toast(t('hz_copied'))).catch(() => {});
