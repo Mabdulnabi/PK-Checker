@@ -789,6 +789,69 @@
   .kpi.kpi-centered .lbl{margin-top:2px;}
   .kpi-subcaption{font-size:11px;color:var(--muted);margin-top:6px;font-weight:600;}
 
+  /* ===== New Check: compact status cards (icon + label + value on one line, colored strip on top) ===== */
+  #pane-new-check .kpi-row.kpi-lite{gap:14px;margin-bottom:22px;}
+  /* Same look as the Store's My orders cards: 2px colored line on top, light diagonal tint of the same color */
+  #pane-new-check .kpi-row.kpi-lite > .kpi.kl{--kl:#6366f1;--kl-wash:rgba(99,102,241,.10);position:relative;overflow:hidden;display:flex;align-items:center;gap:14px;padding:16px 18px;min-height:0;text-align:start;
+    background:var(--paper,#fff) !important;border:1px solid var(--paper-line) !important;border-radius:16px;box-shadow:none;transition:transform .2s,box-shadow .2s;}
+  #pane-new-check .kpi-row.kpi-lite > .kpi.kl:hover{transform:translateY(-3px);box-shadow:0 10px 26px rgba(17,24,39,.08);}
+  #pane-new-check .kpi-row.kpi-lite > .kpi.kl::before{content:'';position:absolute;top:0;left:0;right:0;height:2px;background:var(--kl);}
+  #pane-new-check .kpi-row.kpi-lite > .kpi.kl::after{content:'';position:absolute;inset:0;background:linear-gradient(110deg,transparent 55%,var(--kl-wash));pointer-events:none;}
+  #pane-new-check .kpi-row.kpi-lite > .kpi.kl > *{position:relative;z-index:1;}
+  #pane-new-check .kpi-row.kpi-lite > .kpi.kl.kl-slots{--kl:#6366f1;--kl-wash:rgba(99,102,241,.10);}
+  #pane-new-check .kpi-row.kpi-lite > .kpi.kl.kl-plan{--kl:#f59e0b;--kl-wash:rgba(245,158,11,.12);}
+  #pane-new-check .kpi-row.kpi-lite > .kpi.kl.kl-api{--kl:#94A3B8;--kl-wash:rgba(148,163,184,.14);}
+  #pane-new-check .kpi-row.kpi-lite > .kpi.kl.kl-api.kl-ok{--kl:#10b981;--kl-wash:rgba(16,185,129,.12);}
+  #pane-new-check .kpi-row.kpi-lite > .kpi.kl.kl-api.kl-bad{--kl:#ef4444;--kl-wash:rgba(239,68,68,.10);}
+  #pane-new-check .kpi-row.kpi-lite > .kpi.kl.kl-done{--kl:#0ea5e9;--kl-wash:rgba(14,165,233,.10);}
+  #pane-new-check .kl .kl-ic{width:48px;height:48px;border-radius:14px;flex:none;display:flex;align-items:center;justify-content:center;background:var(--kl-wash);color:var(--kl);border:1px solid color-mix(in srgb,var(--kl) 22%,transparent);}
+  #pane-new-check .kl .kl-ic svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;}
+  #pane-new-check .kl .kl-ic > span{align-items:center;justify-content:center;}
+  #pane-new-check .kl .kl-body{flex:1 1 auto;min-width:0;display:flex;flex-direction:column;gap:2px;}
+  #pane-new-check .kl .lbl{order:-1;margin:0;font-size:12.5px;font-weight:600;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+  #pane-new-check .kl .num{font-size:24px;line-height:1.15;color:var(--navy);justify-content:flex-start;}
+  #pane-new-check .kl .num small{font-size:12px;}
+  #pane-new-check .kl .kl-sub{font-size:11.5px;color:var(--muted);font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+  #pane-new-check .kl .kl-link{color:#4F46E5;font-weight:800;text-decoration:none;}
+  #pane-new-check .kl .kl-link:hover{text-decoration:underline;}
+  html[dir="rtl"] #pane-new-check .kl .kl-arr{display:inline-block;transform:scaleX(-1);}
+  #pane-new-check .kl .kl-pill{display:inline-flex;align-items:center;padding:3px 12px;border-radius:999px;font-size:13px;font-weight:800;font-family:'Cairo',sans-serif;background:var(--kl-wash);color:var(--kl);border:1px solid color-mix(in srgb,var(--kl) 30%,transparent);}
+  #pane-new-check .kl.kl-api.kl-ok .kl-pill{color:#047857;}
+  #pane-new-check .kl.kl-api.kl-bad .kl-pill{color:#B91C1C;}
+  /* Slots card: Top up and Redeem code as two small icon buttons with a tooltip */
+  #pane-new-check .kl .kl-acts{display:flex;gap:6px;flex:none;align-self:center;}
+  #pane-new-check .kl .kl-btn{position:relative !important;inset:auto !important;width:32px;height:32px;padding:0 !important;margin:0 !important;border-radius:10px !important;display:inline-flex;align-items:center;justify-content:center;border:1px solid transparent;box-shadow:none !important;cursor:pointer;}
+  #pane-new-check .kl .kl-btn.topup-btn{background:var(--blue,#2563EB);color:#fff;}
+  #pane-new-check .kl .kl-btn.redeem-code-btn{background:var(--ok,#0E9F6E);color:#fff;}
+  #pane-new-check .kl .kl-btn svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;}
+  #pane-new-check .kl .kl-btn:hover{filter:brightness(1.08);transform:translateY(-1px);}
+  #pane-new-check .kl .kl-btn::after{content:attr(data-tip);position:absolute;bottom:calc(100% + 7px);left:50%;transform:translateX(-50%) translateY(3px);background:#0F172A;color:#fff;font:700 11.5px 'Cairo',sans-serif;padding:4px 9px;border-radius:7px;white-space:nowrap;opacity:0;pointer-events:none;transition:opacity .15s,transform .15s;z-index:5;}
+  #pane-new-check .kl .kl-btn:hover::after,#pane-new-check .kl .kl-btn:focus-visible::after{opacity:1;transform:translateX(-50%) translateY(0);}
+  [data-theme="dark"] #pane-new-check .kpi-row.kpi-lite > .kpi.kl{background:rgba(15,20,36,.85) !important;border-color:rgba(255,255,255,.08) !important;}
+  [data-theme="dark"] #pane-new-check .kl .num{color:#E5ECFF;}
+  [data-theme="dark"] #pane-new-check .kl .kl-link{color:#A5B4FC;}
+  [data-theme="dark"] #pane-new-check .kl.kl-api.kl-ok .kl-pill{color:#6EE7B7;}
+  [data-theme="dark"] #pane-new-check .kl.kl-api.kl-bad .kl-pill{color:#FCA5A5;}
+  @media (max-width:900px){
+    #pane-new-check .kpi-row.kpi-lite{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-bottom:18px;}
+    #pane-new-check .kpi-row.kpi-lite > .kpi.kl{gap:10px;padding:12px;border-radius:14px;}
+    #pane-new-check .kl .kl-ic{width:38px;height:38px;border-radius:11px;}
+    #pane-new-check .kl .kl-ic svg{width:18px;height:18px;}
+    #pane-new-check .kl .num{font-size:19px;}
+    #pane-new-check .kl .lbl{font-size:11px;}
+    #pane-new-check .kl .kl-sub{font-size:10.5px;}
+    #pane-new-check .kl .kl-pill{font-size:11.5px;padding:2px 10px;}
+    #pane-new-check .kl.kl-slots{flex-wrap:wrap;}
+    #pane-new-check .kpi-row.kpi-lite > .kpi.kl > .kl-acts{position:absolute;z-index:2;}
+    #pane-new-check .kl .kl-acts{position:absolute;bottom:12px;inset-inline-end:10px;gap:5px;}
+    #pane-new-check .kl .kl-sub{white-space:normal;line-height:1.5;}
+    #pane-new-check .kl .kl-dot{display:none;}
+    #pane-new-check .kl .kl-sub .kl-link{display:block;}
+    #pane-new-check .kl .kl-btn{width:26px;height:26px;border-radius:8px !important;}
+    #pane-new-check .kl .kl-btn svg{width:13px;height:13px;}
+    #pane-new-check .kl.kl-slots .kl-body{padding-top:0;}
+  }
+
   /* ===== SECTION HEAD ===== */
   .sec-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:16px;gap:12px;}
   .sec-head h2{font-family:'Cairo',sans-serif;font-weight:800;font-size:18px;margin:0;color:var(--navy);}
@@ -3831,35 +3894,48 @@ try { if (localStorage.getItem('pk-hz-nav') === '0') document.documentElement.cl
 
     <!-- ============ ORDERS (new check + active progress + orders table) ============ -->
     <div class="tabpane" id="pane-new-check" style="display:none;">
-      <div class="kpi-row">
-        <div class="kpi gold kpi-centered">
-          <div class="icon-circle" style="background:rgba(0,186,247,0.16);"><svg class="ic" data-icon-key="nc_balance" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v10M9 9.5c0-1.4 1.3-2.5 3-2.5s3 1 3 2.2c0 2.8-6 1.8-6 5 0 1.4 1.3 2.3 3 2.3s3-1 3-2.3"/></svg></div>
-          <div class="num"><span class="latin" id="kpiBalanceNum">17</span> <small data-i18n="kpi_credits_unit">فحص</small></div>
-          <div class="lbl" data-i18n="kpi_slots_label">فحوصات متبقية</div>
-          <div class="kpi-btns">
-          <button class="redeem-code-btn kpi-redeem" type="button" onclick="openRedeemCodeModal()">
-            <svg data-icon-key="redeem_code_icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 8a2 2 0 0 0 2-2h14a2 2 0 0 0 2 2v2a2 2 0 0 0 0 4v2a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-2a2 2 0 0 0 0-4z"/><path d="M14 6v12" stroke-dasharray="2 2"/></svg>
-            <span data-i18n="redeem_btn">كود خصم</span>
-          </button>
-          <button class="topup-btn" onclick="goTab('wallet')"><svg data-icon-key="kpi_topup_icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 8v8M8 12h8"/></svg><span data-i18n="kpi_topup_btn">شحن</span></button>
+      <!-- Compact status cards (icon, label, value in one line), colored strip on top.
+           The old "slots expiry" card stays in the page, hidden; the Plan card took its place. -->
+      <div class="kpi-row kpi-lite">
+        <div class="kpi kl kl-slots">
+          <div class="kl-ic"><svg class="ic" data-icon-key="nc_balance" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v10M9 9.5c0-1.4 1.3-2.5 3-2.5s3 1 3 2.2c0 2.8-6 1.8-6 5 0 1.4 1.3 2.3 3 2.3s3-1 3-2.3"/></svg></div>
+          <div class="kl-body">
+            <div class="lbl" data-i18n="kpi_slots_label">فحوصات متبقية</div>
+            <div class="num"><span class="latin" id="kpiBalanceNum">17</span> <small data-i18n="kpi_credits_unit">فحص</small></div>
+          </div>
+          <div class="kl-acts">
+            <button class="kl-btn topup-btn" type="button" onclick="goTab('wallet')" data-i18n-tip="kpi_topup_btn" data-tip="شحن" aria-label="شحن"><svg data-icon-key="kpi_topup_icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 8v8M8 12h8"/></svg></button>
+            <button class="kl-btn redeem-code-btn kpi-redeem" type="button" onclick="openRedeemCodeModal()" data-i18n-tip="redeem_btn" data-tip="كود خصم" aria-label="كود خصم"><svg data-icon-key="redeem_code_icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 8a2 2 0 0 0 2-2h14a2 2 0 0 0 2 2v2a2 2 0 0 0 0 4v2a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-2a2 2 0 0 0 0-4z"/><path d="M14 6v12" stroke-dasharray="2 2"/></svg></button>
           </div>
         </div>
-        <div class="kpi kpi-centered">
+        <div class="kpi kl kl-plan" data-i18n-tip="kpi_plan_tip">
+          <div class="kl-ic"><svg class="ic" data-icon-key="nc_plan" viewBox="0 0 24 24"><path d="M3 8l4.5 4L12 5l4.5 7L21 8l-2 11H5z"/><path d="M5 19h14"/></svg></div>
+          <div class="kl-body">
+            <div class="lbl" data-i18n="kpi_plan_label">الباقة</div>
+            <div class="num"><span class="latin" id="kpiPlanNum">—</span> <small data-i18n="kpi_credits_unit">فحص</small></div>
+            <div class="kl-sub"><span data-i18n="kpi_plan_sub">خلال آخر 30 يوم</span><span class="kl-dot"> · </span><a href="javascript:void(0)" class="kl-link" onclick="goTab('wallet')"><span data-i18n="kpi_plan_upgrade">ترقية</span> <span class="kl-arr">→</span></a></div>
+          </div>
+        </div>
+        <div class="kpi kl kl-api" id="kpiApiCard">
+          <div class="kl-ic"><span id="kpiApiIconActive" style="display:flex;align-items:center;justify-content:center;"><svg class="ic" data-icon-key="nc_api_active" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.5 2"/></svg></span><span id="kpiApiIconMaint" style="display:none;align-items:center;justify-content:center;"><svg class="ic" data-icon-key="nc_api_maintenance" viewBox="0 0 24 24"><path d="M14.7 6.3a4 4 0 0 0-5.4 5.4L3 18l3 3 6.3-6.3a4 4 0 0 0 5.4-5.4l-2.5 2.5-2.5-.5-.5-2.5z"/></svg></span></div>
+          <div class="kl-body">
+            <div class="lbl" data-i18n="kpi_api_status">حالة الـ API</div>
+            <div class="num"><span class="kl-pill" id="kpiApiStatus">—</span></div>
+          </div>
+        </div>
+        <div class="kpi kl kl-done">
+          <div class="kl-ic"><svg class="ic" data-icon-key="nc_completed" viewBox="0 0 24 24"><path d="M5 13l4 4L19 7"/></svg></div>
+          <div class="kl-body">
+            <div class="lbl" data-i18n="kpi_completed_label">مكتمل بالكامل</div>
+            <div class="num latin" id="kpiCompletedNum">19</div>
+            <div class="kl-sub"><span class="latin" id="kpiRejectedNum">1</span> <span data-i18n="kpi_rejected_word">مرفوض</span> · <span class="latin" id="kpiCancelledNum">0</span> <span data-i18n="kpi_cancelled_word">ملغي</span></div>
+          </div>
+        </div>
+        <div class="kpi kpi-centered" style="display:none">
           <div class="icon-circle" style="background:var(--paper-soft);color:var(--muted);"><svg class="ic" data-icon-key="nc_floating" viewBox="0 0 24 24"><path d="M6 2h12M6 22h12M7 2c0 5 5 6 5 10s-5 5-5 10M17 2c0 5-5 6-5 10s5 5 5 10"/></svg></div>
           <div class="num" id="kpiExpiryText">—</div>
           <div class="kpi-subcaption" id="kpiExpiryDays"></div>
           <div class="lbl" data-i18n="kpi_expiry_label">تاريخ انتهاء الفحوصات</div>
-        </div>
-        <div class="kpi kpi-centered">
-          <div class="icon-circle" style="background:var(--blue-wash);color:var(--blue-deep);"><span id="kpiApiIconActive" style="display:flex;align-items:center;justify-content:center;"><svg class="ic" data-icon-key="nc_api_active" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.5 2"/></svg></span><span id="kpiApiIconMaint" style="display:none;align-items:center;justify-content:center;"><svg class="ic" data-icon-key="nc_api_maintenance" viewBox="0 0 24 24"><path d="M14.7 6.3a4 4 0 0 0-5.4 5.4L3 18l3 3 6.3-6.3a4 4 0 0 0 5.4-5.4l-2.5 2.5-2.5-.5-.5-2.5z"/></svg></span></div>
-          <div class="num" id="kpiApiStatus">—</div>
-          <div class="lbl" data-i18n="kpi_api_status">حالة الـ API</div>
-        </div>
-        <div class="kpi kpi-centered">
-          <div class="icon-circle"><svg class="ic" data-icon-key="nc_completed" viewBox="0 0 24 24"><path d="M5 13l4 4L19 7"/></svg></div>
-          <div class="num latin" id="kpiCompletedNum">19</div>
-          <div class="lbl" data-i18n="kpi_completed_label">مكتمل بالكامل</div>
-          <div class="kpi-subcaption"><span class="latin" id="kpiRejectedNum">1</span> <span data-i18n="kpi_rejected_word">مرفوض</span> · <span class="latin" id="kpiCancelledNum">0</span> <span data-i18n="kpi_cancelled_word">ملغي</span></div>
         </div>
       </div>
 
@@ -6448,7 +6524,7 @@ const ICON_SIZE_MAP = {
   tab_home:'18px', tab_new_check:'18px', tab_orders:'18px', tab_wallet:'18px', tab_support:'18px', tab_academic:'24px', tab_my_orders:'24px', tab_focus:'24px', tab_dev_api:'24px', tab_humanizer:'22px',
   ac_cat_all:'100%', badge_instant:'13px', badge_request:'13px', badge_shared:'13px', badge_private:'13px', badge_stock:'13px', badge_sold:'13px', badge_discount:'13px', ac_tab_store:'16px', ac_tab_orders:'16px', ac_tab_wallet:'16px', ac_kpi_active:'16px', ac_kpi_renewal:'16px', ac_kpi_spend:'16px', ac_kpi_savings:'16px', ac_buy:'16px', ac_help:'20px', fx_calc:'16px', fx_export:'16px', fx_import:'16px', fx_fullscreen:'16px', fx_lock:'16px', fx_bookmarks:'16px', fx_notes:'16px', fx_tasks:'16px', fx_calendar:'16px', fx_reminder:'16px', fx_timer_reset:'16px', fx_timer_settings:'16px',
   home_watch:'15px', home_g1:'20px', home_g2:'20px', home_g3:'20px',
-  nc_balance:'18px', nc_floating:'18px', nc_api_active:'18px', nc_api_maintenance:'18px', nc_completed:'18px', redeem_code_icon:'18px',
+  nc_balance:'18px', nc_floating:'18px', nc_plan:'18px', nc_api_active:'18px', nc_api_maintenance:'18px', nc_completed:'18px', redeem_code_icon:'18px',
   nc_upload:'20px', nc_options:'16px', nc_payment:'16px',
   ord_completed:'18px', ord_pending:'18px', ord_rejected:'18px',
   wal_referral:'14px', wal_slider_prev:'18px', wal_slider_next:'18px', wal_slider_prev_dark:'18px', wal_slider_next_dark:'18px', wal_pay_head:'16px',
@@ -6514,7 +6590,7 @@ hz_bal_title:"رصيد الأنسنة", hz_bal_free:"التجربة المجان
     tour_dev_api_title:"Developer API 🧩", tour_dev_api_desc:"عندك موقع أو بوت؟ اعمل API key وابعت الملفات لينا أوتوماتيك، وتوصلك النتيجة على الـ webhook. التوثيق وأمثلة الكود هنا.",
     tour_support_title:"محتاج مساعدة؟", tour_support_desc:"افتح تذكرة دعم أو كلمنا على اللايف شات من الفقاعة الزرقاء في أسفل الشاشة — فريقنا دايماً موجود.",
     tour_done_title:"كل حاجة واضحة؟", tour_done_desc:"الجولة التعريفية خلصت. تقدر تبدأ دلوقتي وترفع أول ملف بثقة. بالتوفيق! 🌟",
-    kpi_slots_label:"فحوصات متبقية", kpi_expiry_label:"تاريخ انتهاء الفحوصات", kpi_api_status:"حالة الـ API",
+    kpi_slots_label:"فحوصات متبقية", kpi_plan_label:"الباقة", kpi_plan_sub:"خلال آخر 30 يوم", kpi_plan_upgrade:"ترقية", kpi_plan_tip:"عدد الفحوصات التي اشتريتها خلال آخر 30 يومًا، وعلى أساسه تُحدَّد هدية الأنسنة.", kpi_expiry_label:"تاريخ انتهاء الفحوصات", kpi_api_status:"حالة الـ API",
     api_active:"نشط", api_inactive:"متوقف", api_maintenance:"صيانة", expiry_days_left:"باقي {d} يوم", sf_no_expiry:"بدون انتهاء", sf_no_slots_short:"لا توجد فحوصات",
     mf_title:"ملفاتي", mf_col_doc:"الملف", mf_col_order:"رقم الطلب", mf_col_time:"تاريخ الإرسال / التسليم", mf_col_ai:"كشف الذكاء الاصطناعي", mf_col_sim:"التشابه", mf_copy_code:"اضغط لنسخ رقم الطلب", mf_size_tip:"حجم الملف", mf_words_tip:"عدد الكلمات حسب Turnitin", mf_words:"كلمة", mf_col_action:"إجراء",
     mf_empty:"لسه مفيش ملفات. ابعت ملف عشان تشوف النتايج هنا.", mf_checking:"جاري الفحص", mf_uploading:"جاري الرفع", mf_delivered:"تم التسليم في", mf_delivered_plain:"تم التسليم",
@@ -6739,7 +6815,7 @@ hz_bal_title:"Humanizer balance", hz_bal_free:"Free trial", hz_bal_free_unit:"ru
     tour_dev_api_title:"Developer API 🧩", tour_dev_api_desc:"Have a website or a bot? Create an API key, send files to us automatically and get the result on your webhook. The docs and code examples are here.",
     tour_support_title:"Need help?", tour_support_desc:"Open a support ticket or chat with us via the blue bubble at the bottom of the screen — our team is always here.",
     tour_done_title:"All set!", tour_done_desc:"The tour is complete. You're ready to upload your first file with confidence. Good luck! 🌟",
-    kpi_slots_label:"Slots remaining", kpi_expiry_label:"Slots expiry date", kpi_api_status:"API status",
+    kpi_slots_label:"Slots remaining", kpi_plan_label:"Plan", kpi_plan_sub:"in the last 30 days", kpi_plan_upgrade:"Upgrade", kpi_plan_tip:"Checks you bought in the last 30 days. Your Humanizer bonus is based on this number.", kpi_expiry_label:"Slots expiry date", kpi_api_status:"API status",
     api_active:"Active", api_inactive:"Inactive", api_maintenance:"Maintenance", expiry_days_left:"{d} days left", sf_no_expiry:"No expiry", sf_no_slots_short:"No slots",
     mf_title:"My Files", mf_col_doc:"Document", mf_col_order:"Order #", mf_col_time:"Submitted / Delivery time", mf_col_ai:"AI detection", mf_col_sim:"Similarity", mf_copy_code:"Click to copy the order number", mf_size_tip:"File size", mf_words_tip:"Word count from Turnitin", mf_words:"words", mf_col_action:"Action",
     mf_empty:"No files yet. Submit a file to see your results here.", mf_checking:"Checking", mf_uploading:"Uploading", mf_delivered:"Delivered in", mf_delivered_plain:"Delivered",
@@ -11192,6 +11268,8 @@ function updateTopbarGreeting(){
 }
 function applyLang(){
   PK.translateDom(currentLang, t);
+  // Tooltips: buttons show data-tip, other elements a title
+  document.querySelectorAll('[data-i18n-tip]').forEach(el => { const v = t(el.dataset.i18nTip); if (el.tagName === 'BUTTON') { el.dataset.tip = v; el.setAttribute('aria-label', v); } else el.title = v; });
   if (typeof sfxSmallSync === 'function') sfxSmallSync();
   updateTopbarGreeting();
   document.getElementById('langSwitch').textContent = currentLang==='ar' ? 'EN' : 'AR';
@@ -14973,11 +15051,15 @@ function renderApiStatusCard(){
   const maintIcon = document.getElementById('kpiApiIconMaint');
   if (activeIcon) activeIcon.style.display = maintenance ? 'none' : 'flex';
   if (maintIcon) maintIcon.style.display = maintenance ? 'flex' : 'none';
-  if (maintenance) { el.textContent = t('api_maintenance'); el.style.color = 'var(--warn, #D97706)'; return; }
-  if (!_availabilityLoaded) { el.textContent = '—'; el.style.color = ''; return; }
+  // Compact card: green when active, red in maintenance or when stopped (the pill takes the card's color).
+  const card = document.getElementById('kpiApiCard');
+  const paint = (state) => { if (card) { card.classList.toggle('kl-ok', state === 'ok'); card.classList.toggle('kl-bad', state === 'bad'); } };
+  if (maintenance) { el.textContent = t('api_maintenance'); el.style.color = card ? '' : 'var(--warn, #D97706)'; paint('bad'); return; }
+  if (!_availabilityLoaded) { el.textContent = '—'; el.style.color = ''; paint(''); return; }
   const ok = !!(serviceAvailability.plag_ai && serviceAvailability.plag_ai.available);
   el.textContent = ok ? t('api_active') : t('api_inactive');
-  el.style.color = ok ? 'var(--ok)' : 'var(--danger)';
+  el.style.color = card ? '' : (ok ? 'var(--ok)' : 'var(--danger)');
+  paint(ok ? 'ok' : 'bad');
 }
 
 async function loadSiteTexts(){
@@ -15784,8 +15866,22 @@ async function deleteMyFile(orderId){
   await Promise.all([loadMyFiles(), typeof loadMyHistory === 'function' ? loadMyHistory() : null, typeof loadOrders === 'function' ? loadOrders() : null]);
 }
 
+/* Plan card: checks bought in the last 30 days (rolling, so it changes day by day); the Humanizer bonus uses the same number. */
+let _kpiPlanAt = 0;
+async function loadKpiPlan(force){
+  const el = document.getElementById('kpiPlanNum');
+  if (!el || !PROKEYS_USER_ID) return;
+  if (!force && Date.now() - _kpiPlanAt < 20000) return;
+  _kpiPlanAt = Date.now();
+  try {
+    const { data, error } = await supabaseClient.rpc('hz_status');
+    if (error || !data) return;
+    el.textContent = Number(data.plan?.slots_30d || 0).toLocaleString('en-US');
+  } catch (e) {}
+}
 function renderKpis(){
   document.getElementById('kpiBalanceNum').textContent = totalSlots();
+  loadKpiPlan();
   renderWalletSlotCards();
   renderExpiryCard();
   renderApiStatusCard();
