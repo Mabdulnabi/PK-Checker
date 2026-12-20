@@ -1266,7 +1266,9 @@ function landingHzBox(slots, ar){
   const b = slots >= 100 ? { w: 10000, r: null } : slots >= 50 ? { w: 5000, r: 50 } : slots >= 25 ? { w: 3000, r: 25 }
           : slots >= 10 ? { w: 1000, r: 10 } : slots >= 5 ? { w: 1000, r: 5 } : { w: Number(landingHz.free_max_words), r: Number(landingHz.free_runs_per_day) };
   const w = b.w.toLocaleString('en-US');
-  const runs = b.r == null ? (ar ? 'عدد غير محدود يوميًا' : 'Unlimited rewrites/day') : (ar ? `${b.r} ${b.r <= 10 ? 'مرات' : 'مرة'} يوميًا` : `${b.r} Rewrites/day`);
+  // Under 5 slots a package unlocks nothing (the free trial is once per account), so no bonus box.
+  if (slots < 5) return '';
+  const runs = b.r == null ? (ar ? 'عدد غير محدود خلال 30 يوم' : 'Unlimited rewrites (30 days)') : (ar ? `${b.r} ${b.r <= 10 ? 'مرات' : 'مرة'} خلال 30 يوم` : `${b.r} Rewrites (30 days)`);
   return `<div class="hz-bonus">
       <div class="hz-bonus-top"><span class="hz-bonus-tag"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="8" width="18" height="4" rx="1"/><path d="M12 8v13M5 12v8h14v-8M7.5 8a2.5 2.5 0 0 1 0-5C10 3 12 8 12 8s2-5 4.5-5a2.5 2.5 0 0 1 0 5"/></svg>${ar ? 'أداة مجانية إضافية' : 'FREE BONUS TOOL'}</span>
         <span class="hz-bonus-kind">${ar ? 'إعادة صياغة بالذكاء الاصطناعي' : 'AI Text Rewriter'}</span></div>

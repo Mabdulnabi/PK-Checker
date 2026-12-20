@@ -2257,9 +2257,9 @@
             <p class="hza-muted" style="margin:8px 0 0;" data-i18n="hza_amount_hint">المبلغ اللي العميل دفعه بيتحسب في الإيرادات وكله ربح. سيبه 0 لو الكلمات هدية. في الخصم: اكتب المبلغ اللي رجعته للعميل عشان يتشال من الإيرادات.</p>
             <p class="hza-muted" style="margin:6px 0 0;" data-i18n="hza_adjust_hint">الإضافة بتعمل رصيد كلمات جديد بمدة صلاحية (0 = بدون انتهاء). الخصم بياخد من الرصيد اللي هينتهي الأول.</p>
 
-            <h4 style="margin-top:18px;" data-i18n="hza_settings_title">الخطة المجانية</h4>
+            <h4 style="margin-top:18px;" data-i18n="hza_settings_title">التجربة المجانية</h4>
             <div class="hza-form">
-              <label><span data-i18n="hza_free_runs">عمليات مجانية / يوم</span><input type="number" id="hzaFreeRuns" min="0" max="100" style="width:110px;"></label>
+              <label><span data-i18n="hza_free_runs">عمليات مجانية (مرة واحدة لكل حساب)</span><input type="number" id="hzaFreeRuns" min="0" max="100" style="width:110px;"></label>
               <label><span data-i18n="hza_free_words">حد الكلمات للعملية المجانية</span><input type="number" id="hzaFreeWords" min="30" max="10000" step="50" style="width:130px;"></label>
               <button class="hza-btn solid" onclick="hzaSaveSettings()" data-i18n="hza_save">حفظ</button>
             </div>
@@ -12314,7 +12314,7 @@ Object.assign(I18N.ar, {
   hza_adjust_title: 'إضافة / خصم كلمات لعميل', hza_find: 'العميل', hza_find_ph: 'كود العميل (PK1) أو الاسم أو الإيميل',
   hza_words: 'عدد الكلمات', hza_days: 'صالحة (يوم)', hza_note: 'ملاحظة', hza_add: '+ إضافة', hza_deduct: '− خصم',
   hza_adjust_hint: 'الإضافة بتعمل رصيد كلمات جديد بمدة صلاحية (0 = بدون انتهاء). الخصم بياخد من الرصيد اللي هينتهي الأول.',
-  hza_settings_title: 'الخطة المجانية', hza_free_runs: 'عمليات مجانية / يوم', hza_free_words: 'حد الكلمات للعملية المجانية', hza_save: 'حفظ',
+  hza_settings_title: 'التجربة المجانية', hza_free_runs: 'عمليات مجانية (مرة واحدة لكل حساب)', hza_free_words: 'حد الكلمات للعملية المجانية', hza_save: 'حفظ',
   hza_customers_title: 'أرصدة العملاء', hza_search: 'بحث', hza_refresh: 'تحديث',
   hza_runs_title: 'عمليات إعادة الصياغة (TurniScan)', hza_status: 'الحالة', hza_all: 'الكل', hza_kind: 'النوع',
   hza_k_text: 'لصق نص', hza_k_doc: 'ملفات', hza_k_studio: 'الاستوديو', hza_charge: 'الخصم',
@@ -12324,7 +12324,7 @@ Object.assign(I18N.ar, {
   hza_k_users: 'عميل', hza_k_avg: 'متوسط وقت TurniScan', hza_sec: 'ث', hza_k_sales: 'مبيعات الباقات (30 يوم)', hza_egp: 'ج.م',
   hza_k_packs: 'باقة', hza_k_outstanding: 'كلمات متاحة عند العملاء', hza_visible: 'ظاهر لـ', hza_vis_all: 'كل العملاء',
   hza_vis_testers: 'حسابات الاختبار بس', hza_wps: 'كلمات لكل فحص', hza_maxw: 'أقصى كلمات للعملية',
-  hza_col_customer: 'العميل', hza_col_plan: 'الخطة اليومية', hza_col_balance: 'رصيد الكلمات', hza_col_bought: 'كلمات اشتراها',
+  hza_col_customer: 'العميل', hza_col_plan: 'الخطة', hza_col_balance: 'رصيد الكلمات', hza_col_bought: 'كلمات اشتراها',
   hza_col_spent: 'دفع', hza_col_runs: 'العمليات', hza_col_last: 'آخر عملية', hza_col_date: 'التاريخ', hza_col_source: 'المصدر',
   hza_col_pack: 'الباقة', hza_col_used: 'المستخدم / الإجمالي', hza_col_expiry: 'الانتهاء', hza_col_action: 'الإجراء', hza_col_admin: 'الأدمن',
   hza_col_words: 'الكلمات', hza_col_time: 'المدة', hza_col_ts: 'رقم TurniScan', hza_col_price: 'السعر',
@@ -12337,7 +12337,7 @@ Object.assign(I18N.ar, {
   hza_bad_words: 'اكتب عدد كلمات صحيح', hza_confirm_add: 'إضافة {n} كلمة لـ {who}؟', hza_confirm_deduct: 'خصم {n} كلمة من {who}؟',
   hza_not_enough: 'رصيد العميل أقل من الكلمات المطلوب خصمها', hza_saved: 'تم الحفظ',
   hza_bad_settings: 'العمليات من 0 لـ 100، والكلمات من 30 لـ 10,000',
-  hza_confirm_settings: 'الخطة المجانية هتبقى {r} عمليات في اليوم، بحد {w} كلمة للعملية. حفظ؟',
+  hza_confirm_settings: 'التجربة المجانية هتبقى {r} عمليات مرة واحدة لكل حساب، بحد {w} كلمة للعملية. حفظ؟',
   hza_amount: 'المبلغ المدفوع (ج.م)', hza_col_amount: 'المبلغ', hza_bad_amount: 'اكتب مبلغ صحيح',
   hza_amount_hint: 'المبلغ اللي العميل دفعه بيتحسب في الإيرادات وكله ربح. سيبه 0 لو الكلمات هدية. في الخصم: اكتب المبلغ اللي رجعته للعميل عشان يتشال من الإيرادات.',
   hza_confirm_amt_add: 'المبلغ {a} ج.م هيتحسب في الإيرادات والأرباح.', hza_confirm_amt_deduct: 'المبلغ {a} ج.م هيتشال من الإيرادات والأرباح.',
@@ -12351,7 +12351,7 @@ Object.assign(I18N.en, {
   hza_adjust_title: 'Add / deduct words', hza_find: 'Customer', hza_find_ph: 'Customer code (PK1), name or email',
   hza_words: 'Words', hza_days: 'Valid (days)', hza_note: 'Note', hza_add: '+ Add', hza_deduct: '− Deduct',
   hza_adjust_hint: 'Adding creates a new words balance with a validity (0 = never expires). Deducting takes from the balance that expires first.',
-  hza_settings_title: 'Free plan', hza_free_runs: 'Free runs / day', hza_free_words: 'Words per free run', hza_save: 'Save',
+  hza_settings_title: 'Free trial', hza_free_runs: 'Free runs (once per account)', hza_free_words: 'Words per free run', hza_save: 'Save',
   hza_customers_title: 'Customer balances', hza_search: 'Search', hza_refresh: 'Refresh',
   hza_runs_title: 'Rewrite runs (TurniScan)', hza_status: 'Status', hza_all: 'All', hza_kind: 'Type',
   hza_k_text: 'Paste text', hza_k_doc: 'Docs', hza_k_studio: 'Studio', hza_charge: 'Charge',
@@ -12361,7 +12361,7 @@ Object.assign(I18N.en, {
   hza_k_users: 'customers', hza_k_avg: 'Avg TurniScan time', hza_sec: 's', hza_k_sales: 'Pack sales (30 days)', hza_egp: 'EGP',
   hza_k_packs: 'packs', hza_k_outstanding: 'Words held by customers', hza_visible: 'Visible to', hza_vis_all: 'All customers',
   hza_vis_testers: 'Test accounts only', hza_wps: 'Words per slot', hza_maxw: 'Max words per run',
-  hza_col_customer: 'Customer', hza_col_plan: 'Daily plan', hza_col_balance: 'Words balance', hza_col_bought: 'Words bought',
+  hza_col_customer: 'Customer', hza_col_plan: 'Plan', hza_col_balance: 'Words balance', hza_col_bought: 'Words bought',
   hza_col_spent: 'Paid', hza_col_runs: 'Runs', hza_col_last: 'Last run', hza_col_date: 'Date', hza_col_source: 'Source',
   hza_col_pack: 'Pack', hza_col_used: 'Used / total', hza_col_expiry: 'Expires', hza_col_action: 'Action', hza_col_admin: 'Admin',
   hza_col_words: 'Words', hza_col_time: 'Time', hza_col_ts: 'TurniScan id', hza_col_price: 'Price',
@@ -12374,7 +12374,7 @@ Object.assign(I18N.en, {
   hza_bad_words: 'Enter a valid number of words', hza_confirm_add: 'Add {n} words to {who}?', hza_confirm_deduct: 'Deduct {n} words from {who}?',
   hza_not_enough: "The customer's balance is lower than the words to deduct", hza_saved: 'Saved',
   hza_bad_settings: 'Runs 0 to 100, words 30 to 10,000',
-  hza_confirm_settings: 'The free plan becomes {r} runs a day, up to {w} words per run. Save?',
+  hza_confirm_settings: 'The free trial becomes {r} runs once per account, up to {w} words per run. Save?',
   hza_amount: 'Amount paid (EGP)', hza_col_amount: 'Amount', hza_bad_amount: 'Enter a valid amount',
   hza_amount_hint: 'The amount the customer paid counts in revenue, all of it as profit. Leave 0 if the words are a gift. When deducting: enter the amount you gave back so it leaves revenue.',
   hza_confirm_amt_add: '{a} EGP will count in revenue and profit.', hza_confirm_amt_deduct: '{a} EGP will be taken out of revenue and profit.',
