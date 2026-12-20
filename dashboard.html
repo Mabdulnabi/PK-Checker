@@ -1178,6 +1178,11 @@
   .hz-result-meta{font-size:11.5px;color:var(--muted);}
   .hz-copy{margin-inline-start:auto;display:inline-flex;align-items:center;gap:5px;border:1px solid var(--paper-line);background:var(--paper);border-radius:9px;padding:4px 10px;font-family:'Cairo',sans-serif;font-size:12px;font-weight:700;color:var(--navy);cursor:pointer;}
   .hz-copy svg{width:14px;height:14px;}
+  .hz-copy[hidden]{display:none;}
+  .hz-cmp + .hz-copy-2{margin-inline-start:0;}
+  .hz-cmp.on{background:#fef3c7;border-color:#fcd34d;color:#92400e;}
+  .hz-result.is-orig .hz-output{background:#fffbeb;color:#78350f;}
+  [data-theme="dark"] .hz-result.is-orig .hz-output{background:rgba(245,158,11,.08);color:#fde68a;}
   .hz-output{padding:12px 14px;font-size:14.5px;line-height:1.85;color:var(--navy);white-space:pre-wrap;max-height:420px;overflow:auto;}
   .hz-drop{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:9px;text-align:center;border:2px dashed var(--paper-line);border-radius:16px;padding:44px 18px;cursor:pointer;background:var(--paper);transition:border-color .2s,background .2s;}
   .hz-drop:hover{border-color:#0d9488;background:#0d948808;}
@@ -1266,6 +1271,16 @@
   .hzx-pt:focus{background:var(--paper-soft);box-shadow:0 0 0 6px var(--paper-soft);}
   .hzx-pt mark{background:#a5f3fc;color:inherit;border-radius:2px;padding:0 1px;}
   .hzx-p.f-sim .hzx-pt mark{background:#fecaca;}
+  .hzx-pbtns{position:absolute;top:10px;inset-inline-end:10px;display:flex;gap:4px;}
+  .hzx-pbtns .hzx-pen{position:static;}
+  [dir="rtl"] .hzx-p,.hzx-p{padding-inline-end:76px;}
+  .hzx-pen.hzx-cmp{opacity:1;color:#b45309;}
+  .hzx-pen.hzx-cmp.on{background:#fef3c7;border-color:#fcd34d;color:#92400e;}
+  .hzx-p.is-orig{background:#fffbeb;border-inline-start-color:#f59e0b;}
+  .hzx-p.is-orig .hzx-pt{color:#78350f;cursor:default;}
+  .hzx-tag.t-orig{background:#fef3c7;color:#92400e;}
+  [data-theme="dark"] .hzx-p.is-orig{background:rgba(245,158,11,.08);}
+  [data-theme="dark"] .hzx-p.is-orig .hzx-pt{color:#fde68a;}
   .hzx-pen{position:absolute;top:10px;inset-inline-end:10px;width:28px;height:28px;border-radius:8px;border:1px solid transparent;background:transparent;color:var(--muted);display:inline-flex;align-items:center;justify-content:center;cursor:pointer;opacity:.55;}
   .hzx-pen svg{width:15px;height:15px;}
   .hzx-p:hover .hzx-pen{opacity:1;border-color:var(--paper-line);background:var(--paper);}
@@ -3939,7 +3954,8 @@ if (new URLSearchParams(location.search).has('preview')) {
             <div class="hz-result-head">
               <b data-i18n="hz_result">النص بعد الأنسنة</b>
               <span class="hz-result-meta" id="hzResultMeta"></span>
-              <button type="button" class="hz-copy" onclick="hzCopy()"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.15" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5.25" y="5.25" width="8.5" height="8.5" rx="2"/><path d="M3.5 10.75 L2.875 10.75 C2.53 10.75 2.25 10.47 2.25 10.125 L2.25 4.25 C2.25 3.145 3.145 2.25 4.25 2.25 L10.125 2.25 C10.47 2.25 10.75 2.53 10.75 2.875 L10.75 3.5"/></svg><span data-i18n="hz_copy">نسخ</span></button>
+              <button type="button" class="hz-copy hz-cmp" id="hzCmpBtn" onclick="hzCmpToggle()" hidden><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="2.75" width="12" height="10.5" rx="2"/><line x1="8" y1="2.75" x2="8" y2="6.25"/><line x1="8" y1="9.75" x2="8" y2="13.25"/><circle cx="8" cy="8" r="1.75"/></svg><span id="hzCmpLbl"></span></button>
+              <button type="button" class="hz-copy hz-copy-2" onclick="hzCopy()"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.15" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5.25" y="5.25" width="8.5" height="8.5" rx="2"/><path d="M3.5 10.75 L2.875 10.75 C2.53 10.75 2.25 10.47 2.25 10.125 L2.25 4.25 C2.25 3.145 3.145 2.25 4.25 2.25 L10.125 2.25 C10.47 2.25 10.75 2.53 10.75 2.875 L10.75 3.5"/></svg><span data-i18n="hz_copy">نسخ</span></button>
             </div>
             <div class="hz-output" id="hzOutput" dir="auto"></div>
           </div>
@@ -16337,6 +16353,7 @@ async function hzStPoll(){
 // The rewritten paragraphs put back into the customer's own .docx: the paragraph's settings and the
 // main run's formatting are kept; footnote marks, images and bookmarks in the paragraph stay.
 async function hzStDownload(){
+  if (typeof hzxEditFlush === 'function') hzxEditFlush();   // what the customer is typing right now goes in too
   if (!hzSt || !hzSt.paras.some(hzxUpd)) { toast(t('hz_st_none_done'), 'info'); return; }
   const outName = hzSt.name.replace(/\.(docx|pdf)$/i, '') + ' - Updated.docx';
   try {
@@ -16474,6 +16491,9 @@ const HZX_T = {
   replace_btn:  ['استبدال', 'Replace'],
   card_open:    ['فتح الاستوديو', 'Open studio'],
   card_sum:     ['{n} فقرة • {u} تم تحديثها', '{n} paragraphs • {u} updated'],
+  cmp_orig:     ['عرض النص الأصلي', 'Show original'],
+  cmp_new:      ['عرض النص الجديد', 'Show new text'],
+  orig_tag:     ['النص الأصلي', 'Original text'],
 };
 function hzxT(k, v){
   let s = (HZX_T[k] || [k, k])[currentLang === 'ar' ? 0 : 1];
@@ -16487,12 +16507,13 @@ const HZX_IC = {
   hl: HZX_SV('<path d="M9.5 2.5 L13.5 6.5 L7.5 12.5 L3.5 12.5 L3.5 8.5 Z"/><line x1="2" y1="14.25" x2="14" y2="14.25"/>'),
   pdf: HZX_SV('<path d="M1.5 8 C3 4.75 5.25 3.25 8 3.25 C10.75 3.25 13 4.75 14.5 8 C13 11.25 10.75 12.75 8 12.75 C5.25 12.75 3 11.25 1.5 8 Z"/><circle cx="8" cy="8" r="2"/>'),
   check: HZX_SV('<path d="M3.5 8.5 L6.5 11.5 L12.5 4.5"/>', 1.8),
+  cmp: HZX_SV('<rect x="2" y="2.75" width="12" height="10.5" rx="2"/><line x1="8" y1="2.75" x2="8" y2="6.25"/><line x1="8" y1="9.75" x2="8" y2="13.25"/><circle cx="8" cy="8" r="1.75"/>', 1.25),
   pen: HZX_SV('<path d="M10.5 2.75 L13.25 5.5 L6 12.75 L2.75 13.25 L3.25 10 Z"/><line x1="9" y1="4.25" x2="11.75" y2="7"/>'),
   info: HZX_SV('<circle cx="8" cy="8" r="6.25"/><line x1="8" y1="7.25" x2="8" y2="11"/><circle cx="8" cy="5" r=".5" fill="currentColor"/>'),
   lock: HZX_SV('<rect x="3" y="7" width="10" height="7" rx="1.6"/><path d="M5.25 7 V5 A2.75 2.75 0 0 1 10.75 5 V7"/>'),
   bulb: HZX_SV('<path d="M6 11.5 h4 M6.5 13.75 h3 M5.25 9.25 A4 4 0 1 1 10.75 9.25 C10.1 9.8 10 10.4 10 11.5 H6 C6 10.4 5.9 9.8 5.25 9.25 Z"/>'),
 };
-const hzx = { open: false, filter: 'doc', sel: new Set(), mode: 'pick', focus: -1, success: false, busy: false, prog: null, locked: false, textSel: null, pdfUrl: null, pushed: false };
+const hzx = { orig: new Set(), open: false, filter: 'doc', sel: new Set(), mode: 'pick', focus: -1, success: false, busy: false, prog: null, locked: false, textSel: null, pdfUrl: null, pushed: false };
 
 // The paragraph's text now (older saved studios kept the result in `out`).
 function hzxCur(p){ if (p.cur == null) p.cur = p.state === 'done' && p.out ? p.out : p.text; return p.cur; }
@@ -16558,11 +16579,13 @@ function hzxOpen(){
 }
 function hzxClose(nav = true){
   const el = document.getElementById('hzx'); if (!el || !hzx.open) return;
+  hzxEditFlush(); hzx.orig.clear();
   hzx.open = false; el.hidden = true; document.documentElement.classList.remove('hzx-lock');
   if (hzx.pdfUrl) { URL.revokeObjectURL(hzx.pdfUrl); hzx.pdfUrl = null; }
   if (nav) hzxUrl(false);
   hzxCards();
 }
+window.addEventListener('pagehide', () => { if (hzx.open) hzxEditFlush(); });
 window.addEventListener('popstate', () => {
   const at = PK_CLEAN_URLS ? /^\/studio\/?$/.test(location.pathname) : location.hash === '#studio';
   if (hzx.open && !at) { hzx.pushed = false; hzxClose(false); pkSetTabHash('humanizer'); }
@@ -16623,19 +16646,30 @@ function hzxFilter(k){
   hzxRender();
   document.getElementById('hzxScroll').scrollTop = 0;
 }
+// The original text (with the report's marks) of a changed paragraph, shown by the compare button.
+function hzxOrigHtml(p){
+  if (!p.marks || !p.marks.length) return escapeHtml(p.text);
+  return hzxTextHtml({ text: p.text, cur: p.text, marks: p.marks });
+}
 function hzxParaHtml(p, i){
   const sel = hzx.sel.has(i), upd = hzxUpd(p), run = p.state === 'running', q = p.state === 'queued';
-  const cls = 'hzx-p' + (p.flag && !upd ? ' is-flag f-' + p.flag : '') + (upd ? ' is-upd' : '') + (sel ? ' is-sel' : '') + (run || q ? ' is-run' : '') + (i === hzx.focus ? ' is-focus' : '');
+  const orig = upd && !run && !q && hzx.orig.has(i);
+  const cls = 'hzx-p' + (orig ? ' is-orig' + (p.flag ? ' f-' + p.flag : '') : '') + (p.flag && !upd ? ' is-flag f-' + p.flag : '') + (upd ? ' is-upd' : '') + (sel ? ' is-sel' : '') + (run || q ? ' is-run' : '') + (i === hzx.focus ? ' is-focus' : '');
   let tags = '';
   if (run) tags += '<span class="hzx-tag t-run"><span class="hz-spin hz-spin-sm"></span>' + escapeHtml(hzxT('running')) + '</span>';
   else if (q) tags += '<span class="hzx-tag t-q">' + escapeHtml(hzxT('waiting')) + '</span>';
+  else if (orig) tags += '<span class="hzx-tag t-orig">' + escapeHtml(hzxT('orig_tag')) + '</span>';
   else if (upd) tags += '<span class="hzx-tag t-upd">' + HZX_IC.check + escapeHtml(hzxT('updated')) + '</span>';
   else if (p.flag) tags += '<span class="hzx-tag t-flag f-' + p.flag + '">' + escapeHtml(hzxT('flagged', { p: p.pct || 0 })) + '</span>';
   return '<div class="' + cls + '" id="hzxp' + i + '" data-i="' + i + '" onclick="hzxParaClick(event,' + i + ')">'
     + '<label class="hzx-cb" onclick="event.stopPropagation()"><input type="checkbox" ' + (sel ? 'checked ' : '') + (run || q || hzx.busy ? 'disabled ' : '') + 'onchange="hzxToggle(' + i + ')"><i></i></label>'
     + '<div class="hzx-pb">' + (tags ? '<div class="hzx-tags">' + tags + '</div>' : '')
-    + '<div class="hzx-pt" dir="auto" ' + (run || q ? '' : 'contenteditable="true" spellcheck="false" ') + 'data-i="' + i + '" onfocus="hzxEditStart(this)" onblur="hzxEditEnd(this)" onpaste="hzxPaste(event)">' + hzxTextHtml(p) + '</div></div>'
-    + (run || q ? '' : '<button type="button" class="hzx-pen" title="' + escapeHtml(hzxT('edit')) + '" onclick="event.stopPropagation();hzxEdit(' + i + ')">' + HZX_IC.pen + '</button>')
+    + (orig ? '<div class="hzx-pt" dir="auto">' + hzxOrigHtml(p) + '</div></div>'
+      : '<div class="hzx-pt" dir="auto" ' + (run || q ? '' : 'contenteditable="true" spellcheck="false" ') + 'data-i="' + i + '" onfocus="hzxEditStart(this)" onblur="hzxEditEnd(this)" oninput="hzxEditInput(this)" onpaste="hzxPaste(event)">' + hzxTextHtml(p) + '</div></div>')
+    + (run || q ? '' : '<span class="hzx-pbtns">'
+      + (upd ? '<button type="button" class="hzx-pen hzx-cmp' + (orig ? ' on' : '') + '" title="' + escapeHtml(hzxT(orig ? 'cmp_new' : 'cmp_orig')) + '" aria-pressed="' + orig + '" onclick="event.stopPropagation();hzxCmp(' + i + ')">' + HZX_IC.cmp + '</button>' : '')
+      + (orig ? '' : '<button type="button" class="hzx-pen" title="' + escapeHtml(hzxT('edit')) + '" onclick="event.stopPropagation();hzxEdit(' + i + ')">' + HZX_IC.pen + '</button>')
+      + '</span>')
     + '</div>';
 }
 function hzxDoc(){
@@ -16793,15 +16827,46 @@ function hzxReadSel(){
 
 /* ---- direct editing ---- */
 function hzxEdit(i){ const el = document.querySelector('#hzxp' + i + ' .hzx-pt'); if (el) { el.focus(); const r = document.createRange(); r.selectNodeContents(el); r.collapse(false); const s = getSelection(); s.removeAllRanges(); s.addRange(r); } }
-function hzxEditStart(el){ el.dataset.before = el.innerText; el.closest('.hzx-p')?.classList.add('is-edit'); }
+// Typing in a paragraph is saved as it goes (this browser keeps it, the download includes it);
+// one editing session is one undo step.
+let hzxEditStep = null, hzxEditTimer = null;
+function hzxEditStart(el){ el.dataset.before = el.innerText; hzxEditStep = null; el.closest('.hzx-p')?.classList.add('is-edit'); }
+function hzxEditCommit(el){
+  const i = Number(el.dataset.i), p = hzSt?.paras[i]; if (!p) return false;
+  const txt = el.innerText.replace(/\s+/g, ' ').trim();
+  if (!txt || txt === hzxCur(p)) return false;
+  const to = { cur: txt, state: txt === p.text ? 'ready' : (p.state === 'done' ? 'done' : 'edited') };
+  const last = (hzSt.undo || [])[hzSt.undo.length - 1];
+  if (hzxEditStep && last === hzxEditStep && hzxEditStep[0].i === i) {
+    hzxEditStep[0].to = to; p.cur = to.cur; p.state = to.state; hzSt.redo = []; hzStSave();
+  } else {
+    hzxDo([{ i, from: { cur: hzxCur(p), state: p.state }, to }]);
+    hzxEditStep = hzSt.undo[hzSt.undo.length - 1];
+  }
+  return true;
+}
+function hzxEditInput(el){
+  clearTimeout(hzxEditTimer);
+  hzxEditTimer = setTimeout(() => { if (hzxEditCommit(el)) { hzxHead(); hzxPanel(); } }, 500);
+}
+// The paragraph being typed in, saved now (before a download, undo or closing).
+function hzxEditFlush(){
+  clearTimeout(hzxEditTimer);
+  const el = document.activeElement;
+  if (el && el.classList?.contains('hzx-pt') && el.isContentEditable) hzxEditCommit(el);
+}
 function hzxEditEnd(el){
   el.closest('.hzx-p')?.classList.remove('is-edit');
-  const i = Number(el.dataset.i), p = hzSt?.paras[i]; if (!p) return;
-  const txt = el.innerText.replace(/\s+/g, ' ').trim();
-  if (el.dataset.before != null && txt === el.dataset.before.replace(/\s+/g, ' ').trim()) return;
-  if (!txt || txt === hzxCur(p)) { hzxRedrawPara(i); return; }
-  hzxDo([{ i, from: { cur: hzxCur(p), state: p.state }, to: { cur: txt, state: txt === p.text ? 'ready' : 'edited' } }]);
-  hzxRedrawPara(i); hzxHead(); hzxPanel(); hzxBar();
+  clearTimeout(hzxEditTimer);
+  const changed = hzxEditCommit(el); hzxEditStep = null;
+  const i = Number(el.dataset.i);
+  if (changed || hzSt?.paras[i]) hzxRedrawPara(i);
+  hzxHead(); hzxPanel(); hzxBar();
+}
+function hzxCmp(i){
+  hzxEditFlush();
+  if (hzx.orig.has(i)) hzx.orig.delete(i); else hzx.orig.add(i);
+  hzxRedrawPara(i);
 }
 function hzxPaste(e){
   e.preventDefault();
@@ -16817,6 +16882,7 @@ function hzxDo(changes){
   hzStSave();
 }
 function hzxUndo(){
+  hzxEditFlush(); hzxEditStep = null;
   if (hzx.busy || !(hzSt?.undo || []).length) return;
   const step = hzSt.undo.pop(); step.forEach(c => { const p = hzSt.paras[c.i]; p.cur = c.from.cur; p.state = c.from.state; });
   (hzSt.redo = hzSt.redo || []).push(step); hzx.success = false; hzStSave(); hzxRender();
@@ -17034,22 +17100,37 @@ function hzShowRunning(runId){
   hzActiveRun = runId;
   const box = document.getElementById('hzResult'); box.hidden = false; box.classList.add('is-running');
   document.getElementById('hzResultMeta').textContent = '';
+  hzOut = { in: '', out: '', orig: false }; document.getElementById('hzResult').classList.remove('is-orig'); document.getElementById('hzCmpBtn').hidden = true;
   document.getElementById('hzOutput').innerHTML = '<span class="hz-spin" aria-hidden="true"></span>' + escapeHtml(t('hz_running'));
   document.getElementById('hzGo').disabled = true;
   clearInterval(hzPollTimer); hzPollTimer = setInterval(hzPoll, 4000);
 }
 async function hzPoll(){
   if (!hzActiveRun) return clearInterval(hzPollTimer);
-  const { data } = await supabaseClient.from('hz_runs').select('id,status,output_text,input_words,output_words,error_code').eq('id', hzActiveRun).maybeSingle();
+  const { data } = await supabaseClient.from('hz_runs').select('id,status,input_text,output_text,input_words,output_words,error_code').eq('id', hzActiveRun).maybeSingle();
   if (!data || data.status === 'running') return;
   clearInterval(hzPollTimer); hzActiveRun = null;
   document.getElementById('hzResult').classList.remove('is-running');
   if (data.status === 'done') hzShowOutput(data); else { document.getElementById('hzResult').hidden = true; toast(t('hz_err_failed'), 'error'); }
   hzCount(); hzSyncBalance(); hzRenderRuns();
 }
+// Original / new text of the last result, for the compare button.
+let hzOut = { in: '', out: '', orig: false };
+function hzCmpPaint(){
+  const btn = document.getElementById('hzCmpBtn'); if (!btn) return;
+  btn.hidden = !hzOut.in || !hzOut.out;
+  btn.classList.toggle('on', hzOut.orig);
+  document.getElementById('hzCmpLbl').textContent = hzxT(hzOut.orig ? 'cmp_new' : 'cmp_orig');
+  btn.title = btn.textContent;
+  document.getElementById('hzResult').classList.toggle('is-orig', hzOut.orig);
+  document.getElementById('hzOutput').textContent = hzOut.orig ? hzOut.in : hzOut.out;
+}
+function hzCmpToggle(){ hzOut.orig = !hzOut.orig; hzCmpPaint(); }
 function hzShowOutput(run){
   const box = document.getElementById('hzResult'); box.hidden = false; box.classList.remove('is-running');
+  hzOut = { in: run.input_text || document.getElementById('hzInput').value || '', out: run.output_text || '', orig: false };
   document.getElementById('hzOutput').textContent = run.output_text || '';
+  hzCmpPaint();
   document.getElementById('hzResultMeta').textContent = hzFmt(run.input_words) + ' ' + t('hz_in_words') + ' · ' + hzFmt(run.output_words) + ' ' + t('hz_out_words');
 }
 async function hzOpenRun(id){
@@ -17063,7 +17144,7 @@ async function hzOpenRun(id){
   document.getElementById('hzInput').scrollIntoView({ behavior: 'smooth', block: 'center' });
 }
 function hzCopy(){
-  const txt = document.getElementById('hzOutput').textContent;
+  const txt = hzOut.out || document.getElementById('hzOutput').textContent;
   navigator.clipboard?.writeText(txt).then(() => { toast(t('hz_copied')); }).catch(() => {});
 }
 function hzDocPicked(inp){ inp.value = ''; toast(t('hz_soon'), 'info'); }   // Studio, not ready yet
