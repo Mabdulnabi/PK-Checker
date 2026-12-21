@@ -12560,7 +12560,7 @@ const hzaS = { offset: 0, limit: (() => { const v = Number(localStorage.getItem(
 function hzaPagerHtml(kind, offset, total){
   const from = total ? offset + 1 : 0, to = Math.min(offset + hzaS.limit, total);
   return `<span>${hzaN(from)}–${hzaN(to)} / ${hzaN(total)}</span><span class="hza-pg-r">
-    <select class="hza-pg-size" onchange="hzaSetSize(this.value)" aria-label="${t('hza_rows')}">${[5, 10, 25, 50].map(n => `<option value="${n}" ${n === hzaS.limit ? 'selected' : ''}>${n} / ${t('hza_page')}</option>`).join('')}</select>
+    <select class="hza-pg-size" onchange="hzaSetSize(this.value)" aria-label="${t('hza_rows')}">${[5, 10, 25, 50].map(n => `<option value="${n}" ${n === hzaS.limit ? 'selected' : ''}>${n}</option>`).join('')}</select>
     <button class="hza-btn" ${offset ? '' : 'disabled'} onclick="hzaGo('${kind}',-1)">${t('hza_prev')}</button>
     <button class="hza-btn" ${to < total ? '' : 'disabled'} onclick="hzaGo('${kind}',1)">${t('hza_next')}</button></span>`;
 }
