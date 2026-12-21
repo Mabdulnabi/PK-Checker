@@ -1579,6 +1579,7 @@
   [data-theme="dark"] .hz-bal-pill{background:rgba(45,212,191,.14);color:#5eead4;}
   .hz-bal-rows{margin-top:12px;border:1px solid var(--paper-line);border-radius:12px;overflow:hidden;}
   .hz-bal-row{display:flex;align-items:center;gap:9px;padding:8px 11px;font-size:12.5px;color:var(--muted);font-weight:600;}
+  .hz-bal-sub{display:block;font-size:11px;font-weight:600;color:var(--muted);opacity:.85;margin-top:1px;}
   .hz-bal-row + .hz-bal-row{border-top:1px solid var(--paper-line);}
   .hz-bal-v{margin-inline-start:auto;color:var(--navy);font-size:13px;font-weight:800;white-space:nowrap;}
   .hz-bal-v small{font-size:10.5px;color:var(--muted);font-weight:600;}
@@ -16308,7 +16309,7 @@ var HZ_V2_LIVE = false, HZ_WPC = 500;
 function hzV2(){ return !!(HZ_V2_LIVE || PK_TESTER); }
 Object.assign(I18N.ar, {
   hz2_bal_unl: 'الباقة غير المحدودة', hz2_unl_until: 'حتى {d}', hz2_bal_free_unit: 'عملية (حتى {n} كلمة)',
-  hz2_bal_gift: 'هدية باقات الفحص', hz2_gift_exp: 'تنتهي {d}', hz2_bal_packs: 'باقات الكلمات',
+  hz2_bal_gift: 'هدية باقات الفحص', hz2_gift_exp: 'تنتهي {d}', hz2_gift_exp_n: '{n} كلمة تنتهي {d}', hz2_bal_packs: 'باقات الكلمات',
   hz2_bal_rule: 'تُستخدم التجربة المجانية أولًا، ثم كلمات الهدية، ثم باقات الكلمات، وتُخصم كل عملية بعدد كلماتها. العمليات الفاشلة تُرد بالكامل.',
   hz2_bal_rule_unl: 'مع الباقة غير المحدودة لا يُخصم شيء من رصيدك حتى {c} كلمة يوميًا، وبعدها تُستخدم كلماتك المتاحة.',
   hz2_packs_words: 'باقات الكلمات (بدون مدة صلاحية)', hz2_packs_unl: 'باقات غير محدودة', hz2_no_expiry: 'بدون مدة صلاحية',
@@ -16320,7 +16321,7 @@ Object.assign(I18N.ar, {
 });
 Object.assign(I18N.en, {
   hz2_bal_unl: 'Unlimited pack', hz2_unl_until: 'until {d}', hz2_bal_free_unit: 'run (up to {n} words)',
-  hz2_bal_gift: 'Check package gift', hz2_gift_exp: 'ends {d}', hz2_bal_packs: 'Word packs',
+  hz2_bal_gift: 'Check package gift', hz2_gift_exp: 'ends {d}', hz2_gift_exp_n: '{n} words end {d}', hz2_bal_packs: 'Word packs',
   hz2_bal_rule: 'The free trial is used first, then gift words, then word packs; each run uses its own word count. Failed runs are refunded in full.',
   hz2_bal_rule_unl: 'With an unlimited pack nothing is taken from your balance up to {c} words a day; after that your available words are used.',
   hz2_packs_words: 'Word packs (no expiry)', hz2_packs_unl: 'Unlimited packs', hz2_no_expiry: 'No expiry',
@@ -17846,7 +17847,10 @@ function hzPaintV2(data){
   const sb = document.getElementById('hzSlotBal'); if (sb) sb.textContent = hzFmt(data.pack_words);
   const su = document.getElementById('hzSlotUnit'); if (su) { su.dataset.i18n = 'hz_words'; su.textContent = t('hz_words'); }
   const lblW = document.getElementById('hzWordsLbl');
-  if (lblW && data.gift_next_expiry && data.gift_words > 0) lblW.textContent = t('hz2_bal_gift') + ' · ' + t('hz2_gift_exp').replace('{d}', hzDay(data.gift_next_expiry));
+  // The part that ends first and its date ("500 words end 24 Dec"), not the whole gift.
+  // Two lines: the label, and under it the part that ends first with its date.
+  if (lblW && data.gift_next_expiry && data.gift_words > 0) lblW.innerHTML = escapeHtml(t('hz2_bal_gift')) + '<small class="hz-bal-sub">'
+    + escapeHtml((data.gift_next_words != null ? t('hz2_gift_exp_n').replace('{n}', hzFmt(data.gift_next_words)) : t('hz2_gift_exp')).replace('{d}', hzDay(data.gift_next_expiry))) + '</small>';
   const free = unl ? 0 : Math.max(0, 1 - (p.used_today || 0)) * (p.max_words || 0);
   document.getElementById('hzWordBal').textContent = unl ? t('hz_unlimited') : hzFmt(free + (data.words_balance || 0));
   document.getElementById('hzWordBalUnit').hidden = unl;

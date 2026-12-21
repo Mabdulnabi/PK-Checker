@@ -12776,7 +12776,7 @@ function hzaRenderCustomers(){
     return `<tr>
       <td class="hza-who" onclick="hzaOpenCustomer('${r.user_id}')">${hzaWho(r)}${r.tester ? ' <span class="hza-pill warn">Tester</span>' : ''}<div class="hza-muted">${escapeHtml(r.email || '')}</div></td>
       <td>${r.checks_30d ? `<b>${hzaN(r.checks_30d)}</b> <span class="hza-muted">${t('hza_slots')}</span>` : '—'}${r.free_left ? `<div><span class="hza-pill info">${t('hzk2_free_left')}</span></div>` : ''}</td>
-      <td><b>${hzaN(r.gift_words)}</b> <span class="hza-muted">${t('hza_w')}</span>${r.gift_next_expiry && r.gift_words ? `<div class="hza-muted">${t('hza_expires')} ${hzaDate(r.gift_next_expiry)}</div>` : ''}</td>
+      <td><b>${hzaN(r.gift_words)}</b> <span class="hza-muted">${t('hza_w')}</span>${r.gift_next_expiry && r.gift_words ? `<div class="hza-muted">${r.gift_next_words != null ? hzaN(r.gift_next_words) + ' ' + t('hza_w') + ' ' : ''}${t('hza_expires')} ${hzaDate(r.gift_next_expiry)}</div>` : ''}</td>
       <td><b>${hzaN(r.pack_words)}</b> <span class="hza-muted">${t('hza_w')}</span></td>
       <td>${r.unlimited_until ? `<span class="hza-pill vio">${t('hzk_unlimited')}</span><div class="hza-muted">${t('hzk2_until')} ${hzaDate(r.unlimited_until)}</div>` : '—'}</td>
       <td class="hzk-tot">${r.unlimited_until ? t('hzk_unlimited') + ' + ' : ''}${hzaN(r.total_words)} ${t('hza_w')}</td>
