@@ -15591,11 +15591,11 @@ async function aiuOpen(f, kind = 'ai'){
     </div>
     <div class="aiu-main">
       ${hz ? `<div class="aiu-seg" role="tablist">
-        <button type="button" role="tab" class="on" data-aiu="q" onclick="aiuSeg('q')"><span class="aiu-seg-l">${hx('الاشتراك في', 'Get')}</span>QuillBot</button>
-        <button type="button" role="tab" data-aiu="hz" onclick="aiuSeg('hz')"><span class="aiu-seg-l">${hx('استخدام', 'Use')}</span>AI Humanizer<span class="aiu-seg-new">${t('hz_new')}</span></button>
+        <button type="button" role="tab" data-aiu="q" onclick="aiuSeg('q')"><span class="aiu-seg-l">${hx('الاشتراك في', 'Get')}</span>QuillBot</button>
+        <button type="button" role="tab" class="on" data-aiu="hz" onclick="aiuSeg('hz')"><span class="aiu-seg-l">${hx('استخدام', 'Use')}</span>AI Humanizer<span class="aiu-seg-new">${t('hz_new')}</span></button>
       </div>` : ''}
       <div class="aiu-panes">
-      <div class="aiu-pane on" data-aiu="q">
+      <div class="aiu-pane${hz ? '' : ' on'}" data-aiu="q">
       <div class="aiu-rec">✦ ${sim ? hx('أداة نرشّحها لتوثيق المصادر وإعادة الصياغة', 'A tool we recommend for citing and rewriting') : hx('أداة نرشّحها لإعادة الصياغة', 'A tool we recommend for rewriting')}</div>
       <div class="aiu-prod">
         <div class="aiu-logo">${acLogo(prod)}</div>
@@ -15606,7 +15606,7 @@ async function aiuOpen(f, kind = 'ai'){
       <div class="aiu-plans" id="aiuPlans"></div>
       <button type="button" class="aiu-buy" id="aiuBuy" onclick="aiuBuyNow()"></button>
       </div>
-      ${hz ? `<div class="aiu-pane" data-aiu="hz">${aiuHzBlock()}</div>` : ''}
+      ${hz ? `<div class="aiu-pane on" data-aiu="hz">${aiuHzBlock()}</div>` : ''}
       </div>
       <button type="button" class="aiu-later" onclick="aiuClose()">${hx('لاحقًا', 'Maybe later')}</button>
       <div class="aiu-hint">${hx('بعد إعادة الصياغة، افحص الملف مرة أخرى على Turnitin للتأكد من النتيجة.', 'After rewriting, check the file again on Turnitin to confirm the result.')}</div>
@@ -15656,8 +15656,8 @@ function aiuPaintPlans(){
 function aiuBuyNow(){ if (aiuState && aiuState.sel) aiuBuy(aiuState.sel); }
 // AI popup, second choice: our AI Humanizer with the balance the customer already has, and the Studio
 // (report + file -> the flagged paragraphs rewritten -> the edited .docx). Hidden when the Humanizer is off for this account.
-// Draft waiting for approval: shown to testing accounts only; AIU_HZ_LIVE = true shows it to every customer.
-var AIU_HZ_LIVE = false;
+// Approved: shown to every customer (false = testing accounts only). It opens on this choice.
+var AIU_HZ_LIVE = true;
 function aiuHzOn(){ return (AIU_HZ_LIVE || (typeof PK_TESTER !== 'undefined' && PK_TESTER)) && !document.documentElement.classList.contains('hz-nav-off') && typeof hzTab === 'function'; }
 function aiuHzBlock(){
   return `<div class="aiu-hz">
