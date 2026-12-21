@@ -2464,7 +2464,7 @@
     /* Phone: the highlights button is the full-width one under both reports, not the small one under AI */
     .mf-row .mf-hzw{display:block;grid-column:1 / span 2;grid-row:4;min-width:0;}
     .mf-row .mf-ai-stack .mf-dl-hz{display:none;}
-    .mf-row .mf-hlw{display:block;grid-column:1 / span 2;grid-row:5;min-width:0;}
+    .mf-row .mf-hlw{display:block;grid-column:1 / span 2;grid-row:4;min-width:0;}
     .mf-row .mf-ai-stack .mf-dl-hl{display:none;}
     .mf-lbl{display:block;font:800 11.5px 'Cairo',sans-serif;letter-spacing:.6px;text-transform:uppercase;color:var(--muted);margin-bottom:8px;}
     .mf-row .mf-dl{padding:12px 8px;font-size:15px;border-radius:12px;gap:7px;}
@@ -15865,7 +15865,7 @@ function mfScoreCell(f, kind){
       ${label} <svg data-icon-key="my_files_download_icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11M7 10l5 5 5-5"/><path d="M5 20h14"/></svg> ${escapeHtml(t('mf_download'))}
     </button>`;
   // "Humanize" (AI Humanizer colour and icon) under the AI report: opens the AI Humanizer tab.
-  const hzb = kind === 'ai' && hasReport ? mfHzBtn() : '';
+  const hzb = kind === 'ai' && hasReport && high ? mfHzBtn() : '';   // only when the AI score is above 20%
   if (hzb) {
     const inner = mfScoreCellAi(f, btn);
     return inner.startsWith('<div class="mf-ai-stack">') ? inner.replace(/<\/div>$/, hzb + '</div>') : `<div class="mf-ai-stack">${inner}${hzb}</div>`;
@@ -15897,7 +15897,7 @@ const MF_DL_IC = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11M
 const MF_GEN_IC = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9z"/><path d="M19 15l.8 2.2L22 18l-2.2.8L19 21l-.8-2.2L16 18l2.2-.8z"/></svg>';
 // Phone only: the full-width "Humanize" button under the two reports (in the place of the AI Highlights one).
 function mfHzWide(f){
-  if (f.status !== 'completed' || f.check_type === 'sim_only' || !f.has_ai_report || !mfHzBtn()) return '';
+  if (f.status !== 'completed' || f.check_type === 'sim_only' || !f.has_ai_report || !(Number(f.ai_score) > 20) || !mfHzBtn()) return '';
   return `<div class="mf-cell mf-hzw"><button class="mf-hlw-btn mf-hzw-btn" type="button" onclick="goTab('humanizer')">${MF_HZ_IC}<span>Humanize</span></button></div>`;
 }
 function mfHlWide(f){
