@@ -2274,6 +2274,9 @@
           #tab-humanizer .hzk-num{font-family:'Space Grotesk','Cairo',sans-serif;font-size:24px;font-weight:800;color:var(--ink);line-height:1.15;}
           #tab-humanizer .hzk-sub{font-size:11.5px;font-weight:700;color:var(--muted);}
           #tab-humanizer .hzk .kpi-seg{margin-top:10px;}
+          #tab-humanizer .hzk .kpi-pick{margin-top:8px;gap:6px;}
+          #tab-humanizer .hzk .kpi-pick select{height:34px;line-height:normal;font-size:12px;padding:0 8px;text-overflow:clip;}
+          #tab-humanizer .hzk .kpi-pick-arrow{height:34px;width:30px;}
           /* Add / deduct (compact) + free trial */
           #tab-humanizer .hzk-tools{display:grid;grid-template-columns:minmax(0,1.7fr) minmax(0,1fr);gap:14px;margin-bottom:6px;}
           @media (max-width:1000px){#tab-humanizer .hzk-tools{grid-template-columns:1fr;}}
@@ -12624,6 +12627,14 @@ function hzkStep(dir){
   const i = list.indexOf(cur) - dir; if (i < 0 || i >= list.length) return;
   hzk.pick[p] = list[i]; hzkPaint();
 }
+// Short week label so it fits the card: "20–26 Dec 2026" (or "28 Dec – 3 Jan 2027" across months).
+function hzkLabel(p, start){
+  if (p !== 'week') return kpiPeriodLabel(p, start);
+  const loc = currentLang === 'ar' ? 'ar-EG' : 'en-GB', end = new Date(start); end.setDate(end.getDate() + 6);
+  const tail = end.toLocaleDateString(loc, { month: 'short', year: 'numeric' });
+  const d1 = start.toLocaleDateString(loc, { day: 'numeric' }), d2 = end.toLocaleDateString(loc, { day: 'numeric' });
+  return start.getMonth() === end.getMonth() ? `${d1}–${d2} ${tail}` : `${d1} ${start.toLocaleDateString(loc, { month: 'short' })} – ${d2} ${tail}`;
+}
 function hzkPickSet(v){ hzk.pick[hzk.period] = Number(v); hzkPaint(); }
 function hzkPaint(){
   const num = document.getElementById('hzkRunsNum'); if (!num) return;
@@ -12637,7 +12648,7 @@ function hzkPaint(){
     from = new Date(chosen); to = kpiPeriodNext(p, from);
     pick.hidden = false;
     pick.innerHTML = `<button type="button" class="kpi-pick-arrow" onclick="hzkStep(-1)" ${i >= list.length - 1 ? 'disabled' : ''} aria-label="${currentLang === 'ar' ? 'السابق' : 'Previous'}">‹</button>
-      <select onchange="hzkPickSet(this.value)" aria-label="${currentLang === 'ar' ? 'اختار الفترة' : 'Choose the period'}">${list.map(v => `<option value="${v}" ${v === chosen ? 'selected' : ''}>${escapeHtml(kpiPeriodLabel(p, new Date(v)))}</option>`).join('')}</select>
+      <select onchange="hzkPickSet(this.value)" aria-label="${currentLang === 'ar' ? 'اختار الفترة' : 'Choose the period'}">${list.map(v => `<option value="${v}" ${v === chosen ? 'selected' : ''}>${escapeHtml(hzkLabel(p, new Date(v)))}</option>`).join('')}</select>
       <button type="button" class="kpi-pick-arrow" onclick="hzkStep(1)" ${i <= 0 ? 'disabled' : ''} aria-label="${currentLang === 'ar' ? 'التالي' : 'Next'}">›</button>`;
   }
   const rows = hzk.days.filter(d => d.at >= from.getTime() && d.at < to.getTime());
