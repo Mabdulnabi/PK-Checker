@@ -1600,6 +1600,11 @@
   .hz-pack-t small{font-size:11px;color:var(--muted);}
   .hz-pack-p{margin-inline-start:auto;font-size:18px;font-weight:900;color:#0f766e;white-space:nowrap;font-family:'Plus Jakarta Sans','Cairo',sans-serif;}
   .hz-pack-p small{font-size:11px;font-weight:700;font-family:'Cairo',sans-serif;}
+  .aiu-hz-pk b.aiu-hz-unl{font-size:13px;line-height:1.3;}
+  .hz-packs-h{margin:6px 2px -2px;font-size:11.5px;font-weight:800;color:var(--muted);}
+  .hz-pack-unl .hz-pack-p{color:#7c3aed;}
+  .hz-pack-unl:has(input:checked){border-color:#7c3aed;background:#f5f3ff;box-shadow:0 0 0 3px #7c3aed1a;}
+  [data-theme="dark"] .hz-pack-unl:has(input:checked){background:rgba(124,58,237,.12);}
   .hz-pack-tag{position:absolute;top:-9px;inset-inline-end:12px;font-style:normal;font-size:10px;font-weight:800;color:#fff;background:#0d9488;border-radius:6px;padding:1px 8px;line-height:1.6;}
   .hz-tag-best{background:#16a34a;}
   .hz-paym{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:12px;}
@@ -4322,12 +4327,12 @@ try { if (localStorage.getItem('pk-hz-nav') === '0') document.documentElement.cl
           </div>
           <div class="hz-bal-rows">
             <div class="hz-bal-row"><span class="hz-bal-ic hz-ic-gift"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2.25" y="5.5" width="11.5" height="3" rx="0.8"/><path d="M3.25 8.5v4.25c0 .55.45 1 1 1h7.5c.55 0 1-.45 1-1V8.5"/><line x1="8" y1="5.5" x2="8" y2="13.75"/><path d="M8 5.5C6.5 5.5 5 4.9 5 3.6c0-.9.8-1.4 1.6-1.2C7.5 2.7 8 4 8 5.5zM8 5.5c1.5 0 3-.6 3-1.9 0-.9-.8-1.4-1.6-1.2C8.5 2.7 8 4 8 5.5z"/></svg></span><span id="hzPlanLbl" data-i18n="hz_bal_free">التجربة المجانية</span><b class="hz-bal-v"><span id="hzFreeLeft">3 / 3</span> <small id="hzFreeUnit">عمليات (حتى 500 كلمة)</small></b></div>
-            <div class="hz-bal-row"><span class="hz-bal-ic hz-ic-words"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.5 3.5h11M2.5 6.5h11M2.5 9.5h7M2.5 12.5h5"/></svg></span><span data-i18n="hz_bal_words">باقة الكلمات</span><b class="hz-bal-v"><span id="hzWordBal2">0</span> <small data-i18n="hz_words">كلمة</small></b></div>
-            <div class="hz-bal-row"><span class="hz-bal-ic hz-ic-slots"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><ellipse cx="8" cy="4.5" rx="5" ry="2.25"/><path d="M3 4.5v3.5c0 1.24 2.24 2.25 5 2.25s5-1.01 5-2.25V4.5"/><path d="M3 8v3.5c0 1.24 2.24 2.25 5 2.25s5-1.01 5-2.25V8"/></svg></span><span data-i18n="hz_bal_slots">رصيد الفحوصات</span><b class="hz-bal-v"><span id="hzSlotBal">0</span> <small data-i18n="kpi_credits_unit">فحص</small></b></div>
+            <div class="hz-bal-row"><span class="hz-bal-ic hz-ic-words"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.5 3.5h11M2.5 6.5h11M2.5 9.5h7M2.5 12.5h5"/></svg></span><span id="hzWordsLbl" data-i18n="hz_bal_words">باقة الكلمات</span><b class="hz-bal-v"><span id="hzWordBal2">0</span> <small data-i18n="hz_words">كلمة</small></b></div>
+            <div class="hz-bal-row"><span class="hz-bal-ic hz-ic-slots"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><ellipse cx="8" cy="4.5" rx="5" ry="2.25"/><path d="M3 4.5v3.5c0 1.24 2.24 2.25 5 2.25s5-1.01 5-2.25V4.5"/><path d="M3 8v3.5c0 1.24 2.24 2.25 5 2.25s5-1.01 5-2.25V8"/></svg></span><span id="hzSlotLbl" data-i18n="hz_bal_slots">رصيد الفحوصات</span><b class="hz-bal-v"><span id="hzSlotBal">0</span> <small id="hzSlotUnit" data-i18n="kpi_credits_unit">فحص</small></b></div>
           </div>
-          <p class="hz-buy-sub" data-i18n="hz_bal_rule">يُخصم المجاني أولًا، ثم باقة الكلمات، ثم رصيد الفحوصات (فحص لكل 3,000 كلمة). العمليات الفاشلة تُرد بالكامل.</p>
+          <p class="hz-buy-sub" id="hzBalRule" data-i18n="hz_bal_rule">يُخصم المجاني أولًا، ثم باقة الكلمات، ثم رصيد الفحوصات (فحص لكل 3,000 كلمة). العمليات الفاشلة تُرد بالكامل.</p>
 
-          <div class="hz-packs" role="radiogroup">
+          <div class="hz-packs" id="hzPacks" role="radiogroup">
             <label class="hz-pack"><input type="radio" name="hzPack" value="10000" data-pack="hzw_10k" data-price="99" onchange="hzPickPack()">
               <span class="hz-pack-t"><b>10,000 <span data-i18n="hz_words">كلمة</span></b><small><span data-i18n="hz_pack_per">9.9 ج.م لكل 1,000</span> · <span data-i18n="hz_pack_30d">صالحة 30 يوم</span></small></span>
               <span class="hz-pack-p">99 <small data-i18n="pay_cur_egp">ج.م</small></span></label>
@@ -4358,7 +4363,7 @@ try { if (localStorage.getItem('pk-hz-nav') === '0') document.documentElement.cl
           </div>
           <button type="button" class="hz-go hz-buy-btn" id="hzBuyBtn" onclick="hzBuy()" data-i18n="hz_buy">شراء الباقة</button>
           <button type="button" class="hz-topup-btn" onclick="hzTopup()" data-i18n="hz_topup">شحن المحفظة</button>
-          <p class="hz-buy-sub" data-i18n="hz_buy_note">تُخصم قيمة الباقة من رصيد المحفظة وتُضاف الكلمات فورًا. بدون تجديد تلقائي.</p>
+          <p class="hz-buy-sub" id="hzBuyNote" data-i18n="hz_buy_note">تُخصم قيمة الباقة من رصيد المحفظة وتُضاف الكلمات فورًا. بدون تجديد تلقائي.</p>
 
           <div class="hz-code">
             <div class="hz-code-h"><span class="hz-bal-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 8a2 2 0 0 0 2-2h14a2 2 0 0 0 2 2v2a2 2 0 0 0 0 4v2a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-2a2 2 0 0 0 0-4z"/><path d="M14 6v12" stroke-dasharray="2 2"/></svg></span><b data-i18n="coupon_title">عندك كود؟</b></div>
@@ -11391,6 +11396,7 @@ function applyLang(){
   renderChat();
   const editLabel = document.getElementById('chatEditLabel');
   if (editLabel) editLabel.textContent = currentLang==='ar' ? 'تعديل الرسالة' : 'Editing message';
+  if (typeof hzPaintV2 === 'function' && typeof hzState !== 'undefined' && hzState && hzState.v2) { try { hzPaintV2(hzState); } catch (e) {} }
 }
 document.getElementById('langSwitch').onclick = ()=>{
   currentLang = currentLang==='ar' ? 'en' : 'ar';
@@ -15707,7 +15713,7 @@ async function aiuHzPaintBal(){
     const planLeft = p.runs_per_day == null ? Infinity : Math.max(0, p.runs_per_day - (p.used_today || 0)) * (p.max_words || 0);
     const total = planLeft + (data.words_balance || 0) + (data.slots_balance || 0) * (data.words_per_slot || 3000);
     el.textContent = total === Infinity ? t('hz_unlimited') : hzFmt(total);
-    if (total <= 0 && (AIU_HZ_PACKS_LIVE || PK_TESTER)) aiuHzShowPacks();
+    if (total <= 0 && (AIU_HZ_PACKS_LIVE || PK_TESTER)) { if (data.v2) { hzState = hzState || data; await hzRenderPacksV2(); } aiuHzShowPacks(); }
   } catch (e) { el.textContent = '—'; }
 }
 // No humanizer balance left: the Studio steps make way for the word packs (the same packs and prices as the Humanizer tab).
@@ -15725,9 +15731,9 @@ function aiuHzShowPacks(){
       const tag = i.closest('.hz-pack')?.querySelector('.hz-pack-tag');
       return `<button type="button" class="aiu-hz-pk${i.dataset.pack === aiuHzPack ? ' on' : ''}" data-pack="${i.dataset.pack}" onclick="aiuHzPick('${i.dataset.pack}')">
         ${tag ? `<em>${escapeHtml(tag.textContent)}</em>` : ''}
-        <b>${hzFmt(Number(i.value))}</b><span>${t('hz_words')}</span>
+        ${i.dataset.kind === 'unlimited' ? `<b class="aiu-hz-unl">${escapeHtml(i.dataset.name || '')}</b><span></span>` : `<b>${hzFmt(Number(i.value))}</b><span>${t('hz_words')}</span>`}
         <strong>${hzFmt(Number(i.dataset.price))} <small>${t('pay_cur_egp')}</small></strong>
-        <small>${t('hz_pack_30d')}</small>
+        <small>${i.dataset.kind ? (i.dataset.kind === 'unlimited' ? t('hz2_unl_sub').replace('{c}', hzFmt(hzState?.daily_cap || 50000)) : t('hz2_no_expiry')) : t('hz_pack_30d')}</small>
       </button>`; }).join('')}</div>
     <p class="aiu-hz-wal">${t('hz_wal_sub')}</p>`;
   go.innerHTML = `${t('hz_buy')} <span aria-hidden="true">${currentLang === 'ar' ? '←' : '→'}</span>`;
@@ -16269,6 +16275,62 @@ var PK_TESTER = false;   // var: read by applyLang, which can run before this li
 var PK_API_ON = false;
 var HZ_PUBLIC = false;
 var HZ_FREE = { runs: 3, words: 500 };
+// Humanizer v2 (gift 500 words per check, word packs without expiry, unlimited packs): test accounts first,
+// everyone once the admin turns it on (hz_settings.v2_live). The server applies the same rule (hz_v2).
+var HZ_V2_LIVE = false, HZ_WPC = 500;
+function hzV2(){ return !!(HZ_V2_LIVE || PK_TESTER); }
+Object.assign(I18N.ar, {
+  hz2_bal_unl: 'الباقة غير المحدودة', hz2_unl_until: 'حتى {d}', hz2_bal_free_unit: 'عملية (حتى {n} كلمة)',
+  hz2_bal_gift: 'هدية باقات الفحص', hz2_gift_exp: 'تنتهي {d}', hz2_bal_packs: 'باقات الكلمات',
+  hz2_bal_rule: 'تُستخدم التجربة المجانية أولًا، ثم كلمات الهدية، ثم باقات الكلمات، وتُخصم كل عملية بعدد كلماتها. العمليات الفاشلة تُرد بالكامل.',
+  hz2_bal_rule_unl: 'مع الباقة غير المحدودة لا يُخصم شيء من رصيدك حتى {c} كلمة يوميًا، وبعدها تُستخدم كلماتك المتاحة.',
+  hz2_packs_words: 'باقات الكلمات (بدون مدة صلاحية)', hz2_packs_unl: 'باقات غير محدودة', hz2_no_expiry: 'بدون مدة صلاحية',
+  hz2_unl_sub: 'حتى {c} كلمة يوميًا', hz2_buy_note: 'تُخصم قيمة الباقة من رصيد المحفظة وتُفعَّل فورًا. بدون تجديد تلقائي.',
+  hz2_buy_confirm_unl: 'شراء «{n}» مقابل {p} ج.م من رصيد المحفظة؟', hz2_buy_ok_unl: 'تم تفعيل الباقة غير المحدودة حتى {d}.',
+  hz2_confirm_free: 'سيتم استخدام التجربة المجانية (عملية واحدة حتى {m} كلمة). تُحسب العملية كاملة حتى لو كان النص أقل من ذلك. متابعة؟',
+  hz2_ch_unl: 'ضمن الباقة غير المحدودة', hz2_ch_words: 'يُخصم {w} كلمة', hz2_err_cap: 'وصلت إلى الحد اليومي للباقة غير المحدودة ({c} كلمة)، ولا يكفي رصيد كلماتك لهذا النص.',
+  hz2_bal: 'رصيدك: {r} • {w} كلمة متاحة', hz2_bal_unl_x: 'باقة غير محدودة حتى {d}', hz2_bal_free_x: 'التجربة المجانية {a} من 1 (حتى {m} كلمة)',
+});
+Object.assign(I18N.en, {
+  hz2_bal_unl: 'Unlimited pack', hz2_unl_until: 'until {d}', hz2_bal_free_unit: 'run (up to {n} words)',
+  hz2_bal_gift: 'Check package gift', hz2_gift_exp: 'ends {d}', hz2_bal_packs: 'Word packs',
+  hz2_bal_rule: 'The free trial is used first, then gift words, then word packs; each run uses its own word count. Failed runs are refunded in full.',
+  hz2_bal_rule_unl: 'With an unlimited pack nothing is taken from your balance up to {c} words a day; after that your available words are used.',
+  hz2_packs_words: 'Word packs (no expiry)', hz2_packs_unl: 'Unlimited packs', hz2_no_expiry: 'No expiry',
+  hz2_unl_sub: 'up to {c} words a day', hz2_buy_note: 'The pack is paid from your wallet balance and starts at once. No auto-renewal.',
+  hz2_buy_confirm_unl: 'Buy "{n}" for EGP {p} from your wallet balance?', hz2_buy_ok_unl: 'Your unlimited pack is active until {d}.',
+  hz2_confirm_free: 'This will use your free trial (one run up to {m} words). The run counts in full even if the text is shorter. Continue?',
+  hz2_ch_unl: 'Included in your unlimited pack', hz2_ch_words: '{w} words will be used', hz2_err_cap: 'You reached the daily limit of your unlimited pack ({c} words), and your word balance does not cover this text.',
+  hz2_bal: 'Balance: {r} • {w} words available', hz2_bal_unl_x: 'unlimited pack until {d}', hz2_bal_free_x: 'free trial {a} of 1 (up to {m} words)',
+});
+const hzDay = (v) => v ? new Date(v).toLocaleDateString(currentLang === 'ar' ? 'ar-EG' : 'en-GB', { day: 'numeric', month: 'short', year: 'numeric' }) : '';
+// v2 packs, from the server (word packs without expiry + unlimited packs). Same inputs as before (name="hzPack").
+let hzPacksV2 = null;
+async function hzRenderPacksV2(){
+  const box = document.getElementById('hzPacks'); if (!box) return;
+  if (!hzPacksV2) {
+    const { data } = await supabaseClient.from('hz_word_packs').select('id,words,price_egp,name_ar,name_en,tag,sort_order,kind,unlimited_days').eq('v2', true).eq('is_active', true).order('sort_order');
+    hzPacksV2 = data || [];
+  }
+  if (!hzPacksV2.length || box.dataset.v2 === currentLang) return;
+  const cur = document.querySelector('input[name="hzPack"]:checked')?.dataset.pack;
+  const pick = hzPacksV2.some(k => k.id === cur) ? cur : (hzPacksV2.find(k => k.tag === 'popular') || hzPacksV2[0]).id;
+  const cap = hzFmt(hzState?.daily_cap || 50000);
+  const row = k => {
+    const unl = k.kind === 'unlimited', name = currentLang === 'ar' ? k.name_ar : k.name_en;
+    const tag = k.tag === 'popular' ? `<em class="hz-pack-tag">${t('hz_pack_popular')}</em>` : k.tag === 'best' ? `<em class="hz-pack-tag hz-tag-best">${t('hz_pack_best')}</em>` : '';
+    const title = unl ? escapeHtml(name) : `${hzFmt(k.words)} <span>${t('hz_words')}</span>`;
+    const sub = unl ? t('hz2_unl_sub').replace('{c}', cap) : `${hzFmt(Math.round(Number(k.price_egp) * 1000 / k.words * 10) / 10)} ${t('pay_cur_egp')} ${currentLang === 'ar' ? 'لكل 1,000' : 'per 1,000'} · ${t('hz2_no_expiry')}`;
+    return `<label class="hz-pack${unl ? ' hz-pack-unl' : ''}"><input type="radio" name="hzPack" value="${unl ? 0 : k.words}" data-pack="${escapeHtml(k.id)}" data-price="${Number(k.price_egp)}" data-kind="${k.kind}" data-name="${escapeHtml(name)}" onchange="hzPickPack()"${k.id === pick ? ' checked' : ''}>
+      ${tag}<span class="hz-pack-t"><b>${title}</b><small>${sub}</small></span>
+      <span class="hz-pack-p">${hzFmt(Number(k.price_egp))} <small>${t('pay_cur_egp')}</small></span></label>`;
+  };
+  box.innerHTML = `<div class="hz-packs-h">${t('hz2_packs_words')}</div>` + hzPacksV2.filter(k => k.kind !== 'unlimited').map(row).join('')
+    + `<div class="hz-packs-h">${t('hz2_packs_unl')}</div>` + hzPacksV2.filter(k => k.kind === 'unlimited').map(row).join('');
+  box.dataset.v2 = currentLang;
+  const note = document.getElementById('hzBuyNote'); if (note) { note.dataset.i18n = 'hz2_buy_note'; note.textContent = t('hz2_buy_note'); }
+  hzPickPack();
+}
 // AI Humanizer limits unlocked by a package (slots bought in the last 30 days, as in hz_plan on the server).
 function hzBonusFor(slots){
   if (slots >= 100) return { words: 10000, runs: null };
@@ -16282,6 +16344,16 @@ function hzBonusFor(slots){
 function hzBonusBox(slots){
   if (!(PK_TESTER || HZ_PUBLIC)) return '';
   // Under 5 slots a package unlocks nothing (the free trial is once per account), so no bonus box.
+  if (hzV2()) {
+    if (!(slots > 0) || !(HZ_WPC > 0)) return '';
+    const gw = Number(slots * HZ_WPC).toLocaleString('en-US');
+    return `<div class="hz-bonus">
+      <div class="hz-bonus-top"><span class="hz-bonus-tag"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="8" width="18" height="4" rx="1"/><path d="M12 8v13M5 12v8h14v-8M7.5 8a2.5 2.5 0 0 1 0-5C10 3 12 8 12 8s2-5 4.5-5a2.5 2.5 0 0 1 0 5"/></svg>${hx('هدية', 'Gift')}</span>
+        <span class="hz-bonus-kind">${hx('إعادة صياغة بالذكاء الاصطناعي', 'AI Text Rewriter')}</span></div>
+      <div class="hz-bonus-title"><bdi>AI Humanizer</bdi>: <bdi>${gw} ${hx('كلمة', 'words')}</bdi> • <bdi>${hx('صالحة 30 يومًا', 'valid 30 days')}</bdi></div>
+      <div class="hz-bonus-sub">${hx(`${Number(HZ_WPC).toLocaleString('en-US')} كلمة لكل فحص، تُخصم كل عملية بعدد كلماتها (منفصلة عن فحوصات Turnitin)`, `${Number(HZ_WPC).toLocaleString('en-US')} words per check; each rewrite uses its own word count (separate from Turnitin checks)`)}</div>
+    </div>`;
+  }
   if (slots < 5) return '';
   const b = hzBonusFor(slots), w = Number(b.words).toLocaleString('en-US');
   const runs = b.runs == null ? hx('عدد غير محدود خلال 30 يوم', 'Unlimited rewrites (30 days)') : hx(`${b.runs} ${b.runs <= 10 ? 'مرات' : 'مرة'} خلال 30 يوم`, `${b.runs} Rewrites (30 days)`);
@@ -16308,8 +16380,9 @@ async function loadTesterFlag(){
   loadStoreExpired();
   // AI Humanizer: open to every signed-in customer once the admin switch (hz_settings.is_public) is on.
   try {
-    const { data: hs } = await supabaseClient.from('hz_settings').select('is_public,free_runs_per_day,free_max_words').eq('id', 1).maybeSingle();
+    const { data: hs } = await supabaseClient.from('hz_settings').select('is_public,free_runs_per_day,free_max_words,v2_live,words_per_check').eq('id', 1).maybeSingle();
     HZ_PUBLIC = !!(hs && hs.is_public);
+    if (hs) { HZ_V2_LIVE = !!hs.v2_live; HZ_WPC = Number(hs.words_per_check ?? 500); }
     if (hs) HZ_FREE = { runs: Number(hs.free_runs_per_day), words: Number(hs.free_max_words) };
   } catch (e) {}
   if (typeof renderPacks === 'function' && typeof TOPUP_PACKS !== 'undefined' && TOPUP_PACKS.length) renderPacks();
@@ -16450,6 +16523,7 @@ function hzPredict(words){
 async function hzPlanRunConfirm(nRuns){
   const p = hzState?.plan || {};
   if (!nRuns || p.runs_per_day == null) return true;
+  if (hzState?.v2) return appConfirm(t('hz2_confirm_free').replace(/\{m\}/g, hzFmt(p.max_words)), { confirmLabel: t('hz_go') });
   const left = Math.max(0, p.runs_per_day - (p.used_today || 0));
   const msg = t(p.kind === 'tier' ? 'hz_confirm_run_tier' : 'hz_confirm_run_free')
     .replace('{n}', nRuns).replace('{a}', left).replace(/\{m\}/g, hzFmt(p.max_words));
@@ -16475,6 +16549,7 @@ async function hzStartRun(text, kind, title){
     });
     const j = await res.json().catch(() => ({}));
     if (!res.ok || !j.run_id) {
+      if (j.error === 'DAILY_CAP') { toast(t('hz2_err_cap').replace('{c}', hzFmt(hzState?.daily_cap || 50000)), 'error'); hzSyncBalance(); return null; }
       const m = { NO_BALANCE: 'hz_err_no_balance', RUN_IN_PROGRESS: 'hz_err_busy', TEXT_TOO_SHORT: 'hz_err_short', WORD_LIMIT_EXCEEDED: 'hz_err_long', TEXT_TOO_LONG: 'hz_err_long' }[j.error];
       toast(t(m || 'hz_err_failed'), 'error'); return null;
     }
@@ -16490,8 +16565,8 @@ async function hzRun(){
 // What a text costs, in words the customer reads (free / plan / word pack / N slots).
 function hzCostLabel(words){
   const pre = hzPredict(words);
-  if (pre.kind === 'plan') return t(hzState?.plan?.kind === 'tier' ? 'hz_ch_tier' : 'hz_ch_free');
-  if (pre.kind === 'words') return t('hz_ch_words');
+  if (pre.kind === 'plan') return t(hzState?.plan?.kind === 'unlimited' ? 'hz2_ch_unl' : hzState?.plan?.kind === 'tier' ? 'hz_ch_tier' : 'hz_ch_free');
+  if (pre.kind === 'words') return hzState?.v2 ? t('hz2_ch_words').replace('{w}', hzFmt(words)) : t('hz_ch_words');
   return t('hz_ch_slots').replace('{n}', pre.slots);
 }
 
@@ -17258,6 +17333,10 @@ function hzxTargets(){
 function hzxBalLine(){
   const st = hzState; if (!st) return '';
   const p = st.plan || {}, m = hzFmt(p.max_words || 0);
+  if (st.v2) {
+    const r = p.kind === 'unlimited' ? t('hz2_bal_unl_x').replace('{d}', hzDay(p.unlimited_until)) : t('hz2_bal_free_x').replace('{a}', Math.max(0, 1 - (p.used_today || 0))).replace('{m}', m);
+    return t('hz2_bal').replace('{r}', r).replace('{w}', hzFmt(st.words_balance || 0));
+  }
   const r = p.runs_per_day == null ? hzxT('bal_unl', { m })
     : hzxT(p.kind === 'tier' ? 'bal_tier' : 'bal_free', { a: Math.max(0, p.runs_per_day - (p.used_today || 0)), b: p.runs_per_day, m });
   return hzxT('bal', { r, w: hzFmt(st.words_balance || 0) });
@@ -17303,7 +17382,7 @@ function hzxLockHtml(tg){
     const lbl = inp.closest('.hz-pack'), tag = lbl?.querySelector('.hz-pack-tag')?.textContent || '', per = lbl?.querySelector('.hz-pack-t small')?.textContent || '';
     return '<label class="hzx-pack' + (inp === cur ? ' on' : '') + '"><input type="radio" name="hzxPack" ' + (inp === cur ? 'checked ' : '') + 'onchange="hzxPickPack(\'' + inp.dataset.pack + '\')">'
       + (tag ? '<em>' + escapeHtml(tag) + '</em>' : '')
-      + '<span class="hzx-pack-t"><b>' + hzFmt(inp.value) + ' ' + escapeHtml(t('hz_words')) + '</b><small>' + escapeHtml(per) + '</small></span>'
+      + '<span class="hzx-pack-t"><b>' + (inp.dataset.kind === 'unlimited' ? escapeHtml(inp.dataset.name || '') : hzFmt(inp.value) + ' ' + escapeHtml(t('hz_words'))) + '</b><small>' + escapeHtml(per) + '</small></span>'
       + '<span class="hzx-pack-p">' + escapeHtml(inp.dataset.price) + ' <small>' + escapeHtml(t('pay_cur_egp')) + '</small></span></label>';
   }).join('') + '</div>';
   h += '<p class="hzx-wal">' + escapeHtml(hzxT('wal', { p: hzFmt(Math.round(hzWallet * 100) / 100) })) + '</p>';
@@ -17703,7 +17782,8 @@ function hzCopy(){
 function hzDocPicked(inp){ inp.value = ''; toast(t('hz_soon'), 'info'); }   // Studio, not ready yet
 function hzPickPack(){
   const inp = document.querySelector('input[name="hzPack"]:checked'); if (!inp) return;
-  document.getElementById('hzTotalName').innerHTML = Number(inp.value).toLocaleString('en-US') + ' <span>' + t('hz_words') + '</span>';
+  document.getElementById('hzTotalName').innerHTML = inp.dataset.kind === 'unlimited' ? escapeHtml(inp.dataset.name || '')
+    : Number(inp.value).toLocaleString('en-US') + ' <span>' + t('hz_words') + '</span>';
   document.getElementById('hzTotalPrice').textContent = inp.dataset.price;
 }
 async function hzSyncBalance(){
@@ -17713,6 +17793,7 @@ async function hzSyncBalance(){
     const { data, error } = await supabaseClient.rpc('hz_status');
     if (error || !data) return;
     hzState = data; const p = data.plan || {};
+    if (data.v2) { hzPaintV2(data); return; }
     const tier = p.kind === 'tier';
     const lbl = document.getElementById('hzPlanLbl'); lbl.dataset.i18n = tier ? 'hz_bal_tier' : 'hz_bal_free'; lbl.textContent = t(lbl.dataset.i18n);
     document.getElementById('hzFreeLeft').textContent = p.runs_per_day == null ? t('hz_unlimited') : Math.max(0, p.runs_per_day - p.used_today) + ' / ' + p.runs_per_day;
@@ -17726,6 +17807,26 @@ async function hzSyncBalance(){
     if (el) el.textContent = data.slots_balance;
   } catch (e) {}
 }
+function hzPaintV2(data){
+  const p = data.plan || {}, unl = p.kind === 'unlimited';
+  const setL = (id, key) => { const el = document.getElementById(id); if (el) { el.dataset.i18n = key; el.textContent = t(key); } };
+  setL('hzPlanLbl', unl ? 'hz2_bal_unl' : 'hz_bal_free');
+  document.getElementById('hzFreeLeft').textContent = unl ? t('hz2_unl_until').replace('{d}', hzDay(p.unlimited_until)) : Math.max(0, 1 - (p.used_today || 0)) + ' / 1';
+  document.getElementById('hzFreeUnit').textContent = unl ? '' : t('hz2_bal_free_unit').replace('{n}', hzFmt(p.max_words));
+  setL('hzWordsLbl', 'hz2_bal_gift');
+  document.getElementById('hzWordBal2').textContent = hzFmt(data.gift_words);
+  setL('hzSlotLbl', 'hz2_bal_packs');
+  const sb = document.getElementById('hzSlotBal'); if (sb) sb.textContent = hzFmt(data.pack_words);
+  const su = document.getElementById('hzSlotUnit'); if (su) { su.dataset.i18n = 'hz_words'; su.textContent = t('hz_words'); }
+  const lblW = document.getElementById('hzWordsLbl');
+  if (lblW && data.gift_next_expiry && data.gift_words > 0) lblW.textContent = t('hz2_bal_gift') + ' · ' + t('hz2_gift_exp').replace('{d}', hzDay(data.gift_next_expiry));
+  const free = unl ? 0 : Math.max(0, 1 - (p.used_today || 0)) * (p.max_words || 0);
+  document.getElementById('hzWordBal').textContent = unl ? t('hz_unlimited') : hzFmt(free + (data.words_balance || 0));
+  document.getElementById('hzWordBalUnit').hidden = unl;
+  const rule = document.getElementById('hzBalRule');
+  if (rule) { rule.removeAttribute('data-i18n'); rule.textContent = t('hz2_bal_rule') + (unl ? ' ' + t('hz2_bal_rule_unl').replace('{c}', hzFmt(data.daily_cap)) : ''); }
+  hzRenderPacksV2();
+}
 let hzWallet = 0;
 async function hzLoadWallet(){
   const { data } = await supabaseClient.from('store_wallet').select('balance_egp').maybeSingle();
@@ -17738,7 +17839,9 @@ async function hzBuy(){
   const price = Number(inp.dataset.price), words = Number(inp.value);
   await hzLoadWallet();
   if (hzWallet < price) { toast(t('hz_buy_low').replace('{p}', hzFmt(Math.ceil(price - hzWallet))), 'error'); return; }
-  const ok = await appConfirm(t('hz_buy_confirm').replace('{w}', hzFmt(words)).replace('{p}', hzFmt(price)), { confirmLabel: t('hz_buy') });
+  const unlPack = inp.dataset.kind === 'unlimited';
+  const ok = await appConfirm(unlPack ? t('hz2_buy_confirm_unl').replace('{n}', inp.dataset.name || '').replace('{p}', hzFmt(price))
+    : t('hz_buy_confirm').replace('{w}', hzFmt(words)).replace('{p}', hzFmt(price)), { confirmLabel: t('hz_buy') });
   if (!ok) return;
   const btn = document.getElementById('hzBuyBtn'); btn.disabled = true;
   try {
@@ -17749,7 +17852,7 @@ async function hzBuy(){
       return;
     }
     if (typeof launchConfetti === 'function') launchConfetti();
-    toast(t('hz_buy_ok').replace('{w}', hzFmt(data.words)), 'success');
+    toast(data.kind === 'unlimited' ? t('hz2_buy_ok_unl').replace('{d}', hzDay(data.until)) : t('hz_buy_ok').replace('{w}', hzFmt(data.words)), 'success');
     hzLoadWallet(); hzSyncBalance();
   } finally { btn.disabled = false; }
 }

@@ -2366,13 +2366,20 @@
             </div>
           </div>
           <div class="hzk-box hzk-set">
-            <div class="hzk-box-h"><b data-i18n="hza_settings_title">التجربة المجانية</b></div>
+            <div class="hzk-box-h"><b data-i18n="hza2_settings_title">إعدادات الأنسنة</b></div>
             <div class="hza-form">
+              <label><span data-i18n="hza2_wpc">كلمات هدية لكل فحص</span><input type="number" id="hza2Wpc" min="0" max="10000" step="50" style="width:90px;"></label>
+              <label><span data-i18n="hza2_cap">حد يومي للغير محدود</span><input type="number" id="hza2Cap" min="1000" max="1000000" step="1000" style="width:100px;"></label>
+              <label><span data-i18n="hza2_free">كلمات التجربة المجانية (عملية واحدة)</span><input type="number" id="hza2Free" min="30" max="10000" step="50" style="width:90px;"></label>
+              <button class="hza-btn solid" onclick="hza2Save()" data-i18n="hza_save">حفظ</button>
+            </div>
+            <div class="hza-muted" id="hza2Info" style="margin-top:8px;"></div>
+            <div class="hza-form" style="display:none;">
               <label><span data-i18n="hza_free_runs">عمليات مجانية (مرة واحدة لكل حساب)</span><input type="number" id="hzaFreeRuns" min="0" max="100" style="width:110px;"></label>
               <label><span data-i18n="hza_free_words">حد الكلمات للعملية المجانية</span><input type="number" id="hzaFreeWords" min="30" max="10000" step="50" style="width:130px;"></label>
               <button class="hza-btn solid" onclick="hzaSaveSettings()" data-i18n="hza_save">حفظ</button>
             </div>
-            <div class="hza-muted" id="hzaSetInfo" style="margin-top:8px;"></div>
+            <div class="hza-muted" id="hzaSetInfo" style="margin-top:8px;display:none;"></div>
           </div>
         </div>
 
@@ -12470,6 +12477,13 @@ registerAdminSW().then(refreshPushMenu);
 </script>
 <script>
 Object.assign(I18N.ar, {
+  hza2_settings_title: 'إعدادات الأنسنة', hza2_wpc: 'كلمات هدية لكل فحص', hza2_cap: 'حد يومي للغير محدود', hza2_free: 'كلمات التجربة المجانية (عملية واحدة)',
+  hza2_status: 'نظام الكلمات الجديد', hza2_live: 'شغال لكل العملاء', hza2_testers: 'حسابات الاختبار بس', hza2_make_live: 'تشغيل لكل العملاء', hza2_make_testers: 'رجوع لحسابات الاختبار',
+  hza2_confirm_live: 'النظام الجديد (هدية لكل فحص، باقات الكلمات الجديدة والغير محدودة، وقف تحويل الفحوصات لكلمات) هيشتغل لكل العملاء. متأكد؟',
+  hza2_confirm_testers: 'النظام الجديد هيرجع لحسابات الاختبار بس، والعملاء يرجعوا للنظام القديم. متأكد؟',
+  hza2_confirm_save: 'حفظ: {w} كلمة هدية لكل فحص، حد يومي {c} كلمة للغير محدود، والتجربة المجانية عملية واحدة لحد {f} كلمة؟',
+  hzk2_words_sub: 'هدية + باقات كلمات', hzk2_unl_cust: 'غير محدود', hzk2_col_checks: 'فحوصات (30 يوم)', hzk2_col_gift: 'كلمات الهدية', hzk2_col_unl: 'غير محدود',
+  hzk2_until: 'لحد', hzk2_free_left: 'التجربة المجانية متاحة', hza_src_gift: 'هدية باقة فحص', hza_src_unlimited: 'باقة غير محدودة',
   hza_rows: 'عدد الصفوف', hza_page: 'صفحة',
   hzk_runs: 'العمليات', hzk_words: 'كلمات متاحة عند العملاء', hzk_words_sub: 'خطة + باقات كلمات + فحوصات', hzk_cust: 'عملاء ليهم رصيد',
   hzk_unlimited_cust: 'عميل بلا حدود', hzk_tier_cust: 'بباقة فحص', hzk_free_cust: 'تجربة مجانية', hzk_unlimited: 'بلا حدود',
@@ -12511,6 +12525,13 @@ Object.assign(I18N.ar, {
   hza_confirm_refund: 'رد اللي اتخصم في العملية دي للعميل (الكلمات أو الفحوصات أو العملية المجانية)؟', hza_refunded_ok: 'تم رد الرصيد للعميل',
 });
 Object.assign(I18N.en, {
+  hza2_settings_title: 'Humanizer settings', hza2_wpc: 'Gift words per check', hza2_cap: 'Unlimited daily cap', hza2_free: 'Free trial words (one run)',
+  hza2_status: 'New words system', hza2_live: 'On for every customer', hza2_testers: 'Test accounts only', hza2_make_live: 'Turn on for everyone', hza2_make_testers: 'Back to test accounts',
+  hza2_confirm_live: 'The new system (gift per check, new word and unlimited packs, no more checks turned into words) will apply to every customer. Sure?',
+  hza2_confirm_testers: 'The new system goes back to test accounts only; customers return to the old system. Sure?',
+  hza2_confirm_save: 'Save: {w} gift words per check, {c} words daily cap for unlimited, free trial one run up to {f} words?',
+  hzk2_words_sub: 'Gift + word packs', hzk2_unl_cust: 'unlimited', hzk2_col_checks: 'Checks (30 days)', hzk2_col_gift: 'Gift words', hzk2_col_unl: 'Unlimited',
+  hzk2_until: 'until', hzk2_free_left: 'Free trial available', hza_src_gift: 'Check package gift', hza_src_unlimited: 'Unlimited pack',
   hza_rows: 'Rows per page', hza_page: 'page',
   hzk_runs: 'Runs', hzk_words: 'Words available to customers', hzk_words_sub: 'Plan + word packs + checks', hzk_cust: 'Customers with a balance',
   hzk_unlimited_cust: 'unlimited customers', hzk_tier_cust: 'with a check package', hzk_free_cust: 'free trial', hzk_unlimited: 'Unlimited',
@@ -12588,6 +12609,7 @@ function hzaStatus(s){
 function hzaKind(k){ return escapeHtml(t('hza_k_' + k) || k); }
 function hzaCharge(r){
   if (r.refunded) return `<span class="hza-pill off">${t('hza_refunded')}</span>`;
+  if (r.charge_source === 'unlimited') return `<span class="hza-pill vio">${t('hzk_unlimited')}</span>`;
   if (r.charge_source === 'plan') return `<span class="hza-pill info">${t(r.plan_kind === 'tier' ? 'hza_c_tier' : 'hza_c_free')}</span>`;
   if (r.charge_source === 'words') return `<span class="hza-pill vio">${hzaN(r.words_charged || r.input_words)} ${t('hza_w')}</span>`;
   return `<span class="hza-pill warn">${hzaN(r.slots_charged)} ${t('hza_slots')}</span>`;
@@ -12630,7 +12652,35 @@ async function loadHumanizerTab(){
     + ` · ${t('hza_wps')}: ${hzaN(s.words_per_slot)} · ${t('hza_maxw')}: ${hzaN(s.max_words)}`;
   const sn = document.getElementById('hzkSalesNum');
   if (sn) { sn.textContent = hzaN(o.sales_30d) + ' ' + t('hza_egp'); document.getElementById('hzkSalesSub').textContent = `${hzaN(o.sales_count_30d)} ${t('hza_k_packs')}`; }
+  hza2Fill(s);
   hzkLoadDaily(); hzaLoadCustomers(); hzaRunsReload(); hzaLoadPurchases();
+}
+// New words system: gift per check, unlimited daily cap, free trial words, and the switch that turns it on for everyone.
+async function hza2Fill(s0){
+  const { data: s } = await supabaseClient.from('hz_settings').select('words_per_check,unlimited_daily_cap,free_max_words,v2_live,is_public').eq('id', 1).maybeSingle();
+  const x = s || s0 || {};
+  const set = (id, v) => { const el = document.getElementById(id); if (el && v != null) el.value = v; };
+  set('hza2Wpc', x.words_per_check ?? 500); set('hza2Cap', x.unlimited_daily_cap ?? 50000); set('hza2Free', x.free_max_words ?? 500);
+  const live = !!x.v2_live;
+  document.getElementById('hza2Info').innerHTML = `${t('hza2_status')}: <span class="hza-pill ${live ? 'ok' : 'warn'}">${t(live ? 'hza2_live' : 'hza2_testers')}</span>`
+    + ` <button class="hza-btn ${live ? 'red' : 'green'}" style="margin-inline-start:4px;" onclick="hza2SetLive(${!live})">${t(live ? 'hza2_make_testers' : 'hza2_make_live')}</button>`
+    + `<br>${t('hza_visible')}: <span class="hza-pill ${x.is_public ? 'ok' : 'warn'}">${t(x.is_public ? 'hza_vis_all' : 'hza_vis_testers')}</span>`
+    + ` <button class="hza-btn" style="margin-inline-start:4px;" onclick="hzaSetPublic(${!x.is_public})">${t(x.is_public ? 'hza_make_testers' : 'hza_make_all')}</button>`;
+}
+async function hza2Save(){
+  const n = id => Math.floor(Number(document.getElementById(id).value));
+  const wpc = n('hza2Wpc'), cap = n('hza2Cap'), free = n('hza2Free');
+  if (!(wpc >= 0 && wpc <= 10000) || !(cap >= 1000 && cap <= 1000000) || !(free >= 30 && free <= 10000)) { toast(t('hza_bad_settings'), 'error'); return; }
+  if (!(await adminConfirm(t('hza2_confirm_save').replace('{w}', hzaN(wpc)).replace('{c}', hzaN(cap)).replace('{f}', hzaN(free)), { icon: '⚙️', confirmLabel: t('hza_save') }))) return;
+  const { error } = await supabaseClient.rpc('admin_hz_set_v2', { p_words_per_check: wpc, p_daily_cap: cap, p_free_words: free });
+  if (error) { toast(error.message || 'Error', 'error'); return; }
+  toast(t('hza_saved')); loadHumanizerTab();
+}
+async function hza2SetLive(on){
+  if (!(await adminConfirm(t(on ? 'hza2_confirm_live' : 'hza2_confirm_testers'), { icon: on ? '🚀' : '🔒', danger: !on, confirmLabel: t(on ? 'hza2_make_live' : 'hza2_make_testers') }))) return;
+  const { error } = await supabaseClient.rpc('admin_hz_set_v2_live', { p_on: on });
+  if (error) { toast(error.message || 'Error', 'error'); return; }
+  toast(t('hza_saved')); loadHumanizerTab();
 }
 /* Runs card: today / week / month / year, and any week / month / year picked under it (like the Orders card). */
 const hzk = { days: [], period: (() => { try { const v = localStorage.getItem('prokeys-admin-hzk-period'); return ['today','week','month','year'].includes(v) ? v : 'today'; } catch { return 'today'; } })(), pick: {} };
@@ -12705,14 +12755,14 @@ async function hzaLoadCustomers(){
   if (error) { tb.innerHTML = `<tr><td class="hza-empty">${t('hza_load_err')}</td></tr>`; return; }
   hzaS.cust = data || [];
   if (!q) {   // totals for the cards come from the full list
-    const unl = hzaS.cust.filter(r => r.unlimited).length;
+    const unl = hzaS.cust.filter(r => r.unlimited_until).length;
     const words = hzaS.cust.reduce((a, r) => a + (r.total_words || 0), 0);
-    const withBal = hzaS.cust.filter(r => r.unlimited || r.total_words > 0).length;
-    const tier = hzaS.cust.filter(r => r.plan && r.plan.kind === 'tier').length;
+    const withBal = hzaS.cust.filter(r => r.unlimited_until || r.total_words > 0).length;
+    const tier = hzaS.cust.filter(r => r.checks_30d > 0).length;
     document.getElementById('hzkWordsNum').textContent = hzaN(words);
-    document.getElementById('hzkWordsSub').textContent = unl ? `+ ${hzaN(unl)} ${t('hzk_unlimited_cust')}` : t('hzk_words_sub');
+    document.getElementById('hzkWordsSub').textContent = unl ? `+ ${hzaN(unl)} ${t('hzk_unlimited_cust')}` : t('hzk2_words_sub');
     document.getElementById('hzkCustNum').textContent = hzaN(withBal);
-    document.getElementById('hzkCustSub').textContent = `${hzaN(tier)} ${t('hzk_tier_cust')} · ${hzaN(hzaS.cust.length - tier)} ${t('hzk_free_cust')}`;
+    document.getElementById('hzkCustSub').textContent = `${hzaN(tier)} ${t('hzk_tier_cust')} · ${hzaN(unl)} ${t('hzk2_unl_cust')}`;
   }
   hzaS.custPage = 0; hzaRenderCustomers();
 }
@@ -12721,18 +12771,15 @@ function hzaRenderCustomers(){
   const total = hzaS.cust.length, pages = Math.max(1, Math.ceil(total / hzaS.limit));
   hzaS.custPage = Math.min(hzaS.custPage, pages - 1);
   const off = hzaS.custPage * hzaS.limit, list = hzaS.cust.slice(off, off + hzaS.limit);
-  const h = ['hza_col_customer', 'hza_col_plan', 'hzk_col_plan_left', 'hzk_col_packs', 'hzk_col_slots', 'hzk_col_total', 'hza_col_runs', 'hza_col_last', ''].map(k => `<th>${k ? t(k) : ''}</th>`).join('');
+  const h = ['hza_col_customer', 'hzk2_col_checks', 'hzk2_col_gift', 'hzk_col_packs', 'hzk2_col_unl', 'hzk_col_total', 'hza_col_runs', 'hza_col_last', ''].map(k => `<th>${k ? t(k) : ''}</th>`).join('');
   tb.innerHTML = `<thead><tr>${h}</tr></thead><tbody>${list.length ? list.map(r => {
-    const p = r.plan || {};
-    const planLeft = r.plan_runs_left == null ? '∞' : `${hzaN(r.plan_runs_left)} × ${hzaN(p.max_words)}`;
     return `<tr>
       <td class="hza-who" onclick="hzaOpenCustomer('${r.user_id}')">${hzaWho(r)}${r.tester ? ' <span class="hza-pill warn">Tester</span>' : ''}<div class="hza-muted">${escapeHtml(r.email || '')}</div></td>
-      <td><span class="hza-pill ${p.kind === 'tier' ? 'vio' : 'info'}">${t(p.kind === 'tier' ? 'hza_c_tier' : 'hza_c_free')}</span>
-        <div class="hza-muted">${p.kind === 'tier' ? `${hzaN(p.slots_30d)} ${t('hza_slots')}${p.tier_ends ? ` · ${t('hza_expires')} ${hzaDate(p.tier_ends)}` : ''}` : ''}</div></td>
-      <td><b>${r.plan_words_left == null ? '∞' : hzaN(r.plan_words_left)}</b> <span class="hza-muted">${t('hza_w')}</span><div class="hza-muted">${planLeft}</div></td>
-      <td><b>${hzaN(r.words_balance)}</b> <span class="hza-muted">${t('hza_w')}</span>${r.next_expiry ? `<div class="hza-muted">${t('hza_expires')} ${hzaDate(r.next_expiry)}</div>` : ''}</td>
-      <td><b>${hzaN(r.slots_balance)}</b> <span class="hza-muted">${t('hza_slots')}</span></td>
-      <td class="hzk-tot">${r.unlimited ? t('hzk_unlimited') : hzaN(r.total_words) + ' ' + t('hza_w')}</td>
+      <td>${r.checks_30d ? `<b>${hzaN(r.checks_30d)}</b> <span class="hza-muted">${t('hza_slots')}</span>` : '—'}${r.free_left ? `<div><span class="hza-pill info">${t('hzk2_free_left')}</span></div>` : ''}</td>
+      <td><b>${hzaN(r.gift_words)}</b> <span class="hza-muted">${t('hza_w')}</span>${r.gift_next_expiry && r.gift_words ? `<div class="hza-muted">${t('hza_expires')} ${hzaDate(r.gift_next_expiry)}</div>` : ''}</td>
+      <td><b>${hzaN(r.pack_words)}</b> <span class="hza-muted">${t('hza_w')}</span></td>
+      <td>${r.unlimited_until ? `<span class="hza-pill vio">${t('hzk_unlimited')}</span><div class="hza-muted">${t('hzk2_until')} ${hzaDate(r.unlimited_until)}</div>` : '—'}</td>
+      <td class="hzk-tot">${r.unlimited_until ? t('hzk_unlimited') + ' + ' : ''}${hzaN(r.total_words)} ${t('hza_w')}</td>
       <td>${hzaN(r.runs)}${r.failed ? ` <span class="hza-pill bad">${hzaN(r.failed)} ${t('hza_failed')}</span>` : ''}<div class="hza-muted">${hzaN(r.words_done)} ${t('hza_w')}</div></td>
       <td>${hzaDate(r.last_run)}</td>
       <td><button class="hza-btn green" onclick="hzaPickUser('${r.user_id}')">${t('hza_adjust_btn')}</button></td></tr>`;
@@ -12797,7 +12844,7 @@ function hzaSetUser(u){
 function hzaClearUser(){ hzaS.user = null; document.getElementById('hzaSel').innerHTML = ''; document.getElementById('hzaAdjForm').style.display = 'none'; }
 async function hzaPickUser(uid){
   const r = hzaS.cust.find(x => x.user_id === uid);
-  if (r) hzaSetUser(r);
+  if (r) hzaSetUser(r.total_words != null ? { ...r, words_balance: r.total_words } : r);
   else {
     const { data } = await supabaseClient.rpc('admin_hz_customer', { p_user: uid });
     if (data) hzaSetUser({ ...(data.profile || {}), user_id: uid, words_balance: data.words_balance });
@@ -12911,10 +12958,10 @@ function hzaRenderPurchases(){
   tb.innerHTML = `<thead><tr>${h}</tr></thead><tbody>${rows.length ? rows.map(g => `<tr>
       <td>${hzaDate(g.granted_at)}</td>
       <td class="hza-who" onclick="hzaOpenCustomer('${g.user_id}')">${hzaWho(g)}</td>
-      <td><span class="hza-pill ${g.source === 'purchase' ? 'ok' : g.source === 'admin' ? 'vio' : 'info'}">${escapeHtml(t('hza_src_' + g.source))}</span></td>
+      <td><span class="hza-pill ${g.source === 'purchase' || g.source === 'unlimited' ? 'ok' : g.source === 'admin' ? 'vio' : g.source === 'gift' ? 'warn' : 'info'}">${escapeHtml(t('hza_src_' + g.source))}</span></td>
       <td>${escapeHtml(g.pack || '—')}</td>
-      <td>${g.source === 'purchase' && g.price_egp != null ? hzaN(g.price_egp) + ' ' + t('hza_egp') : '—'}</td>
-      <td>${hzaN(g.words_used)} / ${hzaN(g.words_total)}</td>
+      <td>${(g.source === 'purchase' || g.source === 'unlimited') && g.price_egp != null ? hzaN(g.price_egp) + ' ' + t('hza_egp') : '—'}</td>
+      <td>${g.source === 'unlimited' ? `<span class="hza-pill vio">${t('hzk_unlimited')}</span>` : `${hzaN(g.words_used)} / ${hzaN(g.words_total)}`}</td>
       <td>${g.expires_at ? hzaDate(g.expires_at) : '∞'}${g.expired ? ` <span class="hza-pill off">${t('hza_expired')}</span>` : ''}</td></tr>`).join('')
     : `<tr><td colspan="7" class="hza-empty">${t('hza_empty')}</td></tr>`}</tbody>`;
   document.getElementById('hzaPurchPager').innerHTML = total ? hzaPagerHtml('purch', off, total) : '';
