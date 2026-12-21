@@ -2213,9 +2213,34 @@
   .aiu-later{ display:block; margin:6px auto 0; padding:4px 12px; border:none; background:none; font:inherit; font-size:12.5px; font-weight:700; color:var(--muted); cursor:pointer; }
   .aiu-later:hover{ color:var(--ink); text-decoration:underline; }
   /* AI popup: our AI Humanizer + Studio as a second choice under the QuillBot offer */
-  .aiu-or{ display:flex; align-items:center; gap:10px; margin:12px 0 10px; font-size:12px; font-weight:900; color:var(--muted); }
-  .aiu-or::before, .aiu-or::after{ content:''; flex:1; height:1px; background:var(--paper-line); }
-  .aiu-or span{ padding:2px 12px; border-radius:999px; border:1px solid var(--paper-line); background:var(--paper); }
+  .aiu-seg{ display:grid; grid-template-columns:1fr 1fr; gap:4px; padding:4px; margin:0 0 12px; border-radius:14px; background:var(--paper-soft); border:1px solid var(--paper-line); }
+  .aiu-seg button{ display:inline-flex; align-items:center; justify-content:center; gap:6px; padding:8px 10px; border:none; border-radius:10px; background:none; cursor:pointer;
+    font:inherit; font-size:13px; font-weight:800; color:var(--muted); transition:background .2s, color .2s, box-shadow .2s; }
+  .aiu-seg button:hover{ color:var(--ink); }
+  .aiu-seg button.on{ background:var(--paper); color:var(--ink); box-shadow:0 4px 12px -6px rgba(17,24,39,.25); }
+  .aiu-seg button[data-aiu="q"].on{ color:#b45309; }
+  .aiu-seg button[data-aiu="hz"].on{ color:#0d9488; }
+  .aiu-seg-new{ padding:1px 7px; border-radius:999px; background:#0d9488; color:#fff; font-size:9.5px; font-weight:900; }
+  /* Both choices sit in the same spot, so the popup keeps the height of the taller one when switching */
+  .aiu-panes{ display:grid; }
+  .aiu-pane{ grid-area:1 / 1; min-width:0; visibility:hidden; opacity:0; transform:translateY(6px); transition:opacity .22s, transform .22s, visibility .22s; }
+  .aiu-pane.on{ visibility:visible; opacity:1; transform:none; }
+  .aiu-pane[data-aiu="hz"]{ display:flex; }
+  .aiu-pane[data-aiu="hz"] .aiu-hz{ flex:1; display:flex; flex-direction:column; }
+  .aiu-pane[data-aiu="hz"] .aiu-hz-studio{ flex:1; display:flex; flex-direction:column; justify-content:center; }
+  @media (max-width:640px){ .aiu-seg-l{ display:none; } }
+  /* Desktop: the 3 Studio steps side by side */
+  @media (min-width:641px){
+    .aiu-pane[data-aiu="hz"] .aiu-hz-sh{ justify-content:center; margin-bottom:12px; font-size:14px; }
+    .aiu-pane[data-aiu="hz"] .aiu-hz-steps{ display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:10px; }
+    .aiu-pane[data-aiu="hz"] .aiu-hz-steps li{ flex-direction:column; align-items:center; text-align:center; gap:8px; padding:14px 10px; border-radius:12px;
+      background:linear-gradient(180deg, rgba(13,148,136,.07), rgba(13,148,136,.02)); border:1px solid rgba(13,148,136,.16); font-size:12.5px; }
+    .aiu-pane[data-aiu="hz"] .aiu-hz-steps i{ width:28px; height:28px; font-size:13px; margin:0; }
+  }
+  [data-theme="dark"] .aiu-seg{ background:rgba(255,255,255,.04); border-color:rgba(255,255,255,.09); }
+  [data-theme="dark"] .aiu-seg button.on{ background:rgba(255,255,255,.08); color:#e5e7eb; }
+  [data-theme="dark"] .aiu-seg button[data-aiu="hz"].on{ color:#2dd4bf; }
+  [data-theme="dark"] .aiu-seg button[data-aiu="q"].on{ color:#fbbf24; }
   .aiu-hz{ padding:12px; border-radius:16px; border:1px solid rgba(13,148,136,.28); background:linear-gradient(135deg, rgba(13,148,136,.08), rgba(13,148,136,.02) 60%); }
   .aiu-hz-h{ display:flex; align-items:center; gap:12px; }
   .aiu-hz-ic{ width:42px; height:42px; flex:none; border-radius:12px; display:flex; align-items:center; justify-content:center; background:rgba(13,148,136,.12); color:#0d9488; border:1px solid rgba(13,148,136,.22); }
@@ -2235,7 +2260,7 @@
   .aiu-hz-go{ width:100%; margin-top:10px; padding:11px 16px; border:none; border-radius:14px; cursor:pointer; font:inherit; font-size:14.5px; font-weight:900; color:#fff;
     background:linear-gradient(135deg,#14b8a6,#0d9488); box-shadow:0 12px 24px -14px rgba(13,148,136,.9); transition:transform .15s, box-shadow .2s; }
   .aiu-hz-go:hover{ transform:translateY(-1px); box-shadow:0 16px 28px -12px rgba(13,148,136,.95); }
-  [data-theme="dark"] .aiu-or span, [data-theme="dark"] .aiu-hz-bal, [data-theme="dark"] .aiu-hz-studio{ background:rgba(255,255,255,.04); border-color:rgba(255,255,255,.1); }
+  [data-theme="dark"] .aiu-hz-bal, [data-theme="dark"] .aiu-hz-studio{ background:rgba(255,255,255,.04); border-color:rgba(255,255,255,.1); }
   [data-theme="dark"] .aiu-hz{ border-color:rgba(45,212,191,.28); }
   [data-theme="dark"] .aiu-hz-t b, [data-theme="dark"] .aiu-hz-sh{ color:#e5e7eb; }
   @media (max-width:640px){ .aiu-hz-h{ flex-wrap:wrap; } .aiu-hz-bal{ display:flex; align-items:baseline; gap:6px; padding:4px 10px; } }
@@ -15542,6 +15567,7 @@ async function aiuOpen(f, kind = 'ai'){
   const prod = aiuProduct(kind);
   if (!prod) return;   // the admin chose no product for this popup: nothing to offer
   const sim = kind === 'sim';
+  const hz = !sim && aiuHzOn();   // second choice: our AI Humanizer
   const pct = Math.round(Number(sim ? f.similarity_score : f.ai_score) || 0);
   const r = Math.max(0, Math.min(5, Number(prod.rating || 0)));
   const instant = prod.delivery_type === 'instant';
@@ -15564,6 +15590,12 @@ async function aiuOpen(f, kind = 'ai'){
                `<b>Turnitin</b> classified <b>${pct}%</b> of <span class="aiu-file" dir="auto">${escapeHtml(f.file_name || '')}</span> as AI-generated.<span class="aiu-more"> Review the highlighted parts of the Turnitin report and rewrite them in your own words before you submit.</span>`)}</p>
     </div>
     <div class="aiu-main">
+      ${hz ? `<div class="aiu-seg" role="tablist">
+        <button type="button" role="tab" class="on" data-aiu="q" onclick="aiuSeg('q')"><span class="aiu-seg-l">${hx('الاشتراك في', 'Get')}</span>QuillBot</button>
+        <button type="button" role="tab" data-aiu="hz" onclick="aiuSeg('hz')"><span class="aiu-seg-l">${hx('استخدام', 'Use')}</span>AI Humanizer<span class="aiu-seg-new">${t('hz_new')}</span></button>
+      </div>` : ''}
+      <div class="aiu-panes">
+      <div class="aiu-pane on" data-aiu="q">
       <div class="aiu-rec">✦ ${sim ? hx('أداة نرشّحها لتوثيق المصادر وإعادة الصياغة', 'A tool we recommend for citing and rewriting') : hx('أداة نرشّحها لإعادة الصياغة', 'A tool we recommend for rewriting')}</div>
       <div class="aiu-prod">
         <div class="aiu-logo">${acLogo(prod)}</div>
@@ -15573,7 +15605,9 @@ async function aiuOpen(f, kind = 'ai'){
       ${tags.length ? `<div class="aiu-tags">${tags.join('')}</div>` : ''}
       <div class="aiu-plans" id="aiuPlans"></div>
       <button type="button" class="aiu-buy" id="aiuBuy" onclick="aiuBuyNow()"></button>
-      ${sim ? '' : aiuHzBlock()}
+      </div>
+      ${hz ? `<div class="aiu-pane" data-aiu="hz">${aiuHzBlock()}</div>` : ''}
+      </div>
       <button type="button" class="aiu-later" onclick="aiuClose()">${hx('لاحقًا', 'Maybe later')}</button>
       <div class="aiu-hint">${hx('بعد إعادة الصياغة، افحص الملف مرة أخرى على Turnitin للتأكد من النتيجة.', 'After rewriting, check the file again on Turnitin to confirm the result.')}</div>
     </div>
@@ -15584,7 +15618,7 @@ async function aiuOpen(f, kind = 'ai'){
   aiuState = { prod, sel: (avail[0] || {}).id, kind, preview: f.id === 'preview' };
   if (!aiuState.preview) aiuLog(kind, 'shown', prod.id);
   aiuPaintPlans();
-  if (!sim) aiuHzPaintBal();
+  if (hz) aiuHzPaintBal();
   requestAnimationFrame(() => ov.classList.add('open'));
   document.body.classList.add('aiu-open');
   document.addEventListener('keydown', aiuEsc);
@@ -15626,24 +15660,26 @@ function aiuBuyNow(){ if (aiuState && aiuState.sel) aiuBuy(aiuState.sel); }
 var AIU_HZ_LIVE = false;
 function aiuHzOn(){ return (AIU_HZ_LIVE || (typeof PK_TESTER !== 'undefined' && PK_TESTER)) && !document.documentElement.classList.contains('hz-nav-off') && typeof hzTab === 'function'; }
 function aiuHzBlock(){
-  if (!aiuHzOn()) return '';
-  return `<div class="aiu-or"><span>${hx('أو', 'or')}</span></div>
-    <div class="aiu-hz">
+  return `<div class="aiu-hz">
       <div class="aiu-hz-h">
         <div class="aiu-hz-ic"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"><path d="M8.457 5.957 L10.043 7.543 C10.433 7.933 10.433 8.567 10.043 8.957 L5.543 13.457 C5.355 13.645 5.101 13.75 4.836 13.75 L2.25 13.75 L2.25 11.164 C2.25 10.899 2.355 10.645 2.543 10.457 L7.043 5.957 C7.433 5.567 8.067 5.567 8.457 5.957 Z"/><path d="M6.5 6.5 L9.5 9.5"/><path d="M11.5 1.75 L12.1 3.4 L13.75 4 L12.1 4.6 L11.5 6.25 L10.9 4.6 L9.25 4 L10.9 3.4 Z"/></svg></div>
-        <div class="aiu-hz-t"><b>${hx('استخدم AI Humanizer بتاعنا', 'Use our AI Humanizer')}</b><span>${hx('أعد صياغة الأجزاء المرصودة بالرصيد المتاح ليك', 'Rewrite the flagged parts with the balance you already have')}</span></div>
+        <div class="aiu-hz-t"><b>${hx('AI Humanizer من Pro Keys', 'AI Humanizer by Pro Keys')}</b><span>${hx('أعِد صياغة الأجزاء المرصودة باستخدام رصيدك المتاح.', 'Rewrite the flagged parts using the balance you already have.')}</span></div>
         <div class="aiu-hz-bal"><b id="aiuHzBal">…</b><small>${hx('كلمة متاحة', 'words left')}</small></div>
       </div>
       <div class="aiu-hz-studio">
         <div class="aiu-hz-sh"><span class="aiu-hz-new">${t('hz_new')}</span><b>${t('hz_tab_studio')}</b></div>
         <ol class="aiu-hz-steps">
-          <li><i>1</i>${hx('ارفع ملفك وتقرير Turnitin', 'Upload your file and the Turnitin report')}</li>
-          <li><i>2</i>${hx('هتلاقي الفقرات المرصودة متعلّمة، اضغط عليها لإعادة صياغتها', 'The flagged paragraphs are marked: tap one to rewrite it')}</li>
-          <li><i>3</i>${hx('حمّل الملف المعدّل بنفس تنسيقه', 'Download the edited file, formatting kept')}</li>
+          <li><i>1</i>${hx('ارفع ملفك وتقرير Turnitin.', 'Upload your file and the Turnitin report.')}</li>
+          <li><i>2</i>${hx('ستظهر الفقرات المرصودة مميَّزة، اضغط على أيٍّ منها لإعادة صياغتها.', 'The flagged paragraphs are highlighted: tap any of them to rewrite it.')}</li>
+          <li><i>3</i>${hx('حمِّل الملف المعدَّل بتنسيقه الأصلي.', 'Download the edited file with its original formatting.')}</li>
         </ol>
       </div>
       <button type="button" class="aiu-hz-go" onclick="aiuOpenStudio()">${hx('افتح الاستوديو', 'Open the Studio')} <span aria-hidden="true">${currentLang === 'ar' ? '←' : '→'}</span></button>
     </div>`;
+}
+function aiuSeg(k){
+  document.querySelectorAll('#aiuOv .aiu-seg button').forEach(b => b.classList.toggle('on', b.dataset.aiu === k));
+  document.querySelectorAll('#aiuOv .aiu-pane').forEach(p => p.classList.toggle('on', p.dataset.aiu === k));
 }
 async function aiuHzPaintBal(){
   const el = document.getElementById('aiuHzBal'); if (!el) return;
