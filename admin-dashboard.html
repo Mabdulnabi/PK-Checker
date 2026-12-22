@@ -11,6 +11,7 @@
 <script src="https://cdn.jsdelivr.net/npm/chart.js@4"></script>
 <link href="https://cdn.jsdelivr.net/npm/toastify-js/src/toastify.min.css" rel="stylesheet">
 <script src="https://cdn.jsdelivr.net/npm/toastify-js"></script>
+<script src="shared/pk-sfx.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/fuse.js@7/dist/fuse.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/clipboard@2/dist/clipboard.min.js"></script>
 <link href="https://cdn.jsdelivr.net/npm/photoswipe@5/dist/photoswipe.css" rel="stylesheet">
@@ -3704,7 +3705,7 @@ function subscribeMessagesChannel(){
           supabaseClient.from('chat_conversations').update({ unread_by_admin: 0 }).eq('id', row.conversation_id).then(() => {});
         }
       }
-      if (row.sender_type !== 'admin') playBellSound();
+      if (row.sender_type !== 'admin') { if (window.PKSfx) PKSfx.play('chat_in', { key: 'm-' + row.id }); else playBellSound(); }
       if (typeof admOnChatMessage === 'function') admOnChatMessage(row);
     })
     .on('postgres_changes', { event: 'UPDATE', schema: 'public', table: 'chat_messages' }, (payload) => {
@@ -3728,6 +3729,7 @@ function subscribeTicketRepliesChannel(){
   supabaseClient.channel('admin-ticket-replies-changes')
     .on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'support_ticket_replies' }, (payload) => {
       if (payload.new.ticket_id === openTicketId) loadTicketThread(openTicketId);
+      if (payload.new.sender !== 'admin' && window.PKSfx) PKSfx.play('ticket', { key: 'tr-' + payload.new.id });
       loadTickets();
     }).subscribe();
 }
@@ -4131,6 +4133,7 @@ async function sendAdminReply(){
         sender_name: currentAdmin.name, message: val,
       });
       if (error) throw error;
+      window.PKSfx && PKSfx.play('chat_out');
       await supabaseClient.rpc('chat_new_admin_message', {
         p_conversation_id: openConversationId, p_preview: val.slice(0, 120),
         p_admin_id: currentAdmin.id, p_admin_name: currentAdmin.name,
@@ -4165,6 +4168,7 @@ async function handleAdminAttach(){
       sender_name: currentAdmin.name, file_url: path, file_name: file.name,
     });
     if (msgErr) throw msgErr;
+    window.PKSfx && PKSfx.play('chat_out');
     await supabaseClient.rpc('chat_new_admin_message', {
       p_conversation_id: openConversationId, p_preview: '📎 مرفق',
       p_admin_id: currentAdmin.id, p_admin_name: currentAdmin.name,
@@ -5948,6 +5952,8 @@ function hlManualPending(o){
 function hlManualAlert(){
   let el = document.getElementById('hlManAlert');
   const list = (allOrders || []).filter(hlManualPending);
+  // A new order waiting for a manual report: a sound that asks for action.
+  list.forEach(o => window.PKSfx && PKSfx.play('attention', { key: 'hlman-' + o.id }));
   if (!list.length) { if (el) el.remove(); return; }
   if (!el) { el = document.createElement('button'); el.id = 'hlManAlert'; el.type = 'button'; document.body.appendChild(el); }
   const ar = currentLang === 'ar';
@@ -11349,6 +11355,7 @@ async function markAllAdminNotifsRead(){
 }
 
 function playBellSound(){
+  if (window.PKSfx) return PKSfx.play('notify');
   try{
     const ctx = new(window.AudioContext||window.webkitAudioContext)();
     const now = ctx.currentTime;
@@ -13217,8 +13224,11 @@ const ACT_ICONS = {
   store: '<path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"/><path d="M3 6h18M16 10a4 4 0 0 1-8 0"/>',
 };
 const _actSeen = new Set();
+const ACT_SFX = { order: 'incoming', done: 'reports', fail: 'fail', pay: 'attention', paid: 'topup', user: 'welcome', ticket: 'ticket',
+  online: 'online', chat: 'chat_in', store: 'purchase', cancel: 'cancel', accepted: 'accepted', highlights: 'highlights' };
 function activityToast(kind, title, body, onClick, dedupeKey, actions){
   if (dedupeKey) { if (_actSeen.has(dedupeKey)) return; _actSeen.add(dedupeKey); }
+  if (window.PKSfx && ACT_SFX[kind]) PKSfx.play(ACT_SFX[kind], { key: kind === 'chat' && dedupeKey ? dedupeKey : null });
   if (!actToastsOn() || !window.Toastify) return;
   const node = document.createElement('div');
   node.className = 'act-toast';
@@ -13261,7 +13271,11 @@ function admOnOrderEvent(payload){
   } else if (payload.eventType === 'UPDATE' && status !== before) {
     if (status === 'completed') activityToast('done', admAr() ? `اتفحص ملف ${who}` : `${who}'s file was checked`, file, go, `o-${row.id}-done`);
     else if (ORDER_FAIL_STATUSES.includes(status)) activityToast('fail', admAr() ? `فشل فحص ملف ${who}` : `${who}'s check failed`, file, go, `o-${row.id}-fail`);
+    else if (status === 'cancelled' && window.PKSfx) PKSfx.play('cancel', { key: `o-${row.id}-cancel` });
+    else if (['processing', 'run'].includes(status) && window.PKSfx) PKSfx.play('accepted', { key: `o-${row.id}-acc` });
   }
+  const prevO = allOrders.find(o => o.id === row.id);
+  if (payload.eventType === 'UPDATE' && row.ai_highlights_url && prevO && !prevO.ai_highlights_url && window.PKSfx) PKSfx.play('highlights', { key: `o-${row.id}-hl` });
 }
 function admOnPaymentEvent(payload){
   const row = payload.new || {};

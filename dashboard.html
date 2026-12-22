@@ -31,6 +31,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800&family=Space+Grotesk:wght@500;600;700&family=Manrope:wght@500;600;700;800&family=IBM+Plex+Mono:wght@500;600&display=swap" rel="stylesheet">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js"></script>
 <script src="shared/pk-shared.js"></script>
+<script src="shared/pk-sfx.js"></script>
 <link href="https://cdn.jsdelivr.net/npm/toastify-js/src/toastify.min.css" rel="stylesheet">
 <script src="https://cdn.jsdelivr.net/npm/toastify-js"></script>
 <script src="https://cdn.jsdelivr.net/npm/dayjs@1/dayjs.min.js"></script>
@@ -8694,7 +8695,7 @@ async function paypalPaid(){
   const ar = currentLang === 'ar';
   const credits = selectedPack ? selectedPack.credits + (selectedPack.bonus || 0) : 0;
   hidePaypalButtons(true);
-  if (typeof launchConfetti === 'function') launchConfetti();
+  window.PKSfx && PKSfx.play('purchase'); if (typeof launchConfetti === 'function') launchConfetti();
   Promise.all([typeof loadSlots === 'function' ? loadSlots() : null, typeof loadPaymentHistory === 'function' ? loadPaymentHistory() : null]).catch(() => {});
   await appAlert(ar ? `تم الدفع بنجاح ✅ واتضاف ${credits} فحص لرصيدك.` : `Payment successful ✅ ${credits} checks were added to your balance.`, { icon: 'success' });
   selectedPack = null;
@@ -9009,7 +9010,7 @@ async function checkAwaitingPayments(){
           continue;
         }
         const credits = info.credits ?? p.credits ?? 0;
-        if (typeof launchConfetti === 'function') launchConfetti();
+        window.PKSfx && PKSfx.play('purchase'); if (typeof launchConfetti === 'function') launchConfetti();
         appAlert(ar ? `تم الدفع بنجاح ✅ واتضاف ${credits} فحص لرصيدك.` : `Payment successful ✅ ${credits} checks were added to your balance.`, { icon: 'success' });
       } else if (p.status === 'expired') {
         const code = payCodeFromId(p.id);
@@ -9635,6 +9636,7 @@ let notifications = [];
 // plain oscillator sweep. Used for every new notification, not just the
 // ones that also get a top-of-page toast banner.
 function playNotificationSound(){
+  if (window.PKSfx) return PKSfx.play('notify');
   try{
     const ctx = new (window.AudioContext||window.webkitAudioContext)();
     const now = ctx.currentTime;
@@ -9657,6 +9659,17 @@ function playNotificationSound(){
   }catch(e){}
 }
 
+// One sound per notification kind (live chat has its own, played by the chat itself).
+const PK_SFX_NOTIF = { order_processing: 'accepted', order_completed: 'reports', order_rejected: 'fail', order_cancelled: 'cancel',
+  wallet_topup: 'topup', wallet_deduct: 'deduct', ticket_replied: 'ticket', ticket_submitted: 'ticket', ticket_status_changed: 'ticket_status',
+  review_reply: 'review', review_status: 'review', store_delivery: 'delivery', store_expired: 'expired', broadcast: 'broadcast' };
+function pkSfxNotif(n){
+  if (!window.PKSfx) return playNotificationSound();
+  if (!n || n.type === 'chat_message') return;
+  const s = PK_SFX_NOTIF[n.type] || 'notify';
+  const key = n.related_order_id && (s === 'accepted' || s === 'reports' || s === 'fail' || s === 'cancel') ? s + '-' + n.related_order_id : null;
+  PKSfx.play(s, { key, skipIf: s === 'topup' || s === 'deduct' ? { purchase: 15000 } : null });
+}
 const TOAST_ICONS = { ticket_replied: '🎫', ticket_status_changed: '🔄', chat_message: '💬' };
 function showNotificationToast(notif){
   if (!notif || !TOAST_ICONS[notif.type]) return; // only the 3 requested event types
@@ -11134,6 +11147,7 @@ async function copyChatText(btn){
 }
 
 function playChatSound(){
+  if (window.PKSfx) return PKSfx.play('chat_in');
   try {
     const ctx = new (window.AudioContext || window.webkitAudioContext)();
     const now = ctx.currentTime;
@@ -11247,6 +11261,7 @@ async function sendChatMsg(){
       message: val,
     }).select('id,created_at').single();
     if (error) throw error;
+    window.PKSfx && PKSfx.play('chat_out');
 
     await supabaseClient.rpc('chat_new_user_message', {
       p_conversation_id: chatConversationId,
@@ -12181,6 +12196,7 @@ async function acDoBuy(planId, label, price){
       : hx('فشلت عملية الشراء، حاول تاني', 'Purchase failed, please try again'), 'error');
     return false;
   }
+  window.PKSfx && PKSfx.play('purchase');
   toast(hx('تم الشراء بنجاح', 'Purchase successful'), 'success');
   return true;
 }
@@ -12529,7 +12545,7 @@ async function acTopupPaid(){
   acwCloseTopup();
   await loadAcWallet();
   if (acS.wallet > before) {
-    if (typeof launchConfetti === 'function') launchConfetti();
+    window.PKSfx && PKSfx.play('purchase'); if (typeof launchConfetti === 'function') launchConfetti();
     await appAlert(hx(`تم شحن المحفظة ✅ رصيدك دلوقتي ${acMoney(acS.wallet)}`, `Wallet topped up ✅ Your balance is now ${acMoney(acS.wallet)}`), { icon: 'success' });
   } else {
     await appAlert(hx('تم استلام الدفع وهيتضاف لرصيدك أول ما يتأكد.', 'Payment received. It will be added to your balance once confirmed.'), { icon: 'success' });
@@ -12831,7 +12847,7 @@ function acCkDone(){
   acUnmountPayBlock();
   acCk.step = 'done';
   renderAcCheckout();
-  if (typeof launchConfetti === 'function') launchConfetti();
+  window.PKSfx && PKSfx.play('purchase'); if (typeof launchConfetti === 'function') launchConfetti();
   loadAcademic();
 }
 
@@ -14359,6 +14375,7 @@ async function submitOrderViaApi(orderRow, fileToSubmit){
     return;
   }
   if (apiResult.ok) {
+    window.PKSfx && PKSfx.play('accepted', { key: 'accepted-' + orderRow.id });
     const localOrder = orders.find(o => o.id === orderRow.id);
     if (localOrder) {
       localOrder.phase = 'pending';
@@ -14376,6 +14393,7 @@ async function submitOrderViaApi(orderRow, fileToSubmit){
     await supabaseClient.from('orders').update({ status: 'error', error_reason: apiResult.error }).eq('id', orderRow.id);
     const localOrderFailed = orders.find(o => o.id === orderRow.id);
     if (localOrderFailed) localOrderFailed.phase = 'error';
+    window.PKSfx && PKSfx.play('fail', { key: 'fail-' + orderRow.id });
     renderOrders();
     if (apiResult.userMessage) {
       await appAlert(apiResult.userMessage, {icon:'warning'});
@@ -14558,6 +14576,7 @@ async function submitOrder(){
   try {
     // 1) Create the order row.
     const orderRow = await insertOrderRow(fileName, fileToSubmit, checkTypeDb, willUseApi);
+    window.PKSfx && PKSfx.play('submit');
 
     // Best-effort temp copy of the original file — never blocks the check submission.
     await backupOrderSourceFile(orderRow, fileToSubmit, fileName);
@@ -16080,14 +16099,14 @@ async function generateHighlights(orderId, btnEl){
     await appAlert(t('mf_hl_gen_fail'), { icon: 'error' });
     return;
   }
-  if (r.ready) { mfHlBusy.delete(orderId); await loadMyFiles(); return; }
+  if (r.ready) { mfHlBusy.delete(orderId); window.PKSfx && PKSfx.play('highlights', { key: 'hl-' + orderId }); await loadMyFiles(); return; }
   hlWatch(orderId, 0);
 }
 function hlWatch(orderId, n){
   setTimeout(async () => {
     let r = {};
     try { r = await hlCall('highlights_check', orderId); } catch (e) {}
-    if (r.ready || n >= 29 || r.code === 'NOT_ELIGIBLE') { mfHlBusy.delete(orderId); await loadMyFiles(); return; }
+    if (r.ready || n >= 29 || r.code === 'NOT_ELIGIBLE') { mfHlBusy.delete(orderId); if (r.ready && window.PKSfx) PKSfx.play('highlights', { key: 'hl-' + orderId }); await loadMyFiles(); return; }
     hlWatch(orderId, n + 1);
   }, 20000);
 }
@@ -16835,7 +16854,7 @@ async function hzDocPoll(){
     else { s.state = 'failed'; toast(t('hz_err_failed'), 'error'); }
     changed = true;
   }
-  if (changed) { hzDocRender(); hzSyncBalance(); hzRenderRuns(); }
+  if (changed) { window.PKSfx && PKSfx.play(live.some(x => x.state === 'done') ? 'humanize' : 'fail'); hzDocRender(); hzSyncBalance(); hzRenderRuns(); }
 }
 function hzDocResults(){
   return (hzDoc?.secs || []).filter(s => s.state === 'done').map(s => s.output.trim()).join('\n\n');
@@ -17838,6 +17857,7 @@ async function hzPoll(){
   if (!data || data.status === 'running') return;
   clearInterval(hzPollTimer); hzActiveRun = null;
   document.getElementById('hzResult').classList.remove('is-running');
+  if (window.PKSfx) PKSfx.play(data.status === 'done' ? 'humanize' : 'fail');
   if (data.status === 'done') hzShowOutput(data); else { document.getElementById('hzResult').hidden = true; toast(t('hz_err_failed'), 'error'); }
   hzCount(); hzSyncBalance(); hzRenderRuns();
 }
@@ -17981,7 +18001,7 @@ async function hzBuy(){
       else toast(t('hz_buy_fail'), 'error');
       return;
     }
-    if (typeof launchConfetti === 'function') launchConfetti();
+    window.PKSfx && PKSfx.play('purchase'); if (typeof launchConfetti === 'function') launchConfetti();
     toast(data.kind === 'unlimited' ? t('hz2_buy_ok_unl').replace('{d}', hzDay(data.until)) : t('hz_buy_ok').replace('{w}', hzFmt(data.words)), 'success');
     hzLoadWallet(); hzSyncBalance();
   } finally { btn.disabled = false; }
@@ -18915,7 +18935,7 @@ async function refreshCheckSettings(){
     supabaseClient
       .channel('notifications-toast')
       .on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'notifications', filter: `user_id=eq.${PROKEYS_USER_ID}` }, (payload) => {
-        playNotificationSound();
+        pkSfxNotif(payload.new);
         showNotificationToast(payload.new);
         if (typeof loadNotifications === 'function') loadNotifications();
       })
@@ -18937,7 +18957,9 @@ async function refreshCheckSettings(){
   if (PROKEYS_USER_ID) {
     supabaseClient
       .channel('orders-realtime')
-      .on('postgres_changes', { event: '*', schema: 'public', table: 'orders', filter: `user_id=eq.${PROKEYS_USER_ID}` }, () => {
+      .on('postgres_changes', { event: '*', schema: 'public', table: 'orders', filter: `user_id=eq.${PROKEYS_USER_ID}` }, (payload) => {
+        const row = payload.new || {}, was = myFiles.find(x => x.id === row.id);
+        if (row.ai_highlights_url && was && !was.has_ai_highlights && window.PKSfx) PKSfx.play('highlights', { key: 'hl-' + row.id });
         loadDashboardData();
         loadMyFiles();
       })
