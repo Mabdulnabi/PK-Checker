@@ -6085,7 +6085,7 @@ scanDocument();</pre>
           <ol id="pwaInstallSteps" style="margin:0;padding-inline-start:20px;font-size:12px;color:var(--ink-soft);line-height:1.9;"></ol>
         </div>
       </div>
-      <!-- Sounds: all off, or some kinds off (kept in this browser). Test account only until its texts are approved. -->
+      <!-- Sounds: all off, or some kinds off (kept in this browser). -->
       <div id="sfxCard" hidden style="background:var(--paper);border:1px solid var(--paper-line);border-radius:14px;padding:18px 20px;margin-top:16px;">
         <div style="display:flex;align-items:center;gap:14px;margin-bottom:8px;">
           <div style="width:40px;height:40px;border-radius:12px;background:var(--blue-wash);display:flex;align-items:center;justify-content:center;font-size:20px;flex:none;">🔊</div>
@@ -9682,8 +9682,7 @@ if (window.PKSfx) PKSfx.groups = {
 };
 function renderSfxCard(){
   const card = document.getElementById('sfxCard'); if (!card || !window.PKSfx) return;
-  card.hidden = !PK_TESTER;
-  if (card.hidden) return;
+  card.hidden = false;   // texts approved: shown to every customer
   document.getElementById('sfxCardTitle').textContent = hx('الأصوات', 'Sounds');
   document.getElementById('sfxCardDesc').textContent = hx('اختر الأصوات التي تُشغَّل عند كل إجراء في حسابك.', 'Choose which sounds play for each action in your account.');
   PKSfx.renderPanel(document.getElementById('sfxPanel'), [
