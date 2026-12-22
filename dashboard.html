@@ -1602,6 +1602,7 @@
   .hz-bal-row + .hz-bal-row{border-top:1px solid var(--paper-line);}
   .hz-bal-v{margin-inline-start:auto;color:var(--navy);font-size:13px;font-weight:800;white-space:nowrap;}
   .hz-bal-v small{font-size:10.5px;color:var(--muted);font-weight:600;}
+  .hz-run-code{font-family:'Space Grotesk',monospace;font-weight:700;color:var(--navy);direction:ltr;unicode-bidi:isolate;}
   .hz-bal-ic{width:26px;height:26px;border-radius:8px;display:inline-flex;align-items:center;justify-content:center;flex:none;background:var(--paper-soft);color:var(--navy);}
   .hz-bal-ic svg{width:15px;height:15px;}
   .hz-ic-gift{background:#fef3c7;color:#b45309;}
@@ -18127,6 +18128,12 @@ async function hzRenderRuns(){
   if (error) return;
   if (!data || !data.length) { box.innerHTML = '<p class="hz-empty">' + escapeHtml(t('hz_runs_empty')) + '</p>'; return; }
   const loc = currentLang === 'ar' ? 'ar-EG' : 'en-GB';
+  // Each run's code (PKH-YYMMDD-N), read from the customer's own runs.
+  const codes = {};
+  try {
+    const { data: ids } = await supabaseClient.from('hz_runs').select('id,display_id').in('id', data.map(r => r.id));
+    (ids || []).forEach(x => { codes[x.id] = x.display_id; });
+  } catch (e) {}
   box.innerHTML = data.map(r => {
     const st = r.status === 'done' ? 'done' : (r.status === 'running' ? 'running' : 'failed');
     const ch = r.charge_source === 'plan' ? t(r.plan_kind === 'tier' ? 'hz_ch_tier' : 'hz_ch_free')
@@ -18134,7 +18141,7 @@ async function hzRenderRuns(){
     const when = new Date(r.created_at).toLocaleString(loc, { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
     return '<button type="button" class="hz-run" onclick="hzOpenRun(\'' + r.id + '\')">'
       + '<span class="hz-run-txt"><b dir="auto">' + escapeHtml(r.title || r.preview || '') + '</b>'
-      + '<small>' + escapeHtml(when) + ' · ' + escapeHtml(r.refunded ? '' : ch) + '</small></span>'
+      + '<small>' + (codes[r.id] ? '<span class="hz-run-code">' + escapeHtml(codes[r.id]) + '</span> · ' : '') + escapeHtml(when) + ' · ' + escapeHtml(r.refunded ? '' : ch) + '</small></span>'
       + '<span class="hz-run-st hz-st-' + st + '">' + escapeHtml(t('hz_st_' + st)) + '</span>'
       + '<span class="hz-run-w">' + hzFmt(r.input_words) + '</span>'
       + (r.status === 'running' ? '' : '<span class="hz-run-x" role="button" tabindex="0" title="' + escapeHtml(t('hz_run_del')) + '" onclick="event.stopPropagation();hzHideRun(\'' + r.id + '\')">×</span>')
