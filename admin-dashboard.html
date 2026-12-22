@@ -1487,6 +1487,7 @@
             <div class="admin-menu-item" onclick="toggleAdminMenu(false);qaSendBroadcast()"><span class="ami-ic">📢</span><span class="ami-label" data-i18n="broadcast_btn" data-i18n-title="broadcast_title">رسالة</span></div>
             <div class="admin-menu-item" onclick="toggleAdminMenu(false);qaAddCredit()"><span class="ami-ic">💳</span><span class="ami-label" data-i18n="add_credit_btn" data-i18n-title="add_credit_title">إضافة فحص</span></div>
             <div class="admin-menu-item" id="pushMenuItem" onclick="toggleAdminMenu(false);togglePushNotifications()"><span class="ami-ic">🔔</span><span class="ami-label" id="pushMenuLabel">تفعيل الإشعارات</span></div>
+            <div class="admin-menu-item" onclick="toggleAdminMenu(false);openSfxSettings()"><span class="ami-ic">🔊</span><span class="ami-label" id="sfxMenuLbl">الأصوات</span><span class="ami-val" id="sfxMenuVal"></span></div>
             <div class="admin-menu-item" onclick="toggleActivityToasts()"><span class="ami-ic">⚡</span><span class="ami-label" data-i18n="act_toasts_lbl">تنبيهات النشاط</span><span class="ami-val" id="actToastVal">شغالة</span></div>
             <div class="admin-menu-divider"></div>
             <div class="admin-menu-item danger" onclick="handleLogout()"><span class="ami-ic">🚪</span><span class="ami-label" data-i18n="logout">تسجيل الخروج</span></div>
@@ -13204,6 +13205,7 @@ const actToastsOn = () => localStorage.getItem(ACT_TOAST_KEY) !== '0';
 function paintActToastsMenu(){
   const v = document.getElementById('actToastVal');
   if (v) v.textContent = actToastsOn() ? (admAr() ? 'شغالة' : 'On') : (admAr() ? 'مقفولة' : 'Off');
+  if (typeof paintSfxMenu === 'function') paintSfxMenu();
 }
 function toggleActivityToasts(){
   localStorage.setItem(ACT_TOAST_KEY, actToastsOn() ? '0' : '1');
@@ -13224,6 +13226,49 @@ const ACT_ICONS = {
   store: '<path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"/><path d="M3 6h18M16 10a4 4 0 0 1-8 0"/>',
 };
 const _actSeen = new Set();
+// Sound groups the admin can turn off one by one (menu → Sounds). Kept in this browser.
+if (window.PKSfx) PKSfx.scope = 'adm';
+if (window.PKSfx) PKSfx.groups = {
+  orders: ['incoming', 'accepted', 'reports', 'highlights', 'fail', 'cancel'],
+  chat: ['chat_in', 'chat_out'],
+  action: ['attention'],
+  money: ['topup', 'purchase'],
+  tickets: ['ticket'],
+  users: ['welcome', 'online'],
+  alerts: ['notify'],
+};
+function paintSfxMenu(){
+  const ar = admAr(), l = document.getElementById('sfxMenuLbl'), v = document.getElementById('sfxMenuVal');
+  if (l) l.textContent = ar ? 'الأصوات' : 'Sounds';
+  if (v && window.PKSfx) v.textContent = PKSfx.isOn() ? (ar ? 'شغالة' : 'On') : (ar ? 'مقفولة' : 'Off');
+}
+function openSfxSettings(){
+  if (!window.PKSfx) return;
+  const ar = admAr();
+  let ov = document.getElementById('sfxModal');
+  if (!ov) {
+    ov = document.createElement('div'); ov.id = 'sfxModal';
+    ov.style.cssText = 'position:fixed;inset:0;z-index:10050;background:rgba(15,23,42,.45);display:flex;align-items:center;justify-content:center;padding:16px;';
+    ov.innerHTML = '<div style="background:var(--paper);color:var(--ink);border-radius:16px;width:min(430px,100%);max-height:88vh;overflow:auto;padding:18px 20px;box-shadow:0 24px 60px -20px rgba(15,23,42,.5);">'
+      + '<div style="display:flex;align-items:center;gap:10px;margin-bottom:6px;"><b id="sfxModalTitle" style="flex:1;font-size:15px;color:var(--navy);"></b>'
+      + '<button type="button" id="sfxModalX" style="border:0;background:none;font-size:20px;cursor:pointer;color:var(--muted);line-height:1;">×</button></div><div id="sfxModalPanel"></div></div>';
+    document.body.appendChild(ov);
+    ov.addEventListener('click', e => { if (e.target === ov || e.target.id === 'sfxModalX') { ov.remove(); paintSfxMenu(); } });
+  }
+  ov.querySelector('#sfxModalTitle').textContent = ar ? '🔊 الأصوات' : '🔊 Sounds';
+  const panel = ov.querySelector('#sfxModalPanel');
+  PKSfx.renderPanel(panel, [
+    { id: 'orders', label: ar ? 'الطلبات والفحص' : 'Orders and checks', sample: 'incoming' },
+    { id: 'chat', label: ar ? 'اللايف شات' : 'Live chat', sample: 'chat_in' },
+    { id: 'action', label: ar ? 'حاجات محتاجة تدخلك (دفع يدوي، تظليل يدوي)' : 'Needs your action (manual payment, manual highlights)', sample: 'attention' },
+    { id: 'money', label: ar ? 'الشحن والمتجر' : 'Top-ups and store', sample: 'topup' },
+    { id: 'tickets', label: ar ? 'التذاكر' : 'Tickets', sample: 'ticket' },
+    { id: 'users', label: ar ? 'عملاء جدد وأونلاين' : 'New and online customers', sample: 'welcome' },
+    { id: 'alerts', label: ar ? 'إشعارات الجرس' : 'Bell notifications', sample: 'notify' },
+  ], { all: ar ? 'تشغيل الأصوات' : 'Play sounds', allSub: ar ? 'لو اتقفل مفيش أي صوت في لوحة الأدمن' : 'When off, the admin dashboard plays no sounds', listen: ar ? 'اسمع' : 'Listen' });
+  panel.addEventListener('click', () => setTimeout(paintSfxMenu, 0));
+}
+setTimeout(paintSfxMenu, 0);
 const ACT_SFX = { order: 'incoming', done: 'reports', fail: 'fail', pay: 'attention', paid: 'topup', user: 'welcome', ticket: 'ticket',
   online: 'online', chat: 'chat_in', store: 'purchase', cancel: 'cancel', accepted: 'accepted', highlights: 'highlights' };
 function activityToast(kind, title, body, onClick, dedupeKey, actions){

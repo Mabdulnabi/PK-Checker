@@ -2,7 +2,7 @@
    Every sound is drawn live with the Web Audio API: no audio files to load, nothing to license.
    PKSfx.play(name, { key, skipIf }) — key: played once per key; skipIf: { otherName: ms } skips this sound
    when that one played within ms (e.g. the top-up notice right after a purchase).
-   localStorage 'pk-sfx' = 'off' silences everything. */
+   localStorage 'pk-sfx' (admin: 'pk-sfx-adm') = 'off' silences everything; 'pk-sfx-mute' lists the groups turned off. */
 (function () {
   'use strict';
   let ctx = null, master = null;
@@ -107,16 +107,66 @@
     online() { tone(1567.98, 0, 0.12, { vol: 0.05 }); },
   };
 
+  // ---- The customer's / admin's choice: all sounds off, or some groups off (kept in this browser) ----
+  let groups = {};   // group id -> sound names, set by the page (PKSfx.groups)
+  let scope = '';    // 'adm' on the admin dashboard: its choices are kept apart from the customer's (same site)
+  const K = n => n + (scope ? '-' + scope : '');
+  const mutedList = () => { try { return JSON.parse(localStorage.getItem(K('pk-sfx-mute')) || '[]'); } catch (e) { return []; } };
+  const allOn = () => { try { return localStorage.getItem(K('pk-sfx')) !== 'off'; } catch (e) { return true; } };
+  function groupOf(name) { for (const g in groups) if (groups[g].indexOf(name) >= 0) return g; return null; }
+  function setAll(on) { try { localStorage.setItem(K('pk-sfx'), on ? 'on' : 'off'); } catch (e) {} }
+  function setGroup(id, on) {
+    const m = mutedList().filter(x => x !== id); if (!on) m.push(id);
+    try { localStorage.setItem(K('pk-sfx-mute'), JSON.stringify(m)); } catch (e) {}
+  }
+  const groupOn = id => mutedList().indexOf(id) < 0;
+
+  // Settings panel: a switch for all sounds, then one row per group with a "listen" button and its own switch.
+  // rows: [{ id, label, sample }], t: { all, allSub, listen }
+  function renderPanel(el, rows, t) {
+    if (!el) return;
+    if (!document.getElementById('pk-sfx-css')) {
+      const st = document.createElement('style'); st.id = 'pk-sfx-css';
+      st.textContent = '.pksfx-row{display:flex;align-items:center;gap:10px;padding:9px 0;border-top:1px solid var(--paper-line,#e5e7eb);font-size:12.5px;color:var(--ink,#0f172a);}'
+        + '.pksfx-row:first-child{border-top:0;}.pksfx-row b{font-weight:800;color:var(--navy,#0f172a);}.pksfx-row small{display:block;font-size:11px;color:var(--muted,#64748b);font-weight:500;margin-top:2px;}'
+        + '.pksfx-txt{flex:1;min-width:0;}.pksfx-sub .pksfx-txt{padding-inline-start:4px;}.pksfx-off .pksfx-sub{opacity:.45;pointer-events:none;}'
+        + '.pksfx-play{width:30px;height:30px;border-radius:9px;border:1px solid var(--paper-line,#e5e7eb);background:var(--paper-soft,#f8fafc);color:var(--blue,#2563eb);cursor:pointer;display:inline-flex;align-items:center;justify-content:center;flex:none;}'
+        + '.pksfx-play svg{width:13px;height:13px;}.pksfx-play:hover{background:var(--blue-wash,#eff6ff);}'
+        + '.pksfx-sw{position:relative;width:38px;height:22px;border-radius:99px;background:#cbd5e1;border:0;cursor:pointer;flex:none;transition:background .2s;padding:0;}'
+        + '.pksfx-sw::after{content:"";position:absolute;top:3px;inset-inline-start:3px;width:16px;height:16px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.25);transition:inset-inline-start .2s;}'
+        + '.pksfx-sw.on{background:#0e9f6e;}.pksfx-sw.on::after{inset-inline-start:19px;}';
+      document.head.appendChild(st);
+    }
+    const ic = '<svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M4.5 2.8v10.4a.6.6 0 0 0 .92.5l8-5.2a.6.6 0 0 0 0-1L5.42 2.3a.6.6 0 0 0-.92.5z"/></svg>';
+    const esc = x => String(x).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+    const on = allOn();
+    el.classList.toggle('pksfx-off', !on);
+    el.innerHTML = '<div class="pksfx-row"><span class="pksfx-txt"><b>' + esc(t.all) + '</b>' + (t.allSub ? '<small>' + esc(t.allSub) + '</small>' : '') + '</span>'
+      + '<button type="button" class="pksfx-sw' + (on ? ' on' : '') + '" data-all role="switch" aria-checked="' + on + '" aria-label="' + esc(t.all) + '"></button></div>'
+      + '<div class="pksfx-sub">' + rows.map(r => '<div class="pksfx-row"><span class="pksfx-txt">' + esc(r.label) + '</span>'
+        + '<button type="button" class="pksfx-play" data-play="' + esc(r.sample) + '" title="' + esc(t.listen) + '" aria-label="' + esc(t.listen) + '">' + ic + '</button>'
+        + '<button type="button" class="pksfx-sw' + (groupOn(r.id) ? ' on' : '') + '" data-g="' + esc(r.id) + '" role="switch" aria-checked="' + groupOn(r.id) + '" aria-label="' + esc(r.label) + '"></button></div>').join('') + '</div>';
+    el.onclick = ev => {
+      const b = ev.target.closest('button'); if (!b) return;
+      if (b.hasAttribute('data-all')) { setAll(!allOn()); renderPanel(el, rows, t); if (allOn()) play('notify', { force: true }); return; }
+      if (b.dataset.g) { const nowOn = !groupOn(b.dataset.g); setGroup(b.dataset.g, nowOn); renderPanel(el, rows, t); return; }
+      if (b.dataset.play) play(b.dataset.play, { force: true });
+    };
+  }
+
   function play(name, opt) {
     try {
-      if (localStorage.getItem('pk-sfx') === 'off') return;
-      const fn = S[name]; if (!fn) return;
       opt = opt || {};
+      if (!opt.force) {
+        if (!allOn()) return;
+        const g = groupOf(name); if (g && !groupOn(g)) return;
+      }
+      const fn = S[name]; if (!fn) return;
       if (opt.key && keys.has(opt.key)) return;
       const now = Date.now();
       if (opt.skipIf) for (const k in opt.skipIf) if (last[k] && now - last[k] < opt.skipIf[k]) return;
       // Two events at once: the second one waits a moment (at most one waits; more are dropped).
-      if (now - lastAny < 650) {
+      if (now - lastAny < 650 && !opt.force) {
         if (!waiting) waiting = setTimeout(() => { waiting = null; play(name, opt); }, 650 - (now - lastAny) + 20);
         return;
       }
@@ -127,5 +177,6 @@
       fn();
     } catch (e) { /* sound is never allowed to break the page */ }
   }
-  window.PKSfx = { play, names: Object.keys(S) };
+  window.PKSfx = { play, names: Object.keys(S), renderPanel, setAll, setGroup, isOn: allOn,
+    set groups(v) { groups = v || {}; }, get groups() { return groups; }, set scope(v) { scope = v || ''; } };
 })();
