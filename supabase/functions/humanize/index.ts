@@ -64,7 +64,7 @@ Deno.serve(async (req) => {
     if (!tester) return json({ error: "NOT_AVAILABLE" }, 403);
   }
 
-  const body = await req.json().catch(() => ({})) as { text?: unknown; kind?: unknown; title?: unknown };
+  const body = await req.json().catch(() => ({})) as { text?: unknown; kind?: unknown; title?: unknown; skip_free?: unknown };
   const text = typeof body.text === "string" ? body.text.replace(/\r\n/g, "\n").trim() : "";
   if (!text) return json({ error: "EMPTY_TEXT" }, 400);
   if (text.length > 100_000) return json({ error: "TEXT_TOO_LONG" }, 400);
@@ -72,7 +72,8 @@ Deno.serve(async (req) => {
   const title = typeof body.title === "string" ? body.title.slice(0, 200) : null;
   const words = countWords(text);
 
-  const { data: start, error } = await admin.rpc("hz_start", { p_user: user.id, p_words: words, p_text: text, p_kind: kind, p_title: title });
+  // skip_free: the customer keeps the free trial and pays this run from their words.
+  const { data: start, error } = await admin.rpc("hz_start", { p_user: user.id, p_words: words, p_text: text, p_kind: kind, p_title: title, p_skip_free: body.skip_free === true });
   if (error) { console.error("hz_start", error.message); return json({ error: "SERVER_ERROR" }, 500); }
   if (start?.error) return json(start, start.error === "RUN_IN_PROGRESS" ? 429 : 400);
 

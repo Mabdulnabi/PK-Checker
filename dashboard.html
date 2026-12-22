@@ -16411,6 +16411,7 @@ Object.assign(I18N.ar, {
   hz2_packs_words: 'باقات الكلمات (بدون مدة صلاحية)', hz2_packs_unl: 'باقات غير محدودة', hz2_no_expiry: 'بدون مدة صلاحية',
   hz2_unl_sub: 'حتى {c} كلمة يوميًا', hz2_buy_note: 'تُخصم قيمة الباقة من رصيد المحفظة وتُفعَّل فورًا. بدون تجديد تلقائي.',
   hz2_buy_confirm_unl: 'شراء «{n}» مقابل {p} من رصيد المحفظة؟', hz2_buy_ok_unl: 'تم تفعيل الباقة غير المحدودة حتى {d}.',
+  hz2_choose_q: 'لديك تجربة مجانية (عملية واحدة حتى {m} كلمة) ورصيد {b} كلمة. من أين تريد أن تُحسب هذه العملية؟', hz2_choose_free: 'استخدام التجربة المجانية', hz2_choose_words: 'الخصم من رصيد الكلمات',
   hz2_confirm_free: 'سيتم استخدام التجربة المجانية (عملية واحدة حتى {m} كلمة). تُحسب العملية كاملة حتى لو كان النص أقل من ذلك. متابعة؟',
   hz2_ch_unl: 'ضمن الباقة غير المحدودة', hz2_ch_words: 'يُخصم {w} كلمة', hz2_err_cap: 'وصلت إلى الحد اليومي للباقة غير المحدودة ({c} كلمة)، ولا يكفي رصيد كلماتك لهذا النص.',
   hz2_bal: 'رصيدك: {r} • {w} كلمة متاحة', hz2_bal_unl_x: 'باقة غير محدودة حتى {d}', hz2_bal_free_x: 'التجربة المجانية {a} من 1 (حتى {m} كلمة)',
@@ -16423,6 +16424,7 @@ Object.assign(I18N.en, {
   hz2_packs_words: 'Word packs (no expiry)', hz2_packs_unl: 'Unlimited packs', hz2_no_expiry: 'No expiry',
   hz2_unl_sub: 'up to {c} words a day', hz2_buy_note: 'The pack is paid from your wallet balance and starts at once. No auto-renewal.',
   hz2_buy_confirm_unl: 'Buy "{n}" for {p} from your wallet balance?', hz2_buy_ok_unl: 'Your unlimited pack is active until {d}.',
+  hz2_choose_q: 'You have a free trial (one run up to {m} words) and {b} words in your balance. Which should this run use?', hz2_choose_free: 'Use the free trial', hz2_choose_words: 'Use my words',
   hz2_confirm_free: 'This will use your free trial (one run up to {m} words). The run counts in full even if the text is shorter. Continue?',
   hz2_ch_unl: 'Included in your unlimited pack', hz2_ch_words: '{w} words will be used', hz2_err_cap: 'You reached the daily limit of your unlimited pack ({c} words), and your word balance does not cover this text.',
   hz2_bal: 'Balance: {r} • {w} words available', hz2_bal_unl_x: 'unlimited pack until {d}', hz2_bal_free_x: 'free trial {a} of 1 (up to {m} words)',
@@ -16670,9 +16672,25 @@ function hzPredict(words){
 }
 // A run of the free trial / package bonus counts as one whole run however short the text is:
 // the customer is told before it is used (nothing to ask when the bonus is unlimited).
-async function hzPlanRunConfirm(nRuns){
+// Returns 'plan' (use the free trial / package bonus), 'words' (keep the trial, pay from the words) or false (cancelled).
+// wordsOk: the customer's words cover this run, so they may choose them instead of the free trial.
+// The choice is shown to test accounts only until its texts are approved.
+async function hzPlanRunConfirm(nRuns, wordsOk){
+  const ok = await hzPlanRunConfirm0(nRuns, wordsOk);
+  return ok === true ? 'plan' : ok;
+}
+async function hzPlanRunConfirm0(nRuns, wordsOk){
   const p = hzState?.plan || {};
   if (!nRuns || p.runs_per_day == null) return true;
+  if (hzState?.v2 && wordsOk && p.kind === 'free' && PK_TESTER) {
+    return showAppModal({ icon: 'info', title: currentLang === 'ar' ? 'تأكيد' : 'Please confirm',
+      body: t('hz2_choose_q').replace(/\{m\}/g, hzFmt(p.max_words)).replace('{b}', hzFmt(hzState.words_balance)),
+      buttons: [
+        { label: currentLang === 'ar' ? 'إلغاء' : 'Cancel', value: false, style: 'secondary' },
+        { label: t('hz2_choose_words'), value: 'words', style: 'secondary' },
+        { label: t('hz2_choose_free'), value: 'plan', style: 'primary' },
+      ] });
+  }
   if (hzState?.v2) return appConfirm(t('hz2_confirm_free').replace(/\{m\}/g, hzFmt(p.max_words)), { confirmLabel: t('hz_go') });
   const left = Math.max(0, p.runs_per_day - (p.used_today || 0));
   const msg = t(p.kind === 'tier' ? 'hz_confirm_run_tier' : 'hz_confirm_run_free')
@@ -16691,11 +16709,16 @@ async function hzStartRun(text, kind, title){
     if (!hzState || hzState.slots_balance < pre.slots) { toast(t('hz_err_no_balance'), 'error'); return null; }
     if (!(await appConfirm(t('hz_confirm_slots').replace('{n}', pre.slots).replace('{w}', hzFmt(words)), { confirmLabel: t('hz_go') }))) return null;
   }
-  if (pre.kind === 'plan' && !(await hzPlanRunConfirm(1))) return null;
+  let skipFree = false;
+  if (pre.kind === 'plan') {
+    const ch = await hzPlanRunConfirm(1, (hzState?.words_balance || 0) >= words);
+    if (!ch) return null;
+    skipFree = ch === 'words';
+  }
   try {
     const res = await fetch(`${FN_BASE}/humanize`, {
       method: 'POST', headers: { Authorization: `Bearer ${await hzToken()}`, 'Content-Type': 'application/json' },
-      body: JSON.stringify({ text, kind, title: title || null }),
+      body: JSON.stringify({ text, kind, title: title || null, skip_free: skipFree }),
     });
     const j = await res.json().catch(() => ({}));
     if (!res.ok || !j.run_id) {
@@ -17679,9 +17702,9 @@ function hzxEmpty(){
   const p = st.plan || {}; const runs = p.runs_per_day == null ? Infinity : p.runs_per_day - (p.used_today || 0);
   return !(runs > 0 && (p.max_words || 0) >= HZ_MIN) && (st.words_balance || 0) < HZ_MIN && !(st.slots_balance > 0);
 }
-function hzxPlan(idx, useSlots){
+function hzxPlan(idx, useSlots, noPlan){
   const st = hzState || {}, p = st.plan || {}, P = hzSt.paras;
-  let runs = p.runs_per_day == null ? Infinity : Math.max(0, p.runs_per_day - (p.used_today || 0));
+  let runs = noPlan ? 0 : p.runs_per_day == null ? Infinity : Math.max(0, p.runs_per_day - (p.used_today || 0));
   const maxW = Math.min(p.max_words || 0, HZ_MAX), wps = st.words_per_slot || 3000;
   let wb = st.words_balance || 0, sl = useSlots ? (st.slots_balance || 0) : 0, slots = 0;
   const chunks = [], left = [], short = [];
@@ -17709,7 +17732,7 @@ async function hzxStart(text, title){
   try {
     const res = await fetch(`${FN_BASE}/humanize`, {
       method: 'POST', headers: { Authorization: `Bearer ${await hzToken()}`, 'Content-Type': 'application/json' },
-      body: JSON.stringify({ text, kind: 'studio', title }),
+      body: JSON.stringify({ text, kind: 'studio', title, skip_free: !!hzx.skipFree }),
     });
     const j = await res.json().catch(() => ({}));
     return res.ok && j.run_id ? { id: j.run_id } : { error: j.error || 'FAILED' };
@@ -17777,8 +17800,18 @@ async function hzxRun(){
   }
   if (plan.short.length && !plan.chunks.length) { toast(hzxT('short'), 'info'); return; }
   if (!plan.chunks.length) { hzx.locked = true; hzxRender(); return; }
-  if (!(await hzPlanRunConfirm(plan.chunks.filter(c => c.src === 'plan').length))) return;
+  hzx.skipFree = false;
+  const nPlan = plan.chunks.filter(c => c.src === 'plan').length;
+  if (nPlan) {
+    // Paying everything from the words (keeping the free trial) is offered when the words cover as much.
+    const alt = hzxPlan(tg.idx, false, true);
+    const altOk = alt.chunks.length > 0 && alt.left.length <= plan.left.length;
+    const ch = await hzPlanRunConfirm(nPlan, altOk);
+    if (!ch) return;
+    if (ch === 'words') { plan = alt; hzx.skipFree = true; }
+  }
   await hzxRunChunks(plan.chunks, plan.left);
+  hzx.skipFree = false;
   if (plan.short.length) toast(hzxT('short'), 'info');
 }
 async function hzxRunChunks(chunks, left, part){
@@ -17825,9 +17858,15 @@ async function hzxRunText(){
   const fake = hzxPlanText(w);
   if (!fake) { hzx.locked = true; hzxRender(); return; }
   if (fake === 'slots' && !(await appConfirm(t('hz_confirm_slots').replace('{n}', Math.ceil(w / (hzState.words_per_slot || 3000))).replace('{w}', hzFmt(w)), { confirmLabel: t('hz_go') }))) return;
-  if (fake === 'plan' && !(await hzPlanRunConfirm(1))) return;
+  hzx.skipFree = false;
+  if (fake === 'plan') {
+    const ch = await hzPlanRunConfirm(1, (hzState?.words_balance || 0) >= w);
+    if (!ch) return;
+    hzx.skipFree = ch === 'words';
+  }
   window.getSelection()?.removeAllRanges();
   await hzxRunChunks([{ idx: [ts.i], words: w }], [], ts.text);
+  hzx.skipFree = false;
 }
 function hzxPlanText(w){
   const st = hzState || {}, p = st.plan || {};
