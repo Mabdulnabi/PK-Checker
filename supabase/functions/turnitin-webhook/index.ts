@@ -73,12 +73,12 @@ async function storedBytes(supabase: any, stored: string | null | undefined): Pr
   return data ? await data.arrayBuffer() : null;
 }
 
-// TurniScan says this file has nothing to highlight (e.g. the real AI score is 0): stop asking and
-// hide the customer's Generate button.
+// TurniScan's API calls this file "not_eligible" (e.g. *% shown, real AI score 0) but its own site can still
+// make the report: the order is marked for the admin, who makes it there; a 1-minute job pulls it for 24 hours.
 // deno-lint-ignore no-explicit-any
-async function markHighlightsNotEligible(supabase: any, orderId: string): Promise<void> {
-  await supabase.from("orders").update({ ai_highlights_not_eligible: true, ai_highlights: false }).eq("id", orderId);
-  console.log("highlights: not eligible at TurniScan", orderId);
+async function markHighlightsManual(supabase: any, orderId: string): Promise<void> {
+  await supabase.from("orders").update({ ai_highlights_manual_at: new Date().toISOString() }).eq("id", orderId).is("ai_highlights_manual_at", null);
+  console.log("highlights: refused by the API, waiting for a manual report", orderId);
 }
 
 // Tries once; returns the stored path, or null. The sweep counts its tries and asks TurniScan again;
@@ -90,8 +90,8 @@ async function fetchAndStoreHighlights(supabase: any, orderId: string, fileId: s
   // TurniScan's status names the highlights report when it exists; without it, the download endpoint
   // answers with another report, so nothing is fetched.
   const st = await fetchScanStatus(fileId);
-  // A report made on TurniScan's own site is taken even when its API calls the file "not_eligible".
-  if (st && !st.ai_highlights_url && st.ai_highlights_status === "not_eligible") { await markHighlightsNotEligible(supabase, orderId); return null; }
+  // Refused by the API: waits for a report made on TurniScan's own site (taken as soon as it exists).
+  if (st && !st.ai_highlights_url && st.ai_highlights_status === "not_eligible") { await markHighlightsManual(supabase, orderId); return null; }
   if (!st || !st.ai_highlights_url) {
     // Not made yet: ask TurniScan for it (the first try, then every other try), the sweep checks again later.
     if (!quiet && st && Number(row?.ai_highlights_tries ?? 0) % 2 === 0) await requestHighlights(fileId);
@@ -399,8 +399,6 @@ async function handleProviderResult(supabase: any, fileId: string, customId: str
     if (typeof scan.similarity_score === "number") updates.similarity_score = scan.similarity_score;
     // Turnitin's own word count replaces the estimate made in the customer's browser.
     if (typeof scan.word_count === "number" && scan.word_count > 0) { updates.word_count = scan.word_count; updates.provider_word_count = scan.word_count; }
-    // TurniScan already says there is nothing to highlight: no Generate button for the customer.
-    if (scan.ai_highlights_status === "not_eligible") updates.ai_highlights_not_eligible = true;
   } else if (internalStatus === "error") {
     console.error("webhook: provider reported failure", JSON.stringify(scan));
     updates.error_reason = "The check could not be completed.";
@@ -507,6 +505,22 @@ Deno.serve(async (req: Request) => {
       webhook_retries: (retry ?? []).length, webhook_first: (first ?? []).length }), { headers: { "Content-Type": "application/json" } });
   }
 
+  // Every minute while an order waits for a manual AI Highlights report (internal secret only): only looks.
+  if (payload.action === "highlights_manual_sweep") {
+    const supabase = createClient(SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY);
+    const sent = req.headers.get("x-internal-secret") ?? "";
+    const { data: expected } = await supabase.rpc("get_internal_cron_secret");
+    if (!expected || sent !== expected) return new Response("Forbidden", { status: 403 });
+    const { data: due } = await supabase.rpc("orders_manual_highlights");
+    let stored = 0;
+    for (const r of (due ?? []) as { id: string; external_order_id: string }[]) {
+      const { data: o } = await supabase.from("orders").select("report_url, ai_report_url").eq("id", r.id).maybeSingle();
+      const others = [await storedBytes(supabase, o?.report_url), await storedBytes(supabase, o?.ai_report_url)];
+      if (await fetchAndStoreHighlights(supabase, r.id, r.external_order_id, others, true)) stored++;
+    }
+    return new Response(JSON.stringify({ success: true, checked: (due ?? []).length, stored }), { headers: { "Content-Type": "application/json" } });
+  }
+
   // The customer's "Generate" button for AI Highlights (My Files), and its check while it is being made.
   // Signed-in customer only, on their own completed order that TurniScan can still make the report for.
   if (payload.action === "highlights_generate" || payload.action === "highlights_check") {
@@ -528,11 +542,12 @@ Deno.serve(async (req: Request) => {
       // Asked again within 5 minutes: TurniScan is already making it, nothing new is sent.
       const last = o.ai_highlights_requested_at ? Date.parse(o.ai_highlights_requested_at) : 0;
       if (Date.now() - last < 5 * 60 * 1000) return out({ success: true, ready: false });
-      // TurniScan already knows there is nothing to highlight: answer at once, nothing is sent.
+      // Refused by the API: marked for the admin (made on TurniScan's site); the customer keeps seeing "Generating".
       const st = await fetchScanStatus(o.external_order_id);
       if (st && !st.ai_highlights_url && st.ai_highlights_status === "not_eligible") {
-        await markHighlightsNotEligible(supabase, o.id);
-        return out({ success: false, code: "NOT_ELIGIBLE" }, 409);
+        await supabase.from("orders").update({ ai_highlights: true, ai_highlights_requested_at: new Date().toISOString() }).eq("id", o.id);
+        await markHighlightsManual(supabase, o.id);
+        return out({ success: true, ready: false, manual: true });
       }
       // tries = 1: the sweep's next try only looks (it asks TurniScan again on the try after).
       await supabase.from("orders").update({ ai_highlights: true, ai_highlights_tries: 1, ai_highlights_requested_at: new Date().toISOString() }).eq("id", o.id);

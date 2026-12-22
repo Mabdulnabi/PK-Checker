@@ -1350,6 +1350,12 @@
     table.tbl.orders-tbl tbody tr td.oc-ai .mf-dl-pair{display:flex;flex:1;}
     [data-theme="dark"] table.tbl.orders-tbl tbody tr{background:rgba(15,20,36,.72);}
   }
+  .hl-man{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-top:6px;padding:5px 8px;border-radius:8px;background:#fff7ed;border:1px solid #fdba74;color:#c2410c;font-size:11px;font-weight:800;white-space:normal;animation:hlManPulse 2s ease-in-out infinite;}
+  #hlManAlert{position:fixed;bottom:18px;inset-inline-start:18px;z-index:900;border:none;border-radius:999px;padding:10px 16px;background:#ea580c;color:#fff;font:800 13px 'Cairo',sans-serif;cursor:pointer;box-shadow:0 10px 24px -10px rgba(234,88,12,.8);animation:hlManPulse 2s ease-in-out infinite;}
+  .hl-man b{font-size:10.5px;color:#9a3412;}
+  [data-theme="dark"] .hl-man{background:rgba(249,115,22,.12);border-color:rgba(249,115,22,.45);color:#fdba74;}
+  [data-theme="dark"] .hl-man b{color:#fed7aa;}
+  @keyframes hlManPulse{0%,100%{box-shadow:0 0 0 0 rgba(249,115,22,0)}50%{box-shadow:0 0 0 3px rgba(249,115,22,.18)}}
 </style>
 <script>window.va=window.va||function(){(window.vaq=window.vaq||[]).push(arguments);};</script>
 <script defer src="/_vercel/insights/script.js"></script>
@@ -5249,6 +5255,7 @@ async function loadOrders(){
   renderProblemOrdersList();
   renderTodayOrders();
   loadPaymentIssues();
+  hlManualAlert();
   if (typeof markOrdersRefreshed === 'function') markOrdersRefreshed();
 }
 
@@ -5932,7 +5939,37 @@ async function uploadManualReportFile(orderId, kind, inputEl){
 // Report button shown like the customer's: the score on it, red above 20%, green at 20% or below.
 // A stored AI report with no number is the "*%" case (the score is under 20%).
 // When the file was purged (24 hours) the button stays but is disabled, like the customer's.
+// AI Highlights refused by TurniScan's API but asked for by the customer: the admin makes it on TurniScan's site
+// (by the TS file number); the site pulls it every minute for 24 hours.
+function hlManualPending(o){
+  return !!(o.ai_highlights_manual_at && !o.ai_highlights_url && Date.now() - Date.parse(o.ai_highlights_manual_at) < 24 * 3600 * 1000);
+}
+// Floating alert while any order waits for a manual highlights report; a click shows the first one.
+function hlManualAlert(){
+  let el = document.getElementById('hlManAlert');
+  const list = (allOrders || []).filter(hlManualPending);
+  if (!list.length) { if (el) el.remove(); return; }
+  if (!el) { el = document.createElement('button'); el.id = 'hlManAlert'; el.type = 'button'; document.body.appendChild(el); }
+  const ar = currentLang === 'ar';
+  el.textContent = ar ? `✋ ${list.length} تظليل يدوي مطلوب` : `✋ ${list.length} manual highlights needed`;
+  el.onclick = () => {
+    try { if (typeof switchTab === 'function') switchTab('orders'); } catch (e) {}
+    const q = document.getElementById('orderSearch');
+    if (q) { q.value = list[0].display_id || ''; renderOrdersTable(); q.scrollIntoView({ behavior: 'smooth', block: 'center' }); }
+  };
+}
+function hlManualChip(o){
+  if (!hlManualPending(o)) return '';
+  const ar = currentLang === 'ar';
+  return `<div class="hl-man" title="${ar ? 'اعمل تقرير التظليل من موقع TurniScan برقم الملف، والموقع هيسحبه للعميل تلقائيًا خلال دقيقة' : 'Make the highlights report on the TurniScan site with this file number; it is pulled for the customer within a minute'}">`
+    + `<span>${ar ? '✋ تظليل يدوي مطلوب' : '✋ Manual highlights needed'}</span>`
+    + (o.external_order_id ? `<b class="mono">${escapeHtml(o.external_order_id)}</b>${cpBtn(o.external_order_id)}` : '') + `</div>`;
+}
 function reportButton(o, kind){
+  if (kind === 'ai' && hlManualPending(o)) return reportButtonBase(o, kind) + hlManualChip(o);
+  return reportButtonBase(o, kind);
+}
+function reportButtonBase(o, kind){
   const url = kind === 'ai' ? o.ai_report_url : o.report_url;
   const score = kind === 'ai' ? o.ai_score : o.similarity_score;
   const field = kind === 'ai' ? 'ai_report_url' : 'report_url';
