@@ -1208,6 +1208,17 @@
   .sidebar-item[data-tab="humanizer"]{ --tab-color:#0d9488; }
   .mob-nav-item[data-tab="humanizer"]{ --tc:#0d9488; }
   .sidebar-nav > .sidebar-item[data-tab="humanizer"]{ gap:9px; padding-inline-end:6px; }
+  /* AI Humanizer balance next to the tab name: trial (yellow), check-package gift (cyan), word packs (blue), unlimited (gold). */
+  .hz-nav-bal{margin-inline-start:auto;flex:none;font:900 10px/1.55 'Plus Jakarta Sans','Space Grotesk','Cairo',sans-serif;letter-spacing:.02em;padding:1px 6px;border-radius:6px;color:#fff;direction:ltr;}
+  .hz-nav-bal[hidden]{display:none;}
+  .hz-nav-bal.k-trial{background:#f59e0b;}
+  .hz-nav-bal.k-gift{background:#0891b2;}
+  .hz-nav-bal.k-words{background:#2563eb;}
+  .hz-nav-bal.k-unl{background:#d99401;}
+  /* The balance badge takes the place of the "Beta" badge (hidden, kept in the page). */
+  .sidebar-item.hz-nav > span.nav-beta-badge{display:none !important;}
+  .hz-nav-bal-pop{animation:hzxWbPop .45s ease;}
+  .sidebar.collapsed .hz-nav-bal{display:none;}
   .sidebar-item > span.nav-beta-badge{ background:#0d9488; color:#fff !important; padding:1px 5px; letter-spacing:.02em; }
   html[dir="rtl"] .sidebar-item > span.nav-beta-badge, html[dir="rtl"] .hz-beta{ letter-spacing:0; font-family:'Cairo',sans-serif; }
   .hz-card{background:var(--paper);border:1px solid var(--paper-line);border-radius:18px;padding:22px 22px 18px;box-shadow:0 1px 3px rgba(15,23,42,.04);font-family:'Cairo',sans-serif;}
@@ -3803,7 +3814,7 @@ try { if (localStorage.getItem('pk-hz-nav') === '0') document.documentElement.cl
         <div class="sid-chip sid-teal">
           <svg data-icon-key="tab_humanizer" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round" width="22" height="22"><path d="M8.457 5.957 L10.043 7.543 C10.433 7.933 10.433 8.567 10.043 8.957 L5.543 13.457 C5.355 13.645 5.101 13.75 4.836 13.75 L2.25 13.75 L2.25 11.164 C2.25 10.899 2.355 10.645 2.543 10.457 L7.043 5.957 C7.433 5.567 8.067 5.567 8.457 5.957 Z"/><line x1="6.25" y1="6.75" x2="9.25" y2="9.75"/><path d="M12 1.75 C12.225 3.212 12.787 3.775 14.25 4 C12.787 4.225 12.225 4.787 12 6.25 C11.775 4.787 11.213 4.225 9.75 4 C11.213 3.775 11.775 3.212 12 1.75 Z"/></svg>
         </div>
-        <span data-i18n="nav_humanizer">أنسنة النصوص</span><span class="nav-badge nav-beta-badge" data-i18n="nav_badge_beta">تجريبي</span>
+        <span data-i18n="nav_humanizer">أنسنة النصوص</span><b class="hz-nav-bal" id="hzNavBal" hidden></b><span class="nav-badge nav-beta-badge" data-i18n="nav_badge_beta">تجريبي</span>
       </div>
       <div class="navtab sidebar-item" data-tab="focus">
         <div class="sid-chip sid-cyan">
@@ -17925,7 +17936,27 @@ function hzPaintV2(data){
   const rule = document.getElementById('hzBalRule');
   if (rule) { rule.removeAttribute('data-i18n'); rule.textContent = t('hz2_bal_rule') + (unl ? ' ' + t('hz2_bal_rule_unl').replace('{c}', hzFmt(data.daily_cap)) : ''); }
   hzRenderPacksV2();
+  hzNavBalPaint(data);
 }
+// Sidebar badge: the balance in use now, in that row's colour (trial, then gift, then word packs; unlimited: ∞).
+function hzNavBalPaint(data){
+  const el = document.getElementById('hzNavBal'); if (!el) return;
+  if (!data || !data.v2) { el.hidden = true; return; }
+  const p = data.plan || {};
+  const short = n => n >= 1000 ? (Math.floor(n / 100) / 10) + 'K' : String(n);
+  let k = '', v = '';
+  if (p.kind === 'unlimited') { k = 'unl'; v = '∞'; }
+  else if ((p.used_today || 0) < 1 && p.max_words > 0) { k = 'trial'; v = short(p.max_words); }
+  else if (data.gift_words > 0) { k = 'gift'; v = short(data.gift_words); }
+  else if (data.pack_words > 0) { k = 'words'; v = short(data.pack_words); }
+  if (!k) { el.hidden = true; return; }
+  const changed = el.textContent !== v || !el.classList.contains('k-' + k);
+  el.className = 'hz-nav-bal k-' + k; el.textContent = v; el.hidden = false;
+  if (changed) { el.classList.remove('hz-nav-bal-pop'); void el.offsetWidth; el.classList.add('hz-nav-bal-pop'); }
+}
+// Kept fresh while the page is open: on focus and every 2 minutes (runs and purchases refresh it at once).
+setInterval(() => { if (hzBooted && document.visibilityState === 'visible') hzSyncBalance(); }, 120000);
+window.addEventListener('focus', () => { if (hzBooted) hzSyncBalance(); });
 let hzWallet = 0;
 async function hzLoadWallet(){
   const { data } = await supabaseClient.from('store_wallet').select('balance_egp').maybeSingle();
