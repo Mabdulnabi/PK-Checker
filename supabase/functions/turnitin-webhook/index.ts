@@ -90,7 +90,8 @@ async function fetchAndStoreHighlights(supabase: any, orderId: string, fileId: s
   // TurniScan's status names the highlights report when it exists; without it, the download endpoint
   // answers with another report, so nothing is fetched.
   const st = await fetchScanStatus(fileId);
-  if (st && st.ai_highlights_status === "not_eligible") { await markHighlightsNotEligible(supabase, orderId); return null; }
+  // A report made on TurniScan's own site is taken even when its API calls the file "not_eligible".
+  if (st && !st.ai_highlights_url && st.ai_highlights_status === "not_eligible") { await markHighlightsNotEligible(supabase, orderId); return null; }
   if (!st || !st.ai_highlights_url) {
     // Not made yet: ask TurniScan for it (the first try, then every other try), the sweep checks again later.
     if (!quiet && st && Number(row?.ai_highlights_tries ?? 0) % 2 === 0) await requestHighlights(fileId);
@@ -529,7 +530,7 @@ Deno.serve(async (req: Request) => {
       if (Date.now() - last < 5 * 60 * 1000) return out({ success: true, ready: false });
       // TurniScan already knows there is nothing to highlight: answer at once, nothing is sent.
       const st = await fetchScanStatus(o.external_order_id);
-      if (st && st.ai_highlights_status === "not_eligible") {
+      if (st && !st.ai_highlights_url && st.ai_highlights_status === "not_eligible") {
         await markHighlightsNotEligible(supabase, o.id);
         return out({ success: false, code: "NOT_ELIGIBLE" }, 409);
       }
