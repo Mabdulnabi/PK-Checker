@@ -836,6 +836,10 @@
   .pp-wal-bal span{font-size:12px;color:var(--muted);}
   .pp-wal-form{display:grid;grid-template-columns:1fr 1.6fr;gap:10px;margin-top:10px;}
   .pp-wal-form .cr-field{margin:0;}
+  .pgx-bar{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;padding:10px 4px 2px;font-size:12px;font-weight:700;color:var(--muted);}
+  .pgx-r{display:flex;align-items:center;gap:6px;}
+  .pgx-bar select,.pgx-bar button{height:30px;padding:0 10px;border:1px solid var(--paper-line);border-radius:8px;background:var(--paper);color:var(--ink);font:700 12px 'Cairo',sans-serif;cursor:pointer;}
+  .pgx-bar button:disabled{opacity:.45;cursor:default;}
   .pp-tabs{display:flex;gap:4px;padding:4px;border-radius:12px;background:var(--paper-soft);border:1px solid var(--paper-line);margin-bottom:12px;position:sticky;top:64px;z-index:5;}
   .pp-tab{flex:1;display:inline-flex;align-items:center;justify-content:center;gap:6px;padding:9px 8px;border:none;border-radius:9px;background:transparent;font:700 13px 'Cairo',sans-serif;color:var(--muted);cursor:pointer;white-space:nowrap;}
   .pp-tab span{font:700 10.5px 'IBM Plex Mono',monospace;padding:1px 7px;border-radius:10px;background:var(--paper-line);color:var(--muted);}
@@ -1012,24 +1016,24 @@
 
   @media (max-width:640px){
     /* Orders tables: each order is a card, like My Files on the customer side */
-    table.orders-tbl thead{display:none;}
-    table.orders-tbl,table.orders-tbl tbody{display:block;width:100%;}
-    table.orders-tbl tbody tr{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-areas:"file file" "order status" "user user" "sim ai" "time time" "act act";gap:10px 12px;padding:14px;margin-bottom:10px;border:1px solid var(--paper-line);border-radius:14px;}
-    table.orders-tbl tbody td{display:flex;flex-direction:column;align-items:flex-start;justify-content:center;text-align:start;border:none !important;padding:0 !important;border-radius:0 !important;min-width:0;white-space:normal !important;}
-    table.orders-tbl tbody td:nth-child(1){grid-area:order;}
-    table.orders-tbl tbody td:nth-child(2){grid-area:user;}
-    table.orders-tbl tbody td:nth-child(3){grid-area:file;}
-    table.orders-tbl tbody td:nth-child(4){grid-area:sim;}
-    table.orders-tbl tbody td:nth-child(5){grid-area:ai;}
-    table.orders-tbl tbody td:nth-child(6){grid-area:status;align-items:flex-end;}
-    table.orders-tbl tbody td:nth-child(7){grid-area:time;}
-    table.orders-tbl tbody td:nth-child(8){grid-area:act;}
-    table.orders-tbl td.file-col{min-width:0;}
-    table.orders-tbl td:nth-child(4),table.orders-tbl td:nth-child(5){align-items:flex-start;}
-    table.orders-tbl tbody tr.row-ok{border-inline-start:3px solid #0E9F6E;}
-    table.orders-tbl tbody tr.row-run{border-inline-start:3px solid #2563eb;}
-    table.orders-tbl tbody tr.row-bad{border-inline-start:3px solid #E11D48;}
-    table.orders-tbl tbody tr.row-warn{border-inline-start:3px solid #E8A20B;}
+    table.orders-tbl.m-cards thead{display:none;}
+    table.orders-tbl.m-cards,table.orders-tbl.m-cards tbody{display:block;width:100%;}
+    table.orders-tbl.m-cards tbody tr{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-areas:"file file" "order status" "user user" "sim ai" "time time" "act act";gap:10px 12px;padding:14px;margin-bottom:10px;border:1px solid var(--paper-line);border-radius:14px;}
+    table.orders-tbl.m-cards tbody td{display:flex;flex-direction:column;align-items:flex-start;justify-content:center;text-align:start;border:none !important;padding:0 !important;border-radius:0 !important;min-width:0;white-space:normal !important;}
+    table.orders-tbl.m-cards tbody td:nth-child(1){grid-area:order;}
+    table.orders-tbl.m-cards tbody td:nth-child(2){grid-area:user;}
+    table.orders-tbl.m-cards tbody td:nth-child(3){grid-area:file;}
+    table.orders-tbl.m-cards tbody td:nth-child(4){grid-area:sim;}
+    table.orders-tbl.m-cards tbody td:nth-child(5){grid-area:ai;}
+    table.orders-tbl.m-cards tbody td:nth-child(6){grid-area:status;align-items:flex-end;}
+    table.orders-tbl.m-cards tbody td:nth-child(7){grid-area:time;}
+    table.orders-tbl.m-cards tbody td:nth-child(8){grid-area:act;}
+    table.orders-tbl.m-cards td.file-col{min-width:0;}
+    table.orders-tbl.m-cards td:nth-child(4),table.orders-tbl.m-cards td:nth-child(5){align-items:flex-start;}
+    table.orders-tbl.m-cards tbody tr.row-ok{border-inline-start:3px solid #0E9F6E;}
+    table.orders-tbl.m-cards tbody tr.row-run{border-inline-start:3px solid #2563eb;}
+    table.orders-tbl.m-cards tbody tr.row-bad{border-inline-start:3px solid #E11D48;}
+    table.orders-tbl.m-cards tbody tr.row-warn{border-inline-start:3px solid #E8A20B;}
   }
 
   /* ===== Payments tab: actions, log, popups ===== */
@@ -1285,44 +1289,50 @@
     html[dir="ltr"] .adm-chat-window{right:12px;}
   }
 
+  /* Orders + Today orders on mobile: the full table, scrolled sideways by hand (the card layout below is kept, off: .m-cards). */
+  @media (max-width:860px){
+    .orders-scroll{overflow-x:auto;-webkit-overflow-scrolling:touch;overscroll-behavior-x:contain;}
+    table.tbl.orders-tbl:not(.m-cards){min-width:980px;}
+    table.tbl.orders-tbl:not(.m-cards) td.oc-mcode{display:none !important;}
+  }
   /* ===== Orders + Today orders on mobile: one labelled card per order ===== */
   td.oc-mcode,.oc-mapi{display:none;}
   @media (max-width:860px){
-    table.tbl.orders-tbl thead{display:none;}
-    table.tbl.orders-tbl, table.tbl.orders-tbl tbody{display:block;width:100%;min-width:0;}
-    table.tbl.orders-tbl tbody tr{display:grid;grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"order status" "user sent" "file file" "sim ai" "act act";gap:8px 10px;align-items:start;padding:12px;margin-bottom:10px;background:var(--paper);border:1px solid var(--paper-line);border-inline-start:4px solid var(--blue);border-radius:12px;box-shadow:0 6px 16px -12px rgba(15,23,42,.35);}
-    table.tbl.orders-tbl tbody tr.row-ok{border-inline-start-color:var(--ok);}
-    table.tbl.orders-tbl tbody tr.row-bad{border-inline-start-color:var(--danger);}
-    table.tbl.orders-tbl tbody tr.row-run{border-inline-start-color:#2563eb;}
-    table.tbl.orders-tbl tbody tr td{display:block;padding:0 !important;border:none !important;min-width:0 !important;max-width:none !important;background:transparent !important;white-space:normal !important;text-align:start !important;}
-    table.tbl.orders-tbl tbody tr td.oc-order{grid-area:order;font-size:11.5px;align-self:center;}
-    table.tbl.orders-tbl tbody tr td.oc-status{grid-area:status;justify-self:end;}
-    table.tbl.orders-tbl tbody tr td.oc-user{grid-area:user;align-self:center;}
-    table.tbl.orders-tbl tbody tr td.oc-sent{grid-area:sent;justify-self:end;text-align:end !important;font-size:10.5px !important;}
-    table.tbl.orders-tbl tbody tr td.oc-file{grid-area:file;padding-top:8px !important;border-top:1px dashed var(--paper-line) !important;overflow-wrap:anywhere;font-size:12px;}
-    table.tbl.orders-tbl tbody tr td.oc-sim{grid-area:sim;}
-    table.tbl.orders-tbl tbody tr td.oc-ai{grid-area:ai;}
-    table.tbl.orders-tbl tbody tr td.oc-act{grid-area:act;}
-    table.tbl.orders-tbl tbody tr td.oc-act:not(:has(button)){display:none;}
-    table.tbl.orders-tbl tbody tr td[data-l]::before{content:attr(data-l);display:block;font-size:10px;font-weight:700;color:var(--muted);margin-bottom:4px;}
-    table.tbl.orders-tbl tbody tr td.oc-sim, table.tbl.orders-tbl tbody tr td.oc-ai{background:var(--paper-soft) !important;border-radius:9px;padding:7px 8px !important;}
-    table.tbl.orders-tbl tbody tr:has(> td[colspan]){display:block;}
+    table.tbl.orders-tbl.m-cards thead{display:none;}
+    table.tbl.orders-tbl.m-cards, table.tbl.orders-tbl.m-cards tbody{display:block;width:100%;min-width:0;}
+    table.tbl.orders-tbl.m-cards tbody tr{display:grid;grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"order status" "user sent" "file file" "sim ai" "act act";gap:8px 10px;align-items:start;padding:12px;margin-bottom:10px;background:var(--paper);border:1px solid var(--paper-line);border-inline-start:4px solid var(--blue);border-radius:12px;box-shadow:0 6px 16px -12px rgba(15,23,42,.35);}
+    table.tbl.orders-tbl.m-cards tbody tr.row-ok{border-inline-start-color:var(--ok);}
+    table.tbl.orders-tbl.m-cards tbody tr.row-bad{border-inline-start-color:var(--danger);}
+    table.tbl.orders-tbl.m-cards tbody tr.row-run{border-inline-start-color:#2563eb;}
+    table.tbl.orders-tbl.m-cards tbody tr td{display:block;padding:0 !important;border:none !important;min-width:0 !important;max-width:none !important;background:transparent !important;white-space:normal !important;text-align:start !important;}
+    table.tbl.orders-tbl.m-cards tbody tr td.oc-order{grid-area:order;font-size:11.5px;align-self:center;}
+    table.tbl.orders-tbl.m-cards tbody tr td.oc-status{grid-area:status;justify-self:end;}
+    table.tbl.orders-tbl.m-cards tbody tr td.oc-user{grid-area:user;align-self:center;}
+    table.tbl.orders-tbl.m-cards tbody tr td.oc-sent{grid-area:sent;justify-self:end;text-align:end !important;font-size:10.5px !important;}
+    table.tbl.orders-tbl.m-cards tbody tr td.oc-file{grid-area:file;padding-top:8px !important;border-top:1px dashed var(--paper-line) !important;overflow-wrap:anywhere;font-size:12px;}
+    table.tbl.orders-tbl.m-cards tbody tr td.oc-sim{grid-area:sim;}
+    table.tbl.orders-tbl.m-cards tbody tr td.oc-ai{grid-area:ai;}
+    table.tbl.orders-tbl.m-cards tbody tr td.oc-act{grid-area:act;}
+    table.tbl.orders-tbl.m-cards tbody tr td.oc-act:not(:has(button)){display:none;}
+    table.tbl.orders-tbl.m-cards tbody tr td[data-l]::before{content:attr(data-l);display:block;font-size:10px;font-weight:700;color:var(--muted);margin-bottom:4px;}
+    table.tbl.orders-tbl.m-cards tbody tr td.oc-sim, table.tbl.orders-tbl.m-cards tbody tr td.oc-ai{background:var(--paper-soft) !important;border-radius:9px;padding:7px 8px !important;}
+    table.tbl.orders-tbl.m-cards tbody tr:has(> td[colspan]){display:block;}
     /* Same card as the customer's My Files: file name (link to the source file) with the status badge in
        the corner, the check type and filters under it, then the order number (opens the customer's
        profile) and the TurniScan number, the date with the delivery time, and the two reports. */
-    table.tbl.orders-tbl tbody tr{position:relative;grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-areas:"file file" "mcode mcode" "sent sent" "ai sim" "hlw hlw" "act act";gap:12px;padding:16px 14px;border-radius:18px;}
-    table.tbl.orders-tbl tbody tr td.oc-order, table.tbl.orders-tbl tbody tr td.oc-user{display:none;}
-    table.tbl.orders-tbl tbody tr td.oc-status{position:absolute;top:14px;inset-inline-end:12px;}
-    table.tbl.orders-tbl tbody tr td.oc-file{grid-area:file;padding-top:0 !important;border-top:none !important;padding-inline-end:104px !important;font-size:12px;}
-    table.tbl.orders-tbl tbody tr td.oc-file .file-link, table.tbl.orders-tbl tbody tr td.oc-file > :first-child{font-size:15px;font-weight:800;line-height:1.35;}
+    table.tbl.orders-tbl.m-cards tbody tr{position:relative;grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-areas:"file file" "mcode mcode" "sent sent" "ai sim" "hlw hlw" "act act";gap:12px;padding:16px 14px;border-radius:18px;}
+    table.tbl.orders-tbl.m-cards tbody tr td.oc-order, table.tbl.orders-tbl.m-cards tbody tr td.oc-user{display:none;}
+    table.tbl.orders-tbl.m-cards tbody tr td.oc-status{position:absolute;top:14px;inset-inline-end:12px;}
+    table.tbl.orders-tbl.m-cards tbody tr td.oc-file{grid-area:file;padding-top:0 !important;border-top:none !important;padding-inline-end:104px !important;font-size:12px;}
+    table.tbl.orders-tbl.m-cards tbody tr td.oc-file .file-link, table.tbl.orders-tbl.m-cards tbody tr td.oc-file > :first-child{font-size:15px;font-weight:800;line-height:1.35;}
     /* Only the file name makes room for the status badge in the corner; the badge row under it uses the full width so the check type, size and word count stay on one line */
-    table.tbl.orders-tbl tbody tr td.oc-file{padding-inline-end:0 !important;}
-    table.tbl.orders-tbl tbody tr td.oc-file > :first-child{display:inline-block;max-width:calc(100% - 104px);overflow-wrap:anywhere;}
-    table.tbl.orders-tbl tbody tr td.oc-file .badge{margin-top:8px;font-size:11.5px !important;padding:4px 10px !important;}
-    table.tbl.orders-tbl tbody tr td.oc-file .badge.adm-brand,table.tbl.orders-tbl tbody tr td.oc-file .badge.adm-flt,table.tbl.orders-tbl tbody tr td.oc-file .badge.adm-meta{height:26px;padding:0 10px !important;}
-    table.tbl.orders-tbl tbody tr td.oc-file .badge.adm-brand .adm-brand-img{height:18px;}
-    table.tbl.orders-tbl tbody tr td.oc-file .badge.adm-brand .adm-brand-img.it{height:11px;}
-    table.tbl.orders-tbl tbody tr td.oc-mcode{grid-area:mcode;display:flex !important;flex-direction:row !important;flex-wrap:nowrap;align-items:center !important;justify-content:flex-start !important;gap:7px;}
+    table.tbl.orders-tbl.m-cards tbody tr td.oc-file{padding-inline-end:0 !important;}
+    table.tbl.orders-tbl.m-cards tbody tr td.oc-file > :first-child{display:inline-block;max-width:calc(100% - 104px);overflow-wrap:anywhere;}
+    table.tbl.orders-tbl.m-cards tbody tr td.oc-file .badge{margin-top:8px;font-size:11.5px !important;padding:4px 10px !important;}
+    table.tbl.orders-tbl.m-cards tbody tr td.oc-file .badge.adm-brand,table.tbl.orders-tbl.m-cards tbody tr td.oc-file .badge.adm-flt,table.tbl.orders-tbl.m-cards tbody tr td.oc-file .badge.adm-meta{height:26px;padding:0 10px !important;}
+    table.tbl.orders-tbl.m-cards tbody tr td.oc-file .badge.adm-brand .adm-brand-img{height:18px;}
+    table.tbl.orders-tbl.m-cards tbody tr td.oc-file .badge.adm-brand .adm-brand-img.it{height:11px;}
+    table.tbl.orders-tbl.m-cards tbody tr td.oc-mcode{grid-area:mcode;display:flex !important;flex-direction:row !important;flex-wrap:nowrap;align-items:center !important;justify-content:flex-start !important;gap:7px;}
     .oc-mchip{display:inline-flex;align-items:center;gap:4px;padding:4px 6px 4px 8px;border-radius:9px;background:var(--paper-soft);border:1px solid var(--paper-line);font:800 11.5px 'IBM Plex Mono',monospace;direction:ltr;color:var(--navy);min-width:0;flex:0 1 auto;white-space:nowrap;}
     /* Both codes stay on one line: the TurniScan id gives way first (ellipsis), copy buttons stay whole */
     .oc-mchip .oc-mlink,.oc-mchip .oc-mtxt{min-width:0;overflow:hidden;text-overflow:ellipsis;}
@@ -1335,21 +1345,21 @@
     .oc-mchip .oc-mlink{color:var(--blue-deep);text-decoration:underline;text-underline-offset:3px;}
     .oc-mchip.ts{font-weight:600;color:var(--muted);}
     .oc-mchip.ts i{font-style:normal;font-weight:800;color:#7c3aed;font-family:'Cairo',sans-serif;font-size:10.5px;}
-    table.tbl.orders-tbl tbody tr td.oc-sent{grid-area:sent;justify-self:stretch;display:flex !important;flex-direction:row !important;flex-wrap:nowrap;justify-content:space-between !important;align-items:center;gap:8px;text-align:start !important;font-size:13px !important;color:var(--navy) !important;font-weight:600;}
-    table.tbl.orders-tbl tbody tr td.oc-sent > div{margin-top:0 !important;}
-    table.tbl.orders-tbl tbody tr td.oc-sent .badge{font-size:12px;padding:5px 10px;border-radius:12px;}
-    table.tbl.orders-tbl tbody tr td.oc-sim, table.tbl.orders-tbl tbody tr td.oc-ai{background:transparent !important;padding:0 !important;text-align:center !important;}
-    table.tbl.orders-tbl tbody tr td.oc-sim{grid-area:sim;}
-    table.tbl.orders-tbl tbody tr td.oc-ai{grid-area:ai;}
-    table.tbl.orders-tbl tbody tr td[data-ml]::before{content:attr(data-ml);font:800 11px 'Cairo',sans-serif;letter-spacing:.6px;text-transform:uppercase;color:var(--muted);margin-bottom:8px;text-align:center;}
-    table.tbl.orders-tbl tbody tr td.oc-sim .link-cell, table.tbl.orders-tbl tbody tr td.oc-ai .link-cell{justify-content:center;gap:4px;}
-    table.tbl.orders-tbl tbody tr td .mf-dl{flex:1;padding:12px 8px;font-size:15px;border-radius:12px;gap:7px;}
-    table.tbl.orders-tbl tbody tr td .mf-dl svg{width:15px;height:15px;}
-    table.tbl.orders-tbl tbody tr td .mf-dl-pair{flex:1 0 auto;gap:4px;}
-    table.tbl.orders-tbl tbody tr td .source-none{display:block;padding:10px 0;}
-    table.tbl.orders-tbl tbody tr td.oc-hlw{display:block;grid-area:hlw;}
-    table.tbl.orders-tbl tbody tr:not(:has(> td.oc-hlw)){grid-template-areas:"file file" "mcode mcode" "sent sent" "ai sim" "act act";}
-    table.tbl.orders-tbl tbody tr td.oc-ai .mf-dl-pair .mf-dl-hl{display:none;}
+    table.tbl.orders-tbl.m-cards tbody tr td.oc-sent{grid-area:sent;justify-self:stretch;display:flex !important;flex-direction:row !important;flex-wrap:nowrap;justify-content:space-between !important;align-items:center;gap:8px;text-align:start !important;font-size:13px !important;color:var(--navy) !important;font-weight:600;}
+    table.tbl.orders-tbl.m-cards tbody tr td.oc-sent > div{margin-top:0 !important;}
+    table.tbl.orders-tbl.m-cards tbody tr td.oc-sent .badge{font-size:12px;padding:5px 10px;border-radius:12px;}
+    table.tbl.orders-tbl.m-cards tbody tr td.oc-sim, table.tbl.orders-tbl.m-cards tbody tr td.oc-ai{background:transparent !important;padding:0 !important;text-align:center !important;}
+    table.tbl.orders-tbl.m-cards tbody tr td.oc-sim{grid-area:sim;}
+    table.tbl.orders-tbl.m-cards tbody tr td.oc-ai{grid-area:ai;}
+    table.tbl.orders-tbl.m-cards tbody tr td[data-ml]::before{content:attr(data-ml);font:800 11px 'Cairo',sans-serif;letter-spacing:.6px;text-transform:uppercase;color:var(--muted);margin-bottom:8px;text-align:center;}
+    table.tbl.orders-tbl.m-cards tbody tr td.oc-sim .link-cell, table.tbl.orders-tbl.m-cards tbody tr td.oc-ai .link-cell{justify-content:center;gap:4px;}
+    table.tbl.orders-tbl.m-cards tbody tr td .mf-dl{flex:1;padding:12px 8px;font-size:15px;border-radius:12px;gap:7px;}
+    table.tbl.orders-tbl.m-cards tbody tr td .mf-dl svg{width:15px;height:15px;}
+    table.tbl.orders-tbl.m-cards tbody tr td .mf-dl-pair{flex:1 0 auto;gap:4px;}
+    table.tbl.orders-tbl.m-cards tbody tr td .source-none{display:block;padding:10px 0;}
+    table.tbl.orders-tbl.m-cards tbody tr td.oc-hlw{display:block;grid-area:hlw;}
+    table.tbl.orders-tbl.m-cards tbody tr:not(:has(> td.oc-hlw)){grid-template-areas:"file file" "mcode mcode" "sent sent" "ai sim" "act act";}
+    table.tbl.orders-tbl.m-cards tbody tr td.oc-ai .mf-dl-pair .mf-dl-hl{display:none;}
     table.tbl.orders-tbl tbody tr td.oc-ai .mf-dl-pair{display:flex;flex:1;}
     [data-theme="dark"] table.tbl.orders-tbl tbody tr{background:rgba(15,20,36,.72);}
   }
@@ -11518,6 +11528,7 @@ function openProfilePopup(userId, pkStr){
   document.getElementById('profilePopupOverlay').style.display = 'block';
   document.getElementById('profilePopupTitle').textContent = pt('title') + ' — ' + pkStr;
   ppState = { userId, pkStr, tab: 'orders', ledgerFilter: 'all' };
+  PGX.page = {};
   loadProfileData(userId, pkStr);
 }
 
@@ -11622,6 +11633,25 @@ function renderProfile(){
   if (S.tab === 'store' && canUse('manage_store')) loadProfileStoreWallet(userId);
 }
 
+/* Pages for the tables in the customer files (check + humanizer): 5 / 10 / 25 / 50 rows, remembered on this device. */
+const PGX = { size: (() => { const v = Number(localStorage.getItem('prokeys-admin-pgx-size')); return [5, 10, 25, 50].includes(v) ? v : 5; })(), page: {} };
+function pgxSlice(key, rows){
+  const pages = Math.max(1, Math.ceil(rows.length / PGX.size));
+  const pg = Math.min(PGX.page[key] || 0, pages - 1); PGX.page[key] = pg;
+  return rows.slice(pg * PGX.size, (pg + 1) * PGX.size);
+}
+function pgxBar(key, total, fn){
+  if (total <= 5) return '';
+  const pg = PGX.page[key] || 0, from = pg * PGX.size + 1, to = Math.min(total, (pg + 1) * PGX.size);
+  const ar = currentLang === 'ar';
+  return `<div class="pgx-bar"><span>${from}–${to} / ${total}</span><span class="pgx-r">
+    <select onchange="pgxSize(this.value,'${fn}')" aria-label="rows">${[5, 10, 25, 50].map(n => `<option value="${n}" ${n === PGX.size ? 'selected' : ''}>${n}</option>`).join('')}</select>
+    <button type="button" ${pg ? '' : 'disabled'} onclick="pgxGo('${key}',-1,'${fn}')">${ar ? 'السابق' : 'Previous'}</button>
+    <button type="button" ${to < total ? '' : 'disabled'} onclick="pgxGo('${key}',1,'${fn}')">${ar ? 'التالي' : 'Next'}</button></span></div>`;
+}
+function pgxGo(key, d, fn){ PGX.page[key] = Math.max(0, (PGX.page[key] || 0) + d); window[fn](); }
+function pgxSize(v, fn){ PGX.size = Number(v) || 5; try { localStorage.setItem('prokeys-admin-pgx-size', PGX.size); } catch {} PGX.page = {}; window[fn](); }
+function ppRepaint(){ const el = document.getElementById('ppPane'); if (el && ppState) el.innerHTML = ppPane(); }
 function ppSetTab(tab){
   if (!ppState) return;
   ppState.tab = tab;
@@ -11629,7 +11659,7 @@ function ppSetTab(tab){
   document.getElementById('ppPane').innerHTML = ppPane();
   if (tab === 'store' && canUse('manage_store')) loadProfileStoreWallet(ppState.userId);
 }
-function ppSetLedgerFilter(f){ if (!ppState) return; ppState.ledgerFilter = f; document.getElementById('ppPane').innerHTML = ppPane(); }
+function ppSetLedgerFilter(f){ if (!ppState) return; ppState.ledgerFilter = f; PGX.page.ledger = 0; document.getElementById('ppPane').innerHTML = ppPane(); }
 
 const ppEmpty = () => `<div class="pp-empty">${pt('empty')}</div>`;
 const ppTypeBadge = t => t ? `<span class="badge adm-brand" title="${t === 'plag_only' ? 'iThenticate Plag + AI' : 'Turnitin Plag + AI'}">${admBrandImg(t)}</span>` : '';
@@ -11640,14 +11670,14 @@ function ppPane(){
   if (S.tab === 'orders') {
     if (!S.orders.length) return ppEmpty();
     const th = ['th_order', 'th_user', 'th_file', 'th_sim', 'th_ai', 'th_status', 'th_sent', 'th_resend'].map(k => `<th${k === 'th_file' ? ' class="file-col"' : ''}>${t(k)}</th>`).join('');
-    return `<div class="pp-tbl-wrap"><table class="tbl orders-tbl pp-orders"><thead><tr>${th}</tr></thead><tbody>${S.orders.map(buildAdminOrderRow).join('')}</tbody></table></div>`;
+    return `<div class="pp-tbl-wrap"><table class="tbl orders-tbl pp-orders"><thead><tr>${th}</tr></thead><tbody>${pgxSlice('orders', S.orders).map(buildAdminOrderRow).join('')}</tbody></table></div>${pgxBar('orders', S.orders.length, 'ppRepaint')}`;
   }
   if (S.tab === 'pay') {
     const rows = d.payments || [];
     if (!rows.length) return ppEmpty();
     const st = { completed: ['row-ok', 'badge-ok'], pending: ['row-warn', 'badge-wait'], expired: ['', 'badge-no'], superseded: ['', 'badge-no'], rejected: ['row-bad', 'badge-no'], failed: ['row-bad', 'badge-no'] };
     return `<div class="pp-tbl-wrap"><table class="tbl pp-tbl"><thead><tr><th>${pt('c_date')}</th><th>${pt('c_pkg')}</th><th>${pt('c_amount')}</th><th>${pt('c_method')}</th><th>${pt('c_status')}</th><th>${pt('c_ref')}</th></tr></thead><tbody>
-      ${rows.map(p => { const [rc, bc] = st[p.status] || ['', 'badge-wait']; const q = Number(p.quantity || 1);
+      ${pgxSlice('pay', rows).map(p => { const [rc, bc] = st[p.status] || ['', 'badge-wait']; const q = Number(p.quantity || 1);
         const isStore = String(p.pack_id || '').startsWith('store-order:');
         const pkg = isStore ? pt('tab_store') : (p.package ? `${escapeHtml(L2(p.package, p.package_en || p.package))}${q > 1 ? ` × ${q}` : ''}` : escapeHtml(p.pack_id || '—'));
         const slots = !isStore && p.slots ? `<small class="pp-sub">${Number(p.slots) * q} ${pt('checks')}</small>` : '';
@@ -11658,7 +11688,7 @@ function ppPane(){
           <td data-label="${pt('c_method')}"><span class="pp-gw">${escapeHtml(PP_GATEWAYS[p.gateway] || p.gateway || '—')}</span></td>
           <td data-label="${pt('c_status')}"><span class="badge ${bc}">● ${escapeHtml(PPT['p_' + p.status] ? pt('p_' + p.status) : (p.status || '—'))}</span>${p.failure_reason ? `<small class="pp-sub pp-bad">${escapeHtml(p.failure_reason)}</small>` : ''}</td>
           <td data-label="${pt('c_ref')}" class="mono pp-ref">${p.reference ? `<span>${escapeHtml(p.reference)}</span>${cpBtn(p.reference)}` : '—'}${p.status === 'pending' && p.reference && ['paypal_manual', 'bank_transfer'].includes(p.gateway) ? `<div class="pay-review" style="margin-top:6px;"><button type="button" class="pay-ok" onclick="reviewManualPayment('${p.id}', true)">${L2('تأكيد', 'Confirm')}</button><button type="button" class="pay-no" onclick="reviewManualPayment('${p.id}', false)">${L2('رفض', 'Reject')}</button></div>` : ''}</td>
-        </tr>`; }).join('')}</tbody></table></div>`;
+        </tr>`; }).join('')}</tbody></table></div>${pgxBar('pay', rows.length, 'ppRepaint')}`;
   }
   if (S.tab === 'store') {
     const rows = d.store_orders || [];
@@ -11666,7 +11696,7 @@ function ppPane(){
     const wallet = canUse('manage_store') ? `<div class="pp-card"><div class="pp-card-head"><b>💳 ${pt('wallet')}</b></div><div id="ppStoreWallet">${pt('loading')}</div></div>` : '';
     if (!rows.length) return wallet + ppEmpty();
     return wallet + `<div class="pp-tbl-wrap"><table class="tbl pp-tbl"><thead><tr><th>${pt('c_date')}</th><th>${pt('c_product')}</th><th>${pt('c_price')}</th><th>${pt('c_method')}</th><th>${pt('c_status')}</th></tr></thead><tbody>
-      ${rows.map(o => { const [rc, bc] = st[o.status] || ['', 'badge-wait'];
+ ${pgxSlice('store', rows).map(o => { const [rc, bc] = st[o.status] || ['', 'badge-wait'];
         const old = Number(o.list_price_egp || 0) > Number(o.price_egp || 0) ? `<s class="pp-old">${ppMoney(o.list_price_egp)}</s>` : '';
         return `<tr class="${rc}">
           <td data-label="${pt('c_date')}" class="pp-nowrap">${fmtDateTime(o.created_at)}</td>
@@ -11674,7 +11704,7 @@ function ppPane(){
           <td data-label="${pt('c_price')}" class="pp-money">${old}${ppMoney(o.price_egp)}${o.coupon_code ? `<small class="pp-sub"><span class="badge badge-ok">${pt('coupon')} ${escapeHtml(o.coupon_code)}</span></small>` : ''}</td>
           <td data-label="${pt('c_method')}"><span class="pp-gw">${escapeHtml(PP_GATEWAYS[o.payment_method] || o.payment_method || '—')}</span></td>
           <td data-label="${pt('c_status')}"><span class="badge ${bc}">● ${escapeHtml(PPT['s_' + o.status] ? pt('s_' + o.status) : (o.status || '—'))}</span></td>
-        </tr>`; }).join('')}</tbody></table></div>`;
+        </tr>`; }).join('')}</tbody></table></div>${pgxBar('store', rows.length, 'ppRepaint')}`;
   }
   // Credit history
   const all = d.ledger || [];
@@ -11684,7 +11714,7 @@ function ppPane(){
   if (!rows.length) return chips + ppEmpty();
   const KIND = { grant: null, check: ['k_check', ''], refund: ['k_refund', 'row-warn'], admin_deduct: ['k_admin_deduct', 'row-bad'], other: ['k_other', ''], legacy: ['k_legacy', ''] };
   return chips + `<div class="pp-tbl-wrap"><table class="tbl pp-tbl pp-ledger"><thead><tr><th>${pt('c_date')}</th><th>${pt('c_op')}</th><th>${pt('c_details')}</th><th>${pt('c_type')}</th><th>${pt('c_change')}</th></tr></thead><tbody>
-    ${rows.map(e => {
+    ${pgxSlice('ledger', rows).map(e => {
       const delta = Number(e.delta || 0);
       let label, rc;
       if (e.kind === 'grant') { label = pt({ purchase: 'k_purchase', admin: 'k_admin', redeem: 'k_redeem', migration: 'k_migration' }[e.source] || 'k_purchase'); rc = 'row-ok'; }
@@ -11704,7 +11734,7 @@ function ppPane(){
         <td data-label="${pt('c_details')}" class="pp-details">${details || '—'}</td>
         <td data-label="${pt('c_type')}" class="pl-type">${ppTypeBadge(e.slot_type) || '—'}</td>
         <td data-label="${pt('c_change')}" class="pl-change"><b class="pp-delta ${delta >= 0 ? 'in' : 'out'}"><bdi>${delta > 0 ? '+' : delta < 0 ? '−' : ''}${Math.abs(delta)}</bdi></b></td>
-      </tr>`; }).join('')}</tbody></table></div>`;
+      </tr>`; }).join('')}</tbody></table></div>${pgxBar('ledger', rows.length, 'ppRepaint')}`;
 }
 
 // The customer's purchases for the "specific purchase" list (shared form logic with the Checks tab).
@@ -12938,12 +12968,12 @@ function hzaRenderCustomers(){
     return `<tr>
       <td class="hza-who" onclick="hzaOpenCustomer('${r.user_id}')">${hzaWho(r)}${r.tester ? ' <span class="hza-pill warn">Tester</span>' : ''}<div class="hza-muted" style="display:none;">${escapeHtml(r.email || '')}</div></td>
       <td>${r.checks_30d ? `<b>${hzaN(r.checks_30d)}</b> <span class="hza-muted">${t('hza_slots')}</span>` : '—'}${r.free_left ? `<div><span class="hza-pill info">${t('hzk2_free_left')}</span></div>` : ''}</td>
-      <td><b>${hzaN(r.gift_words)}</b> <span class="hza-muted">${t('hza_w')}</span>${r.gift_next_expiry && r.gift_words ? `<div class="hza-muted">${r.gift_next_words != null ? hzaN(r.gift_next_words) + ' ' + t('hza_w') + ' ' : ''}${t('hza_expires')} ${hzaDate(r.gift_next_expiry)}</div>` : ''}</td>
+      <td><b>${hzaN(r.gift_words)}</b> <span class="hza-muted">${t('hza_w')}</span>${r.gift_next_expiry && r.gift_words ? `<div class="hza-muted">${r.gift_next_words != null ? hzaN(r.gift_next_words) + ' ' + t('hza_w') + ' ' : ''}${t('hza_expires')} ${fmtDateTime(r.gift_next_expiry)}</div>` : ''}</td>
       <td><b>${hzaN(r.pack_words)}</b> <span class="hza-muted">${t('hza_w')}</span></td>
-      <td>${r.unlimited_until ? `<span class="hza-pill vio">${t('hzk_unlimited')}</span><div class="hza-muted">${t('hzk2_until')} ${hzaDate(r.unlimited_until)}</div>` : '—'}</td>
+      <td>${r.unlimited_until ? `<span class="hza-pill vio">${t('hzk_unlimited')}</span><div class="hza-muted">${t('hzk2_until')} ${fmtDateTime(r.unlimited_until)}</div>` : '—'}</td>
       <td class="hzk-tot">${r.unlimited_until ? t('hzk_unlimited') + ' + ' : ''}${hzaN(r.total_words)} ${t('hza_w')}</td>
       <td>${hzaN(r.runs)}${r.failed ? ` <span class="hza-pill bad">${hzaN(r.failed)} ${t('hza_failed')}</span>` : ''}<div class="hza-muted">${hzaN(r.words_done)} ${t('hza_w')}</div></td>
-      <td>${hzaDate(r.last_run)}</td>
+      <td>${hzaDT(r.last_run)}</td>
       <td><button class="hza-btn green" onclick="hzaPickUser('${r.user_id}')">${t('hza_adjust_btn')}</button></td></tr>`;
   }).join('') : `<tr><td colspan="9" class="hza-empty">${t('hza_empty')}</td></tr>`}</tbody>`;
   document.getElementById('hzaCustPager').innerHTML = total ? hzaPagerHtml('cust', off, total) : '';
@@ -12955,7 +12985,7 @@ async function hzaOpenCustomer(uid){
   const pop = document.getElementById('hzProfilePopup'), body = document.getElementById('hzProfileBody');
   const first = hzpUser !== uid; hzpUser = uid;
   pop.classList.add('open'); document.getElementById('hzProfileOverlay').style.display = 'block';
-  if (first) { body.innerHTML = `<div class="pp-loading">…</div>`; document.getElementById('hzProfileTitle').textContent = t('hzp_title'); }
+  if (first) { PGX.page = {}; body.innerHTML = `<div class="pp-loading">…</div>`; document.getElementById('hzProfileTitle').textContent = t('hzp_title'); }
   const { data: d, error } = await supabaseClient.rpc('admin_hz_customer', { p_user: uid });
   if (hzpUser !== uid) return;
   if (error || !d) { body.innerHTML = `<div class="pp-loading" style="color:var(--danger);">${t('hza_load_err')}</div>`; return; }
@@ -12997,22 +13027,35 @@ async function hzaOpenCustomer(uid){
       ${stat(hzaN(failed), t('hza_failed'), failed ? 'is-bad' : '')}
       ${stat(hzaN(wDone), t('hzp_words_done'))}
     </div>
-    <div class="pp-card"><div class="pp-card-head"><b>${t('hzp_runs')}</b></div>
-      ${tbl(hzaRunHead(false), runs.map(r => hzaRunRow(r, false)).join(''), 8)}</div>
-    <div class="pp-card"><div class="pp-card-head"><b>${t('hzp_topups')}</b></div>
-      ${tbl(`<thead><tr><th>${t('hza_col_date')}</th><th>${t('hza_col_source')}</th><th>${t('hza_col_pack')}</th><th>${t('hza_col_price')}</th><th>${t('hza_col_used')}</th><th>${t('hza_col_expiry')}</th></tr></thead>`,
-        grants.map(g => `<tr><td>${hzaDT(g.granted_at)}</td>
-          <td><span class="hza-pill ${g.source === 'purchase' ? 'ok' : g.source === 'admin' ? 'vio' : g.source === 'gift' ? 'warn' : 'info'}">${escapeHtml(t('hza_src_' + g.source) || g.source)}</span></td>
-          <td>${escapeHtml(g.pack || '—')}</td>
-          <td>${g.source === 'purchase' && g.price_egp != null ? hzaN(g.price_egp) + ' ' + t('hza_egp') : '—'}</td>
-          <td class="mono">${hzaN(g.words_used)} / ${hzaN(g.words_total)}</td>
-          <td>${g.expires_at ? hzaDT(g.expires_at) + (new Date(g.expires_at) < new Date() ? ` <span class="hza-pill off">${t('hza_expired')}</span>` : '') : '∞'}</td></tr>`).join(''), 6)}</div>
-    ${unl.length ? `<div class="pp-card"><div class="pp-card-head"><b>${t('hzp_unl')}</b></div>
-      ${tbl(`<thead><tr><th>${t('hza_col_date')}</th><th>${t('hza_col_source')}</th><th>${t('hza_col_price')}</th><th>${t('hza_col_expiry')}</th></tr></thead>`,
-        unl.map(u => `<tr><td>${hzaDT(u.created_at)}</td><td>${escapeHtml(t('hza_src_' + u.source) || u.source || '—')}</td><td>${u.price_egp != null ? hzaN(u.price_egp) + ' ' + t('hza_egp') : '—'}</td><td>${hzaDT(u.ends_at)}</td></tr>`).join(''), 4)}</div>` : ''}
-    <div class="pp-card"><div class="pp-card-head"><b>${t('hza_adj_log')}</b></div>
-      ${tbl(`<thead><tr><th>${t('hza_col_date')}</th><th>${t('hza_col_action')}</th><th>${t('hza_words')}</th><th>${t('hza_col_amount')}</th><th>${t('hza_note')}</th><th>${t('hza_col_admin')}</th></tr></thead>`,
-        adj.map(a => `<tr><td>${hzaDT(a.created_at)}</td><td>${escapeHtml(t('hza_act_' + a.action))}</td><td class="mono">${hzaN(a.words)}</td><td>${Number(a.amount_egp) ? hzaN(a.amount_egp) + ' ' + t('hza_egp') : '—'}</td><td>${escapeHtml(a.note || '')}</td><td>${escapeHtml(a.admin || '')}</td></tr>`).join(''), 6)}</div>`;
+    <div class="pp-tabs" role="tablist" id="hzpTabs"></div>
+    <div id="hzpPane"></div>`;
+  hzpData = d; if (first) hzpTab = 'runs';
+  hzpRender();
+}
+let hzpData = null, hzpTab = 'runs';
+function hzpSetTab(k){ hzpTab = k; hzpRender(); }
+function hzpRender(){
+  const d = hzpData; if (!d || !document.getElementById('hzpPane')) return;
+  const runs = d.runs || [], grants = d.grants || [], adj = d.adjustments || [], unl = d.unlimited || [];
+  const tabs = [['runs', t('hzp_runs'), runs.length], ['topups', t('hzp_topups'), grants.length]]
+    .concat(unl.length ? [['unl', t('hzp_unl'), unl.length]] : []).concat([['adj', t('hza_adj_log'), adj.length]]);
+  if (!tabs.some(x => x[0] === hzpTab)) hzpTab = 'runs';
+  document.getElementById('hzpTabs').innerHTML = tabs.map(([k, l, n]) => `<button type="button" role="tab" class="pp-tab${hzpTab === k ? ' on' : ''}" onclick="hzpSetTab('${k}')">${l}<span>${n}</span></button>`).join('');
+  const tbl = (head, rows, cols, key, total) => `<div style="overflow-x:auto;"><table class="tbl">${head}<tbody>${rows || `<tr><td colspan="${cols}" class="hza-empty">${t('hza_empty')}</td></tr>`}</tbody></table></div>${pgxBar(key, total, 'hzpRender')}`;
+  let html = '';
+  if (hzpTab === 'runs') html = tbl(hzaRunHead(false), pgxSlice('hz-runs', runs).map(r => hzaRunRow(r, false)).join(''), 8, 'hz-runs', runs.length);
+  else if (hzpTab === 'topups') html = tbl(`<thead><tr><th>${t('hza_col_date')}</th><th>${t('hza_col_source')}</th><th>${t('hza_col_pack')}</th><th>${t('hza_col_price')}</th><th>${t('hza_col_used')}</th><th>${t('hza_col_expiry')}</th></tr></thead>`,
+      pgxSlice('hz-top', grants).map(g => `<tr><td>${hzaDT(g.granted_at)}</td>
+        <td><span class="hza-pill ${g.source === 'purchase' ? 'ok' : g.source === 'admin' ? 'vio' : g.source === 'gift' ? 'warn' : 'info'}">${escapeHtml(t('hza_src_' + g.source) || g.source)}</span></td>
+        <td>${escapeHtml(g.pack || '—')}</td>
+        <td>${g.source === 'purchase' && g.price_egp != null ? hzaN(g.price_egp) + ' ' + t('hza_egp') : '—'}</td>
+        <td class="mono">${hzaN(g.words_used)} / ${hzaN(g.words_total)}</td>
+        <td>${g.expires_at ? hzaDT(g.expires_at) + (new Date(g.expires_at) < new Date() ? ` <span class="hza-pill off">${t('hza_expired')}</span>` : '') : '∞'}</td></tr>`).join(''), 6, 'hz-top', grants.length);
+  else if (hzpTab === 'unl') html = tbl(`<thead><tr><th>${t('hza_col_date')}</th><th>${t('hza_col_source')}</th><th>${t('hza_col_price')}</th><th>${t('hza_col_expiry')}</th></tr></thead>`,
+      pgxSlice('hz-unl', unl).map(u => `<tr><td>${hzaDT(u.created_at)}</td><td>${escapeHtml(t('hza_src_' + u.source) || u.source || '—')}</td><td>${u.price_egp != null ? hzaN(u.price_egp) + ' ' + t('hza_egp') : '—'}</td><td>${hzaDT(u.ends_at)}</td></tr>`).join(''), 4, 'hz-unl', unl.length);
+  else html = tbl(`<thead><tr><th>${t('hza_col_date')}</th><th>${t('hza_col_action')}</th><th>${t('hza_words')}</th><th>${t('hza_col_amount')}</th><th>${t('hza_note')}</th><th>${t('hza_col_admin')}</th></tr></thead>`,
+      pgxSlice('hz-adj', adj).map(a => `<tr><td>${hzaDT(a.created_at)}</td><td>${escapeHtml(t('hza_act_' + a.action))}</td><td class="mono">${hzaN(a.words)}</td><td>${Number(a.amount_egp) ? hzaN(a.amount_egp) + ' ' + t('hza_egp') : '—'}</td><td>${escapeHtml(a.note || '')}</td><td>${escapeHtml(a.admin || '')}</td></tr>`).join(''), 6, 'hz-adj', adj.length);
+  document.getElementById('hzpPane').innerHTML = `<div class="pp-card">${html}</div>`;
 }
 // Add / deduct words
 function hzaFindUser(){
@@ -13105,7 +13148,7 @@ async function hzaOpenRun(id){
   b.innerHTML = `<div class="hza-m-head"><div><h3 style="margin:0 0 4px;">${hzaWho(r)}</h3><div class="hza-muted">${escapeHtml(r.title || '')}</div></div>
       <button class="hza-btn" onclick="hzaCloseRun()">×</button></div>
     <div class="hza-meta"><span>${hzaStatus(r.status)}</span><span>${hzaKind(r.kind)}</span><span>${hzaCharge({ ...r, words_charged: (r.word_charges || []).reduce((a, c) => a + Number(c.words || 0), 0) })}</span>
-      <span>${hzaDate(r.created_at)}</span><span>${secs == null ? '' : hzaN(secs) + ' ' + t('hza_sec')}</span>
+      <span>${fmtDateTime(r.created_at)}</span><span>${secs == null ? '' : hzaN(secs) + ' ' + t('hza_sec')}</span>
       <span class="hza-mono">TurniScan: ${escapeHtml(r.provider_id || '—')}</span>${r.error_code ? `<span class="hza-mono" style="color:#be123c;">${escapeHtml(r.error_code)}</span>` : ''}
       <span class="hza-mono">${escapeHtml(r.id)}</span></div>
     ${r.hidden ? `<p class="hza-muted">${t('hza_hidden_note')}</p>` : ''}
@@ -13135,13 +13178,13 @@ function hzaRenderPurchases(){
   const off = hzaS.purchPage * hzaS.limit, rows = hzaS.purch.slice(off, off + hzaS.limit);
   const h = ['hza_col_date', 'hza_col_customer', 'hza_col_source', 'hza_col_pack', 'hza_col_price', 'hza_col_used', 'hza_col_expiry'].map(k => `<th>${t(k)}</th>`).join('');
   tb.innerHTML = `<thead><tr>${h}</tr></thead><tbody>${rows.length ? rows.map(g => `<tr>
-      <td>${hzaDate(g.granted_at)}</td>
+      <td>${hzaDT(g.granted_at)}</td>
       <td class="hza-who" onclick="hzaOpenCustomer('${g.user_id}')">${hzaWho(g)}</td>
       <td><span class="hza-pill ${g.source === 'purchase' || g.source === 'unlimited' ? 'ok' : g.source === 'admin' ? 'vio' : g.source === 'gift' ? 'warn' : 'info'}">${escapeHtml(t('hza_src_' + g.source))}</span></td>
       <td>${escapeHtml(g.pack || '—')}</td>
       <td>${(g.source === 'purchase' || g.source === 'unlimited') && g.price_egp != null ? hzaN(g.price_egp) + ' ' + t('hza_egp') : '—'}</td>
       <td>${g.source === 'unlimited' ? `<span class="hza-pill vio">${t('hzk_unlimited')}</span>` : `${hzaN(g.words_used)} / ${hzaN(g.words_total)}`}</td>
-      <td>${g.expires_at ? hzaDate(g.expires_at) : '∞'}${g.expired ? ` <span class="hza-pill off">${t('hza_expired')}</span>` : ''}</td></tr>`).join('')
+      <td>${g.expires_at ? hzaDT(g.expires_at) : '∞'}${g.expired ? ` <span class="hza-pill off">${t('hza_expired')}</span>` : ''}</td></tr>`).join('')
     : `<tr><td colspan="7" class="hza-empty">${t('hza_empty')}</td></tr>`}</tbody>`;
   document.getElementById('hzaPurchPager').innerHTML = total ? hzaPagerHtml('purch', off, total) : '';
 }
