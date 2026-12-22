@@ -16667,6 +16667,9 @@ function hzPredict(words){
   const st = hzState; if (!st) return { kind: 'plan' };
   const p = st.plan || {};
   if (words <= p.max_words && (p.runs_per_day == null || p.used_today < p.runs_per_day)) return { kind: 'plan' };
+  // v2 free trial still unused and the text is longer: the trial covers its first words, the rest comes from the words.
+  if (st.v2 && p.kind === 'free' && (p.used_today || 0) < 1 && words > p.max_words && st.words_balance >= words - p.max_words)
+    return { kind: 'words', words: words - p.max_words, mix: true };
   if (st.words_balance >= words) return { kind: 'words' };
   return { kind: 'slots', slots: Math.ceil(words / (st.words_per_slot || 3000)) };
 }
@@ -16675,7 +16678,11 @@ function hzPredict(words){
 // Returns 'plan' (use the free trial / package bonus), 'words' (keep the trial, pay from the words) or false (cancelled).
 // wordsOk: the customer's words cover this run, so they may choose them instead of the free trial.
 // The choice is shown to test accounts only until its texts are approved.
+// No question before a run (owner's decision): the free trial is used first and the rest continues from the
+// words (gift, then packs). Set HZ_ASK_FREE = true to bring the confirmation (and the trial / words choice) back.
+const HZ_ASK_FREE = false;
 async function hzPlanRunConfirm(nRuns, wordsOk){
+  if (!HZ_ASK_FREE) return 'plan';
   const ok = await hzPlanRunConfirm0(nRuns, wordsOk);
   return ok === true ? 'plan' : ok;
 }
@@ -16739,7 +16746,7 @@ async function hzRun(){
 function hzCostLabel(words){
   const pre = hzPredict(words);
   if (pre.kind === 'plan') return t(hzState?.plan?.kind === 'unlimited' ? 'hz2_ch_unl' : hzState?.plan?.kind === 'tier' ? 'hz_ch_tier' : 'hz_ch_free');
-  if (pre.kind === 'words') return hzState?.v2 ? t('hz2_ch_words').replace('{w}', hzFmt(words)) : t('hz_ch_words');
+  if (pre.kind === 'words') return hzState?.v2 ? t('hz2_ch_words').replace('{w}', hzFmt(pre.words || words)) : t('hz_ch_words');
   return t('hz_ch_slots').replace('{n}', pre.slots);
 }
 
@@ -17872,6 +17879,7 @@ function hzxPlanText(w){
   const st = hzState || {}, p = st.plan || {};
   const runs = p.runs_per_day == null ? Infinity : p.runs_per_day - (p.used_today || 0);
   if (runs > 0 && w <= (p.max_words || 0)) return 'plan';
+  if (st.v2 && p.kind === 'free' && runs > 0 && (st.words_balance || 0) >= w - (p.max_words || 0)) return 'plan';
   if ((st.words_balance || 0) >= w) return 'words';
   if ((st.slots_balance || 0) * (st.words_per_slot || 3000) >= w) return 'slots';
   return null;
