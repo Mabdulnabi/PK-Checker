@@ -73,6 +73,14 @@ async function storedBytes(supabase: any, stored: string | null | undefined): Pr
   return data ? await data.arrayBuffer() : null;
 }
 
+// TurniScan says this file has nothing to highlight (e.g. the real AI score is 0): stop asking and
+// hide the customer's Generate button.
+// deno-lint-ignore no-explicit-any
+async function markHighlightsNotEligible(supabase: any, orderId: string): Promise<void> {
+  await supabase.from("orders").update({ ai_highlights_not_eligible: true, ai_highlights: false }).eq("id", orderId);
+  console.log("highlights: not eligible at TurniScan", orderId);
+}
+
 // Tries once; returns the stored path, or null. The sweep counts its tries and asks TurniScan again;
 // the customer's page only looks (quiet = no count, no new request).
 // deno-lint-ignore no-explicit-any
@@ -82,6 +90,7 @@ async function fetchAndStoreHighlights(supabase: any, orderId: string, fileId: s
   // TurniScan's status names the highlights report when it exists; without it, the download endpoint
   // answers with another report, so nothing is fetched.
   const st = await fetchScanStatus(fileId);
+  if (st && st.ai_highlights_status === "not_eligible") { await markHighlightsNotEligible(supabase, orderId); return null; }
   if (!st || !st.ai_highlights_url) {
     // Not made yet: ask TurniScan for it (the first try, then every other try), the sweep checks again later.
     if (!quiet && st && Number(row?.ai_highlights_tries ?? 0) % 2 === 0) await requestHighlights(fileId);
@@ -242,6 +251,7 @@ interface ScanStatus {
   error_message?: string | null;
   word_count?: number;
   ai_highlights_url?: string | null;
+  ai_highlights_status?: string | null;
 }
 
 // Returns null when TurniScan can't confirm the file, so the caller can ask for a retry.
@@ -388,6 +398,8 @@ async function handleProviderResult(supabase: any, fileId: string, customId: str
     if (typeof scan.similarity_score === "number") updates.similarity_score = scan.similarity_score;
     // Turnitin's own word count replaces the estimate made in the customer's browser.
     if (typeof scan.word_count === "number" && scan.word_count > 0) { updates.word_count = scan.word_count; updates.provider_word_count = scan.word_count; }
+    // TurniScan already says there is nothing to highlight: no Generate button for the customer.
+    if (scan.ai_highlights_status === "not_eligible") updates.ai_highlights_not_eligible = true;
   } else if (internalStatus === "error") {
     console.error("webhook: provider reported failure", JSON.stringify(scan));
     updates.error_reason = "The check could not be completed.";
@@ -515,6 +527,12 @@ Deno.serve(async (req: Request) => {
       // Asked again within 5 minutes: TurniScan is already making it, nothing new is sent.
       const last = o.ai_highlights_requested_at ? Date.parse(o.ai_highlights_requested_at) : 0;
       if (Date.now() - last < 5 * 60 * 1000) return out({ success: true, ready: false });
+      // TurniScan already knows there is nothing to highlight: answer at once, nothing is sent.
+      const st = await fetchScanStatus(o.external_order_id);
+      if (st && st.ai_highlights_status === "not_eligible") {
+        await markHighlightsNotEligible(supabase, o.id);
+        return out({ success: false, code: "NOT_ELIGIBLE" }, 409);
+      }
       // tries = 1: the sweep's next try only looks (it asks TurniScan again on the try after).
       await supabase.from("orders").update({ ai_highlights: true, ai_highlights_tries: 1, ai_highlights_requested_at: new Date().toISOString() }).eq("id", o.id);
       await requestHighlights(o.external_order_id);
@@ -522,6 +540,10 @@ Deno.serve(async (req: Request) => {
     }
     const others = [await storedBytes(supabase, o.report_url), await storedBytes(supabase, o.ai_report_url)];
     const url = await fetchAndStoreHighlights(supabase, o.id, o.external_order_id, others, true);
+    if (!url) {
+      const { data: again } = await supabase.rpc("order_can_generate_highlights_by_id", { p_order_id: o.id });
+      if (!again) return out({ success: false, code: "NOT_ELIGIBLE" }, 409);
+    }
     return out({ success: true, ready: !!url });
   }
 

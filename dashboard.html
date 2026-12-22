@@ -16058,6 +16058,13 @@ async function generateHighlights(orderId, btnEl){
   try { r = await hlCall('highlights_generate', orderId); } catch (e) { r = { success: false }; }
   if (!r.success) {
     mfHlBusy.delete(orderId);
+    // Nothing to highlight at Turnitin (e.g. the real AI score is 0): the button goes away with the reload.
+    if (r.code === 'NOT_ELIGIBLE') {
+      await loadMyFiles();
+      await appAlert(PK_TESTER ? hx('لا يحتوي هذا الملف على نصوص رصدها Turnitin على أنها مكتوبة بالذكاء الاصطناعي، لذلك لا يتوفر له تقرير تظليل.',
+        'Turnitin did not flag any AI-written text in this file, so there is no highlights report for it.') : t('mf_hl_gen_fail'), { icon: 'info' });
+      return;
+    }
     renderMyFiles();
     await appAlert(t('mf_hl_gen_fail'), { icon: 'error' });
     return;
