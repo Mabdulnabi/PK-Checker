@@ -796,6 +796,8 @@
   .profile-section-title{font-family:'Cairo',sans-serif;font-size:12.5px;font-weight:800;color:var(--navy);margin:16px 0 8px;padding-bottom:6px;border-bottom:1px solid var(--paper-line);}
   /* ===== Customer profile (full history) ===== */
   .profile-popup{width:min(1180px,100vw);}
+  /* Customer tables: the code alone; the name shows on hover (name columns kept, hidden). */
+  #problemOrdersTbl .nm-col, .tbl .nm-col, #creditsTbl .nm-col{display:none !important;}
   .pp-loading{text-align:center;color:var(--muted);padding:40px;}
   .pp-hero{display:flex;align-items:center;gap:14px;padding:16px;border-radius:16px;border:1px solid var(--paper-line);background:linear-gradient(135deg,rgba(37,99,235,.08),rgba(6,182,212,.05));margin-bottom:14px;}
   .pp-av{width:56px;height:56px;border-radius:50%;flex:none;display:flex;align-items:center;justify-content:center;background:linear-gradient(135deg,#2563eb,#06b6d4);color:#fff;font:800 22px 'Cairo',sans-serif;overflow:hidden;box-shadow:0 8px 18px -8px rgba(37,99,235,.7);}
@@ -1387,12 +1389,12 @@
       <div class="side-nav">
         <div class="side-item on" data-tab="overview" onclick="switchTab('overview')"><span class="ic" data-icon-key="admin_nav_overview">◷</span><span data-i18n="nav_overview">Dashboard</span></div>
         <div class="side-item" data-tab="orders" onclick="switchTab('orders')"><span class="ic" data-icon-key="admin_nav_orders">▤</span><span data-i18n="nav_orders">الطلبات</span></div>
+        <div class="side-item" data-tab="humanizer" onclick="switchTab('humanizer')"><span class="ic" data-icon-key="admin_nav_humanizer"><svg viewBox="0 0 16 16" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"><path d="M8.457 5.957 L10.043 7.543 C10.433 7.933 10.433 8.567 10.043 8.957 L5.543 13.457 C5.355 13.645 5.101 13.75 4.836 13.75 L2.25 13.75 L2.25 11.164 C2.25 10.899 2.355 10.645 2.543 10.457 L7.043 5.957 C7.433 5.567 8.067 5.567 8.457 5.957 Z"/><line x1="6.25" y1="6.75" x2="9.25" y2="9.75"/><path d="M12 1.75 C12.225 3.212 12.787 3.775 14.25 4 C12.787 4.225 12.225 4.787 12 6.25 C11.775 4.787 11.213 4.225 9.75 4 C11.213 3.775 11.775 3.212 12 1.75 Z"/></svg></span><span data-i18n="nav_humanizer">أنسنة النصوص</span></div>
         <div class="side-item" data-tab="payments" onclick="switchTab('payments')"><span class="ic" data-icon-key="admin_nav_payments">💳</span><span data-i18n="nav_payments">المدفوعات</span></div>
         <div class="side-item" data-tab="accounts" onclick="switchTab('accounts')"><span class="ic" data-icon-key="admin_nav_accounts">👤</span><span data-i18n="nav_accounts">إدارة الحسابات</span></div>
         <div class="side-item" data-tab="store" onclick="switchTab('store')"><span class="ic" data-icon-key="admin_nav_store">🛍️</span><span data-i18n="nav_store">المتجر</span></div>
         <div class="side-item" data-tab="reviews" onclick="switchTab('reviews')"><span class="ic" data-icon-key="admin_nav_reviews">⭐</span><span data-i18n="nav_reviews">التقييمات</span><span class="side-badge side-count rv-wait-badge" id="rvSideBadge" style="display:none;" data-i18n-title="rv_badge_title" title="تقييمات وتعديلات بانتظار موافقتك"></span></div>
         <div class="side-item" data-tab="devapi" onclick="switchTab('devapi')"><span class="ic" data-icon-key="admin_nav_devapi"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 9l-4 3 4 3M16 9l4 3-4 3M13.5 6l-3 12"/></svg></span><span data-i18n="nav_devapi">Developer API</span><span class="side-badge side-count" id="apiSideBadge" style="display:none;" title="عدد العملاء اللي عندهم API key شغال"></span></div>
-        <div class="side-item" data-tab="humanizer" onclick="switchTab('humanizer')"><span class="ic" data-icon-key="admin_nav_humanizer"><svg viewBox="0 0 16 16" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"><path d="M8.457 5.957 L10.043 7.543 C10.433 7.933 10.433 8.567 10.043 8.957 L5.543 13.457 C5.355 13.645 5.101 13.75 4.836 13.75 L2.25 13.75 L2.25 11.164 C2.25 10.899 2.355 10.645 2.543 10.457 L7.043 5.957 C7.433 5.567 8.067 5.567 8.457 5.957 Z"/><line x1="6.25" y1="6.75" x2="9.25" y2="9.75"/><path d="M12 1.75 C12.225 3.212 12.787 3.775 14.25 4 C12.787 4.225 12.225 4.787 12 6.25 C11.775 4.787 11.213 4.225 9.75 4 C11.213 3.775 11.775 3.212 12 1.75 Z"/></svg></span><span data-i18n="nav_humanizer">أنسنة النصوص</span></div>
         <div class="side-item" data-tab="heatmap" onclick="switchTab('heatmap')"><span class="ic" data-icon-key="admin_nav_heatmap"><svg viewBox="0 0 16 16" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M8 14.25c2.9 0 4.75-1.95 4.75-4.6 0-2.4-1.6-3.6-2.35-5.65-.25 1.6-1.15 2.5-2 2.75C8.6 4.6 7.6 2.6 5.9 1.75c.2 2.2-2.65 3.85-2.65 7.6 0 2.95 1.85 4.9 4.75 4.9z"/><path d="M8 14.25c-1.2 0-2-.9-2-2.05 0-1.4 1.25-2 1.5-3.2.75.55 2.5 1.6 2.5 3.2 0 1.15-.8 2.05-2 2.05z"/></svg></span><span data-i18n="nav_heatmap">خريطة الحرارة</span></div>
         <div class="side-item" data-tab="slots" onclick="switchTab('slots')"><span class="ic" data-icon-key="admin_nav_checks">🎫</span><span data-i18n="nav_slots">الباقات</span></div>
         <div class="side-item" data-tab="broadcast" onclick="switchTab('broadcast')"><span class="ic" data-icon-key="admin_nav_broadcast">📢</span><span data-i18n="nav_broadcast">رسائل جماعية</span></div>
@@ -1555,6 +1557,13 @@
             </table>
           </div>
           <div id="todayOrdersPagination"></div>
+        </div>
+
+        <!-- TODAY HUMANIZER RUNS: same columns as the Humanizer tab runs table -->
+        <div class="section-title"><span data-i18n="hzt_title">عمليات الأنسنة النهارده</span> <span class="online-count-badge" id="hztCount">0</span></div>
+        <div class="panel">
+          <div style="overflow-x:auto;"><table class="tbl" id="hztTable"></table></div>
+          <div class="hza-pager" id="hztPager"></div>
         </div>
 
         <!-- Online Users realtime panel -->
@@ -2192,59 +2201,59 @@
 
       <div class="tabpane" id="tab-humanizer">
         <style>
-          #tab-humanizer .hza-kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:10px;margin-bottom:16px;}
-          #tab-humanizer .hza-kpi{background:var(--paper);border:1px solid var(--paper-line);border-radius:14px;padding:14px 16px;border-inline-start:4px solid var(--k,#0d9488);}
-          #tab-humanizer .hza-kpi small{display:block;font-size:12px;color:var(--muted);font-weight:700;}
-          #tab-humanizer .hza-kpi b{font-size:22px;color:var(--ink);}
-          #tab-humanizer .hza-kpi em{display:block;font-style:normal;font-size:11.5px;color:var(--muted);font-weight:700;margin-top:2px;}
-          #tab-humanizer .hza-row{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:14px;margin-bottom:6px;}
-          @media (max-width:1000px){#tab-humanizer .hza-row{grid-template-columns:1fr;}}
-          #tab-humanizer .hza-box{background:var(--paper);border:1px solid var(--paper-line);border-radius:14px;padding:14px 16px;}
-          #tab-humanizer .hza-box h4{margin:0 0 10px;font-size:14px;color:var(--ink);}
-          #tab-humanizer .hza-bars{display:flex;align-items:flex-end;gap:5px;height:130px;padding-top:6px;}
-          #tab-humanizer .hza-bar{flex:1;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;gap:0;height:100%;min-width:0;}
-          #tab-humanizer .hza-bar i{display:block;width:100%;max-width:26px;border-radius:5px 5px 0 0;}
-          #tab-humanizer .hza-bar i.ok{background:#14b8a6;}
-          #tab-humanizer .hza-bar i.bad{background:#f43f5e;border-radius:0;}
-          #tab-humanizer .hza-bar small{font-size:10px;color:var(--muted);font-weight:700;margin-top:4px;white-space:nowrap;}
-          #tab-humanizer .hza-bar b{font-size:10.5px;color:var(--ink);}
-          #tab-humanizer .hza-legend{display:flex;gap:14px;font-size:12px;color:var(--muted);font-weight:700;margin-top:8px;flex-wrap:wrap;}
-          #tab-humanizer .hza-legend i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-inline-end:5px;vertical-align:middle;}
-          #tab-humanizer .hza-chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px;}
-          #tab-humanizer .hza-pill{display:inline-block;padding:1px 8px;border-radius:999px;font-size:11px;font-weight:800;white-space:nowrap;}
-          #tab-humanizer .hza-pill.ok{background:#05966918;color:#047857;border:1px solid #05966940;}
-          #tab-humanizer .hza-pill.off{background:#94a3b81f;color:#475569;border:1px solid #94a3b855;}
-          #tab-humanizer .hza-pill.bad{background:#e11d4815;color:#be123c;border:1px solid #e11d4840;}
-          #tab-humanizer .hza-pill.warn{background:#f59e0b1a;color:#b45309;border:1px solid #f59e0b55;}
-          #tab-humanizer .hza-pill.info{background:#0ea5e915;color:#0369a1;border:1px solid #0ea5e940;}
-          #tab-humanizer .hza-pill.vio{background:#8b5cf618;color:#6d28d9;border:1px solid #8b5cf640;}
-          #tab-humanizer .hza-btn{padding:6px 11px;border-radius:9px;border:1px solid var(--paper-line);background:var(--paper);color:var(--ink);font:inherit;font-size:12px;font-weight:800;cursor:pointer;white-space:nowrap;}
-          #tab-humanizer .hza-btn.blue{border-color:#bfdbfe;color:#1d4ed8;}
-          #tab-humanizer .hza-btn.green{border-color:#a7f3d0;color:#047857;}
-          #tab-humanizer .hza-btn.red{border-color:#F5C2CB;color:#e11d48;}
-          #tab-humanizer .hza-btn.amber{border-color:#fde68a;color:#b45309;}
-          #tab-humanizer .hza-btn.solid{background:#0d9488;border-color:#0d9488;color:#fff;}
-          #tab-humanizer .hza-btn:disabled{opacity:.5;cursor:default;}
-          #tab-humanizer .hza-form{display:flex;flex-wrap:wrap;gap:8px;align-items:end;}
-          #tab-humanizer .hza-form label{display:flex;flex-direction:column;gap:3px;font-size:11.5px;font-weight:800;color:var(--muted);}
-          #tab-humanizer input,#tab-humanizer select{font:inherit;font-size:12.5px;padding:7px 10px;border:1px solid var(--paper-line);border-radius:9px;background:var(--paper);color:var(--ink);}
-          #tab-humanizer input:focus,#tab-humanizer select:focus{outline:none;border-color:#5eead4;box-shadow:0 0 0 3px #99f6e455;}
-          #tab-humanizer .hza-filters{display:flex;flex-wrap:wrap;gap:8px;align-items:end;padding:12px 14px;border-bottom:1px solid var(--paper-line);}
-          #tab-humanizer .hza-filters label{display:flex;flex-direction:column;gap:3px;font-size:11.5px;font-weight:800;color:var(--muted);}
-          #tab-humanizer .hza-pager:empty{display:none;}
-          #tab-humanizer .hza-pg-r{display:flex;align-items:center;gap:6px;flex-wrap:wrap;}
-          #tab-humanizer .hza-pg-size{height:30px;border:1px solid var(--paper-line);border-radius:8px;background:var(--paper);color:var(--ink);font-family:'Cairo',sans-serif;font-size:12px;font-weight:700;padding:0 6px;cursor:pointer;}
-          #tab-humanizer .hza-pager{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:10px 14px;font-size:12.5px;color:var(--muted);font-weight:700;}
-          #tab-humanizer .hza-empty{text-align:center;color:var(--muted);padding:20px;font-weight:700;}
-          #tab-humanizer .hza-mono{font-family:'IBM Plex Mono',monospace;font-size:11px;direction:ltr;unicode-bidi:isolate;}
-          #tab-humanizer .hza-prev{max-width:300px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--muted);font-size:12px;}
-          #tab-humanizer .hza-who{cursor:pointer;}
-          #tab-humanizer .hza-who:hover b{color:#0f766e;text-decoration:underline;}
-          #tab-humanizer .hza-muted{color:var(--muted);font-size:11.5px;font-weight:700;}
-          #tab-humanizer .hza-pick{display:flex;flex-direction:column;gap:4px;margin-top:8px;}
-          #tab-humanizer .hza-pick button{display:flex;justify-content:space-between;gap:10px;text-align:start;padding:8px 10px;border:1px solid var(--paper-line);border-radius:10px;background:var(--paper);color:var(--ink);font:inherit;font-size:12.5px;cursor:pointer;}
-          #tab-humanizer .hza-pick button:hover{border-color:#5eead4;background:#f0fdfa;}
-          #tab-humanizer .hza-sel{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 12px;border:1px solid #99f6e4;background:#f0fdfa;border-radius:12px;margin:8px 0;color:#0f172a;}
+          :is(#tab-humanizer,.hza-ext) .hza-kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:10px;margin-bottom:16px;}
+          :is(#tab-humanizer,.hza-ext) .hza-kpi{background:var(--paper);border:1px solid var(--paper-line);border-radius:14px;padding:14px 16px;border-inline-start:4px solid var(--k,#0d9488);}
+          :is(#tab-humanizer,.hza-ext) .hza-kpi small{display:block;font-size:12px;color:var(--muted);font-weight:700;}
+          :is(#tab-humanizer,.hza-ext) .hza-kpi b{font-size:22px;color:var(--ink);}
+          :is(#tab-humanizer,.hza-ext) .hza-kpi em{display:block;font-style:normal;font-size:11.5px;color:var(--muted);font-weight:700;margin-top:2px;}
+          :is(#tab-humanizer,.hza-ext) .hza-row{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:14px;margin-bottom:6px;}
+          @media (max-width:1000px){:is(#tab-humanizer,.hza-ext) .hza-row{grid-template-columns:1fr;}}
+          :is(#tab-humanizer,.hza-ext) .hza-box{background:var(--paper);border:1px solid var(--paper-line);border-radius:14px;padding:14px 16px;}
+          :is(#tab-humanizer,.hza-ext) .hza-box h4{margin:0 0 10px;font-size:14px;color:var(--ink);}
+          :is(#tab-humanizer,.hza-ext) .hza-bars{display:flex;align-items:flex-end;gap:5px;height:130px;padding-top:6px;}
+          :is(#tab-humanizer,.hza-ext) .hza-bar{flex:1;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;gap:0;height:100%;min-width:0;}
+          :is(#tab-humanizer,.hza-ext) .hza-bar i{display:block;width:100%;max-width:26px;border-radius:5px 5px 0 0;}
+          :is(#tab-humanizer,.hza-ext) .hza-bar i.ok{background:#14b8a6;}
+          :is(#tab-humanizer,.hza-ext) .hza-bar i.bad{background:#f43f5e;border-radius:0;}
+          :is(#tab-humanizer,.hza-ext) .hza-bar small{font-size:10px;color:var(--muted);font-weight:700;margin-top:4px;white-space:nowrap;}
+          :is(#tab-humanizer,.hza-ext) .hza-bar b{font-size:10.5px;color:var(--ink);}
+          :is(#tab-humanizer,.hza-ext) .hza-legend{display:flex;gap:14px;font-size:12px;color:var(--muted);font-weight:700;margin-top:8px;flex-wrap:wrap;}
+          :is(#tab-humanizer,.hza-ext) .hza-legend i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-inline-end:5px;vertical-align:middle;}
+          :is(#tab-humanizer,.hza-ext) .hza-chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px;}
+          :is(#tab-humanizer,.hza-ext) .hza-pill, #tab-overview .hza-pill, #hzProfilePopup .hza-pill{display:inline-block;padding:1px 8px;border-radius:999px;font-size:11px;font-weight:800;white-space:nowrap;}
+          :is(#tab-humanizer,.hza-ext) .hza-pill.ok, #tab-overview .hza-pill.ok, #hzProfilePopup .hza-pill.ok{background:#05966918;color:#047857;border:1px solid #05966940;}
+          :is(#tab-humanizer,.hza-ext) .hza-pill.off, #tab-overview .hza-pill.off, #hzProfilePopup .hza-pill.off{background:#94a3b81f;color:#475569;border:1px solid #94a3b855;}
+          :is(#tab-humanizer,.hza-ext) .hza-pill.bad, #tab-overview .hza-pill.bad, #hzProfilePopup .hza-pill.bad{background:#e11d4815;color:#be123c;border:1px solid #e11d4840;}
+          :is(#tab-humanizer,.hza-ext) .hza-pill.warn, #tab-overview .hza-pill.warn, #hzProfilePopup .hza-pill.warn{background:#f59e0b1a;color:#b45309;border:1px solid #f59e0b55;}
+          :is(#tab-humanizer,.hza-ext) .hza-pill.info, #tab-overview .hza-pill.info, #hzProfilePopup .hza-pill.info{background:#0ea5e915;color:#0369a1;border:1px solid #0ea5e940;}
+          :is(#tab-humanizer,.hza-ext) .hza-pill.vio, #tab-overview .hza-pill.vio, #hzProfilePopup .hza-pill.vio{background:#8b5cf618;color:#6d28d9;border:1px solid #8b5cf640;}
+          :is(#tab-humanizer,.hza-ext) .hza-btn, #tab-overview .hza-btn, #hzProfilePopup .hza-btn{padding:6px 11px;border-radius:9px;border:1px solid var(--paper-line);background:var(--paper);color:var(--ink);font:inherit;font-size:12px;font-weight:800;cursor:pointer;white-space:nowrap;}
+          :is(#tab-humanizer,.hza-ext) .hza-btn.blue, #tab-overview .hza-btn.blue, #hzProfilePopup .hza-btn.blue{border-color:#bfdbfe;color:#1d4ed8;}
+          :is(#tab-humanizer,.hza-ext) .hza-btn.green, #tab-overview .hza-btn.green, #hzProfilePopup .hza-btn.green{border-color:#a7f3d0;color:#047857;}
+          :is(#tab-humanizer,.hza-ext) .hza-btn.red, #tab-overview .hza-btn.red, #hzProfilePopup .hza-btn.red{border-color:#F5C2CB;color:#e11d48;}
+          :is(#tab-humanizer,.hza-ext) .hza-btn.amber, #tab-overview .hza-btn.amber, #hzProfilePopup .hza-btn.amber{border-color:#fde68a;color:#b45309;}
+          :is(#tab-humanizer,.hza-ext) .hza-btn.solid, #tab-overview .hza-btn.solid, #hzProfilePopup .hza-btn.solid{background:#0d9488;border-color:#0d9488;color:#fff;}
+          :is(#tab-humanizer,.hza-ext) .hza-btn:disabled, #tab-overview .hza-btn:disabled, #hzProfilePopup .hza-btn:disabled{opacity:.5;cursor:default;}
+          :is(#tab-humanizer,.hza-ext) .hza-form{display:flex;flex-wrap:wrap;gap:8px;align-items:end;}
+          :is(#tab-humanizer,.hza-ext) .hza-form label{display:flex;flex-direction:column;gap:3px;font-size:11.5px;font-weight:800;color:var(--muted);}
+          :is(#tab-humanizer,.hza-ext) input,:is(#tab-humanizer,.hza-ext) select{font:inherit;font-size:12.5px;padding:7px 10px;border:1px solid var(--paper-line);border-radius:9px;background:var(--paper);color:var(--ink);}
+          :is(#tab-humanizer,.hza-ext) input:focus,:is(#tab-humanizer,.hza-ext) select:focus{outline:none;border-color:#5eead4;box-shadow:0 0 0 3px #99f6e455;}
+          :is(#tab-humanizer,.hza-ext) .hza-filters{display:flex;flex-wrap:wrap;gap:8px;align-items:end;padding:12px 14px;border-bottom:1px solid var(--paper-line);}
+          :is(#tab-humanizer,.hza-ext) .hza-filters label{display:flex;flex-direction:column;gap:3px;font-size:11.5px;font-weight:800;color:var(--muted);}
+          :is(#tab-humanizer,.hza-ext) .hza-pager:empty, #tab-overview .hza-pager:empty, #hzProfilePopup .hza-pager:empty{display:none;}
+          :is(#tab-humanizer,.hza-ext) .hza-pg-r, #tab-overview .hza-pg-r, #hzProfilePopup .hza-pg-r{display:flex;align-items:center;gap:6px;flex-wrap:wrap;}
+          :is(#tab-humanizer,.hza-ext) .hza-pg-size{height:30px;border:1px solid var(--paper-line);border-radius:8px;background:var(--paper);color:var(--ink);font-family:'Cairo',sans-serif;font-size:12px;font-weight:700;padding:0 6px;cursor:pointer;}
+          :is(#tab-humanizer,.hza-ext) .hza-pager, #tab-overview .hza-pager, #hzProfilePopup .hza-pager{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:10px 14px;font-size:12.5px;color:var(--muted);font-weight:700;}
+          :is(#tab-humanizer,.hza-ext) .hza-empty, #tab-overview .hza-empty, #hzProfilePopup .hza-empty{text-align:center;color:var(--muted);padding:20px;font-weight:700;}
+          :is(#tab-humanizer,.hza-ext) .hza-mono, #tab-overview .hza-mono, #hzProfilePopup .hza-mono{font-family:'IBM Plex Mono',monospace;font-size:11px;direction:ltr;unicode-bidi:isolate;}
+          :is(#tab-humanizer,.hza-ext) .hza-prev{max-width:300px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--muted);font-size:12px;}
+          :is(#tab-humanizer,.hza-ext) .hza-who{cursor:pointer;}
+          :is(#tab-humanizer,.hza-ext) .hza-who:hover b{color:#0f766e;text-decoration:underline;}
+          :is(#tab-humanizer,.hza-ext) .hza-muted{color:var(--muted);font-size:11.5px;font-weight:700;}
+          :is(#tab-humanizer,.hza-ext) .hza-pick{display:flex;flex-direction:column;gap:4px;margin-top:8px;}
+          :is(#tab-humanizer,.hza-ext) .hza-pick button{display:flex;justify-content:space-between;gap:10px;text-align:start;padding:8px 10px;border:1px solid var(--paper-line);border-radius:10px;background:var(--paper);color:var(--ink);font:inherit;font-size:12.5px;cursor:pointer;}
+          :is(#tab-humanizer,.hza-ext) .hza-pick button:hover{border-color:#5eead4;background:#f0fdfa;}
+          :is(#tab-humanizer,.hza-ext) .hza-sel{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 12px;border:1px solid #99f6e4;background:#f0fdfa;border-radius:12px;margin:8px 0;color:#0f172a;}
           #hzaCust{display:none;margin:4px 14px 14px;padding:18px 20px;border:1px solid #99f6e4;border-radius:16px;background:var(--paper);color:var(--ink);position:relative;}
           #hzaCust.open{display:block;}
           #hzaCust h3{margin:0 0 4px;font-size:18px;}
@@ -2260,53 +2269,76 @@
           #hzaModal .hza-txt{white-space:pre-wrap;border:1px solid var(--paper-line,#e2e8f0);border-radius:12px;padding:10px 12px;max-height:50vh;overflow:auto;font-size:13px;line-height:1.7;}
           #hzaModal .hza-meta{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:12px;color:var(--muted,#64748b);font-weight:700;margin-bottom:10px;}
           /* ===== Cards: same look as the customer dashboard cards (colored line on top, light tint, gold tilt) ===== */
-          #tab-humanizer .hzk-row{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;margin-bottom:16px;}
-          @media (max-width:1100px){#tab-humanizer .hzk-row{grid-template-columns:repeat(2,minmax(0,1fr));}}
-          @media (max-width:520px){#tab-humanizer .hzk-row{grid-template-columns:1fr;}}
-          #tab-humanizer .hzk{--kl:#0d9488;--kl-wash:rgba(13,148,136,.10);position:relative;display:flex;flex-direction:column;justify-content:center;gap:4px;padding:20px 18px;min-height:104px;box-sizing:border-box;
+          :is(#tab-humanizer,.hza-ext) .hzk-row{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;margin-bottom:16px;}
+          @media (max-width:1100px){:is(#tab-humanizer,.hza-ext) .hzk-row{grid-template-columns:repeat(2,minmax(0,1fr));}}
+          @media (max-width:520px){:is(#tab-humanizer,.hza-ext) .hzk-row{grid-template-columns:1fr;}}
+          :is(#tab-humanizer,.hza-ext) .hzk{--kl:#0d9488;--kl-wash:rgba(13,148,136,.10);position:relative;display:flex;flex-direction:column;justify-content:center;gap:4px;padding:20px 18px;min-height:104px;box-sizing:border-box;
             background:var(--paper);border:1px solid var(--paper-line);border-radius:16px;transition:transform .2s,box-shadow .2s,border-color .25s;}
-          #tab-humanizer .hzk::before{content:'';position:absolute;inset:0;border-radius:inherit;border-top:2px solid var(--kl);pointer-events:none;}
-          #tab-humanizer .hzk::after{content:'';position:absolute;inset:0;border-radius:inherit;background:linear-gradient(110deg,transparent 55%,var(--kl-wash));pointer-events:none;}
-          #tab-humanizer .hzk > *{position:relative;z-index:1;}
-          #tab-humanizer .hzk:hover{transform:translateY(-3px);box-shadow:0 10px 26px rgba(17,24,39,.08);}
-          #tab-humanizer .hzk.tilt{transform:perspective(900px) rotateX(var(--rx,0deg)) rotateY(var(--ry,0deg)) translateY(-4px);transition:transform .12s ease-out,box-shadow .25s,border-color .25s;
+          :is(#tab-humanizer,.hza-ext) .hzk::before{content:'';position:absolute;inset:0;border-radius:inherit;border-top:2px solid var(--kl);pointer-events:none;}
+          :is(#tab-humanizer,.hza-ext) .hzk::after{content:'';position:absolute;inset:0;border-radius:inherit;background:linear-gradient(110deg,transparent 55%,var(--kl-wash));pointer-events:none;}
+          :is(#tab-humanizer,.hza-ext) .hzk > *{position:relative;z-index:1;}
+          :is(#tab-humanizer,.hza-ext) .hzk:hover{transform:translateY(-3px);box-shadow:0 10px 26px rgba(17,24,39,.08);}
+          :is(#tab-humanizer,.hza-ext) .hzk.tilt{transform:perspective(900px) rotateX(var(--rx,0deg)) rotateY(var(--ry,0deg)) translateY(-4px);transition:transform .12s ease-out,box-shadow .25s,border-color .25s;
             border-color:#f0c265;box-shadow:0 18px 36px -18px rgba(212,147,10,.55);background-image:radial-gradient(220px circle at var(--mx,50%) var(--my,50%),rgba(245,190,60,.22),rgba(245,190,60,.07) 40%,transparent 70%);}
-          [data-theme="dark"] #tab-humanizer .hzk.tilt{border-color:rgba(240,194,101,.6);}
-          @media (prefers-reduced-motion:reduce){#tab-humanizer .hzk.tilt{transform:none;}}
-          #tab-humanizer .hzk-runs{--kl:#0d9488;--kl-wash:rgba(13,148,136,.10);}
-          #tab-humanizer .hzk-words{--kl:#7c3aed;--kl-wash:rgba(124,58,237,.09);}
-          #tab-humanizer .hzk-cust{--kl:#2563eb;--kl-wash:rgba(37,99,235,.09);}
-          #tab-humanizer .hzk-sales{--kl:#059669;--kl-wash:rgba(5,150,105,.10);}
-          #tab-humanizer .hzk-top{display:flex;align-items:center;gap:14px;}
-          #tab-humanizer .hzk-ic{width:48px;height:48px;border-radius:14px;flex:none;display:flex;align-items:center;justify-content:center;background:var(--kl-wash);color:var(--kl);border:1px solid color-mix(in srgb,var(--kl) 22%,transparent);}
-          #tab-humanizer .hzk-ic svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;}
-          #tab-humanizer .hzk-body{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px;}
-          #tab-humanizer .hzk-lbl{font-size:12.5px;font-weight:700;color:var(--muted);}
-          #tab-humanizer .hzk-num{font-family:'Space Grotesk','Cairo',sans-serif;font-size:24px;font-weight:800;color:var(--ink);line-height:1.15;}
-          #tab-humanizer .hzk-sub{font-size:11.5px;font-weight:700;color:var(--muted);}
-          #tab-humanizer .hzk .kpi-seg{margin-top:10px;}
-          #tab-humanizer .hzk .kpi-pick{margin-top:8px;gap:6px;}
-          #tab-humanizer .hzk .kpi-pick select{height:34px;line-height:normal;font-size:12px;padding:0 8px;text-overflow:clip;}
-          #tab-humanizer .hzk .kpi-pick-arrow{height:34px;width:30px;}
+          [data-theme="dark"] :is(#tab-humanizer,.hza-ext) .hzk.tilt{border-color:rgba(240,194,101,.6);}
+          @media (prefers-reduced-motion:reduce){:is(#tab-humanizer,.hza-ext) .hzk.tilt{transform:none;}}
+          :is(#tab-humanizer,.hza-ext) .hzk-runs{--kl:#0d9488;--kl-wash:rgba(13,148,136,.10);}
+          :is(#tab-humanizer,.hza-ext) .hzk-words{--kl:#7c3aed;--kl-wash:rgba(124,58,237,.09);}
+          :is(#tab-humanizer,.hza-ext) .hzk-cust{--kl:#2563eb;--kl-wash:rgba(37,99,235,.09);}
+          :is(#tab-humanizer,.hza-ext) .hzk-sales{--kl:#059669;--kl-wash:rgba(5,150,105,.10);}
+          :is(#tab-humanizer,.hza-ext) .hzk-top{display:flex;align-items:center;gap:14px;}
+          :is(#tab-humanizer,.hza-ext) .hzk-ic{width:48px;height:48px;border-radius:14px;flex:none;display:flex;align-items:center;justify-content:center;background:var(--kl-wash);color:var(--kl);border:1px solid color-mix(in srgb,var(--kl) 22%,transparent);}
+          :is(#tab-humanizer,.hza-ext) .hzk-ic svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;}
+          :is(#tab-humanizer,.hza-ext) .hzk-body{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px;}
+          :is(#tab-humanizer,.hza-ext) .hzk-lbl{font-size:12.5px;font-weight:700;color:var(--muted);}
+          :is(#tab-humanizer,.hza-ext) .hzk-num{font-family:'Space Grotesk','Cairo',sans-serif;font-size:24px;font-weight:800;color:var(--ink);line-height:1.15;}
+          :is(#tab-humanizer,.hza-ext) .hzk-sub{font-size:11.5px;font-weight:700;color:var(--muted);}
+          :is(#tab-humanizer,.hza-ext) .hzk .kpi-seg{margin-top:10px;}
+          :is(#tab-humanizer,.hza-ext) .hzk .kpi-pick{margin-top:8px;gap:6px;}
+          :is(#tab-humanizer,.hza-ext) .hzk .kpi-pick select{height:34px;line-height:normal;font-size:12px;padding:0 8px;text-overflow:clip;}
+          :is(#tab-humanizer,.hza-ext) .hzk .kpi-pick-arrow{height:34px;width:30px;}
           /* Add / deduct (compact) + free trial */
-          #tab-humanizer .hzk-tools{display:grid;grid-template-columns:minmax(0,1.7fr) minmax(0,1fr);gap:14px;margin-bottom:6px;}
-          @media (max-width:1000px){#tab-humanizer .hzk-tools{grid-template-columns:1fr;}}
-          #tab-humanizer .hzk-box{background:var(--paper);border:1px solid var(--paper-line);border-radius:16px;padding:12px 14px;}
-          #tab-humanizer .hzk-box-h{display:flex;align-items:center;gap:8px;margin-bottom:8px;font-size:13.5px;color:var(--ink);}
-          #tab-humanizer .hzk-help{width:18px;height:18px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;font-size:11px;font-weight:900;color:var(--muted);border:1px solid var(--paper-line);cursor:help;}
-          #tab-humanizer .hzk-box .hza-form{gap:6px;}
-          #tab-humanizer .hzk-box .hza-form label{font-size:10.5px;gap:2px;}
-          #tab-humanizer .hzk-box input,#tab-humanizer .hzk-box select{padding:5px 8px;font-size:12px;border-radius:8px;}
-          #tab-humanizer .hzk-adj #hzaAdjWords{width:90px !important;}
-          #tab-humanizer .hzk-adj #hzaAdjDays{width:64px !important;}
-          #tab-humanizer .hzk-adj #hzaAdjAmount{width:80px !important;}
-          #tab-humanizer .hzk-adj .hza-form label[style*="flex:1"]{min-width:120px !important;}
-          #tab-humanizer .hzk-box .hza-btn{padding:5px 10px;font-size:11.5px;}
-          #tab-humanizer .hzk-box .hza-sel{margin:6px 0;padding:7px 10px;}
-          #tab-humanizer .hzk-set #hzaFreeRuns,#tab-humanizer .hzk-set #hzaFreeWords{width:90px !important;}
+          :is(#tab-humanizer,.hza-ext) .hzk-tools{display:grid;grid-template-columns:minmax(0,1.7fr) minmax(0,1fr);gap:14px;margin-bottom:6px;}
+          @media (max-width:1000px){:is(#tab-humanizer,.hza-ext) .hzk-tools{grid-template-columns:1fr;}}
+          :is(#tab-humanizer,.hza-ext) .hzk-box{background:var(--paper);border:1px solid var(--paper-line);border-radius:16px;padding:12px 14px;}
+          :is(#tab-humanizer,.hza-ext) .hzk-box-h{display:flex;align-items:center;gap:8px;margin-bottom:8px;font-size:13.5px;color:var(--ink);}
+          :is(#tab-humanizer,.hza-ext) .hzk-help{width:18px;height:18px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;font-size:11px;font-weight:900;color:var(--muted);border:1px solid var(--paper-line);cursor:help;}
+          :is(#tab-humanizer,.hza-ext) .hzk-box .hza-form{gap:6px;}
+          :is(#tab-humanizer,.hza-ext) .hzk-box .hza-form label{font-size:10.5px;gap:2px;}
+          :is(#tab-humanizer,.hza-ext) .hzk-box input,:is(#tab-humanizer,.hza-ext) .hzk-box select{padding:5px 8px;font-size:12px;border-radius:8px;}
+          :is(#tab-humanizer,.hza-ext) .hzk-adj #hzaAdjWords{width:90px !important;}
+          :is(#tab-humanizer,.hza-ext) .hzk-adj #hzaAdjDays{width:64px !important;}
+          :is(#tab-humanizer,.hza-ext) .hzk-adj #hzaAdjAmount{width:80px !important;}
+          :is(#tab-humanizer,.hza-ext) .hzk-adj .hza-form label[style*="flex:1"]{min-width:120px !important;}
+          :is(#tab-humanizer,.hza-ext) .hzk-box .hza-btn{padding:5px 10px;font-size:11.5px;}
+          :is(#tab-humanizer,.hza-ext) .hzk-box .hza-sel{margin:6px 0;padding:7px 10px;}
+          :is(#tab-humanizer,.hza-ext) .hzk-set #hzaFreeRuns,:is(#tab-humanizer,.hza-ext) .hzk-set #hzaFreeWords{width:90px !important;}
+          /* Card buttons + the two pop-ups (add / deduct, settings) */
+          :is(#tab-humanizer,.hza-ext) .hzk-act{align-self:flex-start;display:inline-flex;align-items:center;gap:6px;margin-top:10px;padding:6px 12px;border-radius:10px;border:1px solid color-mix(in srgb,var(--kl) 35%,transparent);
+            background:var(--kl-wash);color:var(--kl);font:800 12px 'Cairo',sans-serif;cursor:pointer;transition:background .15s,color .15s;}
+          :is(#tab-humanizer,.hza-ext) .hzk-act:hover{background:var(--kl);color:#fff;}
+          :is(#tab-humanizer,.hza-ext) .hzk-act svg{width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;}
+          :is(#tab-humanizer,.hza-ext) .hza-pops{display:block;margin:0;}
+          .hza-pop{display:none;position:fixed;inset:0;z-index:8500;background:rgba(15,23,42,.55);align-items:center;justify-content:center;padding:18px;}
+          .hza-pop.open{display:flex;}
+          .hza-pop > .hzk-box{width:min(660px,100%);max-height:90vh;overflow:auto;padding:16px 18px !important;box-shadow:0 30px 70px -20px rgba(15,23,42,.45);}
+          .hza-pop .hzk-box-h{font-size:15px !important;}
+          .hza-pop-x{margin-inline-start:auto;border:0;background:transparent;font-size:24px;line-height:1;cursor:pointer;color:var(--muted);}
+          /* Runs table: code, TurniScan id under it */
+          .hzr-code{font-family:'IBM Plex Mono',monospace;font-size:11.5px;font-weight:800;color:var(--navy);white-space:nowrap;}
+          .hzr-ts{display:flex;align-items:center;gap:3px;margin-top:3px;font-family:'IBM Plex Mono',monospace;font-size:10.5px;color:var(--muted);white-space:nowrap;}
+          .hzr-ts i{font-style:normal;font-weight:900;font-size:9px;padding:0 4px;border-radius:4px;background:var(--paper-soft);border:1px solid var(--paper-line);}
+          .hzr-pk{font-family:'IBM Plex Mono',monospace;font-weight:800;font-size:11.5px;color:var(--blue-deep);cursor:pointer;text-decoration:underline dotted;text-underline-offset:3px;white-space:nowrap;}
+          .hzr-kind{display:inline-block;padding:2px 9px;border-radius:999px;font-size:11px;font-weight:800;white-space:nowrap;}
+          .hzr-kind.text{background:rgba(37,99,235,.10);color:#1d4ed8;}
+          .hzr-kind.doc{background:rgba(124,58,237,.10);color:#6d28d9;}
+          .hzr-kind.studio{background:rgba(13,148,136,.12);color:#0f766e;}
+          [data-theme="dark"] .hzr-kind.text{color:#93c5fd;} [data-theme="dark"] .hzr-kind.doc{color:#c4b5fd;} [data-theme="dark"] .hzr-kind.studio{color:#5eead4;}
+          .hzr-dt{font-size:11px;white-space:nowrap;}
+          .hzr-dt div{color:var(--muted);font-size:10.5px;}
           /* Balances table */
-          #tab-humanizer .hzk-tot{font-weight:900;color:#0f766e;}
-          [data-theme="dark"] #tab-humanizer .hzk-tot{color:#2dd4bf;}
+          :is(#tab-humanizer,.hza-ext) .hzk-tot{font-weight:900;color:#0f766e;}
+          [data-theme="dark"] :is(#tab-humanizer,.hza-ext) .hzk-tot{color:#2dd4bf;}
         </style>
 
         <!-- Old KPI row and the 14-day chart: replaced by the cards below, kept hidden -->
@@ -2339,6 +2371,7 @@
           <div class="hzk hzk-words">
             <div class="hzk-top"><div class="hzk-ic"><svg viewBox="0 0 24 24"><path d="M4 6h16M4 10h16M4 14h10M4 18h7"/></svg></div>
               <div class="hzk-body"><div class="hzk-lbl" data-i18n="hzk_words">كلمات متاحة عند العملاء</div><div class="hzk-num" id="hzkWordsNum">—</div><div class="hzk-sub" id="hzkWordsSub"></div></div></div>
+            <button type="button" class="hzk-act" onclick="hzaOpenPop('set')"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg><span data-i18n="hza2_settings_title">إعدادات الأنسنة</span></button>
           </div>
           <div class="hzk hzk-cust">
             <div class="hzk-top"><div class="hzk-ic"><svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.6-3.4 3.2-5.5 6.5-5.5s5.9 2.1 6.5 5.5"/><path d="M16 4.6a3.5 3.5 0 0 1 0 6.8M18.5 14.8c1.7.8 2.8 2.6 3.1 5.2"/></svg></div>
@@ -2347,48 +2380,21 @@
           <div class="hzk hzk-sales">
             <div class="hzk-top"><div class="hzk-ic"><svg viewBox="0 0 24 24"><rect x="3" y="6" width="18" height="13" rx="2"/><path d="M3 10h18M7 15h3"/></svg></div>
               <div class="hzk-body"><div class="hzk-lbl" data-i18n="hza_k_sales">مبيعات الباقات (30 يوم)</div><div class="hzk-num" id="hzkSalesNum">—</div><div class="hzk-sub" id="hzkSalesSub"></div></div></div>
+            <button type="button" class="hzk-act" onclick="hzaOpenPop('adj')"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg><span data-i18n="hza_adjust_title">إضافة / خصم كلمات لعميل</span></button>
           </div>
         </div>
 
         <!-- Add / deduct words (compact) + free trial and visibility -->
-        <div class="hzk-tools">
-          <div class="hzk-box hzk-adj">
-            <div class="hzk-box-h"><b data-i18n="hza_adjust_title">إضافة / خصم كلمات لعميل</b><span class="hzk-help" tabindex="0" data-i18n-title="hza_adjust_hint">?</span></div>
-            <div class="hza-form">
-              <label style="flex:1;min-width:200px;"><span data-i18n="hza_find">العميل</span>
-                <input type="search" id="hzaFind" dir="auto" autocomplete="off" oninput="hzaFindUser()" data-i18n-ph="hza_find_ph" placeholder="كود العميل (PK1) أو الاسم أو الإيميل"></label>
-            </div>
-            <div class="hza-pick" id="hzaPick"></div>
-            <div id="hzaSel"></div>
-            <div class="hza-form" id="hzaAdjForm" style="display:none;">
-              <label><span data-i18n="hza_words">عدد الكلمات</span><input type="number" id="hzaAdjWords" min="1" step="500" value="1000" style="width:120px;"></label>
-              <label><span data-i18n="hza_days">صالحة (يوم)</span><input type="number" id="hzaAdjDays" min="0" value="30" style="width:90px;"></label>
-              <label><span data-i18n="hza_amount">المبلغ المدفوع (ج.م)</span><input type="number" id="hzaAdjAmount" min="0" step="1" value="0" style="width:120px;"></label>
-              <label style="flex:1;min-width:160px;"><span data-i18n="hza_note">ملاحظة</span><input type="text" id="hzaAdjNote" maxlength="200"></label>
-              <button class="hza-btn green" onclick="hzaAdjust(1)" data-i18n="hza_add">+ إضافة</button>
-              <button class="hza-btn red" onclick="hzaAdjust(-1)" data-i18n="hza_deduct">− خصم</button>
-            </div>
-            <div style="display:none;">
-            <p class="hza-muted" style="margin:8px 0 0;" data-i18n="hza_amount_hint">المبلغ اللي العميل دفعه بيتحسب في الإيرادات وكله ربح. سيبه 0 لو الكلمات هدية. في الخصم: اكتب المبلغ اللي رجعته للعميل عشان يتشال من الإيرادات.</p>
-            <p class="hza-muted" style="margin:6px 0 0;" data-i18n="hza_adjust_hint">الإضافة بتعمل رصيد كلمات جديد بمدة صلاحية (0 = بدون انتهاء). الخصم بياخد من الرصيد اللي هينتهي الأول.</p>
-            </div>
+        <div class="section-title"><span data-i18n="hza_runs_title">عمليات إعادة الصياغة (TurniScan)</span></div>
+        <div class="panel">
+          <div class="hza-filters">
+            <label><span data-i18n="hza_status">الحالة</span><select id="hzaFStatus" onchange="hzaRunsReload()"><option value="" data-i18n="hza_all">الكل</option><option value="running" data-i18n="hza_running">جارية</option><option value="done" data-i18n="hza_done">ناجحة</option><option value="failed" data-i18n="hza_failed">فشلت</option></select></label>
+            <label><span data-i18n="hza_kind">النوع</span><select id="hzaFKind" onchange="hzaRunsReload()"><option value="" data-i18n="hza_all">الكل</option><option value="text" data-i18n="hza_k_text">لصق نص</option><option value="doc" data-i18n="hza_k_doc">ملفات</option><option value="studio" data-i18n="hza_k_studio">الاستوديو</option></select></label>
+            <label><span data-i18n="hza_charge">الخصم</span><select id="hzaFCharge" onchange="hzaRunsReload()"><option value="" data-i18n="hza_all">الكل</option><option value="plan" data-i18n="hza_c_plan">الخطة</option><option value="words" data-i18n="hza_c_words">باقة كلمات</option><option value="slots" data-i18n="hza_c_slots">فحوصات</option></select></label>
+            <label style="flex:1;"><span data-i18n="hza_search">بحث</span><input type="search" id="hzaFQ" dir="auto" oninput="hzaRunsSearch()" data-i18n-ph="hza_runs_ph" placeholder="كود العميل، الاسم، الإيميل أو رقم العملية عند TurniScan" style="max-width:420px;"></label>
           </div>
-          <div class="hzk-box hzk-set">
-            <div class="hzk-box-h"><b data-i18n="hza2_settings_title">إعدادات الأنسنة</b></div>
-            <div class="hza-form">
-              <label><span data-i18n="hza2_wpc">كلمات هدية لكل فحص</span><input type="number" id="hza2Wpc" min="0" max="10000" step="50" style="width:90px;"></label>
-              <label><span data-i18n="hza2_cap">حد يومي للغير محدود</span><input type="number" id="hza2Cap" min="1000" max="1000000" step="1000" style="width:100px;"></label>
-              <label><span data-i18n="hza2_free">كلمات التجربة المجانية (عملية واحدة)</span><input type="number" id="hza2Free" min="30" max="10000" step="50" style="width:90px;"></label>
-              <button class="hza-btn solid" onclick="hza2Save()" data-i18n="hza_save">حفظ</button>
-            </div>
-            <div class="hza-muted" id="hza2Info" style="margin-top:8px;"></div>
-            <div class="hza-form" style="display:none;">
-              <label><span data-i18n="hza_free_runs">عمليات مجانية (مرة واحدة لكل حساب)</span><input type="number" id="hzaFreeRuns" min="0" max="100" style="width:110px;"></label>
-              <label><span data-i18n="hza_free_words">حد الكلمات للعملية المجانية</span><input type="number" id="hzaFreeWords" min="30" max="10000" step="50" style="width:130px;"></label>
-              <button class="hza-btn solid" onclick="hzaSaveSettings()" data-i18n="hza_save">حفظ</button>
-            </div>
-            <div class="hza-muted" id="hzaSetInfo" style="margin-top:8px;display:none;"></div>
-          </div>
+          <div style="overflow-x:auto;"><table class="tbl" id="hzaRuns"></table></div>
+          <div class="hza-pager" id="hzaPager"></div>
         </div>
 
         <div class="section-title"><span data-i18n="hza_customers_title">أرصدة العملاء</span></div>
@@ -2402,23 +2408,10 @@
           <div id="hzaCust"></div>
         </div>
 
-        <div class="section-title"><span data-i18n="hza_runs_title">عمليات إعادة الصياغة (TurniScan)</span></div>
-        <div class="panel">
-          <div class="hza-filters">
-            <label><span data-i18n="hza_status">الحالة</span><select id="hzaFStatus" onchange="hzaRunsReload()"><option value="" data-i18n="hza_all">الكل</option><option value="running" data-i18n="hza_running">جارية</option><option value="done" data-i18n="hza_done">ناجحة</option><option value="failed" data-i18n="hza_failed">فشلت</option></select></label>
-            <label><span data-i18n="hza_kind">النوع</span><select id="hzaFKind" onchange="hzaRunsReload()"><option value="" data-i18n="hza_all">الكل</option><option value="text" data-i18n="hza_k_text">لصق نص</option><option value="doc" data-i18n="hza_k_doc">ملفات</option><option value="studio" data-i18n="hza_k_studio">الاستوديو</option></select></label>
-            <label><span data-i18n="hza_charge">الخصم</span><select id="hzaFCharge" onchange="hzaRunsReload()"><option value="" data-i18n="hza_all">الكل</option><option value="plan" data-i18n="hza_c_plan">الخطة</option><option value="words" data-i18n="hza_c_words">باقة كلمات</option><option value="slots" data-i18n="hza_c_slots">فحوصات</option></select></label>
-            <label style="flex:1;"><span data-i18n="hza_search">بحث</span><input type="search" id="hzaFQ" dir="auto" oninput="hzaRunsSearch()" data-i18n-ph="hza_runs_ph" placeholder="كود العميل، الاسم، الإيميل أو رقم العملية عند TurniScan" style="max-width:420px;"></label>
-          </div>
-          <div style="overflow-x:auto;"><table class="tbl" id="hzaRuns"></table></div>
-          <div class="hza-pager" id="hzaPager"></div>
-        </div>
-
         <div class="section-title"><span data-i18n="hza_purch_title">عمليات الشحن (باقات الكلمات)</span></div>
         <div class="panel"><div style="overflow-x:auto;"><table class="tbl" id="hzaPurch"></table></div>
           <div class="hza-pager" id="hzaPurchPager"></div></div>
 
-        <div id="hzaModal" onclick="if(event.target===this)hzaCloseRun()"><div class="hza-m" id="hzaModalBody"></div></div>
       </div>
 
       <div class="tabpane" id="tab-heatmap">
@@ -2607,7 +2600,7 @@
               <thead><tr>
                 <th data-i18n="cr_col_txcode">كود العملية</th>
                 <th>PK</th>
-                <th data-i18n="cr_col_name">الاسم</th>
+                <th class="nm-col" data-i18n="cr_col_name">الاسم</th>
                 <th data-i18n="cr_col_plan">الخطة / السبب</th>
                 <th data-i18n="cr_col_amount">المبلغ</th>
                 <th data-i18n="cr_col_credits">الفحوصات</th>
@@ -5031,7 +5024,30 @@ async function loadOvManualPayments(){
     </div>`;
   }).join('');
 }
+// Today's humanizer runs on the Dashboard (Cairo day), 5 per page.
+const hztS = { rows: [], page: 0, size: 5 };
+async function hztLoad(){
+  const tb = document.getElementById('hztTable'); if (!tb) return;
+  const { data, error } = await supabaseClient.rpc('admin_hz_runs_today');
+  if (error) return;
+  hztS.rows = Array.isArray(data) ? data : [];
+  document.getElementById('hztCount').textContent = hztS.rows.length;
+  hztRender();
+}
+function hztRender(){
+  const tb = document.getElementById('hztTable'); if (!tb || typeof hzaRunRow !== 'function') return;
+  const total = hztS.rows.length, pages = Math.max(1, Math.ceil(total / hztS.size));
+  hztS.page = Math.min(hztS.page, pages - 1);
+  const list = hztS.rows.slice(hztS.page * hztS.size, (hztS.page + 1) * hztS.size);
+  tb.innerHTML = hzaRunHead() + `<tbody>${list.length ? list.map(r => hzaRunRow(r)).join('') : `<tr><td colspan="9" style="text-align:center;color:var(--muted);padding:20px;">${t('hzt_empty')}</td></tr>`}</tbody>`;
+  document.getElementById('hztPager').innerHTML = total > hztS.size
+    ? `<span>${hztS.page * hztS.size + 1}–${Math.min(total, (hztS.page + 1) * hztS.size)} / ${total}</span><span class="hza-pg-r">
+        <button class="hza-btn" ${hztS.page ? '' : 'disabled'} onclick="hztS.page--;hztRender()">${t('hza_prev')}</button>
+        <button class="hza-btn" ${hztS.page < pages - 1 ? '' : 'disabled'} onclick="hztS.page++;hztRender()">${t('hza_next')}</button></span>` : '';
+}
+setInterval(() => { if (document.visibilityState === 'visible' && document.getElementById('tab-overview')?.classList.contains('on')) hztLoad(); }, 30000);
 async function loadOverview(){
+  hztLoad();
   if (typeof ovSetLoading === 'function') ovSetLoading(true);
   loadOvManualPayments();
   await loadSlotData();
@@ -5205,7 +5221,7 @@ function renderProblemOrdersList(){
     return `<tr class="row-bad">
       <td class="mono" style="font-size:10.5px;color:var(--muted);white-space:nowrap;"><span class="badge pi-badge">${ar ? 'دفع' : 'Payment'}</span> ${escapeHtml(code)}${cpBtn(code)}</td>
       <td class="mono" style="color:var(--blue-deep);font-weight:700;white-space:nowrap;">${x.user_id ? clickablePk(x.user_id, p.pk_number) : '—'}</td>
-      <td style="white-space:nowrap;"><b style="font-size:12px;">${escapeHtml(p.full_name||'—')}</b></td>
+      <td class="nm-col" style="white-space:nowrap;"><b style="font-size:12px;">${escapeHtml(p.full_name||'—')}</b></td>
       <td class="prob-file"><div class="prob-file-name">${escapeHtml(x.gateway||'—')}${x.ref ? ` · <span class="mono">${escapeHtml(x.ref)}</span>${cpBtn(x.ref)}` : ''}</div></td>
       <td class="prob-reason"><span class="prob-reason-txt">${escapeHtml(err)}</span>${err ? cpBtn(err) : ''}</td>
       <td class="prob-act" style="white-space:nowrap;">${x.user_id ? `<button class="msg-btn" onclick="composeMessage('${x.user_id}','${code}')">✉</button>` : ''}<button class="msg-btn" title="${ar ? 'تم الحل' : 'Resolved'}" onclick="resolvePaymentIssue('${x.id}')">✓</button></td>
@@ -5213,7 +5229,7 @@ function renderProblemOrdersList(){
   }).join('');
   el.innerHTML = `<div class="prob-wrap"><table class="tbl prob-tbl">
     <thead><tr>
-      <th>${t('th_order')}</th><th>PK</th><th>${t('cr_col_name')}</th><th>${t('th_file')}</th><th>${t('reason_label')}</th><th></th>
+      <th>${t('th_order')}</th><th>PK</th><th class="nm-col">${t('cr_col_name')}</th><th>${t('th_file')}</th><th>${t('reason_label')}</th><th></th>
     </tr></thead>
     <tbody>` + issueRows + problems.map(o => {
     const p = profilesByUserId[o.user_id] || {};
@@ -5222,7 +5238,7 @@ function renderProblemOrdersList(){
     return `<tr class="row-bad">
       <td class="mono" style="font-size:10.5px;color:var(--muted);white-space:nowrap;">${escapeHtml(o.display_id||o.id.slice(0,8))}${cpBtn(o.display_id||o.id.slice(0,8))}</td>
       <td class="mono" style="color:var(--blue-deep);font-weight:700;white-space:nowrap;">${clickablePk(o.user_id, p.pk_number)}</td>
-      <td style="white-space:nowrap;"><b style="font-size:12px;">${escapeHtml(p.full_name||'—')}</b></td>
+      <td class="nm-col" style="white-space:nowrap;"><b style="font-size:12px;">${escapeHtml(p.full_name||'—')}</b></td>
       <td class="prob-file"><div class="prob-file-name" title="${escapeHtml(o.file_name||'')}">${escapeHtml(o.file_name||'—')}</div></td>
       <td class="prob-reason"><span class="prob-reason-txt">${reason}</span>${shown ? cpBtn(shown) : ''}</td>
       <td class="prob-act">${o.user_id ? `<button class="msg-btn" onclick="composeMessage('${o.user_id}','${o.display_id||o.id.slice(0,8)}')">✉</button>` : ''}</td>
@@ -6242,7 +6258,9 @@ function cpBtn(text){
 function clickablePk(userId, pkNumber){
   const label = 'PK' + formatPkNumber(pkNumber);
   if (!userId || pkNumber == null) return label;
-  return '<span class="pk-click" onclick="openProfilePopup(\'' + userId + '\',\'' + label + '\')" title="عرض ملف العميل" style="cursor:pointer;text-decoration:underline dotted;text-underline-offset:3px;">' + label + '</span>' + cpBtn(label);
+  // Hover: the customer's name (the code alone is written in the tables).
+  const nm = profilesByUserId[userId]?.full_name || profilesByUserId[userId]?.email || '';
+  return '<span class="pk-click" onclick="openProfilePopup(\'' + userId + '\',\'' + label + '\')" title="' + escapeHtml(nm || 'عرض ملف العميل') + '" style="cursor:pointer;text-decoration:underline dotted;text-underline-offset:3px;">' + label + '</span>' + cpBtn(label);
 }
 
 /* ================================================================
@@ -6381,6 +6399,61 @@ function deliveryTime(o){
     </div>
   </div>
   <div id="profilePopupOverlay" onclick="closeProfilePopup()" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,0.4);z-index:499;"></div>
+  <!-- CUSTOMER HUMANIZER FILE (balance, top-ups, runs) -->
+  <div class="profile-popup hza-ext" id="hzProfilePopup" style="z-index:520;">
+    <div class="profile-popup-head">
+      <h2 id="hzProfileTitle">ملف الأنسنة</h2>
+      <button class="popup-close-btn" onclick="hzaCloseCustomer()">✕</button>
+    </div>
+    <div class="profile-popup-body" id="hzProfileBody"></div>
+  </div>
+  <div id="hzProfileOverlay" onclick="hzaCloseCustomer()" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,0.4);z-index:519;"></div>
+  <!-- Humanizer pop-ups: add / deduct words, settings, run view -->
+        <div class="hzk-tools hza-pops hza-ext">
+          <div class="hza-pop" id="hzaPopAdj" onclick="if(event.target===this)hzaClosePop()">
+          <div class="hzk-box hzk-adj">
+            <div class="hzk-box-h"><b data-i18n="hza_adjust_title">إضافة / خصم كلمات لعميل</b><button type="button" class="hza-pop-x" onclick="hzaClosePop()" aria-label="Close">×</button><span class="hzk-help" tabindex="0" data-i18n-title="hza_adjust_hint">?</span></div>
+            <div class="hza-form">
+              <label style="flex:1;min-width:200px;"><span data-i18n="hza_find">العميل</span>
+                <input type="search" id="hzaFind" dir="auto" autocomplete="off" oninput="hzaFindUser()" data-i18n-ph="hza_find_ph" placeholder="كود العميل (PK1) أو الاسم أو الإيميل"></label>
+            </div>
+            <div class="hza-pick" id="hzaPick"></div>
+            <div id="hzaSel"></div>
+            <div class="hza-form" id="hzaAdjForm" style="display:none;">
+              <label><span data-i18n="hza_words">عدد الكلمات</span><input type="number" id="hzaAdjWords" min="1" step="500" value="1000" style="width:120px;"></label>
+              <label><span data-i18n="hza_days">صالحة (يوم)</span><input type="number" id="hzaAdjDays" min="0" value="30" style="width:90px;"></label>
+              <label><span data-i18n="hza_amount">المبلغ المدفوع (ج.م)</span><input type="number" id="hzaAdjAmount" min="0" step="1" value="0" style="width:120px;"></label>
+              <label style="flex:1;min-width:160px;"><span data-i18n="hza_note">ملاحظة</span><input type="text" id="hzaAdjNote" maxlength="200"></label>
+              <button class="hza-btn green" onclick="hzaAdjust(1)" data-i18n="hza_add">+ إضافة</button>
+              <button class="hza-btn red" onclick="hzaAdjust(-1)" data-i18n="hza_deduct">− خصم</button>
+            </div>
+            <div style="display:none;">
+            <p class="hza-muted" style="margin:8px 0 0;" data-i18n="hza_amount_hint">المبلغ اللي العميل دفعه بيتحسب في الإيرادات وكله ربح. سيبه 0 لو الكلمات هدية. في الخصم: اكتب المبلغ اللي رجعته للعميل عشان يتشال من الإيرادات.</p>
+            <p class="hza-muted" style="margin:6px 0 0;" data-i18n="hza_adjust_hint">الإضافة بتعمل رصيد كلمات جديد بمدة صلاحية (0 = بدون انتهاء). الخصم بياخد من الرصيد اللي هينتهي الأول.</p>
+            </div>
+          </div>
+          </div>
+          <div class="hza-pop" id="hzaPopSet" onclick="if(event.target===this)hzaClosePop()">
+          <div class="hzk-box hzk-set">
+            <div class="hzk-box-h"><b data-i18n="hza2_settings_title">إعدادات الأنسنة</b><button type="button" class="hza-pop-x" onclick="hzaClosePop()" aria-label="Close">×</button></div>
+            <div class="hza-form">
+              <label><span data-i18n="hza2_wpc">كلمات هدية لكل فحص</span><input type="number" id="hza2Wpc" min="0" max="10000" step="50" style="width:90px;"></label>
+              <label><span data-i18n="hza2_cap">حد يومي للغير محدود</span><input type="number" id="hza2Cap" min="1000" max="1000000" step="1000" style="width:100px;"></label>
+              <label><span data-i18n="hza2_free">كلمات التجربة المجانية (عملية واحدة)</span><input type="number" id="hza2Free" min="30" max="10000" step="50" style="width:90px;"></label>
+              <button class="hza-btn solid" onclick="hza2Save()" data-i18n="hza_save">حفظ</button>
+            </div>
+            <div class="hza-muted" id="hza2Info" style="margin-top:8px;"></div>
+            <div class="hza-form" style="display:none;">
+              <label><span data-i18n="hza_free_runs">عمليات مجانية (مرة واحدة لكل حساب)</span><input type="number" id="hzaFreeRuns" min="0" max="100" style="width:110px;"></label>
+              <label><span data-i18n="hza_free_words">حد الكلمات للعملية المجانية</span><input type="number" id="hzaFreeWords" min="30" max="10000" step="50" style="width:130px;"></label>
+              <button class="hza-btn solid" onclick="hzaSaveSettings()" data-i18n="hza_save">حفظ</button>
+            </div>
+            <div class="hza-muted" id="hzaSetInfo" style="margin-top:8px;display:none;"></div>
+          </div>
+          </div>
+        </div>
+
+  <div id="hzaModal" class="hza-ext" onclick="if(event.target===this)hzaCloseRun()"><div class="hza-m" id="hzaModalBody"></div></div>
 
   <!-- EDIT BROADCAST MODAL -->
   <div id="editBroadcastModal" style="display:none;position:fixed;inset:0;background:rgba(15,23,42,.55);z-index:9999;align-items:center;justify-content:center;padding:20px;">
@@ -8799,8 +8872,8 @@ function stOrdRow(o){
   return `<tr class="${rowCls}">
     <td><input type="checkbox" class="st-cb" aria-label="تحديد الطلب" ${stS.ordSel.has(o.id) ? 'checked' : ''} onchange="stOrdToggle('${o.id}', this.checked)"></td>
     <td class="st-start st-wrap st-col"><div class="st-name">${stEsc(o.product_name)}</div><div class="st-muted"><bdi>${stEsc(o.plan_name)}</bdi> · ${stDays(o.duration_days)} · ${o.delivery_type === 'instant' ? 'فوري' : 'اشتراك'}</div><div class="st-muted">${fmtDateTime(o.created_at)}</div></td>
-    <td class="st-start st-wrap st-col"><button type="button" class="msg-btn" style="border:none;padding:0;background:none;font-weight:700;font-size:12.5px;" onclick="stOrdSet({user:'${uid}'})" title="اعرض طلبات العميل ده بس">${stEsc(c.full_name || '—')}</button>
-      <div class="st-muted">${c.pk_number != null ? clickablePk(o.user_id, c.pk_number) : ''}${c.email ? ` · <span class="st-mono">${stEsc(c.email)}</span>` : ''}</div></td>
+    <td class="st-start st-wrap st-col"><button type="button" class="msg-btn" style="border:none;padding:0;background:none;font-weight:700;font-size:12.5px;" onclick="stOrdSet({user:'${uid}'})" title="${stEsc(c.full_name || '')}">${stPk(c) || stEsc(c.full_name || '—')}</button>${stPk(c) ? cpBtn(stPk(c)) : ''}
+      <div class="st-muted" style="display:none;">${c.pk_number != null ? clickablePk(o.user_id, c.pk_number) : ''}${c.email ? ` · <span class="st-mono">${stEsc(c.email)}</span>` : ''}</div></td>
     <td>${stMoney(o.price_egp)}${Number(o.discount_egp) > 0 ? `<div class="st-muted"><s>${stMoney(o.list_price_egp)}</s>${o.coupon_code ? ` · <span class="st-mono">${stEsc(o.coupon_code)}</span>` : ''}</div>` : ''}</td>
     <td class="st-muted">${stEsc(stPayLabel(o))}</td>
     <td>${stBadge(cls, lbl)}${st === 'scheduled' ? `<div class="st-muted">${fmtDateTime(o.deliver_at)}</div>` : ''}</td>
@@ -9329,7 +9402,7 @@ async function stCpUsage(code){
     <p class="st-msub">${(data || []).length ? `${data.length} مرة` : 'لسه محدش استخدمه. الاستخدامات اللي قبل تحديث المتجر مش متسجلة بالتفصيل.'}</p>
     ${(data || []).length ? `<div style="overflow-x:auto;"><table class="tbl"><thead><tr><th class="st-start">العميل</th><th>المنتج</th><th>الخصم</th><th>التاريخ</th></tr></thead><tbody>${data.map(u => {
       const c = stS.people[u.user_id] || {};
-      return `<tr><td class="st-start">${stEsc(c.full_name || '—')} <span class="st-muted">${stPk(c)}</span></td><td>${stEsc(stProdById(u.product_id)?.name_ar || '—')}</td><td>${stMoney(u.discount_egp)}</td><td class="st-muted">${fmtDateTime(u.used_at)}</td></tr>`;
+      return `<tr><td class="st-start"><b title="${stEsc(c.full_name || '')}">${stPk(c)}</b></td><td>${stEsc(stProdById(u.product_id)?.name_ar || '—')}</td><td>${stMoney(u.discount_egp)}</td><td class="st-muted">${fmtDateTime(u.used_at)}</td></tr>`;
     }).join('')}</tbody></table></div>` : ''}
     <div class="st-foot"><button type="button" class="btn btn-primary" onclick="stModalClose()">تمام</button></div>`;
 }
@@ -9517,7 +9590,7 @@ async function loadDevApiTab(){
   const fhead = ar ? ['الطلب', 'العميل', 'الحالة', 'رد السيرفر', 'المحاولات', 'آخر محاولة', 'العنوان'] : ['Order', 'Customer', 'Status', 'Server answer', 'Tries', 'Last try', 'URL'];
   fl.innerHTML = `<thead><tr>${fhead.map(h => `<th>${h}</th>`).join('')}</tr></thead><tbody>${bad.length ? bad.map(r => `<tr>
       <td><b>${escapeHtml(r.display_id)}</b>${r.custom_id ? `<div class="da-key" style="color:var(--muted);">${escapeHtml(r.custom_id)}</div>` : ''}</td>
-      <td>PK${escapeHtml(String(r.pk_number ?? '—'))} · ${escapeHtml(r.full_name || '')}</td>
+      <td><b title="${escapeHtml(r.full_name || '')}">PK${escapeHtml(formatPkNumber(r.pk_number))}</b></td>
       <td>${escapeHtml(r.status)}</td>
       <td><span class="da-pill bad">${r.webhook_status ? 'HTTP ' + escapeHtml(String(r.webhook_status)) : (ar ? 'لا رد' : 'No answer')}</span></td>
       <td>${n(r.webhook_attempts)} / 4</td>
@@ -9554,7 +9627,7 @@ function daPaintAccounts(){
   if (info) info.textContent = q ? (ar ? `${shown.length} من ${list.length}` : `${shown.length} of ${list.length}`) : '';
   const head = ar ? ['العميل', 'المفتاح', 'آخر استخدام', 'النهارده / الإجمالي', 'ملفات 30 يوم', 'Webhook', ''] : ['Customer', 'Key', 'Last used', 'Today / Total', 'Files (30d)', 'Webhook', ''];
   acc.innerHTML = `<thead><tr>${head.map(h => `<th>${h}</th>`).join('')}</tr></thead><tbody>${shown.length ? shown.map(r => `<tr${r.user_id === daS.cur ? ' class="da-sel"' : ''}>
-      <td class="da-who" onclick="daOpenCustomer('${r.user_id}')" title="${ar ? 'تفاصيل العميل' : 'Customer details'}"><b>PK${escapeHtml(String(r.pk_number ?? '—'))}</b> · ${escapeHtml(r.full_name || '')}<div style="font-size:11px;color:var(--muted);direction:ltr;unicode-bidi:isolate;">${escapeHtml(r.email || '')}</div>${r.allowed ? '' : `<span class="da-pill off">${ar ? 'الـ API مقفول للحساب' : 'API not allowed'}</span>`}</td>
+      <td class="da-who" onclick="daOpenCustomer('${r.user_id}')" title="${ar ? 'تفاصيل العميل' : 'Customer details'}"><b title="${escapeHtml(r.full_name || '')}">PK${escapeHtml(formatPkNumber(r.pk_number))}</b><div style="font-size:11px;color:var(--muted);direction:ltr;unicode-bidi:isolate;">${escapeHtml(r.email || '')}</div>${r.allowed ? '' : `<span class="da-pill off">${ar ? 'الـ API مقفول للحساب' : 'API not allowed'}</span>`}</td>
       <td>${r.key_id ? `<span class="da-key">${escapeHtml(r.key_prefix)}…</span><div style="font-size:11px;color:var(--muted);">${escapeHtml(fmtDate(r.key_created))}</div>` : `<span class="da-pill off">${ar ? 'لا يوجد مفتاح' : 'No key'}</span>`}</td>
       <td>${r.last_used ? escapeHtml(fmtDateTime(r.last_used)) : '—'}</td>
       <td><b>${n(r.today_calls)}</b> / ${n(r.total_calls)}</td>
@@ -9637,7 +9710,7 @@ async function daLoadLog(page){
       const cls = r.status < 400 ? 'ok' : r.status === 429 || r.status === 402 ? 'warn' : 'bad';
       return `<tr>
       <td style="white-space:nowrap;">${escapeHtml(fmtDateTime(r.at))}</td>
-      <td>${r.user_id ? `<span class="da-who" onclick="daOpenCustomer('${r.user_id}')" title="${ar ? 'تفاصيل العميل' : 'Customer details'}"><b>PK${escapeHtml(String(who?.pk_number ?? '—'))}</b> ${escapeHtml(who?.full_name || '')}</span>` : `<span class="da-pill off">${ar ? 'مفتاح غير صالح' : 'Invalid key'}</span>`}</td>
+      <td>${r.user_id ? `<span class="da-who" onclick="daOpenCustomer('${r.user_id}')" title="${escapeHtml(who?.full_name || (ar ? 'تفاصيل العميل' : 'Customer details'))}"><b>PK${escapeHtml(formatPkNumber(who?.pk_number))}</b></span>` : `<span class="da-pill off">${ar ? 'مفتاح غير صالح' : 'Invalid key'}</span>`}</td>
       <td><span class="da-key">${escapeHtml(r.method || '')} ${escapeHtml(r.endpoint || '')}</span>${r.sandbox ? ` <span class="da-pill warn" title="${ar ? 'طلب تجربة: الملف مابيتفحصش ومابيخصمش رصيد' : 'Test request: the file is not checked and uses no credit'}">${ar ? 'تجربة' : 'Sandbox'}</span>` : ''}</td>
       <td><span class="da-pill ${cls}">${escapeHtml(String(r.status ?? '—'))}</span></td>
       <td><span dir="ltr">${r.ms != null ? Number(r.ms).toLocaleString('en-US') + ' ms' : '—'}</span></td>
@@ -10265,7 +10338,7 @@ function renderCreditsTable(rows){
     return `<tr class="${ROW[r.kind] || ''}">
       <td data-label="${escapeHtml(t('cr_col_txcode'))}" class="mono" style="font-size:10px;color:var(--muted);white-space:nowrap;">${escapeHtml(r.code)}${cpBtn(r.code)}</td>
       <td data-label="PK" class="mono" style="color:var(--blue-deep);font-weight:700;white-space:nowrap;">${r.pk_number != null ? clickablePk(r.user_id, r.pk_number) : '—'}</td>
-      <td data-label="${escapeHtml(t('cr_col_name'))}"><b style="font-size:12px;">${escapeHtml(r.full_name)}</b></td>
+      <td class="nm-col" data-label="${escapeHtml(t('cr_col_name'))}"><b style="font-size:12px;">${escapeHtml(r.full_name)}</b></td>
       <td data-label="${escapeHtml(t('cr_col_plan'))}" style="font-size:11.5px;">${escapeHtml(r.plan)}</td>
       <td data-label="${escapeHtml(t('cr_col_amount'))}" style="font-size:11.5px;">${amt ? `<b>${escapeHtml(amt)}</b>` : `<span style="color:var(--muted);font-size:11px;">${ar ? 'بدون دفع' : 'No payment'}</span>`}${gw ? `<br><small style="color:var(--muted);">${escapeHtml(gw)}</small>` : ''}</td>
       <td data-label="${escapeHtml(t('cr_col_credits'))}" style="font-weight:800;color:${n < 0 ? 'var(--danger)' : 'var(--ok)'};">${escapeHtml(slotTxt)}</td>
@@ -12533,7 +12606,10 @@ Object.assign(I18N.ar, {
   hzk_runs: 'العمليات', hzk_words: 'كلمات متاحة عند العملاء', hzk_words_sub: 'خطة + باقات كلمات + فحوصات', hzk_cust: 'عملاء ليهم رصيد',
   hzk_unlimited_cust: 'عميل بلا حدود', hzk_tier_cust: 'بباقة فحص', hzk_free_cust: 'تجربة مجانية', hzk_unlimited: 'بلا حدود',
   hzk_col_plan_left: 'المتبقي من الخطة', hzk_col_packs: 'باقات الكلمات', hzk_col_slots: 'فحوصات متاحة', hzk_col_total: 'إجمالي الكلمات المتاحة',
-  nav_humanizer: 'أنسنة النصوص', hza_chart_title: 'العمليات آخر 14 يوم', hza_done: 'ناجحة', hza_failed: 'فشلت', hza_running: 'جارية',
+  nav_humanizer: 'أنسنة النصوص',
+  hza_col_code: 'الكود', hza_col_tsdur: 'مدة TurniScan', hzp_title: 'ملف الأنسنة', hzp_runs: 'عمليات الأنسنة', hzp_topups: 'عمليات الشحن',
+  hzp_words_done: 'كلمات اتأنسنت', hzp_trial: 'التجربة المجانية', hzp_trial_used: 'اتستخدمت', hzp_trial_left: 'متاحة', hzp_unl: 'باقات بلا حدود',
+  hzp_check_file: 'ملف الفحص', hzt_title: 'عمليات الأنسنة النهارده', hzt_empty: 'مفيش عمليات أنسنة النهارده لسه', hza_chart_title: 'العمليات آخر 14 يوم', hza_done: 'ناجحة', hza_failed: 'فشلت', hza_running: 'جارية',
   hza_by_charge: 'الخصم من (30 يوم):', hza_errors: 'أخطاء TurniScan (30 يوم):', hza_no_errors: 'مفيش أخطاء',
   hza_adjust_title: 'إضافة / خصم كلمات لعميل', hza_find: 'العميل', hza_find_ph: 'كود العميل (PK1) أو الاسم أو الإيميل',
   hza_words: 'عدد الكلمات', hza_days: 'صالحة (يوم)', hza_note: 'ملاحظة', hza_add: '+ إضافة', hza_deduct: '− خصم',
@@ -12616,6 +12692,9 @@ Object.assign(I18N.en, {
   hza_make_all: 'Show to all customers', hza_make_testers: 'Hide (test accounts only)',
   hza_confirm_all: 'The AI Humanizer tab will show for every signed-in customer. Sure?', hza_confirm_testers: 'The tab will be hidden from customers and stay for test accounts only. Sure?',
   hza_confirm_refund: 'Give back what this run took (words, slots or the free run)?', hza_refunded_ok: 'Refunded to the customer',
+  hza_col_code: 'Code', hza_col_tsdur: 'TurniScan time', hzp_title: 'Humanizer file', hzp_runs: 'Humanizer runs', hzp_topups: 'Top-ups',
+  hzp_words_done: 'Words humanized', hzp_trial: 'Free trial', hzp_trial_used: 'Used', hzp_trial_left: 'Available', hzp_unl: 'Unlimited packs',
+  hzp_check_file: 'Check file', hzt_title: "Today's humanizer runs", hzt_empty: 'No humanizer runs today yet',
 });
 
 /* ---------------- AI HUMANIZER (TurniScan /v1/humanize) ---------------- */
@@ -12646,7 +12725,45 @@ function hzaDate(v){
   const d = new Date(v);
   return d.toLocaleString(currentLang === 'ar' ? 'ar-EG' : 'en-GB', { day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit' });
 }
-function hzaWho(r){ return `PK${escapeHtml(String(r.pk_number ?? '—'))} · <b>${escapeHtml(r.full_name || r.email || '')}</b>`; }
+function hzaWho0(r){ return `PK${escapeHtml(String(r.pk_number ?? '—'))} · <b>${escapeHtml(r.full_name || r.email || '')}</b>`; }
+// The customer code only; the name shows on hover. A click opens the customer's humanizer file.
+function hzaWho(r){
+  const code = 'PK' + formatPkNumber(r.pk_number);
+  const name = r.full_name || r.email || profilesByUserId[r.user_id]?.full_name || '';
+  return `<span class="hzr-pk" title="${escapeHtml(name)}" onclick="event.stopPropagation();hzaOpenCustomer('${r.user_id}')">${escapeHtml(code)}</span>${cpBtn(code)}`;
+}
+function hzaKindBadge(k){ return `<span class="hzr-kind ${escapeHtml(k)}">${hzaKind(k)}</span>`; }
+function hzaDT(v){ return v ? `<div class="hzr-dt">${fmtDate(v)}<div>${fmtTime(v)}</div></div>` : '—'; }
+function hzaSecs(r){
+  if (!r.finished_at) return r.status === 'running' ? `<span class="badge adm-live-timer" data-since="${escapeHtml(r.created_at)}"><i class="adm-live-spin" aria-hidden="true"></i><b>${admElapsed(r.created_at)}</b></span>` : '—';
+  const sec = Math.max(0, Math.round((new Date(r.finished_at) - new Date(r.created_at)) / 1000));
+  return `<span class="badge ${r.status === 'done' ? 'badge-ok' : 'badge-wait'}">⏱ ${sec >= 60 ? Math.floor(sec / 60) + 'm ' : ''}${sec % 60}s</span>`;
+}
+function hzaCodeCell(r){
+  const code = r.display_id || String(r.id).slice(0, 8);
+  return `<div class="hzr-code">${escapeHtml(code)}${cpBtn(code)}</div>${r.provider_id ? `<div class="hzr-ts" title="TurniScan"><i>TS</i>${escapeHtml(r.provider_id)}${cpBtn(r.provider_id)}</div>` : ''}`;
+}
+// One row of the runs tables (Humanizer tab, Dashboard today, customer file).
+function hzaRunRow(r, withCust = true){
+  const cls = r.status === 'done' ? 'row-ok' : r.status === 'failed' ? 'row-bad' : 'row-run';
+  return `<tr class="${cls}">
+    <td>${hzaCodeCell(r)}</td>
+    ${withCust ? `<td>${hzaWho(r)}</td>` : ''}
+    <td>${hzaKindBadge(r.kind)}</td>
+    <td class="mono">${hzaN(r.input_words)}</td>
+    <td>${hzaCharge(r)}</td>
+    <td>${hzaDT(r.created_at)}</td>
+    <td>${hzaStatus(r.status)}${r.error_code ? `<div class="hza-mono" style="color:#be123c;font-size:10.5px;">${escapeHtml(r.error_code)}</div>` : ''}${r.hidden ? ` <span class="hza-pill off">${t('hza_hidden')}</span>` : ''}</td>
+    <td>${hzaSecs(r)}</td>
+    <td><button class="hza-btn blue" onclick="hzaOpenRun('${r.id}')">${t('hza_view')}</button></td></tr>`;
+}
+function hzaRunHead(withCust = true){
+  return '<thead><tr>' + ['hza_col_code', withCust ? 'hza_col_customer' : null, 'hza_kind', 'hza_col_words', 'hza_charge', 'hza_col_date', 'hza_status', 'hza_col_tsdur', '']
+    .filter(k => k !== null).map(k => `<th>${k ? t(k) : ''}</th>`).join('') + '</tr></thead>';
+}
+// Pop-ups of the cards: add / deduct words (Pack sales card), settings (Words available card).
+function hzaOpenPop(which){ document.getElementById(which === 'set' ? 'hzaPopSet' : 'hzaPopAdj').classList.add('open'); if (which !== 'set') setTimeout(() => document.getElementById(hzaS.user ? 'hzaAdjWords' : 'hzaFind')?.focus(), 50); }
+function hzaClosePop(){ document.querySelectorAll('.hza-pop.open').forEach(el => el.classList.remove('open')); }
 function hzaStatus(s){
   const m = { done: ['ok', t('hza_done')], failed: ['bad', t('hza_failed')], running: ['warn', t('hza_running')] }[s] || ['off', s];
   return `<span class="hza-pill ${m[0]}">${escapeHtml(m[1])}</span>`;
@@ -12655,7 +12772,7 @@ function hzaKind(k){ return escapeHtml(t('hza_k_' + k) || k); }
 function hzaCharge(r){
   if (r.refunded) return `<span class="hza-pill off">${t('hza_refunded')}</span>`;
   if (r.charge_source === 'unlimited') return `<span class="hza-pill vio">${t('hzk_unlimited')}</span>`;
-  if (r.charge_source === 'plan') return `<span class="hza-pill info">${t(r.plan_kind === 'tier' ? 'hza_c_tier' : 'hza_c_free')}</span>`;
+  if (r.charge_source === 'plan') return `<span class="hza-pill info">${t(r.plan_kind === 'tier' ? 'hza_c_tier' : 'hza_c_free')}</span>${r.words_charged > 0 ? ` <span class="hza-pill vio">+ ${hzaN(r.words_charged)} ${t('hza_w')}</span>` : ''}`;
   if (r.charge_source === 'words') return `<span class="hza-pill vio">${hzaN(r.words_charged || r.input_words)} ${t('hza_w')}</span>`;
   return `<span class="hza-pill warn">${hzaN(r.slots_charged)} ${t('hza_slots')}</span>`;
 }
@@ -12819,7 +12936,7 @@ function hzaRenderCustomers(){
   const h = ['hza_col_customer', 'hzk2_col_checks', 'hzk2_col_gift', 'hzk_col_packs', 'hzk2_col_unl', 'hzk_col_total', 'hza_col_runs', 'hza_col_last', ''].map(k => `<th>${k ? t(k) : ''}</th>`).join('');
   tb.innerHTML = `<thead><tr>${h}</tr></thead><tbody>${list.length ? list.map(r => {
     return `<tr>
-      <td class="hza-who" onclick="hzaOpenCustomer('${r.user_id}')">${hzaWho(r)}${r.tester ? ' <span class="hza-pill warn">Tester</span>' : ''}<div class="hza-muted">${escapeHtml(r.email || '')}</div></td>
+      <td class="hza-who" onclick="hzaOpenCustomer('${r.user_id}')">${hzaWho(r)}${r.tester ? ' <span class="hza-pill warn">Tester</span>' : ''}<div class="hza-muted" style="display:none;">${escapeHtml(r.email || '')}</div></td>
       <td>${r.checks_30d ? `<b>${hzaN(r.checks_30d)}</b> <span class="hza-muted">${t('hza_slots')}</span>` : '—'}${r.free_left ? `<div><span class="hza-pill info">${t('hzk2_free_left')}</span></div>` : ''}</td>
       <td><b>${hzaN(r.gift_words)}</b> <span class="hza-muted">${t('hza_w')}</span>${r.gift_next_expiry && r.gift_words ? `<div class="hza-muted">${r.gift_next_words != null ? hzaN(r.gift_next_words) + ' ' + t('hza_w') + ' ' : ''}${t('hza_expires')} ${hzaDate(r.gift_next_expiry)}</div>` : ''}</td>
       <td><b>${hzaN(r.pack_words)}</b> <span class="hza-muted">${t('hza_w')}</span></td>
@@ -12832,39 +12949,70 @@ function hzaRenderCustomers(){
   document.getElementById('hzaCustPager').innerHTML = total ? hzaPagerHtml('cust', off, total) : '';
 }
 function hzaCustSearch(){ clearTimeout(hzaS.custT); hzaS.custT = setTimeout(hzaLoadCustomers, 350); }
+let hzpUser = null;
+function hzaCloseCustomer(){ hzpUser = null; document.getElementById('hzProfilePopup').classList.remove('open'); document.getElementById('hzProfileOverlay').style.display = 'none'; }
 async function hzaOpenCustomer(uid){
-  const box = document.getElementById('hzaCust');
-  box.classList.add('open'); box.innerHTML = `<div class="hza-empty">…</div>`;
+  const pop = document.getElementById('hzProfilePopup'), body = document.getElementById('hzProfileBody');
+  const first = hzpUser !== uid; hzpUser = uid;
+  pop.classList.add('open'); document.getElementById('hzProfileOverlay').style.display = 'block';
+  if (first) { body.innerHTML = `<div class="pp-loading">…</div>`; document.getElementById('hzProfileTitle').textContent = t('hzp_title'); }
   const { data: d, error } = await supabaseClient.rpc('admin_hz_customer', { p_user: uid });
-  if (error || !d) { box.innerHTML = `<div class="hza-empty">${t('hza_load_err')}</div>`; return; }
-  const p = d.profile || {};
-  const src = s => t('hza_src_' + s);
-  const act = a => t('hza_act_' + a);
-  box.innerHTML = `<button class="hza-x" onclick="document.getElementById('hzaCust').classList.remove('open')">×</button>
-    <h3>PK${escapeHtml(String(p.pk_number ?? '—'))} · ${escapeHtml(p.full_name || '')}</h3>
-    <div class="hza-muted">${escapeHtml(p.email || '')}</div>
-    <div style="display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:10px;">
-      <span><span class="hza-muted">${t('hza_col_balance')}:</span> <b>${hzaN(d.words_balance)}</b> ${t('hza_w')}</span>
-      <span>${hzaPlan(d.plan)}</span>
-      <button class="hza-btn green" onclick="hzaPickUser('${uid}')">${t('hza_adjust_btn')}</button>
+  if (hzpUser !== uid) return;
+  if (error || !d) { body.innerHTML = `<div class="pp-loading" style="color:var(--danger);">${t('hza_load_err')}</div>`; return; }
+  const p = d.profile || {}, prof = profilesByUserId[uid] || {};
+  const code = 'PK' + formatPkNumber(p.pk_number);
+  document.getElementById('hzProfileTitle').textContent = t('hzp_title') + ' — ' + code;
+  const runs = d.runs || [], grants = d.grants || [], adj = d.adjustments || [], unl = d.unlimited || [];
+  const done = runs.filter(r => r.status === 'done').length, failed = runs.filter(r => r.status === 'failed').length;
+  const wDone = runs.filter(r => r.status === 'done' && !r.refunded).reduce((a, r) => a + (r.input_words || 0), 0);
+  const plan = d.plan || {};
+  const unlNow = unl.find(u => new Date(u.starts_at) <= new Date() && new Date(u.ends_at) > new Date());
+  const trial = plan.kind === 'unlimited' ? '—' : (plan.used_today >= 1 ? t('hzp_trial_used') : t('hzp_trial_left'));
+  const stat = (val, lbl, cls = '', sub = '') => `<div class="pp-stat ${cls}"><div class="pp-stat-val"><bdi>${val}</bdi></div><div class="pp-stat-lbl">${lbl}</div>${sub ? `<div class="pp-stat-sub">${sub}</div>` : ''}</div>`;
+  const initial = (String(p.full_name || code).trim()[0] || '?').toUpperCase();
+  const tbl = (head, rows, cols) => `<div style="overflow-x:auto;"><table class="tbl">${head}<tbody>${rows || `<tr><td colspan="${cols}" class="hza-empty">${t('hza_empty')}</td></tr>`}</tbody></table></div>`;
+  body.innerHTML = `
+    <div class="pp-hero">
+      <div class="pp-av">${prof.avatar_url ? `<img src="${escapeHtml(prof.avatar_url)}" alt="">` : escapeHtml(initial)}</div>
+      <div class="pp-id">
+        <div class="pp-name">${escapeHtml(p.full_name || '—')}</div>
+        <div class="pp-chips">
+          <span class="pp-chip mono">${escapeHtml(code)}${cpBtn(code)}</span>
+          ${p.email ? `<span class="pp-chip"><span class="pp-chip-txt">${escapeHtml(p.email)}</span>${cpBtn(p.email)}</span>` : ''}
+        </div>
+        <div class="pp-last">${t('hza_col_last')}: <b>${runs.length ? fmtDateTime(runs[0].created_at) : '—'}</b></div>
+      </div>
+      <div style="display:flex;flex-direction:column;gap:6px;">
+        <button class="btn btn-primary" onclick="hzaPickUser('${uid}')">${t('hza_adjust_btn')}</button>
+        <button class="btn btn-ghost" onclick="openProfilePopup('${uid}','${code}')">${t('hzp_check_file')}</button>
+      </div>
     </div>
-    <h4>${t('hza_grants')}</h4>
-    <div class="hza-tw"><table class="tbl"><thead><tr><th>${t('hza_col_date')}</th><th>${t('hza_col_source')}</th><th>${t('hza_col_pack')}</th><th>${t('hza_col_used')}</th><th>${t('hza_col_expiry')}</th></tr></thead><tbody>
-    ${(d.grants || []).length ? d.grants.map(g => `<tr><td>${hzaDate(g.granted_at)}</td><td>${escapeHtml(src(g.source))}</td>
-      <td>${escapeHtml(g.pack || '—')}${g.price_egp != null && g.source === 'purchase' ? ` · ${hzaN(g.price_egp)} ${t('hza_egp')}` : ''}</td>
-      <td>${hzaN(g.words_used)} / ${hzaN(g.words_total)}</td>
-      <td>${g.expires_at ? hzaDate(g.expires_at) + (new Date(g.expires_at) < new Date() ? ` <span class="hza-pill off">${t('hza_expired')}</span>` : '') : '∞'}</td></tr>`).join('')
-      : `<tr><td colspan="5" class="hza-empty">${t('hza_empty')}</td></tr>`}</tbody></table></div>
-    <h4>${t('hza_adj_log')}</h4>
-    <div class="hza-tw"><table class="tbl"><thead><tr><th>${t('hza_col_date')}</th><th>${t('hza_col_action')}</th><th>${t('hza_words')}</th><th>${t('hza_col_amount')}</th><th>${t('hza_note')}</th><th>${t('hza_col_admin')}</th></tr></thead><tbody>
-    ${(d.adjustments || []).length ? d.adjustments.map(a => `<tr><td>${hzaDate(a.created_at)}</td><td>${escapeHtml(act(a.action))}</td><td>${hzaN(a.words)}</td><td>${Number(a.amount_egp) ? hzaN(a.amount_egp) + ' ' + t('hza_egp') : '—'}</td><td>${escapeHtml(a.note || '')}</td><td>${escapeHtml(a.admin || '')}</td></tr>`).join('')
-      : `<tr><td colspan="6" class="hza-empty">${t('hza_empty')}</td></tr>`}</tbody></table></div>
-    <h4>${t('hza_last_runs')}</h4>
-    <div class="hza-tw"><table class="tbl"><thead><tr><th>${t('hza_col_date')}</th><th>${t('hza_kind')}</th><th>${t('hza_status')}</th><th>${t('hza_words')}</th><th>${t('hza_charge')}</th><th></th></tr></thead><tbody>
-    ${(d.runs || []).length ? d.runs.map(r => `<tr><td>${hzaDate(r.created_at)}</td><td>${hzaKind(r.kind)}</td><td>${hzaStatus(r.status)}</td><td>${hzaN(r.input_words)}</td><td>${hzaCharge(r)}</td>
-      <td><button class="hza-btn blue" onclick="hzaOpenRun('${r.id}')">${t('hza_view')}</button></td></tr>`).join('')
-      : `<tr><td colspan="6" class="hza-empty">${t('hza_empty')}</td></tr>`}</tbody></table></div>`;
-  box.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    <div class="pp-stats">
+      ${stat(unlNow ? t('hzk_unlimited') : hzaN(d.words_balance), t('hza_col_balance'), 'is-blue', unlNow ? `${t('hzk2_until')} ${fmtDate(unlNow.ends_at)}` : '')}
+      ${stat(hzaN(d.gift_words), t('hzk2_col_gift'))}
+      ${stat(hzaN(d.pack_words), t('hzk_col_packs'))}
+      ${stat(trial, t('hzp_trial'), plan.used_today >= 1 ? '' : 'is-ok')}
+      ${stat(hzaN(runs.length), t('hza_col_runs'))}
+      ${stat(hzaN(done), t('hza_done'), 'is-ok')}
+      ${stat(hzaN(failed), t('hza_failed'), failed ? 'is-bad' : '')}
+      ${stat(hzaN(wDone), t('hzp_words_done'))}
+    </div>
+    <div class="pp-card"><div class="pp-card-head"><b>${t('hzp_runs')}</b></div>
+      ${tbl(hzaRunHead(false), runs.map(r => hzaRunRow(r, false)).join(''), 8)}</div>
+    <div class="pp-card"><div class="pp-card-head"><b>${t('hzp_topups')}</b></div>
+      ${tbl(`<thead><tr><th>${t('hza_col_date')}</th><th>${t('hza_col_source')}</th><th>${t('hza_col_pack')}</th><th>${t('hza_col_price')}</th><th>${t('hza_col_used')}</th><th>${t('hza_col_expiry')}</th></tr></thead>`,
+        grants.map(g => `<tr><td>${hzaDT(g.granted_at)}</td>
+          <td><span class="hza-pill ${g.source === 'purchase' ? 'ok' : g.source === 'admin' ? 'vio' : g.source === 'gift' ? 'warn' : 'info'}">${escapeHtml(t('hza_src_' + g.source) || g.source)}</span></td>
+          <td>${escapeHtml(g.pack || '—')}</td>
+          <td>${g.source === 'purchase' && g.price_egp != null ? hzaN(g.price_egp) + ' ' + t('hza_egp') : '—'}</td>
+          <td class="mono">${hzaN(g.words_used)} / ${hzaN(g.words_total)}</td>
+          <td>${g.expires_at ? hzaDT(g.expires_at) + (new Date(g.expires_at) < new Date() ? ` <span class="hza-pill off">${t('hza_expired')}</span>` : '') : '∞'}</td></tr>`).join(''), 6)}</div>
+    ${unl.length ? `<div class="pp-card"><div class="pp-card-head"><b>${t('hzp_unl')}</b></div>
+      ${tbl(`<thead><tr><th>${t('hza_col_date')}</th><th>${t('hza_col_source')}</th><th>${t('hza_col_price')}</th><th>${t('hza_col_expiry')}</th></tr></thead>`,
+        unl.map(u => `<tr><td>${hzaDT(u.created_at)}</td><td>${escapeHtml(t('hza_src_' + u.source) || u.source || '—')}</td><td>${u.price_egp != null ? hzaN(u.price_egp) + ' ' + t('hza_egp') : '—'}</td><td>${hzaDT(u.ends_at)}</td></tr>`).join(''), 4)}</div>` : ''}
+    <div class="pp-card"><div class="pp-card-head"><b>${t('hza_adj_log')}</b></div>
+      ${tbl(`<thead><tr><th>${t('hza_col_date')}</th><th>${t('hza_col_action')}</th><th>${t('hza_words')}</th><th>${t('hza_col_amount')}</th><th>${t('hza_note')}</th><th>${t('hza_col_admin')}</th></tr></thead>`,
+        adj.map(a => `<tr><td>${hzaDT(a.created_at)}</td><td>${escapeHtml(t('hza_act_' + a.action))}</td><td class="mono">${hzaN(a.words)}</td><td>${Number(a.amount_egp) ? hzaN(a.amount_egp) + ' ' + t('hza_egp') : '—'}</td><td>${escapeHtml(a.note || '')}</td><td>${escapeHtml(a.admin || '')}</td></tr>`).join(''), 6)}</div>`;
 }
 // Add / deduct words
 function hzaFindUser(){
@@ -12894,8 +13042,7 @@ async function hzaPickUser(uid){
     const { data } = await supabaseClient.rpc('admin_hz_customer', { p_user: uid });
     if (data) hzaSetUser({ ...(data.profile || {}), user_id: uid, words_balance: data.words_balance });
   }
-  document.getElementById('hzaAdjWords').focus();
-  document.getElementById('hzaAdjForm').scrollIntoView({ behavior: 'smooth', block: 'center' });
+  hzaOpenPop('adj');
 }
 async function hzaAdjust(sign){
   const u = hzaS.user; if (!u) return;
@@ -12917,7 +13064,7 @@ async function hzaAdjust(sign){
   document.getElementById('hzaAdjAmount').value = 0;
   toast(t('hza_saved'));
   hzaLoadCustomers(); hzaLoadPurchases();
-  if (document.getElementById('hzaCust').classList.contains('open')) hzaOpenCustomer(u.user_id);
+  if (hzpUser === u.user_id) hzaOpenCustomer(u.user_id);
 }
 async function hzaSaveSettings(){
   const runs = Math.floor(Number(document.getElementById('hzaFreeRuns').value));
@@ -12943,20 +13090,7 @@ async function hzaLoadRuns(){
   if (error || !data) { tb.innerHTML = `<tr><td class="hza-empty">${t('hza_load_err')}</td></tr>`; return; }
   hzaS.total = data.total || 0;
   const rows = data.rows || [];
-  const h = ['hza_col_date', 'hza_col_customer', 'hza_kind', 'hza_status', 'hza_col_words', 'hza_charge', 'hza_col_ts', ''].map(k => `<th>${k ? t(k) : ''}</th>`).join('');
-  tb.innerHTML = `<thead><tr>${h}</tr></thead><tbody>${rows.length ? rows.map(r => {
-    const secs = r.finished_at ? Math.round((new Date(r.finished_at) - new Date(r.created_at)) / 1000) : null;
-    return `<tr>
-      <td>${hzaDate(r.created_at)}</td>
-      <td class="hza-who" onclick="hzaOpenCustomer('${r.user_id}')">${hzaWho(r)}</td>
-      <td>${hzaKind(r.kind)}${r.title ? `<div class="hza-prev">${escapeHtml(r.title)}</div>` : `<div class="hza-prev">${escapeHtml(r.preview || '')}</div>`}</td>
-      <td>${hzaStatus(r.status)}${r.error_code ? `<div class="hza-mono" style="color:#be123c;">${escapeHtml(r.error_code)}</div>` : ''}${r.hidden ? ` <span class="hza-pill off">${t('hza_hidden')}</span>` : ''}</td>
-      <td>${hzaN(r.input_words)}${r.output_words ? ` → ${hzaN(r.output_words)}` : ''}</td>
-      <td>${hzaCharge(r)}</td>
-      <td class="hza-mono">${escapeHtml(r.provider_id || '—')}</td>
-      <td style="white-space:nowrap;"><button class="hza-btn blue" onclick="hzaOpenRun('${r.id}')">${t('hza_view')}</button>
-        ${r.status === 'done' && !r.refunded ? `<button class="hza-btn amber" onclick="hzaRefund('${r.id}')">${t('hza_refund')}</button>` : ''}</td></tr>`;
-  }).join('') : `<tr><td colspan="8" class="hza-empty">${t('hza_empty')}</td></tr>`}</tbody>`;
+  tb.innerHTML = hzaRunHead() + `<tbody>${rows.length ? rows.map(r => hzaRunRow(r)).join('') : `<tr><td colspan="9" class="hza-empty">${t('hza_empty')}</td></tr>`}</tbody>`;
   document.getElementById('hzaPager').innerHTML = hzaS.total ? hzaPagerHtml('runs', hzaS.offset, hzaS.total) : '';
 }
 function hzaRunsReload(){ hzaS.offset = 0; hzaLoadRuns(); }
