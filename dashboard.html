@@ -16691,6 +16691,10 @@ function hzPredict(words){
   // v2 free trial still unused and the text is longer: the trial covers its first words, the rest comes from the words.
   if (st.v2 && p.kind === 'free' && (p.used_today || 0) < 1 && words > p.max_words && st.words_balance >= words - p.max_words)
     return { kind: 'words', words: words - p.max_words, mix: true };
+  // Unlimited pack, text longer than what is left of today's cap: the pack covers what is left, only the rest
+  // comes from the words (same as the server).
+  if (st.v2 && p.kind === 'unlimited' && (p.max_words || 0) > 0 && words > p.max_words && st.words_balance >= words - p.max_words)
+    return { kind: 'words', words: words - p.max_words, mix: true };
   if (st.words_balance >= words) return { kind: 'words' };
   return { kind: 'slots', slots: Math.ceil(words / (st.words_per_slot || 3000)) };
 }
@@ -17901,6 +17905,7 @@ function hzxPlanText(w){
   const runs = p.runs_per_day == null ? Infinity : p.runs_per_day - (p.used_today || 0);
   if (runs > 0 && w <= (p.max_words || 0)) return 'plan';
   if (st.v2 && p.kind === 'free' && runs > 0 && (st.words_balance || 0) >= w - (p.max_words || 0)) return 'plan';
+  if (st.v2 && p.kind === 'unlimited' && (p.max_words || 0) > 0 && (st.words_balance || 0) >= w - p.max_words) return 'plan';
   if ((st.words_balance || 0) >= w) return 'words';
   if ((st.slots_balance || 0) * (st.words_per_slot || 3000) >= w) return 'slots';
   return null;
@@ -18157,6 +18162,7 @@ async function hzRenderRuns(){
   box.innerHTML = data.map(r => {
     const st = r.status === 'done' ? 'done' : (r.status === 'running' ? 'running' : 'failed');
     const ch = r.charge_source === 'plan' ? t(r.plan_kind === 'tier' ? 'hz_ch_tier' : 'hz_ch_free')
+             : r.charge_source === 'unlimited' ? t('hz2_ch_unl')
              : r.charge_source === 'words' ? t('hz_ch_words') : t('hz_ch_slots').replace('{n}', r.slots_charged);
     const when = new Date(r.created_at).toLocaleString(loc, { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
     return '<button type="button" class="hz-run" onclick="hzOpenRun(\'' + r.id + '\')">'

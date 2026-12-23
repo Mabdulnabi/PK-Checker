@@ -12806,7 +12806,8 @@ function hzaStatus(s){
 function hzaKind(k){ return escapeHtml(t('hza_k_' + k) || k); }
 function hzaCharge(r){
   if (r.refunded) return `<span class="hza-pill off">${t('hza_refunded')}</span>`;
-  if (r.charge_source === 'unlimited') return `<span class="hza-pill vio">${t('hzk_unlimited')}</span>`;
+  // Unlimited pack; over today's cap the rest came from the customer's words: "+ N words".
+  if (r.charge_source === 'unlimited') return `<span class="hza-pill vio">${t('hzk_unlimited')}</span>${r.words_charged > 0 ? ` <span class="hza-pill vio">+ ${hzaN(r.words_charged)} ${t('hza_w')}</span>` : ''}`;
   if (r.charge_source === 'plan') return `<span class="hza-pill info">${t(r.plan_kind === 'tier' ? 'hza_c_tier' : 'hza_c_free')}</span>${r.words_charged > 0 ? ` <span class="hza-pill vio">+ ${hzaN(r.words_charged)} ${t('hza_w')}</span>` : ''}`;
   if (r.charge_source === 'words') return `<span class="hza-pill vio">${hzaN(r.words_charged || r.input_words)} ${t('hza_w')}</span>`;
   return `<span class="hza-pill warn">${hzaN(r.slots_charged)} ${t('hza_slots')}</span>`;
