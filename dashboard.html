@@ -2161,6 +2161,16 @@
   .hz-about-badge{display:inline-flex;align-items:center;gap:4px;padding:2px 9px;border-radius:999px;background:linear-gradient(135deg,rgba(13,148,136,.12),rgba(124,58,237,.12));border:1px solid rgba(13,148,136,.3);color:#0f766e;font-weight:800;font-size:11.5px;direction:ltr;white-space:nowrap;}
   [data-theme="dark"] .hz-about-badge{color:#5eead4;}
   #prcSvcRow .seg button.prc-hz{padding:0 6px;}
+  #hzReviewCard{margin:0 0 16px !important;display:block !important;text-align:center !important;padding:20px 22px 18px !important;}
+  #hzReviewCard .prc-intro{padding-inline-end:0 !important;border-inline-end:0 !important;margin-bottom:10px;}
+  #hzReviewCard h3{font-size:17px !important;}
+  #hzReviewCard p br{display:none;}
+  #hzReviewCard #prcSvcRow{justify-content:center !important;}
+  #hzReviewCard #prcStars{justify-content:center !important;margin-top:4px !important;}
+  #hzReviewCard #prcStars i{font-size:28px !important;}
+  #hzReviewCard #prcTitleIn,#hzReviewCard #prcComment{max-width:560px !important;}
+  #hzReviewCard #prcBottom{max-width:560px;margin-inline:auto;}
+  #hzReviewCard #prcSvcRow .hz-about-badge{font-size:12px;padding:3px 10px;}
   #prcSvcRow .seg button.prc-hz .hz-about-badge{border:0;background:none;padding:0;font-size:11px;}
   #prcSvcRow{ display:flex; align-items:center; gap:8px; flex-wrap:wrap; margin:0 0 10px; }
   #prcSvcRow .prc-svc-l{ font-size:12.5px; font-weight:700; color:var(--muted); }
@@ -16533,7 +16543,7 @@ async function loadTesterFlag(){
     const aiuBtn = document.getElementById('aiuPreviewBtn'); if (aiuBtn) aiuBtn.hidden = !(PK_TESTER && AIU_PREVIEW_BTNS);
     if (PK_TESTER !== was && typeof renderFailAlerts === 'function') renderFailAlerts();
     renderSfxCard();
-    document.querySelectorAll('#prcSvcRow .prc-hz').forEach(b => { b.hidden = !PK_TESTER; });
+    if (PK_TESTER && typeof hzRenderRuns === "function") hzRenderRuns();   // AI Humanizer review card (test accounts)
   } catch (e) { /* not a tester */ }
   if (typeof showDevApiNav === 'function') showDevApiNav();
   loadStoreExpired();
@@ -18153,6 +18163,7 @@ async function hzRenderRuns(){
       + (r.status === 'running' ? '' : '<span class="hz-run-x" role="button" tabindex="0" title="' + escapeHtml(t('hz_run_del')) + '" onclick="event.stopPropagation();hzHideRun(\'' + r.id + '\')">×</span>')
       + '</button>';
   }).join('');
+  if (typeof checkAndShowHzReviewPrompt === 'function') checkAndShowHzReviewPrompt(data.some(r => r.status === 'done' && !r.refunded));
   // A run still in progress (page reopened): follow it.
   const live = data.find(r => r.status === 'running');
   if (live && !hzActiveRun && !document.getElementById('hzInput').value) hzOpenRun(live.id);
@@ -19708,7 +19719,6 @@ function maybeShowOnboarding(profileData){
 (function(){
   const DISMISS_KEY = 'prokeys-public-review-dismissed';
   const STAR_SVG_PRC = '<svg data-icon-key="rating_star_report_icon" viewBox="0 0 24 24" fill="currentColor" style="width:1em;height:1em;display:block;"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>';
-  let stars = 0;
 
   function isAr(){ return typeof currentLang !== 'undefined' && currentLang === 'ar'; }
   function prcSubHtml(){
@@ -19730,21 +19740,21 @@ function maybeShowOnboarding(profileData){
         .select('id')
         .eq('user_id', PROKEYS_USER_ID)
         .is('store_order_id', null)
-        .maybeSingle();
+        .or('check_service.is.null,check_service.neq.humanizer')
+        .limit(1);
       if (error) throw error;
-      if (data) { localStorage.setItem(DISMISS_KEY, '1'); return; } // already submitted, before this browser's flag was set
+      if (data && data.length) { localStorage.setItem(DISMISS_KEY, '1'); return; } // already submitted, before this browser's flag was set
     } catch (err) {
       console.error('checkAndShowReviewPrompt failed:', err);
       return;
     }
 
-    renderCard();
+    renderCard('check');
   };
 
-  function renderCard(){
-    const anchor = document.getElementById('myFilesSection');
-    if (!anchor || document.getElementById('publicReviewCard')) return;
-
+  // One style for both cards (the check card and the AI Humanizer card).
+  function ensurePrcStyle(){
+    if (document.getElementById('publicReviewStyle')) return;
     const style = document.createElement('style');
     style.id = 'publicReviewStyle';
     style.textContent = `
@@ -19823,36 +19833,78 @@ function maybeShowOnboarding(profileData){
         #prcBottom #prcAnonRow{font-size:11px;line-height:1.4;}
         #prcActions button{flex:none;padding:8px 12px;font-size:12.5px;}
       }
-    `;
+    `.replace(/#publicReviewCard/g, ':is(#publicReviewCard,#hzReviewCard)');
     document.head.appendChild(style);
+  }
 
+  // Texts of each card. The AI Humanizer card's wording (formal Arabic) waits for approval: test accounts only for now.
+  function prcTx(kind){
+    const ar = isAr();
+    if (kind === 'hz') return {
+      title: ar ? 'شاركنا تقييمك لخدمة أنسنة النصوص 🌟' : 'Rate the AI Humanizer 🌟',
+      sub: ar ? 'سيظهر تقييمك في تبويب «التقييمات» وعلى صفحتنا الرئيسية، <br>وقد يساعد رأيك باحثين آخرين على الثقة في الخدمة.'
+              : 'Your review will appear in the Reviews tab and on our homepage, <br>and it could help other researchers trust the service',
+      titleIn: ar ? 'عنوان التقييم (اختياري)' : 'Review title (optional)',
+      comment: ar ? 'اكتب تعليقك هنا (اختياري)...' : 'Write a comment (optional)...',
+      anon: ar ? 'إخفاء هويتي (سيظهر التقييم باسم PK Verified User)' : 'Hide my identity (shown as PK Verified User)',
+      skip: ar ? 'لا، شكرًا' : 'No thanks', submit: ar ? 'أرسل تقييمي' : 'Submit my review',
+      sending: ar ? 'جارٍ الإرسال...' : 'Submitting...',
+      done: ar ? 'شكرًا لمشاركة رأيك ✓ سيظهر تقييمك في تبويب «التقييمات» وعلى الصفحة الرئيسية بعد موافقة الإدارة' : 'Thanks for your review ✓ It will appear in the Reviews tab and on our homepage once approved',
+      fail: ar ? 'تعذّر إرسال التقييم' : 'Could not submit review',
+      svcLabel: ar ? 'الخدمة' : 'Service',
+    };
+    return {
+      title: ar ? 'شاركنا تقييمك 🌟' : 'Share your review 🌟', sub: prcSubHtml(),
+      titleIn: ar ? 'عنوان التقييم (اختياري)' : 'Review title (optional)',
+      comment: ar ? 'اكتب تعليقك هنا (اختياري)...' : 'Write a comment (optional)...',
+      anon: ar ? 'إخفاء هويتي (هيظهر التقييم باسم PK Verified User)' : 'Hide my identity (shown as PK Verified User)',
+      skip: ar ? 'لأ، شكرًا' : 'No thanks', submit: ar ? 'أرسل تقييمي' : 'Submit my review',
+      sending: ar ? 'جاري الإرسال...' : 'Submitting...',
+      done: ar ? 'شكرًا لمشاركة رأيك ✓ تقييمك هيظهر في تاب «التقييمات» وعلى الصفحة الرئيسية بعد موافقة الإدارة' : 'Thanks for your review ✓ It will appear in the Reviews tab and on our homepage once approved',
+      fail: ar ? 'تعذر إرسال التقييم' : 'Could not submit review',
+    };
+  }
+  const PRC_CARD_ID = { check: 'publicReviewCard', hz: 'hzReviewCard' };
+  const PRC_DISMISS = { check: DISMISS_KEY, hz: 'prokeys-hz-review-dismissed' };
+
+  function renderCard(kind){
+    kind = kind === 'hz' ? 'hz' : 'check';
+    const anchor = kind === 'hz' ? document.querySelector('#pane-humanizer .hz-card.hz-runs, .hz-card.hz-runs') : document.getElementById('myFilesSection');
+    if (!anchor || document.getElementById(PRC_CARD_ID[kind])) return;
+    ensurePrcStyle();
+    const T = prcTx(kind);
+    let stars = 0;
     const card = document.createElement('div');
-    card.id = 'publicReviewCard';
+    card.id = PRC_CARD_ID[kind];
+    const svcRow = kind === 'hz'
+      ? `<div id="prcSvcRow"><span class="prc-svc-l prc-svc-hz">${T.svcLabel}</span><span class="hz-about-badge"><svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l1.8 4.7L18.5 9.5l-4.7 1.8L12 16l-1.8-4.7L5.5 9.5l4.7-1.8z"/><path d="M19 15l.8 2.2L22 18l-2.2.8L19 21l-.8-2.2L16 18l2.2-.8z"/></svg>AI Humanizer</span></div>`
+      : `<div id="prcSvcRow"><span class="prc-svc-l" data-i18n="check_type_label">${t('check_type_label')}</span>
+        <div class="seg"><button type="button" class="seg-brand on" data-svc="turnitin">${pkBrandImg('turnitin')}</button><button type="button" class="seg-brand" data-svc="ithenticate" ${checkSettings && checkSettings.sim_only_visible ? '' : 'disabled'}>${pkBrandImg('ithenticate')}${checkSettings && checkSettings.sim_only_visible ? '' : `<em>${t('plan_soon')}</em>`}</button><button type="button" class="seg-brand prc-hz" data-svc="humanizer" hidden><span class="hz-about-badge"><svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l1.8 4.7L18.5 9.5l-4.7 1.8L12 16l-1.8-4.7L5.5 9.5l4.7-1.8z"/><path d="M19 15l.8 2.2L22 18l-2.2.8L19 21l-.8-2.2L16 18l2.2-.8z"/></svg>AI Humanizer</span></button></div></div>`;
     card.innerHTML = `
       <button type="button" class="prc-close" id="prcCloseBtn" aria-label="close">✕</button>
       <div class="prc-intro">
-      <h3 id="prcTitle">${isAr() ? 'شاركنا تقييمك 🌟' : 'Share your review 🌟'}</h3>
-      <p id="prcSub">${prcSubHtml()}</p>
-      <div id="prcSvcRow"><span class="prc-svc-l" data-i18n="check_type_label">${t('check_type_label')}</span>
-        <div class="seg"><button type="button" class="seg-brand on" data-svc="turnitin">${pkBrandImg('turnitin')}</button><button type="button" class="seg-brand" data-svc="ithenticate" ${checkSettings && checkSettings.sim_only_visible ? '' : 'disabled'}>${pkBrandImg('ithenticate')}${checkSettings && checkSettings.sim_only_visible ? '' : `<em>${t('plan_soon')}</em>`}</button><button type="button" class="seg-brand prc-hz" data-svc="humanizer" ${PK_TESTER ? '' : 'hidden'}><span class="hz-about-badge"><svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l1.8 4.7L18.5 9.5l-4.7 1.8L12 16l-1.8-4.7L5.5 9.5l4.7-1.8z"/><path d="M19 15l.8 2.2L22 18l-2.2.8L19 21l-.8-2.2L16 18l2.2-.8z"/></svg>AI Humanizer</span></button></div></div>
+      <h3 id="prcTitle">${T.title}</h3>
+      <p id="prcSub">${T.sub}</p>
+      ${svcRow}
       <div id="prcStars">
         <i data-val="1">${STAR_SVG_PRC}</i><i data-val="2">${STAR_SVG_PRC}</i><i data-val="3">${STAR_SVG_PRC}</i><i data-val="4">${STAR_SVG_PRC}</i><i data-val="5">${STAR_SVG_PRC}</i>
       </div>
       </div>
       <div class="prc-form">
-      <input type="text" id="prcTitleIn" maxlength="120" dir="auto" placeholder="${isAr() ? 'عنوان التقييم (اختياري)' : 'Review title (optional)'}">
-      <textarea id="prcComment" placeholder="${isAr() ? 'اكتب تعليقك هنا (اختياري)...' : 'Write a comment (optional)...'}"></textarea>
+      <input type="text" id="prcTitleIn" maxlength="120" dir="auto" placeholder="${T.titleIn}">
+      <textarea id="prcComment" placeholder="${T.comment}"></textarea>
       <div id="prcBottom">
-      <label id="prcAnonRow"><input type="checkbox" id="prcAnon"><span id="prcAnonTxt">${isAr() ? 'إخفاء هويتي (هيظهر التقييم باسم PK Verified User)' : 'Hide my identity (shown as PK Verified User)'}</span></label>
+      <label id="prcAnonRow"><input type="checkbox" id="prcAnon"><span id="prcAnonTxt">${T.anon}</span></label>
       <div id="prcActions">
-        <button type="button" id="prcSkip">${isAr() ? 'لأ، شكرًا' : 'No thanks'}</button>
-        <button type="button" id="prcSubmit" disabled>${isAr() ? 'أرسل تقييمي' : 'Submit my review'}</button>
+        <button type="button" id="prcSkip">${T.skip}</button>
+        <button type="button" id="prcSubmit" disabled>${T.submit}</button>
       </div>
       </div>
       </div>
     `;
-    anchor.insertAdjacentElement('afterend', card);
+    anchor.insertAdjacentElement(kind === 'hz' ? 'beforebegin' : 'afterend', card);
 
+    const q = sel => card.querySelector(sel);
     const starEls = Array.from(card.querySelectorAll('#prcStars i'));
     function paint(n){
       starEls.forEach((s) => s.classList.toggle('hover-fill', Number(s.dataset.val) <= n));
@@ -19865,51 +19917,67 @@ function maybeShowOnboarding(profileData){
         stars = val;
         starEls.forEach((el) => el.classList.toggle('filled', Number(el.dataset.val) <= stars));
         paint(stars);
-        document.getElementById('prcSubmit').disabled = false;
+        q('#prcSubmit').disabled = false;
       });
     });
 
-    document.getElementById('prcCloseBtn').addEventListener('click', dismissCard);
-    document.getElementById('prcSkip').addEventListener('click', dismissCard);
-    document.getElementById('prcSubmit').addEventListener('click', submitReview);
+    q('#prcCloseBtn').addEventListener('click', () => dismissCard(kind));
+    q('#prcSkip').addEventListener('click', () => dismissCard(kind));
+    q('#prcSubmit').addEventListener('click', () => submitReview(kind, stars));
     card.querySelectorAll('#prcSvcRow [data-svc]').forEach(b => b.addEventListener('click', () => {
       if (b.disabled) return;
       card.querySelectorAll('#prcSvcRow [data-svc]').forEach(x => x.classList.toggle('on', x === b));
     }));
   }
 
-  window.refreshPublicReviewCardLang = function(){
-    const card = document.getElementById('publicReviewCard');
-    if (!card) return;
-    const titleEl = card.querySelector('#prcTitle');
-    const subEl = card.querySelector('#prcSub');
-    const commentEl = card.querySelector('#prcComment');
-    const skipBtn = card.querySelector('#prcSkip');
-    const submitBtn = card.querySelector('#prcSubmit');
-    if (titleEl) titleEl.textContent = isAr() ? 'شاركنا تقييمك 🌟' : 'Share your review 🌟';
-    if (subEl) subEl.innerHTML = prcSubHtml();
-    if (commentEl) commentEl.placeholder = isAr() ? 'اكتب تعليقك هنا (اختياري)...' : 'Write a comment (optional)...';
-    const titleIn = card.querySelector('#prcTitleIn');
-    if (titleIn) titleIn.placeholder = isAr() ? 'عنوان التقييم (اختياري)' : 'Review title (optional)';
-    const anonTxt = card.querySelector('#prcAnonTxt');
-    if (anonTxt) anonTxt.textContent = isAr() ? 'إخفاء هويتي (هيظهر التقييم باسم PK Verified User)' : 'Hide my identity (shown as PK Verified User)';
-    if (skipBtn) skipBtn.textContent = isAr() ? 'لأ، شكرًا' : 'No thanks';
-    if (submitBtn && !submitBtn.disabled) submitBtn.textContent = isAr() ? 'أرسل تقييمي' : 'Submit my review';
+  // AI Humanizer review invite: in the AI Humanizer tab, after the customer's first completed run
+  // (test accounts only until the wording is approved).
+  window.checkAndShowHzReviewPrompt = async function(hasDone){
+    if (!PROKEYS_USER_ID || !hasDone || typeof PK_TESTER === 'undefined' || !PK_TESTER) return;
+    if (localStorage.getItem(PRC_DISMISS.hz) || document.getElementById('hzReviewCard')) return;
+    try {
+      const { data, error } = await supabaseClient.from('public_reviews').select('id')
+        .eq('user_id', PROKEYS_USER_ID).is('store_order_id', null).eq('check_service', 'humanizer').limit(1);
+      if (error) throw error;
+      if (data && data.length) { localStorage.setItem(PRC_DISMISS.hz, '1'); return; }
+    } catch (err) { console.error('checkAndShowHzReviewPrompt failed:', err); return; }
+    renderCard('hz');
   };
 
-  function dismissCard(){
-    localStorage.setItem(DISMISS_KEY, '1');
-    document.getElementById('publicReviewCard')?.remove();
+  window.refreshPublicReviewCardLang = function(){
+    ['check', 'hz'].forEach(kind => {
+      const card = document.getElementById(PRC_CARD_ID[kind]);
+      if (!card) return;
+      const T = prcTx(kind), q = sel => card.querySelector(sel);
+      if (q('#prcTitle')) q('#prcTitle').textContent = T.title;
+      if (q('#prcSub')) q('#prcSub').innerHTML = T.sub;
+      if (q('#prcComment')) q('#prcComment').placeholder = T.comment;
+      if (q('#prcTitleIn')) q('#prcTitleIn').placeholder = T.titleIn;
+      if (q('#prcAnonTxt')) q('#prcAnonTxt').textContent = T.anon;
+      if (q('#prcSkip')) q('#prcSkip').textContent = T.skip;
+      if (q('.prc-svc-hz')) q('.prc-svc-hz').textContent = T.svcLabel;
+      const sb = q('#prcSubmit'); if (sb && !sb.disabled) sb.textContent = T.submit;
+    });
+  };
+
+
+  function dismissCard(kind){
+    kind = kind === 'hz' ? 'hz' : 'check';
+    localStorage.setItem(PRC_DISMISS[kind], '1');
+    document.getElementById(PRC_CARD_ID[kind])?.remove();
   }
 
-  async function submitReview(){
-    if (stars === 0) return;
-    const btn = document.getElementById('prcSubmit');
-    const commentVal = document.getElementById('prcComment').value.trim();
-    const titleVal = (document.getElementById('prcTitleIn')?.value || '').trim();
-    const anon = !!document.getElementById('prcAnon')?.checked;
+  async function submitReview(kind, stars){
+    kind = kind === 'hz' ? 'hz' : 'check';
+    if (!stars) return;
+    const card = document.getElementById(PRC_CARD_ID[kind]); if (!card) return;
+    const T = prcTx(kind), q = sel => card.querySelector(sel);
+    const btn = q('#prcSubmit');
+    const commentVal = q('#prcComment').value.trim();
+    const titleVal = (q('#prcTitleIn')?.value || '').trim();
+    const anon = !!q('#prcAnon')?.checked;
     btn.disabled = true;
-    btn.textContent = isAr() ? 'جاري الإرسال...' : 'Submitting...';
+    btn.textContent = T.sending;
     try {
       const { error } = await supabaseClient.from('public_reviews').insert({
         user_id: PROKEYS_USER_ID,
@@ -19919,18 +19987,18 @@ function maybeShowOnboarding(profileData){
         title: titleVal || null,
         comment: commentVal || null,
         anonymous: anon,
-        check_service: document.querySelector('#prcSvcRow [data-svc].on')?.dataset.svc || 'turnitin',
+        check_service: kind === 'hz' ? 'humanizer' : (q('#prcSvcRow [data-svc].on')?.dataset.svc || 'turnitin'),
       });
       if (error) throw error;
-      localStorage.setItem(DISMISS_KEY, '1');
-      if (typeof toast === 'function') toast(isAr() ? 'شكرًا لمشاركة رأيك ✓ تقييمك هيظهر في تاب «التقييمات» وعلى الصفحة الرئيسية بعد موافقة الإدارة' : 'Thanks for your review ✓ It will appear in the Reviews tab and on our homepage once approved', 'success');
+      localStorage.setItem(PRC_DISMISS[kind], '1');
+      if (typeof toast === 'function') toast(T.done, 'success');
       if (typeof loadReviewsFeed === 'function') loadReviewsFeed();   // the Reviews page and the top strip count it now
-      document.getElementById('publicReviewCard')?.remove();
+      card.remove();
     } catch (err) {
       console.error('submitReview failed:', err);
-      if (typeof toast === 'function') toast(isAr() ? 'تعذر إرسال التقييم' : 'Could not submit review', 'error');
+      if (typeof toast === 'function') toast(T.fail, 'error');
       btn.disabled = false;
-      btn.textContent = isAr() ? 'أرسل تقييمي' : 'Submit my review';
+      btn.textContent = T.submit;
     }
   }
 })();
