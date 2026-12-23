@@ -19837,7 +19837,7 @@ function maybeShowOnboarding(profileData){
     document.head.appendChild(style);
   }
 
-  // Texts of each card. The AI Humanizer card's wording (formal Arabic) waits for approval: test accounts only for now.
+  // Texts of each card (the AI Humanizer card in formal Arabic).
   function prcTx(kind){
     const ar = isAr();
     if (kind === 'hz') return {
@@ -19930,10 +19930,9 @@ function maybeShowOnboarding(profileData){
     }));
   }
 
-  // AI Humanizer review invite: in the AI Humanizer tab, after the customer's first completed run
-  // (test accounts only until the wording is approved).
+  // AI Humanizer review invite: in the AI Humanizer tab, after the customer's first completed run.
   window.checkAndShowHzReviewPrompt = async function(hasDone){
-    if (!PROKEYS_USER_ID || !hasDone || typeof PK_TESTER === 'undefined' || !PK_TESTER) return;
+    if (!PROKEYS_USER_ID || !hasDone) return;   // approved: shown to every customer
     if (localStorage.getItem(PRC_DISMISS.hz) || document.getElementById('hzReviewCard')) return;
     try {
       const { data, error } = await supabaseClient.from('public_reviews').select('id')
