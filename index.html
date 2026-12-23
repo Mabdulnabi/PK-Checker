@@ -1348,8 +1348,19 @@ let landingPlans = null;
 let landingLifetime = false;
 let landingHz = null;   // AI Humanizer settings: the bonus box shows only once it is open to everyone
 // AI Humanizer limits a package unlocks (slots bought in the last 30 days, as hz_plan on the server).
-function landingHzBox(slots, ar){
+function landingHzBox(slots, ar, plus){
   if (!landingHz || !landingHz.is_public) return '';
+  // Current offer: gift words with every check (words_per_check each, valid 30 days), same box as the dashboard.
+  if (landingHz.v2_live && Number(landingHz.words_per_check) > 0) {
+    if (!(slots > 0)) return '';
+    const wpc = Number(landingHz.words_per_check), gw = (plus ? '+' : '') + (slots * wpc).toLocaleString('en-US');   // custom package: 200+ files
+    return `<div class="hz-bonus">
+      <div class="hz-bonus-top"><span class="hz-bonus-tag"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="8" width="18" height="4" rx="1"/><path d="M12 8v13M5 12v8h14v-8M7.5 8a2.5 2.5 0 0 1 0-5C10 3 12 8 12 8s2-5 4.5-5a2.5 2.5 0 0 1 0 5"/></svg>${ar ? 'هدية' : 'Gift'}</span>
+        <span class="hz-bonus-kind">${ar ? 'إعادة صياغة بالذكاء الاصطناعي' : 'AI Text Rewriter'}</span></div>
+      <div class="hz-bonus-title"><bdi>AI Humanizer</bdi>: <bdi>${gw} ${ar ? 'كلمة' : 'words'}</bdi> • <bdi>${ar ? 'صالحة 30 يومًا' : 'valid 30 days'}</bdi></div>
+      <div class="hz-bonus-sub">${ar ? `${wpc.toLocaleString('en-US')} كلمة لكل فحص، تُخصم كل عملية بعدد كلماتها (منفصلة عن فحوصات Turnitin)` : `${wpc.toLocaleString('en-US')} words per check; each rewrite uses its own word count (separate from Turnitin checks)`}</div>
+    </div>`;
+  }
   const b = slots >= 100 ? { w: 10000, r: null } : slots >= 50 ? { w: 5000, r: 50 } : slots >= 25 ? { w: 3000, r: 25 }
           : slots >= 10 ? { w: 1000, r: 10 } : slots >= 5 ? { w: 1000, r: 5 } : { w: Number(landingHz.free_max_words), r: Number(landingHz.free_runs_per_day) };
   const w = b.w.toLocaleString('en-US');
@@ -1411,7 +1422,7 @@ async function loadLandingPlans(){
   const [{ data, error }, settings, hzs] = await Promise.all([
     supabaseClient.rpc('list_slot_packages'),
     supabaseClient.from('check_settings').select('slot_expiry_enabled').maybeSingle(),
-    supabaseClient.from('hz_settings').select('is_public,free_runs_per_day,free_max_words').eq('id', 1).maybeSingle(),
+    supabaseClient.from('hz_settings').select('is_public,free_runs_per_day,free_max_words,words_per_check,v2_live').eq('id', 1).maybeSingle(),
   ]);
   landingHz = hzs?.data || null;
   if (error || !Array.isArray(data) || !data.length) {
@@ -1437,7 +1448,7 @@ function landingCustomPlan(ar, CK){
       <div class="plan-meta">${ar ? 'أفضل سعر للكميات الكبيرة • صلاحية مرنة' : 'Best Bulk Deal • Flexible validity'}</div>
       <div class="plan-sep"></div>
       <ul class="plan-feats">${feats.map(f => `<li>${CK}<span>${f}</span></li>`).join('')}</ul>
-      ${landingHzBox(200, ar)}
+      ${landingHzBox(200, ar, true)}
       <a class="plan-custom-btn" href="${href}" target="_blank" rel="noopener">${ar ? 'تواصل مع الأدمن' : 'Contact admin'}</a>
     </div>`;
 }
