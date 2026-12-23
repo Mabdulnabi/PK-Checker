@@ -20279,8 +20279,8 @@ const TOUR_STEPS_DEF = [
   { id:'done',              center:true,  emoji:'🎉', isLast:true },
 ];
 
-// New steps (AI Humanizer, Reviews): test accounts until their wording is approved (TOUR_NEW_LIVE).
-const TOUR_NEW_LIVE = false;
+// New steps (AI Humanizer, Reviews): approved, shown to every customer (TOUR_NEW_LIVE).
+const TOUR_NEW_LIVE = true;
 function tourNewOn(){ return TOUR_NEW_LIVE || (typeof PK_TESTER !== 'undefined' && PK_TESTER); }
 function tourHzOn(){ return tourNewOn() && ((typeof PK_TESTER !== 'undefined' && PK_TESTER) || (typeof HZ_PUBLIC !== 'undefined' && HZ_PUBLIC)); }
 function getSteps(){
