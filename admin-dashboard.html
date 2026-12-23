@@ -2512,6 +2512,8 @@
           #tab-reviews .rv-box .rv-check span{ font-weight:600; color:var(--muted); font-size:11.5px; }
           #tab-reviews .rv-title2{ font-weight:900; font-size:13.5px; color:var(--ink); }
           #tab-reviews .rv-about{ font-size:12px; color:var(--muted); }
+          .hz-about-badge{display:inline-flex;align-items:center;gap:4px;padding:2px 9px;border-radius:999px;background:linear-gradient(135deg,rgba(13,148,136,.12),rgba(124,58,237,.12));border:1px solid rgba(13,148,136,.3);color:#0f766e;font-weight:800;font-size:11.5px;direction:ltr;}
+          [data-theme="dark"] .hz-about-badge{color:#5eead4;}
           #tab-reviews .rv-acts{ display:flex; gap:6px; }
           #tab-reviews .rv-acts button{ padding:4px 10px; border-radius:8px; border:1px solid var(--paper-line); background:var(--paper-soft); font:inherit; font-size:12px; font-weight:800; cursor:pointer; color:var(--ink-soft); }
           #tab-reviews .rv-acts button.del{ color:var(--danger); }
@@ -9928,7 +9930,8 @@ function renderReviewsTab(){
       <div class="rv-stars">${rvStars(r.rating)}</div>
       ${waitBox}
       ${(r.title || '').trim() ? `<div class="rv-title2" dir="auto">${escapeHtml(r.title)}</div>` : ''}
-      ${r.check_service ? `<div class="rv-about">${L2('عن:', 'About:')} <span class="badge adm-brand" title="${r.check_service === 'ithenticate' ? 'iThenticate Plag + AI' : 'Turnitin Plag + AI'}">${admBrandImg(r.check_service === 'ithenticate' ? 'plag_only' : 'plag_ai')}</span></div>`
+      ${r.check_service === 'humanizer' ? `<div class="rv-about">${L2('عن:', 'About:')} <span class="hz-about-badge"><svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l1.8 4.7L18.5 9.5l-4.7 1.8L12 16l-1.8-4.7L5.5 9.5l4.7-1.8z"/><path d="M19 15l.8 2.2L22 18l-2.2.8L19 21l-.8-2.2L16 18l2.2-.8z"/></svg>AI Humanizer</span></div>`
+        : r.check_service ? `<div class="rv-about">${L2('عن:', 'About:')} <span class="badge adm-brand" title="${r.check_service === 'ithenticate' ? 'iThenticate Plag + AI' : 'Turnitin Plag + AI'}">${admBrandImg(r.check_service === 'ithenticate' ? 'plag_only' : 'plag_ai')}</span></div>`
         : (r.about || r.about_en || '').trim() ? `<div class="rv-about">${r.store_order_id ? '🛒 ' : ''}${L2('عن:', 'About:')} <b dir="auto">${escapeHtml(L2(r.about || r.about_en, r.about_en || r.about))}</b></div>` : ''}
       ${editable ? `<div class="rv-acts"><button type="button" onclick="rvOpenForm('${r.id}')">${L2('✏️ تعديل', '✏️ Edit')}</button><button type="button" class="del" onclick="rvDelete('${r.id}')">${L2('🗑 حذف', '🗑 Delete')}</button></div>` : ''}
       <div class="rv-comment${(r.comment || '').trim() ? '' : ' empty'}" dir="auto">${(r.comment || '').trim() ? escapeHtml(r.comment) : L2('من غير تعليق', 'No comment')}</div>
@@ -9974,6 +9977,7 @@ function rvOpenForm(id){
     <select id="rvfKind" onchange="rvKindSync()">
       <option value="turnitin" ${rvKind0 === 'turnitin' ? 'selected' : ''}>${L2('فحص Turnitin', 'Turnitin check')}</option>
       <option value="ithenticate" ${rvKind0 === 'ithenticate' ? 'selected' : ''}>${L2('فحص iThenticate', 'iThenticate check')}</option>
+      <option value="humanizer" ${rvKind0 === 'humanizer' ? 'selected' : ''}>${L2('خدمة أنسنة النصوص (AI Humanizer)', 'AI Humanizer')}</option>
       <option value="product" ${rvKind0 === 'product' ? 'selected' : ''}>${L2('منتج من المتجر', 'A store product')}</option>
     </select>
     <div id="rvfProductWrap"><label>${L2('المنتج', 'Product')}</label><select id="rvfProduct" onchange="rvKindSync()"><option value="">${L2('نص حر', 'Free text')}</option></select></div>
@@ -10057,6 +10061,7 @@ async function rvSaveForm(id){
   const prod = prodId && (rvProducts || []).find(p => p.id === prodId);
   let aboutPatch;
   if (kind === 'turnitin') aboutPatch = { check_service: 'turnitin', product_id: null, about: 'فحص Turnitin (اقتباس + ذكاء اصطناعي)', about_en: 'Turnitin check (Plag + AI)' };
+  else if (kind === 'humanizer') aboutPatch = { check_service: 'humanizer', product_id: null, about: 'خدمة أنسنة النصوص (AI Humanizer)', about_en: 'AI Humanizer' };
   else if (kind === 'ithenticate') aboutPatch = { check_service: 'ithenticate', product_id: null, about: 'فحص iThenticate (اقتباس + ذكاء اصطناعي)', about_en: 'iThenticate check (Plag + AI)' };
   else if (prod) aboutPatch = { check_service: null, product_id: prod.id, about: prod.name_ar || prod.name_en, about_en: prod.name_en || prod.name_ar };
   else aboutPatch = { check_service: null, product_id: null, ...(aboutNew !== (aboutEl.dataset.orig || '').trim() || !id ? { about: aboutNew || null, about_en: null } : {}) };

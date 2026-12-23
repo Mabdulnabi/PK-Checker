@@ -2158,6 +2158,10 @@
   .rvp-brand .pk-brand{ height:18px; }
   .rvp-brand .pk-brand.it{ height:11px; }
   [data-theme="dark"] .rvp-brand{ background:#fff; }
+  .hz-about-badge{display:inline-flex;align-items:center;gap:4px;padding:2px 9px;border-radius:999px;background:linear-gradient(135deg,rgba(13,148,136,.12),rgba(124,58,237,.12));border:1px solid rgba(13,148,136,.3);color:#0f766e;font-weight:800;font-size:11.5px;direction:ltr;white-space:nowrap;}
+  [data-theme="dark"] .hz-about-badge{color:#5eead4;}
+  #prcSvcRow .seg button.prc-hz{padding:0 6px;}
+  #prcSvcRow .seg button.prc-hz .hz-about-badge{border:0;background:none;padding:0;font-size:11px;}
   #prcSvcRow{ display:flex; align-items:center; gap:8px; flex-wrap:wrap; margin:0 0 10px; }
   #prcSvcRow .prc-svc-l{ font-size:12.5px; font-weight:700; color:var(--muted); }
   #prcSvcRow .seg{ flex:1; min-width:220px; }
@@ -8017,6 +8021,7 @@ function renderReviewsPane(){
 // "About" line of a review: a check review shows the check service logo (Turnitin / iThenticate),
 // a product review shows the product name.
 function rvAboutHtml(r){
+  if (r.check_service === 'humanizer') return `<div class="rvp-about">${hx('عن:', 'About:')} <span class="hz-about-badge"><svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l1.8 4.7L18.5 9.5l-4.7 1.8L12 16l-1.8-4.7L5.5 9.5l4.7-1.8z"/><path d="M19 15l.8 2.2L22 18l-2.2.8L19 21l-.8-2.2L16 18l2.2-.8z"/></svg>AI Humanizer</span></div>`;
   if (r.check_service) return `<div class="rvp-about">${hx('عن:', 'About:')} <span class="rvp-brand" title="${r.check_service === 'ithenticate' ? 'iThenticate Plag + AI' : 'Turnitin Plag + AI'}">${pkBrandImg(r.check_service)}</span></div>`;
   const txt = currentLang === 'en' ? (r.about_en || r.about) : (r.about || r.about_en);
   return (txt || '').trim() ? `<div class="rvp-about">${hx('عن:', 'About:')} <b dir="auto">${escapeHtml(txt)}</b></div>` : '';
@@ -16528,6 +16533,7 @@ async function loadTesterFlag(){
     const aiuBtn = document.getElementById('aiuPreviewBtn'); if (aiuBtn) aiuBtn.hidden = !(PK_TESTER && AIU_PREVIEW_BTNS);
     if (PK_TESTER !== was && typeof renderFailAlerts === 'function') renderFailAlerts();
     renderSfxCard();
+    document.querySelectorAll('#prcSvcRow .prc-hz').forEach(b => { b.hidden = !PK_TESTER; });
   } catch (e) { /* not a tester */ }
   if (typeof showDevApiNav === 'function') showDevApiNav();
   loadStoreExpired();
@@ -19828,7 +19834,7 @@ function maybeShowOnboarding(profileData){
       <h3 id="prcTitle">${isAr() ? 'شاركنا تقييمك 🌟' : 'Share your review 🌟'}</h3>
       <p id="prcSub">${prcSubHtml()}</p>
       <div id="prcSvcRow"><span class="prc-svc-l" data-i18n="check_type_label">${t('check_type_label')}</span>
-        <div class="seg"><button type="button" class="seg-brand on" data-svc="turnitin">${pkBrandImg('turnitin')}</button><button type="button" class="seg-brand" data-svc="ithenticate" ${checkSettings && checkSettings.sim_only_visible ? '' : 'disabled'}>${pkBrandImg('ithenticate')}${checkSettings && checkSettings.sim_only_visible ? '' : `<em>${t('plan_soon')}</em>`}</button></div></div>
+        <div class="seg"><button type="button" class="seg-brand on" data-svc="turnitin">${pkBrandImg('turnitin')}</button><button type="button" class="seg-brand" data-svc="ithenticate" ${checkSettings && checkSettings.sim_only_visible ? '' : 'disabled'}>${pkBrandImg('ithenticate')}${checkSettings && checkSettings.sim_only_visible ? '' : `<em>${t('plan_soon')}</em>`}</button><button type="button" class="seg-brand prc-hz" data-svc="humanizer" ${PK_TESTER ? '' : 'hidden'}><span class="hz-about-badge"><svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l1.8 4.7L18.5 9.5l-4.7 1.8L12 16l-1.8-4.7L5.5 9.5l4.7-1.8z"/><path d="M19 15l.8 2.2L22 18l-2.2.8L19 21l-.8-2.2L16 18l2.2-.8z"/></svg>AI Humanizer</span></button></div></div>
       <div id="prcStars">
         <i data-val="1">${STAR_SVG_PRC}</i><i data-val="2">${STAR_SVG_PRC}</i><i data-val="3">${STAR_SVG_PRC}</i><i data-val="4">${STAR_SVG_PRC}</i><i data-val="5">${STAR_SVG_PRC}</i>
       </div>
