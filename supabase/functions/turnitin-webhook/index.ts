@@ -407,7 +407,9 @@ async function handleProviderResult(supabase: any, fileId: string, customId: str
 
   const { error } = await supabase.from("orders").update(updates).eq("id", customId);
   // AI Highlights: asked for, AI part checked and the AI score not above 20%. Never blocks the order.
-  if (!error && internalStatus === "completed" && order.ai_highlights && !order.ai_highlights_url && order.check_type !== "sim_only") {
+  // Also when TurniScan already made it without our flag (its status names the report): it is stored, free.
+  const hlReady = !!(scan as { ai_highlights_url?: string | null }).ai_highlights_url;
+  if (!error && internalStatus === "completed" && (order.ai_highlights || hlReady) && !order.ai_highlights_url && order.check_type !== "sim_only") {
     const score = "ai_score" in updates ? updates.ai_score as number | null : order.ai_score as number | null;
     if (score == null || (score >= 1 && score <= 19)) {   // TurniScan makes it for *% (null here) or 1-19%
       try {
