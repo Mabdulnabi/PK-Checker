@@ -203,6 +203,39 @@
   .lx-logo.img img{width:100%;height:100%;object-fit:cover;display:block;}
   .lx-prod small{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;}
   .lx-prod:nth-child(4){margin-inline-start:34px;}
+  /* AI Humanizer section */
+  .hzl-feats{display:grid;grid-template-columns:repeat(3,1fr);gap:18px;}
+  .hzl-f{padding:24px 22px;}
+  .hzl-f .lx-pi{margin:0 0 14px;}
+  .hzl-f h3{font-size:16px;font-weight:800;color:var(--navy);margin-bottom:6px;}
+  .hzl-f p{font-size:13.5px;color:var(--muted);line-height:1.75;}
+  .hzl-h{text-align:center;font-size:21px;font-weight:800;color:var(--navy);margin:46px 0 18px;}
+  .hzl-gifts{display:grid;grid-template-columns:repeat(3,1fr);gap:18px;}
+  .hzl-g{display:flex;gap:14px;align-items:flex-start;padding:20px;border-top:3px solid var(--c);}
+  .hzl-g .lx-pi{flex:none;margin:0;width:46px;height:46px;}
+  .hzl-g .lx-pi svg{stroke:var(--c);width:24px;height:24px;}
+  .hzl-g h3{font-size:15px;font-weight:800;color:var(--navy);margin-bottom:4px;}
+  .hzl-g p{font-size:13px;color:var(--muted);line-height:1.7;}
+  .hzl-g p b{color:var(--c);font-family:'Manrope','Cairo',sans-serif;}
+  .hzl-packs{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;}
+  .hzl-pk{position:relative;padding:22px 20px;text-align:center;border-width:1.5px;}
+  .hzl-pk.pop{border-color:#2563eb;box-shadow:0 18px 40px -18px rgba(37,99,235,.45);}
+  .hzl-pk.gold{background:linear-gradient(160deg,#fffaf0,#fff);border-color:#f0c265;}
+  [data-theme="dark"] .hzl-pk.gold{background:linear-gradient(160deg,rgba(217,148,1,.12),transparent);}
+  .hzl-pk .tag{position:absolute;top:-11px;inset-inline-start:50%;transform:translateX(-50%);padding:3px 12px;border-radius:999px;font-size:11.5px;font-weight:800;color:#fff;background:#2563eb;white-space:nowrap;}
+  html[dir="rtl"] .hzl-pk .tag{transform:translateX(50%);}
+  .hzl-pk.gold .tag{background:#d99401;}
+  .hzl-pk h4{font-size:15px;font-weight:800;color:var(--navy);margin-bottom:8px;}
+  .hzl-pk .pr{font:800 28px 'Manrope','Cairo',sans-serif;color:var(--navy);}
+  .hzl-pk .pr small{font-size:13px;margin-inline-start:4px;color:var(--muted);}
+  .hzl-pk .usd{font-size:12.5px;color:var(--muted);font-weight:700;margin-top:2px;}
+  .hzl-pk .meta{margin-top:10px;font-size:12.5px;font-weight:700;color:var(--muted);}
+  .hzl-pk.gold .meta{color:#b45309;}
+  .hzl-note{text-align:center;color:var(--muted);font-size:13px;margin-top:16px;}
+  .hzl-cta{text-align:center;margin-top:22px;}
+  @media (max-width:900px){
+    .hzl-feats,.hzl-gifts,.hzl-packs{grid-template-columns:1fr;max-width:480px;margin-inline:auto;}
+  }
   @media (max-width:900px){
     .lx-split{grid-template-columns:1fr;gap:32px;}
     .lx-rev .lx-copy{order:0;}
@@ -747,6 +780,7 @@ if (new URLSearchParams(location.search).has('preview')) {
       <a data-scroll="features" data-i18n="idx_nav_features">المميزات</a>
       <a data-scroll="services" data-i18n="idx_nav_services">الخدمات المتاحة</a>
       <a data-scroll="how" data-i18n="idx_nav_how">إزاي بيشتغل</a>
+      <a data-scroll="humanizer" class="nav-hz" hidden data-i18n="hzl_nav">أنسنة النصوص</a>
       <a data-scroll="store" data-i18n="idx_nav_store">متجر الأدوات</a>
       <a data-scroll="focus" data-i18n="lx_focus_eyebrow">وضع التركيز</a>
       <a data-scroll="dev-api" data-i18n="lx_api_eyebrow">Developer API</a>
@@ -767,6 +801,7 @@ if (new URLSearchParams(location.search).has('preview')) {
     <a data-scroll="features" onclick="closeMobileMenu()" data-i18n="idx_nav_features">المميزات</a>
     <a data-scroll="services" onclick="closeMobileMenu()" data-i18n="idx_nav_services">الخدمات المتاحة</a>
     <a data-scroll="how" onclick="closeMobileMenu()" data-i18n="idx_nav_how">إزاي بيشتغل</a>
+    <a data-scroll="humanizer" class="nav-hz" hidden onclick="closeMobileMenu()" data-i18n="hzl_nav">أنسنة النصوص</a>
     <a data-scroll="store" onclick="closeMobileMenu()" data-i18n="idx_nav_store">متجر الأدوات</a>
     <a data-scroll="focus" onclick="closeMobileMenu()" data-i18n="lx_focus_eyebrow">وضع التركيز</a>
     <a data-scroll="dev-api" onclick="closeMobileMenu()" data-i18n="lx_api_eyebrow">Developer API</a>
@@ -955,6 +990,35 @@ if (new URLSearchParams(location.search).has('preview')) {
   </div>
 </section>
 
+<!-- AI Humanizer: features, gifts and word packs (shown once the wording is approved; preview: ?hzpreview) -->
+<section class="features-bg lx-sec" id="humanizer" style="display:none;">
+  <div class="wrap">
+    <div class="section-head" data-aos="fade-up">
+      <span class="eyebrow"><span class="dot"></span> <span>AI Humanizer</span></span>
+      <h2 class="why-title"><span data-i18n="hzl_title_1"></span> <span class="grad-text" data-i18n="hzl_title_2"></span></h2>
+      <p data-i18n="hzl_sub"></p>
+    </div>
+    <div class="hzl-feats">
+      <div class="lx-card hzl-f" data-aos="fade-up" data-aos-delay="0"><div class="lx-pi" style="--c:#2563eb;"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4h6a1 1 0 0 1 1 1v1H8V5a1 1 0 0 1 1-1z"/><path d="M8 5H6a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-2"/><path d="M8 12h8M8 16h5"/></svg></div><h3 data-i18n="hzl_f1_t"></h3><p data-i18n="hzl_f1_d"></p></div>
+      <div class="lx-card hzl-f" data-aos="fade-up" data-aos-delay="80"><div class="lx-pi" style="--c:#7c3aed;"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M12 18v-6M9 15l3-3 3 3"/></svg></div><h3 data-i18n="hzl_f2_t"></h3><p data-i18n="hzl_f2_d"></p></div>
+      <div class="lx-card hzl-f" data-aos="fade-up" data-aos-delay="160"><div class="lx-pi" style="--c:#0d9488;"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l1.8 4.7 4.7 1.8-4.7 1.8L12 16l-1.8-4.7L5.5 9.5l4.7-1.8z"/><path d="M19 15l.8 2.2 2.2.8-2.2.8L19 21l-.8-2.2-2.2-.8 2.2-.8z"/></svg></div><h3 data-i18n="hzl_f3_t"></h3><p data-i18n="hzl_f3_d"></p></div>
+      <div class="lx-card hzl-f" data-aos="fade-up" data-aos-delay="0"><div class="lx-pi" style="--c:#ea580c;"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5M12 7v5l3 2"/></svg></div><h3 data-i18n="hzl_f4_t"></h3><p data-i18n="hzl_f4_d"></p></div>
+      <div class="lx-card hzl-f" data-aos="fade-up" data-aos-delay="80"><div class="lx-pi" style="--c:#059669;"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l7 3v6c0 4.5-3 7.5-7 9-4-1.5-7-4.5-7-9V6z"/><path d="M9 12l2 2 4-4"/></svg></div><h3 data-i18n="hzl_f5_t"></h3><p data-i18n="hzl_f5_d"></p></div>
+      <div class="lx-card hzl-f" data-aos="fade-up" data-aos-delay="160"><div class="lx-pi" style="--c:#d99401;"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h10M4 17h7"/><circle cx="18" cy="16" r="3"/></svg></div><h3 data-i18n="hzl_f6_t"></h3><p data-i18n="hzl_f6_d"></p></div>
+    </div>
+    <h3 class="hzl-h" data-aos="fade-up" data-i18n="hzl_gifts_title"></h3>
+    <div class="hzl-gifts">
+      <div class="lx-card hzl-g" style="--c:#f59e0b;" data-aos="fade-up" data-aos-delay="0"><div class="lx-pi"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2l2.9 6.3 6.9.7-5.2 4.6 1.5 6.8L12 17l-6.1 3.4 1.5-6.8L2.2 9l6.9-.7z"/></svg></div><div><h3 data-i18n="hzl_g1_t"></h3><p class="hzl-g1-d"></p></div></div>
+      <div class="lx-card hzl-g" style="--c:#0891b2;" data-aos="fade-up" data-aos-delay="80"><div class="lx-pi"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="8" width="18" height="4" rx="1"/><path d="M12 8v13M5 12v8h14v-8M7.5 8a2.5 2.5 0 0 1 0-5C10 3 12 8 12 8s2-5 4.5-5a2.5 2.5 0 0 1 0 5"/></svg></div><div><h3 data-i18n="hzl_g2_t"></h3><p class="hzl-g2-d"></p></div></div>
+      <div class="lx-card hzl-g" style="--c:#2563eb;" data-aos="fade-up" data-aos-delay="160"><div class="lx-pi"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/></svg></div><div><h3 data-i18n="hzl_g3_t"></h3><p class="hzl-g3-d"></p></div></div>
+    </div>
+    <h3 class="hzl-h" data-aos="fade-up" data-i18n="hzl_packs_title"></h3>
+    <div class="hzl-packs" id="hzlPacks"></div>
+    <p class="hzl-note" data-i18n="hzl_packs_note"></p>
+    <div class="hzl-cta"><a class="btn btn-hero lx-cta" href="/humanizer" onclick="return pkGoApp('humanizer', 'signup');" data-i18n="hzl_cta"></a></div>
+  </div>
+</section>
+
 <!-- Store, Focus mode, Developer API and payment methods (before the reviews) -->
 <section class="features-bg lx-sec" id="store">
   <div class="wrap lx-split">
@@ -1110,6 +1174,7 @@ const LANG_DICT = {
     lx_focus_m1:"تركيز", lx_focus_m2:"قصيرة", lx_focus_m3:"طويلة", lx_focus_c1:"ملاحظات", lx_focus_c2:"مهام", lx_focus_c3:"تقويم", lx_focus_c4:"مفضلة",
     lx_api_eyebrow:"Developer API", lx_api_title_1:"اربط موقعك", lx_api_title_2:"بفحص Turnitin", lx_api_sub:"ابعت الملفات من موقعك أو نظامك واستلم النتيجة والتقارير تلقائيًا، من نفس رصيد الفحوصات في محفظتك.",
     lx_api_b1:"Endpoints واضحة: إرسال، حالة، تحميل التقرير، الرصيد، الحذف", lx_api_b2:"Webhook بيبلّغك أول ما التقرير يجهز", lx_api_b3:"مفاتيح آمنة ومستندات كاملة بأمثلة جاهزة", lx_api_cta:"اقرأ المستندات",
+    hzl_nav:'أنسنة النصوص', hzl_title_1:'أعِد صياغة نصك', hzl_title_2:'بأسلوب بشري طبيعي', hzl_sub:'أداة تعيد صياغة النصوص المكتوبة بالذكاء الاصطناعي بأسلوب أقرب إلى الكتابة البشرية مع الحفاظ على المعنى، من داخل حسابك على PK Checker.', hzl_f1_t:'الصق نصك مباشرة', hzl_f1_d:'حتى 10,000 كلمة في العملية الواحدة، وتظهر النتيجة جاهزة للنسخ.', hzl_f2_t:'ارفع ملفك', hzl_f2_d:'ملفات Word وPDF، بما فيها ملفات PDF الممسوحة ضوئيًا، مع تنزيل النتيجة بصيغة Word.', hzl_f3_t:'استوديو تقرير الفحص', hzl_f3_d:'يعرض الفقرات المظلّلة في تقرير الذكاء الاصطناعي لملفك، فتعيد صياغتها وحدها ثم تنزّل نسختك المحدَّثة.', hzl_f4_t:'سجلّ عملياتك', hzl_f4_d:'تبقى عملياتك الأخيرة محفوظة في حسابك لتعود إليها في أي وقت.', hzl_f5_t:'استرداد تلقائي', hzl_f5_d:'إذا تعذّر إتمام العملية، يُعاد الرصيد المخصوم إلى حسابك تلقائيًا.', hzl_f6_t:'الدفع بعدد الكلمات', hzl_f6_d:'يُحتسب الرصيد بعدد كلمات النص، فلا تدفع إلا مقابل ما تستخدمه.', hzl_gifts_title:'هدايا مع حسابك', hzl_g1_t:'تجربة مجانية', hzl_g1_d:'{w} كلمة مجانًا في أول عملية، مرة واحدة لكل حساب.', hzl_g2_t:'هدية مع كل فحص', hzl_g2_d:'{w} كلمة هدية مع كل فحص Turnitin تشتريه، صالحة لمدة 30 يومًا.', hzl_g3_t:'ترتيب الخصم', hzl_g3_d:'تُستخدم التجربة المجانية أولًا، ثم كلمات الهدية، ثم رصيد باقاتك.', hzl_packs_title:'باقات الكلمات', hzl_words:'كلمة', hzl_noexp:'بدون مدة صلاحية', hzl_cap:'حتى {n} كلمة يوميًا', hzl_unl:'غير محدود', hzl_pop:'الأكثر طلبًا', hzl_best:'أفضل قيمة', hzl_packs_note:'تُشترى الباقات من محفظتك داخل الحساب، بالجنيه المصري أو بالدولار.', hzl_cta:'ابدأ تجربتك المجانية',
     lx_pay_eyebrow:"وسائل الدفع", lx_pay_title_1:"ادفع بالطريقة", lx_pay_title_2:"اللي تناسبك", lx_pay_sub:"من مصر أو من أي دولة: محافظ إلكترونية وكروت ودفع دولي وكريبتو.",
     lx_pay_g1:"محافظ إلكترونية", lx_pay_g2:"كروت بنكية", lx_pay_g3:"دفع دولي بالدولار", lx_pay_g4:"كريبتو", lx_pay_vf:"فودافون كاش", lx_pay_bank:"تحويل بنكي",
     reviews_eyebrow:"تقييمات موثّقة من عملائنا", reviews_title_1:"ماذا يقول", reviews_title_2:"الباحثون والطلاب", reviews_sub:"آراء حقيقية من باحثي الماجستير والدكتوراه وأعضاء هيئة التدريس والطلاب الذين استخدموا خدماتنا.",
@@ -1161,6 +1226,7 @@ const LANG_DICT = {
     lx_focus_m1:"Focus", lx_focus_m2:"Short", lx_focus_m3:"Long", lx_focus_c1:"Notes", lx_focus_c2:"Tasks", lx_focus_c3:"Calendar", lx_focus_c4:"Bookmarks",
     lx_api_eyebrow:"Developer API", lx_api_title_1:"Connect your site", lx_api_title_2:"to Turnitin checks", lx_api_sub:"Send files from your site or system and get the results and reports automatically, from the same check balance in your wallet.",
     lx_api_b1:"Clear endpoints: submit, status, download report, balance, delete", lx_api_b2:"A webhook tells you as soon as the report is ready", lx_api_b3:"Secure keys and full docs with ready-made examples", lx_api_cta:"Read the docs",
+    hzl_nav:'AI Humanizer', hzl_title_1:'Rewrite your text', hzl_title_2:'in a natural human style', hzl_sub:'A tool that rewrites AI-generated text in a style closer to human writing while keeping its meaning, right from your PK Checker account.', hzl_f1_t:'Paste your text', hzl_f1_d:'Up to 10,000 words per run, with the result ready to copy.', hzl_f2_t:'Upload your file', hzl_f2_d:'Word and PDF files, scanned PDFs included, with the result downloaded as a Word file.', hzl_f3_t:'Report Studio', hzl_f3_d:"Shows the paragraphs highlighted in your file's AI report, so you rewrite only those and download your updated copy.", hzl_f4_t:'Your history', hzl_f4_d:'Your recent runs stay saved in your account, so you can come back to them any time.', hzl_f5_t:'Automatic refund', hzl_f5_d:'If a run cannot be completed, the balance it used goes back to your account automatically.', hzl_f6_t:'Pay per word', hzl_f6_d:'Your balance is charged by the words in your text, so you only pay for what you use.', hzl_gifts_title:'Gifts with your account', hzl_g1_t:'Free trial', hzl_g1_d:'{w} free words on your first run, once per account.', hzl_g2_t:'A gift with every check', hzl_g2_d:'{w} gift words with every Turnitin check you buy, valid for 30 days.', hzl_g3_t:'Charging order', hzl_g3_d:'The free trial is used first, then your gift words, then your pack balance.', hzl_packs_title:'Word packs', hzl_words:'words', hzl_noexp:'No expiry', hzl_cap:'Up to {n} words a day', hzl_unl:'Unlimited', hzl_pop:'Most popular', hzl_best:'Best value', hzl_packs_note:'Packs are bought from the wallet in your account, in EGP or USD.', hzl_cta:'Start your free trial',
     lx_pay_eyebrow:"Payment methods", lx_pay_title_1:"Pay the way", lx_pay_title_2:"that suits you", lx_pay_sub:"From Egypt or any country: e-wallets, cards, international payments and crypto.",
     lx_pay_g1:"E-wallets", lx_pay_g2:"Bank cards", lx_pay_g3:"International (USD)", lx_pay_g4:"Crypto", lx_pay_vf:"Vodafone Cash", lx_pay_bank:"Bank transfer",
     reviews_eyebrow:"Verified customer reviews", reviews_title_1:"What Researchers &", reviews_title_2:"Students Say", reviews_sub:"Real feedback from Master's and Ph.D. researchers, university faculty and students who used our services.",
@@ -1275,6 +1341,44 @@ function landingHzBox(slots, ar){
       <div class="hz-bonus-title"><bdi>AI Humanizer</bdi>: <bdi>${w} ${ar ? 'كلمة للنص' : 'Words/text'}</bdi> • <bdi>${runs}</bdi></div>
       <div class="hz-bonus-sub">${ar ? 'أداة إضافية لإعادة صياغة النصوص (منفصلة عن فحوصات Turnitin)' : 'Extra AI text rewriter (separate from Turnitin checks)'}</div>
     </div>`;
+}
+// AI Humanizer section: gifts and word packs from the database. Shown once the wording is approved (HZ_LANDING_LIVE), or with ?hzpreview.
+const HZ_LANDING_LIVE = false;
+let hzLanding = null;
+async function loadLandingHumanizer(){
+  const sec = document.getElementById('humanizer'); if (!sec) return;
+  if (!HZ_LANDING_LIVE && !new URLSearchParams(location.search).has('hzpreview')) return;
+  const [st, pk] = await Promise.all([
+    supabaseClient.from('hz_settings').select('is_public,free_max_words,words_per_check,unlimited_daily_cap').eq('id', 1).maybeSingle(),
+    supabaseClient.from('hz_word_packs').select('id,kind,words,price_egp,price_usd,expiry_days,unlimited_days,name_ar,name_en,tag,sort_order').eq('is_active', true).eq('v2', true).order('sort_order'),
+  ]);
+  if (!st.data || !st.data.is_public) return;
+  hzLanding = { s: st.data, packs: pk.data || [] };
+  sec.style.display = '';
+  document.querySelectorAll('.nav-hz').forEach(a => { a.hidden = false; });
+  renderLandingHumanizer();
+  if (window.AOS) AOS.refreshHard();
+}
+function renderLandingHumanizer(){
+  if (!hzLanding) return;
+  const ar = currentLang === 'ar', n = v => Number(v || 0).toLocaleString('en-US');
+  const s = hzLanding.s, esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  const g = (cls, key, w) => { const el = document.querySelector(cls); if (el) el.innerHTML = esc(t(key)).replace('{w}', `<b>${n(w)}</b>`); };
+  g('.hzl-g1-d', 'hzl_g1_d', s.free_max_words); g('.hzl-g2-d', 'hzl_g2_d', s.words_per_check);
+  const g3 = document.querySelector('.hzl-g3-d'); if (g3) g3.textContent = t('hzl_g3_d');
+  document.getElementById('hzlPacks').innerHTML = hzLanding.packs.map((p, i) => {
+    const gold = p.kind === 'unlimited', egp = Number(p.price_egp || 0);
+    const usd = p.price_usd != null ? Number(p.price_usd) : Math.round(egp / PLANS_USD_RATE * 100) / 100;
+    const name = gold ? (ar ? p.name_ar : p.name_en) : `${n(p.words)} ${t('hzl_words')}`;
+    const meta = gold ? t('hzl_cap').replace('{n}', n(s.unlimited_daily_cap)) : (p.expiry_days ? '' : t('hzl_noexp'));
+    const tag = p.tag === 'popular' ? t('hzl_pop') : p.tag === 'best' ? t('hzl_best') : '';
+    return `<div class="lx-card hzl-pk${gold ? ' gold' : ''}${p.tag === 'popular' ? ' pop' : ''}" data-aos="fade-up" data-aos-delay="${(i % 3) * 80}">
+      ${tag ? `<span class="tag">${esc(tag)}</span>` : ''}
+      <h4>${gold ? '∞ ' : ''}${esc(name)}</h4>
+      <div class="pr">${n(egp)}<small>${ar ? 'ج.م' : 'EGP'}</small></div>
+      <div class="usd"><bdi dir="ltr">≈ $${usd}</bdi></div>
+      ${meta ? `<div class="meta">${esc(meta)}</div>` : ''}</div>`;
+  }).join('');
 }
 async function loadLandingPlans(){
   const [{ data, error }, settings, hzs] = await Promise.all([
@@ -1737,6 +1841,7 @@ function applyLang(){
   renderLandingPlans();
   renderLandingReviews();
   renderLandingStorePay();
+  renderLandingHumanizer();
   document.getElementById('langBtn').textContent = currentLang === 'ar' ? '🇬🇧 EN' : '🇪🇬 AR';
   const langBtnMobile = document.getElementById('langBtnMobile');
   if (langBtnMobile) langBtnMobile.textContent = currentLang === 'ar' ? '🇬🇧 EN' : '🇪🇬 AR';
@@ -1872,6 +1977,7 @@ applyCustomIcons();
 applyFavicon();
 loadUIConfig();
 loadLandingPlans();
+loadLandingHumanizer();
 loadLandingReviews();
 loadLandingStorePay();
 
@@ -1916,7 +2022,7 @@ supabaseClient
 // sign-up pitch again.
 // Buttons that lead into the app open the matching dashboard tab: straight away when signed in,
 // otherwise right after login / sign-up (the dashboard reads pk-after-login-tab once).
-const PK_APP_SLUGS = { 'new-check': 'check', 'academic': 'store', 'focus': 'focus', 'wallet': 'wallet', 'reviews': 'reviews', 'dev-api': 'api' };
+const PK_APP_SLUGS = { 'humanizer': 'humanizer', 'new-check': 'check', 'academic': 'store', 'focus': 'focus', 'wallet': 'wallet', 'reviews': 'reviews', 'dev-api': 'api' };
 function pkGoApp(tab, mode){
   try { if (tab) localStorage.setItem('pk-after-login-tab', tab); else localStorage.removeItem('pk-after-login-tab'); } catch (e) {}
   let signedIn = false;
