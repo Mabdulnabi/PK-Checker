@@ -10932,17 +10932,7 @@ function subscribeChatMessages(){
       // Our own outgoing messages are already appended optimistically —
       // only react here to messages coming from the admin side.
       if (row.sender_type !== 'admin') return;
-      chatMessages.push({ id: row.id, from: row.sender_type, text: row.message, fileName: row.file_name, fileUrl: row.file_url, readAt: row.read_at, senderId: row.sender_id, editedAt: row.edited_at, deletedAt: row.deleted_at, createdAt: row.created_at });
-      renderChat();
-      playChatSound();
-      if (document.getElementById('chatWindow').style.display === 'flex') {
-        markChatReadByUser();
-      } else {
-        chatUnread += 1;
-        updateChatBadge();
-        const adminInfo = getLatestAdminInfo();
-        showChatToast(adminInfo, row.message || (currentLang==='ar'?'📎 مرفق':'📎 Attachment'));
-      }
+      chatOnAdminMessages([row]);
     })
     .on('postgres_changes', {
       event: 'UPDATE', schema: 'public', table: 'chat_messages',
@@ -10969,8 +10959,71 @@ function subscribeChatMessages(){
       chatMessages = chatMessages.filter(m => m.id !== payload.old?.id);
       renderChat();
     })
-    .subscribe();
+    .subscribe((status) => {
+      // After a dropped connection comes back (phone slept, network blip),
+      // fetch anything the admin sent while we were offline.
+      if (status === 'SUBSCRIBED') {
+        if (chatChannelReady) chatCatchUp();
+        chatChannelReady = true;
+      }
+    });
 }
+
+let chatChannelReady = false;
+function chatRowToMsg(row){
+  return { id: row.id, from: row.sender_type, text: row.message, fileName: row.file_name, fileUrl: row.file_url, readAt: row.read_at, senderId: row.sender_id, editedAt: row.edited_at, deletedAt: row.deleted_at, createdAt: row.created_at };
+}
+
+// New admin message(s) arrived (live, or found by chatCatchUp): show them,
+// play the sound once, then mark read if the chat is open, or count them
+// as unread + toast if it's closed. Messages already on screen are skipped.
+function chatOnAdminMessages(rows){
+  const fresh = (rows || []).filter(r => r && r.sender_type === 'admin' && !chatMessages.some(m => m.id === r.id));
+  if (!fresh.length) return;
+  fresh.forEach(r => chatMessages.push(chatRowToMsg(r)));
+  chatMessages.sort((a, b) => String(a.createdAt || '').localeCompare(String(b.createdAt || '')));
+  renderChat();
+  playChatSound();
+  if (document.getElementById('chatWindow').style.display === 'flex') {
+    markChatReadByUser();
+  } else {
+    chatUnread += fresh.length;
+    updateChatBadge();
+    const last = fresh[fresh.length - 1];
+    showChatToast(getLatestAdminInfo(), last.message || (currentLang==='ar'?'📎 مرفق':'📎 Attachment'));
+  }
+}
+
+// Catch-up: live updates are lost while the connection is down, so re-read
+// the conversation and bring the screen in line with the database (new
+// admin messages, edits, deletions, read ticks).
+let chatCatchUpBusy = false;
+async function chatCatchUp(){
+  if (!chatConversationId || chatCatchUpBusy) return;
+  chatCatchUpBusy = true;
+  try {
+    const { data, error } = await supabaseClient
+      .from('chat_messages').select('*')
+      .eq('conversation_id', chatConversationId)
+      .order('created_at', { ascending: true });
+    if (error || !data) return;
+    const before = JSON.stringify(chatMessages.map(m => [m.id, m.text, m.readAt, m.editedAt, m.deletedAt]));
+    const newAdmin = data.filter(r => r.sender_type === 'admin' && !chatMessages.some(m => m.id === r.id));
+    const pending = chatMessages.filter(m => !m.id);
+    chatMessages = data.filter(r => !newAdmin.includes(r)).map(chatRowToMsg).concat(pending);
+    if (newAdmin.length) { chatOnAdminMessages(newAdmin); return; }
+    const after = JSON.stringify(chatMessages.map(m => [m.id, m.text, m.readAt, m.editedAt, m.deletedAt]));
+    if (after !== before) renderChat();
+  } catch (e) {
+    console.error('chatCatchUp failed:', e);
+  } finally {
+    chatCatchUpBusy = false;
+  }
+}
+document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') chatCatchUp(); });
+window.addEventListener('focus', () => chatCatchUp());
+window.addEventListener('online', () => chatCatchUp());
+setInterval(() => { if (document.visibilityState === 'visible') chatCatchUp(); }, 30000);
 
 async function markChatReadByUser(){
   chatUnread = 0;
@@ -11023,6 +11076,7 @@ function toggleChat(){
     win.style.display = 'flex';
     markChatReadByUser();
     renderChat();
+    chatCatchUp();
     const body = document.getElementById('chatBody');
     if(body) { body.scrollTop = body.scrollHeight; setTimeout(()=>{ body.scrollTop = body.scrollHeight; }, 80); }
   }
@@ -11326,6 +11380,7 @@ async function sendChatMsg(){
     input.value = '';
     input.style.height = 'auto';
     renderChat();
+    chatCatchUp();
   } catch (err) {
     console.error('sendChatMsg failed:', err);
     await appAlert(t('chat_send_error'), {icon:'error'});
