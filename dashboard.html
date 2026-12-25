@@ -5423,7 +5423,7 @@ try { if (localStorage.getItem('pk-hz-nav') === '0') document.documentElement.cl
                   <tr><td class="f">webhook_url</td><td class="t">URL</td><td class="opt">No</td><td>Optional per-request webhook endpoint (https). Overrides the account webhook for this file.</td></tr>
                 </tbody>
               </table></div>
-              <div class="dx-hlbox"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4M12 8h.01"/></svg><b>When the AI report is produced:</b> Turnitin AI detection runs only on documents in <b>English, Spanish, Japanese, Arabic, German, Dutch or Turkish</b>, with at least <b>300 words</b> of prose and no more than <b>30,000 words</b>. Otherwise the similarity report is still delivered, but <code>ai_score</code> and <code>ai_download_url</code> are <code>null</code> (split longer documents by chapter to get an AI report). <code>ai_score</code> is also <code>null</code> when Turnitin prints <code>*%</code> (an AI score of 20% or less). <b>AI Highlights Report:</b> made only when the AI score is <code>*%</code> or 1-19% and the document is under 22,000 words; otherwise <code>ai_highlights_url</code> stays <code>null</code>. It is usually ready a few minutes after the other reports, so it may still be <code>null</code> in the webhook: check <code>ai_highlights_status</code> in <code>/v1/scan/status</code>.</div>
+              <div class="dx-hlbox"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4M12 8h.01"/></svg><b>When the AI report is produced:</b> Turnitin AI detection runs only on documents in <b>English, Arabic or Japanese</b>, with at least <b>300 words</b> of prose and no more than <b>30,000 words</b>. Otherwise the similarity report is still delivered, but <code>ai_score</code> and <code>ai_download_url</code> are <code>null</code> (split longer documents by chapter to get an AI report). <code>ai_score</code> is also <code>null</code> when Turnitin prints <code>*%</code> (an AI score of 20% or less). <b>AI Highlights Report:</b> made only when the AI score is <code>*%</code> or 1-19% and the document is under 22,000 words; otherwise <code>ai_highlights_url</code> stays <code>null</code>. It is usually ready a few minutes after the other reports, so it may still be <code>null</code> in the webhook: check <code>ai_highlights_status</code> in <code>/v1/scan/status</code>.</div>
               <div class="dx-code">
                 <div class="dx-code-h"><span>Response JSON (HTTP 200):</span><button type="button" class="dx-copy" onclick="dvxCopySnippet('dx-r-submit', this)">Copy</button></div>
 <pre class="dx-pre json" id="dx-r-submit">{
@@ -15168,7 +15168,7 @@ function pkDetectLang(text){
   }
   return bestScore >= 15 ? best : null;
 }
-const AI_LANGS = ['en', 'es', 'ja', 'ar', 'de', 'nl', 'tr'];   // Turnitin's AI detection languages
+const AI_LANGS = ['en', 'ar', 'ja'];   // Turnitin's AI detection languages
 const LANG_NAMES = { en: ['الإنجليزية', 'English'], es: ['الإسبانية', 'Spanish'], ja: ['اليابانية', 'Japanese'], ar: ['العربية', 'Arabic'],
   fr: ['الفرنسية', 'French'], de: ['الألمانية', 'German'], pt: ['البرتغالية', 'Portuguese'], it: ['الإيطالية', 'Italian'], tr: ['التركية', 'Turkish'],
   id: ['الإندونيسية', 'Indonesian'], nl: ['الهولندية', 'Dutch'], fa: ['الفارسية', 'Persian'], zh: ['الصينية', 'Chinese'], ko: ['الكورية', 'Korean'],
@@ -15944,8 +15944,8 @@ function aiLangUnsupported(checkType, lang, words, hasAiReport){
 function aiLangBadge(lang){
   const ar = currentLang === 'ar';
   const name = (LANG_NAMES[lang] || [lang, lang])[ar ? 0 : 1];
-  const tip = ar ? `كشف الذكاء الاصطناعي في Turnitin يدعم الإنجليزية والإسبانية واليابانية والعربية والألمانية والهولندية والتركية فقط، ولغة هذا الملف هي ${name}، لذا صدر تقرير الاقتباس فقط.`
-    : `Turnitin's AI detection supports English, Spanish, Japanese, Arabic, German, Dutch and Turkish only. This file is in ${name}, so only the similarity report was produced.`;
+  const tip = ar ? `كشف الذكاء الاصطناعي في Turnitin يدعم الإنجليزية والعربية واليابانية فقط، ولغة هذا الملف هي ${name}، لذا صدر تقرير الاقتباس فقط.`
+    : `Turnitin's AI detection supports English, Arabic and Japanese only. This file is in ${name}, so only the similarity report was produced.`;
   return `<span class="ai-ns-badge" title="${escapeHtml(tip)}"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M9.6 9.3a2.5 2.5 0 0 1 4.8 1c0 1.7-2.4 2.2-2.4 3.7"/><path d="M12 17.2v.3"/></svg>${ar ? 'غير مدعوم' : 'Not Supported'}</span>`;
 }
 // One score cell (AI or similarity). Shows the real provider score, or a status.
@@ -18359,7 +18359,7 @@ ${st.keyPrefix
 ## Endpoints
 ### POST /scan/submit  (multipart/form-data)
 Fields:
-- file (File, required unless \`text\` is sent): PDF, DOCX, DOC, TXT, ODT; max 50 MB; similarity up to 50,000 words, AI detection up to 30,000 words (longer files get the similarity report only). The AI report also needs English, Spanish, Japanese, Arabic, German, Dutch or Turkish text with at least 300 words; otherwise only the similarity report is delivered
+- file (File, required unless \`text\` is sent): PDF, DOCX, DOC, TXT, ODT; max 50 MB; similarity up to 50,000 words, AI detection up to 30,000 words (longer files get the similarity report only). The AI report also needs English, Arabic or Japanese text with at least 300 words; otherwise only the similarity report is delivered
 - text (string, optional): raw text instead of a file, min 40 words
 - service_type (optional): "Both" (default, similarity + AI) | "Turnitin AI" (same as Both) | "Turnitin Plagiarism" (similarity only)
 - exclude_quotes, exclude_biblio (alias exclude_bibliography), exclude_citations, exclude_small_matches: "0" | "1" (default 0)
