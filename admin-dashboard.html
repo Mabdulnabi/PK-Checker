@@ -1377,6 +1377,66 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="PK Admin">
 <link rel="apple-touch-icon" href="/admin-icon-192.png">
+<style id="admV2">
+/* ===== Admin look like the customer dashboard (phase 1: sidebar, top bar, overview cards) ===== */
+body{background-color:#e8eef5;background-image:radial-gradient(ellipse 100% 80% at 10% 0%,rgba(217,148,1,.16) 0%,transparent 50%),radial-gradient(ellipse 80% 100% at 90% 100%,rgba(99,102,241,.14) 0%,transparent 50%),radial-gradient(ellipse 60% 60% at 50% 50%,rgba(56,189,248,.07) 0%,transparent 60%);background-attachment:fixed;}
+[data-theme="dark"] body{background-color:#080c16;background-image:radial-gradient(ellipse 100% 80% at 10% 0%,rgba(217,148,1,.14) 0%,transparent 50%),radial-gradient(ellipse 80% 100% at 90% 100%,rgba(99,102,241,.14) 0%,transparent 50%);}
+/* Sidebar: glass, group titles, coloured icon tiles */
+.shell > .sidebar{background:linear-gradient(to bottom,rgba(255,255,255,.55) 0%,rgba(255,255,255,.38) 100%);backdrop-filter:blur(28px);-webkit-backdrop-filter:blur(28px);border-left:1px solid rgba(255,255,255,.7);border-right:none;box-shadow:4px 0 32px -4px rgba(0,0,0,.07);padding:16px 10px;}
+html[dir="ltr"] .shell > .sidebar{border-left:none;border-right:1px solid rgba(255,255,255,.7);}
+[data-theme="dark"] .shell > .sidebar{background:linear-gradient(to bottom,rgba(255,255,255,.06) 0%,rgba(255,255,255,.02) 100%);border-color:rgba(255,255,255,.07);box-shadow:4px 0 40px -4px rgba(0,0,0,.55);}
+.side-nav{gap:3px;}
+.side-nav .sid-section{padding:12px 12px 4px;font-family:'Cairo',sans-serif;font-size:10.5px;font-weight:800;letter-spacing:1px;text-transform:uppercase;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.side-nav .sid-section:first-child{padding-top:2px;}
+.side-nav .side-item{--tc:#2563eb;gap:12px;padding:5px 10px;border-radius:14px;font-size:14px;font-weight:800;color:var(--ink-soft);transition:background .18s,color .18s;}
+.side-nav .side-item .sid-chip{width:32px;height:32px;border-radius:10px;flex:none;display:flex;align-items:center;justify-content:center;background:color-mix(in srgb,var(--tc) 10%,transparent);color:var(--tc);transition:transform .28s cubic-bezier(.175,.885,.32,1.275),background .18s;}
+.side-nav .side-item .sid-chip .ic{width:auto;display:flex;align-items:center;justify-content:center;color:var(--tc) !important;font-size:16px;line-height:1;}
+.side-nav .side-item .sid-chip img{width:20px !important;height:20px !important;object-fit:contain;}
+.side-nav .side-item .sid-chip svg{width:18px;height:18px;}
+.side-nav .side-item:hover:not(.on){background:rgba(255,255,255,.55);color:var(--ink);}
+[data-theme="dark"] .side-nav .side-item:hover:not(.on){background:rgba(255,255,255,.05);}
+html[dir="rtl"] .side-nav .side-item:hover:not(.on) .sid-chip{transform:scale(1.14) rotate(-8deg);}
+html[dir="ltr"] .side-nav .side-item:hover:not(.on) .sid-chip{transform:scale(1.14) rotate(8deg);}
+.side-nav .side-item.on{background:color-mix(in srgb,var(--tc) 11%,transparent);color:var(--tc);box-shadow:none;}
+.side-nav .side-item.on .sid-chip{background:color-mix(in srgb,var(--tc) 20%,transparent);transform:scale(1.04);}
+[data-theme="dark"] .side-nav .side-item.on{background:color-mix(in srgb,var(--tc) 18%,transparent);color:#fff;}
+.sidebar.collapsed .side-nav .sid-section{font-size:0;padding:6px 0 4px;border-top:1px solid var(--paper-line);margin:4px 6px 0;}
+.sidebar.collapsed .side-nav .sid-section:first-child{border-top:none;}
+.sidebar.collapsed .side-item span.sid-chip{display:flex !important;}
+.sidebar.collapsed .side-nav .side-item{padding:6px;}
+@media (max-width:860px){ .shell > .sidebar{background:var(--paper);backdrop-filter:none;-webkit-backdrop-filter:none;} }
+/* Top bar: a glass strip across the top of the page (desktop) */
+@media (min-width:861px){
+  .main > .toolbar{position:sticky;top:-24px;z-index:60;margin:-24px -28px 22px;padding:10px 28px;min-height:56px;box-sizing:border-box;background:linear-gradient(to bottom,rgba(255,255,255,.55) 0%,rgba(255,255,255,.42) 100%);backdrop-filter:blur(28px);-webkit-backdrop-filter:blur(28px);border-bottom:1px solid rgba(255,255,255,.7);box-shadow:0 4px 24px -4px rgba(0,0,0,.06);}
+  [data-theme="dark"] .main > .toolbar{background:linear-gradient(to bottom,rgba(255,255,255,.06) 0%,rgba(255,255,255,.03) 100%);border-bottom-color:rgba(255,255,255,.07);box-shadow:0 4px 40px -4px rgba(0,0,0,.45);}
+}
+/* Overview number cards: icon tile beside the label and number, coloured strip on top */
+#tab-overview .kpi-row{gap:14px;}
+#tab-overview .kpi-row > .kpi{--kl:#6366f1;display:grid !important;grid-template-columns:48px minmax(0,1fr);grid-template-areas:"ic lbl" "ic num" "ic sub" "seg seg" "pick pick";column-gap:14px;row-gap:1px;align-items:center;align-content:center;text-align:start;padding:20px 18px;min-height:104px;border-radius:14px;background:rgba(255,255,255,.78);border:1px solid rgba(255,255,255,.7);box-shadow:0 4px 20px rgba(0,0,0,.06);overflow:hidden;transition:transform .2s,box-shadow .2s;}
+#tab-overview .kpi-row > .kpi:hover{transform:translateY(-3px);box-shadow:0 10px 26px rgba(17,24,39,.08);}
+#tab-overview .kpi-row > .kpi::before{content:'';position:absolute;inset:0;width:auto;height:auto;right:0;bottom:0;border-radius:inherit;border-top:2px solid var(--kl);background:linear-gradient(110deg,transparent 55%,color-mix(in srgb,var(--kl) 11%,transparent));pointer-events:none;}
+#tab-overview .kpi-row > .kpi > *{position:relative;z-index:1;}
+#tab-overview .kpi-row > .kpi:nth-child(1){--kl:#6366f1;}
+#tab-overview .kpi-row > .kpi:nth-child(2){--kl:#0ea5e9;}
+#tab-overview .kpi-row > .kpi:nth-child(3){--kl:#2563eb;}
+#tab-overview .kpi-row > .kpi:nth-child(4){--kl:#059669;}
+#tab-overview .kpi-row > .kpi:nth-child(5){--kl:#ea580c;}
+#tab-overview .kpi-row > .kpi .icon{grid-area:ic;grid-row:1 / 4;align-self:center;width:48px;height:48px;margin:0;border-radius:14px;background:color-mix(in srgb,var(--kl) 11%,transparent) !important;color:var(--kl) !important;border:1px solid color-mix(in srgb,var(--kl) 22%,transparent);box-shadow:none !important;}
+#tab-overview .kpi-row > .kpi .icon svg{width:22px;height:22px;stroke:currentColor !important;}
+#tab-overview .kpi-row > .kpi .icon{margin:0 !important;}
+#tab-overview .kpi-row > .kpi .kpi-subcaption{text-align:start;font-size:11.5px;}
+#tab-overview .kpi-row > .kpi .lbl{grid-area:lbl;margin:0;font-size:12.5px;font-weight:700;color:var(--muted) !important;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+#tab-overview .kpi-row > .kpi .num{grid-area:num;justify-content:flex-start;font-size:24px !important;line-height:1.2;color:var(--navy) !important;text-shadow:none;}
+#tab-overview .kpi-row > .kpi .kpi-subcaption{grid-area:sub;margin:0;}
+#tab-overview .kpi-row > .kpi .kpi-subcaption:empty{display:none;}
+#tab-overview .kpi-row > .kpi .kpi-seg{grid-area:seg;margin-top:12px;}
+#tab-overview .kpi-row > .kpi .kpi-pick{grid-area:pick;}
+#tab-overview .kpi-row > .kpi .kpi-add{position:absolute !important;top:10px;inset-inline-start:auto;inset-inline-end:10px;z-index:2;}
+#tab-overview .kpi-row > .kpi #kpiValidity{font-size:17px !important;white-space:nowrap;}
+#tab-overview .kpi-row > .kpi .lbl{white-space:normal;line-height:1.35;}
+[data-theme="dark"] #tab-overview .kpi-row > .kpi{background:rgba(15,20,36,.72) !important;border-color:rgba(255,255,255,.07);box-shadow:0 4px 20px rgba(0,0,0,.35);}
+[data-theme="dark"] #tab-overview .kpi-row > .kpi .num{color:var(--ink) !important;}
+</style>
 </head>
 <body>
 
@@ -1397,25 +1457,29 @@
         <span class="side-collapse-btn" onclick="toggleDesktopSidebar()" title="طي/فتح القائمة">☰</span>
       </div>
       <div class="side-nav">
-        <div class="side-item on" data-tab="overview" onclick="switchTab('overview')"><span class="ic" data-icon-key="admin_nav_overview">◷</span><span data-i18n="nav_overview">Dashboard</span></div>
-        <div class="side-item" data-tab="orders" onclick="switchTab('orders')"><span class="ic" data-icon-key="admin_nav_orders">▤</span><span data-i18n="nav_orders">الطلبات</span></div>
-        <div class="side-item" data-tab="humanizer" onclick="switchTab('humanizer')"><span class="ic" data-icon-key="admin_nav_humanizer"><svg viewBox="0 0 16 16" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"><path d="M8.457 5.957 L10.043 7.543 C10.433 7.933 10.433 8.567 10.043 8.957 L5.543 13.457 C5.355 13.645 5.101 13.75 4.836 13.75 L2.25 13.75 L2.25 11.164 C2.25 10.899 2.355 10.645 2.543 10.457 L7.043 5.957 C7.433 5.567 8.067 5.567 8.457 5.957 Z"/><line x1="6.25" y1="6.75" x2="9.25" y2="9.75"/><path d="M12 1.75 C12.225 3.212 12.787 3.775 14.25 4 C12.787 4.225 12.225 4.787 12 6.25 C11.775 4.787 11.213 4.225 9.75 4 C11.213 3.775 11.775 3.212 12 1.75 Z"/></svg></span><span data-i18n="nav_humanizer">أنسنة النصوص</span></div>
-        <div class="side-item" data-tab="payments" onclick="switchTab('payments')"><span class="ic" data-icon-key="admin_nav_payments">💳</span><span data-i18n="nav_payments">المدفوعات</span></div>
-        <div class="side-item" data-tab="accounts" onclick="switchTab('accounts')"><span class="ic" data-icon-key="admin_nav_accounts">👤</span><span data-i18n="nav_accounts">إدارة الحسابات</span></div>
-        <div class="side-item" data-tab="store" onclick="switchTab('store')"><span class="ic" data-icon-key="admin_nav_store">🛍️</span><span data-i18n="nav_store">المتجر</span></div>
-        <div class="side-item" data-tab="reviews" onclick="switchTab('reviews')"><span class="ic" data-icon-key="admin_nav_reviews">⭐</span><span data-i18n="nav_reviews">التقييمات</span><span class="side-badge side-count rv-wait-badge" id="rvSideBadge" style="display:none;" data-i18n-title="rv_badge_title" title="تقييمات وتعديلات بانتظار موافقتك"></span></div>
-        <div class="side-item" data-tab="devapi" onclick="switchTab('devapi')"><span class="ic" data-icon-key="admin_nav_devapi"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 9l-4 3 4 3M16 9l4 3-4 3M13.5 6l-3 12"/></svg></span><span data-i18n="nav_devapi">Developer API</span><span class="side-badge side-count" id="apiSideBadge" style="display:none;" title="عدد العملاء اللي عندهم API key شغال"></span></div>
-        <div class="side-item" data-tab="heatmap" onclick="switchTab('heatmap')"><span class="ic" data-icon-key="admin_nav_heatmap"><svg viewBox="0 0 16 16" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M8 14.25c2.9 0 4.75-1.95 4.75-4.6 0-2.4-1.6-3.6-2.35-5.65-.25 1.6-1.15 2.5-2 2.75C8.6 4.6 7.6 2.6 5.9 1.75c.2 2.2-2.65 3.85-2.65 7.6 0 2.95 1.85 4.9 4.75 4.9z"/><path d="M8 14.25c-1.2 0-2-.9-2-2.05 0-1.4 1.25-2 1.5-3.2.75.55 2.5 1.6 2.5 3.2 0 1.15-.8 2.05-2 2.05z"/></svg></span><span data-i18n="nav_heatmap">خريطة الحرارة</span></div>
-        <div class="side-item" data-tab="slots" onclick="switchTab('slots')"><span class="ic" data-icon-key="admin_nav_checks">🎫</span><span data-i18n="nav_slots">الباقات</span></div>
-        <div class="side-item" data-tab="broadcast" onclick="switchTab('broadcast')"><span class="ic" data-icon-key="admin_nav_broadcast">📢</span><span data-i18n="nav_broadcast">رسائل جماعية</span></div>
-        <div class="side-item" data-tab="chat" onclick="switchTab('chat')"><span class="ic" data-icon-key="admin_nav_chat">💬</span><span data-i18n="nav_chat">الشات المباشر</span><span class="side-badge" id="chatSideBadge" style="display:none;"></span></div>
-        <div class="side-item" data-tab="tickets" onclick="switchTab('tickets')"><span class="ic" data-icon-key="admin_nav_tickets">🎫</span><span data-i18n="nav_tickets">تذاكر الدعم</span><span class="side-badge" id="ticketsSideBadge" style="display:none;"></span></div>
-        <div class="side-item" data-tab="uidesign" onclick="switchTab('uidesign')"><span class="ic" data-icon-key="admin_nav_uidesign">🎨</span><span data-i18n="nav_uidesign">تصميم الواجهة</span></div>
-        <div class="side-item" data-tab="activity" onclick="switchTab('activity')"><span class="ic" data-icon-key="admin_nav_activity">📋</span><span data-i18n="nav_activity">سجل النشاط</span></div>
-        <div class="side-item" data-tab="backup" onclick="switchTab('backup')"><span class="ic" data-icon-key="admin_nav_backup">💾</span><span data-i18n="nav_backup">النسخ الاحتياطي</span></div>
+        <div class="sid-section" data-i18n="adm_sec_orders">الطلبات والمدفوعات</div>
+        <div class="side-item on" data-tab="overview" style="--tc:#6366f1" onclick="switchTab('overview')"><span class="sid-chip"><span class="ic" data-icon-key="admin_nav_overview">◷</span></span><span data-i18n="nav_overview">Dashboard</span></div>
+        <div class="side-item" data-tab="orders" style="--tc:#2563eb" onclick="switchTab('orders')"><span class="sid-chip"><span class="ic" data-icon-key="admin_nav_orders">▤</span></span><span data-i18n="nav_orders">الطلبات</span></div>
+        <div class="side-item" data-tab="humanizer" style="--tc:#0d9488" onclick="switchTab('humanizer')"><span class="sid-chip"><span class="ic" data-icon-key="admin_nav_humanizer"><svg viewBox="0 0 16 16" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"><path d="M8.457 5.957 L10.043 7.543 C10.433 7.933 10.433 8.567 10.043 8.957 L5.543 13.457 C5.355 13.645 5.101 13.75 4.836 13.75 L2.25 13.75 L2.25 11.164 C2.25 10.899 2.355 10.645 2.543 10.457 L7.043 5.957 C7.433 5.567 8.067 5.567 8.457 5.957 Z"/><line x1="6.25" y1="6.75" x2="9.25" y2="9.75"/><path d="M12 1.75 C12.225 3.212 12.787 3.775 14.25 4 C12.787 4.225 12.225 4.787 12 6.25 C11.775 4.787 11.213 4.225 9.75 4 C11.213 3.775 11.775 3.212 12 1.75 Z"/></svg></span></span><span data-i18n="nav_humanizer">أنسنة النصوص</span></div>
+        <div class="side-item" data-tab="payments" style="--tc:#059669" onclick="switchTab('payments')"><span class="sid-chip"><span class="ic" data-icon-key="admin_nav_payments">💳</span></span><span data-i18n="nav_payments">المدفوعات</span></div>
+        <div class="sid-section" data-i18n="adm_sec_customers">العملاء والتواصل</div>
+        <div class="side-item" data-tab="accounts" style="--tc:#ea580c" onclick="switchTab('accounts')"><span class="sid-chip"><span class="ic" data-icon-key="admin_nav_accounts">👤</span></span><span data-i18n="nav_accounts">إدارة الحسابات</span></div>
+        <div class="side-item" data-tab="slots" style="--tc:#7c3aed" onclick="switchTab('slots')"><span class="sid-chip"><span class="ic" data-icon-key="admin_nav_checks">🎫</span></span><span data-i18n="nav_slots">الباقات</span></div>
+        <div class="side-item" data-tab="chat" style="--tc:#0891b2" onclick="switchTab('chat')"><span class="sid-chip"><span class="ic" data-icon-key="admin_nav_chat">💬</span></span><span data-i18n="nav_chat">الشات المباشر</span><span class="side-badge" id="chatSideBadge" style="display:none;"></span></div>
+        <div class="side-item" data-tab="tickets" style="--tc:#e11d48" onclick="switchTab('tickets')"><span class="sid-chip"><span class="ic" data-icon-key="admin_nav_tickets">🎫</span></span><span data-i18n="nav_tickets">تذاكر الدعم</span><span class="side-badge" id="ticketsSideBadge" style="display:none;"></span></div>
+        <div class="side-item" data-tab="broadcast" style="--tc:#d97706" onclick="switchTab('broadcast')"><span class="sid-chip"><span class="ic" data-icon-key="admin_nav_broadcast">📢</span></span><span data-i18n="nav_broadcast">رسائل جماعية</span></div>
+        <div class="sid-section" data-i18n="adm_sec_store">المتجر و API</div>
+        <div class="side-item" data-tab="store" style="--tc:#ca8a04" onclick="switchTab('store')"><span class="sid-chip"><span class="ic" data-icon-key="admin_nav_store">🛍️</span></span><span data-i18n="nav_store">المتجر</span></div>
+        <div class="side-item" data-tab="devapi" style="--tc:#7c3aed" onclick="switchTab('devapi')"><span class="sid-chip"><span class="ic" data-icon-key="admin_nav_devapi"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 9l-4 3 4 3M16 9l4 3-4 3M13.5 6l-3 12"/></svg></span></span><span data-i18n="nav_devapi">Developer API</span><span class="side-badge side-count" id="apiSideBadge" style="display:none;" title="عدد العملاء اللي عندهم API key شغال"></span></div>
+        <div class="side-item" data-tab="reviews" style="--tc:#db2777" onclick="switchTab('reviews')"><span class="sid-chip"><span class="ic" data-icon-key="admin_nav_reviews">⭐</span></span><span data-i18n="nav_reviews">التقييمات</span><span class="side-badge side-count rv-wait-badge" id="rvSideBadge" style="display:none;" data-i18n-title="rv_badge_title" title="تقييمات وتعديلات بانتظار موافقتك"></span></div>
+        <div class="sid-section" data-i18n="adm_sec_system">النظام</div>
+        <div class="side-item" data-tab="heatmap" style="--tc:#dc2626" onclick="switchTab('heatmap')"><span class="sid-chip"><span class="ic" data-icon-key="admin_nav_heatmap"><svg viewBox="0 0 16 16" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M8 14.25c2.9 0 4.75-1.95 4.75-4.6 0-2.4-1.6-3.6-2.35-5.65-.25 1.6-1.15 2.5-2 2.75C8.6 4.6 7.6 2.6 5.9 1.75c.2 2.2-2.65 3.85-2.65 7.6 0 2.95 1.85 4.9 4.75 4.9z"/><path d="M8 14.25c-1.2 0-2-.9-2-2.05 0-1.4 1.25-2 1.5-3.2.75.55 2.5 1.6 2.5 3.2 0 1.15-.8 2.05-2 2.05z"/></svg></span></span><span data-i18n="nav_heatmap">خريطة الحرارة</span></div>
+        <div class="side-item" data-tab="uidesign" style="--tc:#c026d3" onclick="switchTab('uidesign')"><span class="sid-chip"><span class="ic" data-icon-key="admin_nav_uidesign">🎨</span></span><span data-i18n="nav_uidesign">تصميم الواجهة</span></div>
+        <div class="side-item" data-tab="activity" style="--tc:#475569" onclick="switchTab('activity')"><span class="sid-chip"><span class="ic" data-icon-key="admin_nav_activity">📋</span></span><span data-i18n="nav_activity">سجل النشاط</span></div>
+        <div class="side-item" data-tab="backup" style="--tc:#475569" onclick="switchTab('backup')"><span class="sid-chip"><span class="ic" data-icon-key="admin_nav_backup">💾</span></span><span data-i18n="nav_backup">النسخ الاحتياطي</span></div>
         <!-- Opens the customer site (new tab) -->
-        <a class="side-item side-site-link" href="/dashboard.html" target="_blank" rel="noopener" data-i18n-title="nav_customer_site_title" title="فتح واجهة العميل في تاب جديد">
-          <span class="ic"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M7 2.75 L4.75 2.75 C3.645 2.75 2.75 3.645 2.75 4.75 L2.75 11.25 C2.75 12.355 3.645 13.25 4.75 13.25 L11.25 13.25 C12.355 13.25 13.25 12.355 13.25 11.25 L13.25 9"/><line x1="7.5" y1="8.5" x2="13.25" y2="2.75"/><path d="M9.25 2.75 L13.25 2.75 L13.25 6.75"/></svg></span>
+        <a style="--tc:#1B2556" class="side-item side-site-link" href="/dashboard.html" target="_blank" rel="noopener" data-i18n-title="nav_customer_site_title" title="فتح واجهة العميل في تاب جديد">
+          <span class="sid-chip"><span class="ic"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M7 2.75 L4.75 2.75 C3.645 2.75 2.75 3.645 2.75 4.75 L2.75 11.25 C2.75 12.355 3.645 13.25 4.75 13.25 L11.25 13.25 C12.355 13.25 13.25 12.355 13.25 11.25 L13.25 9"/><line x1="7.5" y1="8.5" x2="13.25" y2="2.75"/><path d="M9.25 2.75 L13.25 2.75 L13.25 6.75"/></svg></span></span>
           <span data-i18n="nav_customer_site">واجهة العميل</span>
         </a>
       </div>
@@ -3529,7 +3593,16 @@ const TAB_PERMISSION_MAP = {
   backup:'manage_backup',
   devapi:'manage_users',
 };
+// A sidebar group title is hidden when the admin can't see any tab under it.
+function admSyncSideSections(){
+  document.querySelectorAll('.side-nav > .sid-section').forEach(sec => {
+    let n = sec.nextElementSibling, any = false;
+    while (n && !n.classList.contains('sid-section')) { if (n.classList.contains('side-item') && !n.classList.contains('side-site-link') && n.style.display !== 'none') any = true; n = n.nextElementSibling; }
+    sec.style.display = any ? '' : 'none';
+  });
+}
 function applyPermissionGating(){
+  setTimeout(admSyncSideSections, 0);
   if (currentAdmin?.isSuperAdmin) return; // sees everything, no gating needed
   Object.entries(TAB_PERMISSION_MAP).forEach(([tab, perm]) => {
     if (!canUse(perm)) {
@@ -5318,6 +5391,8 @@ I18N.ar.backup_auto='🕐 تلقائي'; I18N.ar.backup_manual='✋ يدوي'; I
 I18N.ar.backup_download='تحميل'; I18N.ar.backup_restore='استرجاع'; I18N.ar.backup_creating='جاري إنشاء النسخة...'; I18N.ar.backup_created='✅ اتعملت النسخة بنجاح';
 I18N.ar.filter_no_biblio='−مراجع'; I18N.ar.filter_no_quotes='−اقتباسات';
 I18N.ar.adm_hl_tip='تقرير تظليل الذكاء الاصطناعي (جملة بجملة)';
+I18N.ar.adm_sec_orders='الطلبات والمدفوعات'; I18N.ar.adm_sec_customers='العملاء والتواصل'; I18N.ar.adm_sec_store='المتجر و API'; I18N.ar.adm_sec_system='النظام';
+I18N.en.adm_sec_orders='Orders & payments'; I18N.en.adm_sec_customers='Customers & support'; I18N.en.adm_sec_store='Store & API'; I18N.en.adm_sec_system='System';
 I18N.ar.filter_no_cit='−استشهادات'; I18N.ar.filter_small_words='−أقل من {n} كلمة'; I18N.ar.filter_small_pct='−أقل من {n}%'; I18N.ar.filter_match_groups='مجموعات التطابق';
 I18N.en.filter_no_biblio='−Biblio'; I18N.en.filter_no_quotes='−Quotes';
 I18N.en.adm_hl_tip='AI Highlights report (sentence by sentence)';
