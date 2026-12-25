@@ -1556,6 +1556,30 @@ html[dir="rtl"] .profile-popup{border-radius:20px 0 0 20px;}
   .main .panel{padding:14px 12px;}
   .main .btn{padding:8px 14px;}
 }
+
+/* Payment gateway groups: glass cards with a coloured strip per tab */
+#tab-payments .pg-group{--pg:#2563eb;position:relative;overflow:hidden;background:rgba(255,255,255,.72);border:1px solid rgba(255,255,255,.65);border-radius:16px;box-shadow:0 4px 20px rgba(0,0,0,.06);padding:14px 16px;}
+#tab-payments .pg-group[data-g="wallets"]{--pg:#059669;}
+#tab-payments .pg-group[data-g="card"]{--pg:#2563eb;}
+#tab-payments .pg-group[data-g="crypto"]{--pg:#ea580c;}
+#tab-payments .pg-group::before{content:'';position:absolute;inset:0 0 auto 0;height:2px;background:var(--pg);}
+#tab-payments .pg-group-head b{font-size:15px;font-weight:800;display:inline-flex;align-items:center;gap:8px;}
+#tab-payments .pg-group-head b::before{content:'';width:10px;height:10px;border-radius:50%;background:var(--pg);box-shadow:0 0 0 4px color-mix(in srgb,var(--pg) 15%,transparent);}
+#tab-payments .pg-row{border-radius:12px;border-top-color:rgba(15,23,42,.06);transition:background .15s;}
+#tab-payments .pg-row:hover{background:rgba(255,255,255,.75);}
+#tab-payments .pg-logo{background:color-mix(in srgb,var(--pg) 10%,#fff);border:1px solid color-mix(in srgb,var(--pg) 18%,transparent);color:var(--pg);}
+#tab-payments .pg-empty{border-top-color:rgba(15,23,42,.06);}
+#tab-payments .pg-group .msg-btn{border-radius:10px;}
+[data-theme="dark"] #tab-payments .pg-group{background:rgba(15,20,36,.72);border-color:rgba(255,255,255,.07);box-shadow:0 4px 20px rgba(0,0,0,.35);}
+[data-theme="dark"] #tab-payments .pg-row:hover{background:rgba(255,255,255,.04);}
+[data-theme="dark"] #tab-payments .pg-logo{background:color-mix(in srgb,var(--pg) 18%,transparent);}
+
+/* The other search box style (users, activity, payments log): same look as .search-box */
+.main .usr-search{border-radius:12px;border:1px solid var(--paper-line);background:rgba(255,255,255,.8);transition:border-color .15s,box-shadow .15s;}
+.main .usr-search:focus{outline:none;border-color:var(--blue);box-shadow:0 0 0 3px rgba(14,122,254,.14);background:#fff;}
+[data-theme="dark"] .main .usr-search{background:rgba(255,255,255,.04);color:var(--ink);}
+[data-theme="dark"] .main .usr-search:focus{background:rgba(255,255,255,.07);}
+[data-theme="dark"] .main .search-box:focus{background:rgba(255,255,255,.07);}
 </style>
 </head>
 <body>
@@ -11093,7 +11117,7 @@ function renderPayMethodsList(){
         <button class="msg-btn" onclick="openEditPayMethodPopup('${m.id}')">${isAr ? 'تعديل' : 'Edit'}</button>
         ${m.is_builtin ? '' : `<button class="msg-btn" style="color:var(--danger);border-color:var(--danger-wash);" data-a="${escapeHtml(m.id)}" data-b="${escapeHtml(m.name)}" onclick="runWithData(this, deletePayMethod)">${isAr ? 'حذف' : 'Delete'}</button>`}
       </div>`).join('');
-    return `<div class="pg-group"><div class="pg-group-head"><b>${isAr ? arName : enName} <span class="pg-badge cur">${PG_GROUP_CUR[g][isAr ? 0 : 1]}</span></b><span>${list.filter(m => m.visible).length} / ${list.length} ${isAr ? 'ظاهرة' : 'shown'}</span>
+    return `<div class="pg-group" data-g="${g}"><div class="pg-group-head"><b>${isAr ? arName : enName} <span class="pg-badge cur">${PG_GROUP_CUR[g][isAr ? 0 : 1]}</span></b><span>${list.filter(m => m.visible).length} / ${list.length} ${isAr ? 'ظاهرة' : 'shown'}</span>
         <button type="button" class="msg-btn" onclick="openAddPayMethodPopup('${g}')">${isAr ? '+ إضافة هنا' : '+ Add here'}</button></div>
       ${rows || `<div class="pg-empty">${isAr ? 'مفيش وسائل في التاب ده' : 'No methods in this tab'}</div>`}</div>`;
   }).join('');
