@@ -1487,6 +1487,76 @@ html[dir="ltr"] .side-nav .side-item:hover:not(.on) .sid-chip{transform:scale(1.
 .main table.tbl tbody tr:hover,.main table.data-tbl tbody tr:hover,.main table.prob-tbl tbody tr:hover{box-shadow:0 6px 18px -10px rgba(17,24,39,.18);}
 .main table.data-tbl tr:hover td{background:transparent;}
 </style>
+<style id="admV2p3">
+/* ===== Admin look like the customer dashboard (phase 3: popups + mobile) ===== */
+/* Popup background: dim + blur, like the customer popups */
+.adm-modal-overlay{background:rgba(15,23,42,.45);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);}
+#profilePopupOverlay{background:rgba(15,23,42,.45) !important;backdrop-filter:blur(4px);-webkit-backdrop-filter:blur(4px);}
+@keyframes admPopIn{from{opacity:0;transform:translateY(10px) scale(.97);}to{opacity:1;transform:none;}}
+.adm-modal-overlay.open > .adm-modal-box{animation:admPopIn .22s cubic-bezier(.2,.8,.3,1);}
+/* Popup box: frosted card */
+.adm-modal-box{background:rgba(255,255,255,.985);backdrop-filter:blur(24px);-webkit-backdrop-filter:blur(24px);border:1px solid rgba(255,255,255,.75);border-radius:20px;box-shadow:0 24px 60px rgba(15,23,42,.22);max-height:calc(100vh - 40px);overflow-y:auto;}
+[data-theme="dark"] .adm-modal-box{background:rgba(12,17,28,.92);border-color:rgba(255,255,255,.09);box-shadow:0 24px 60px rgba(0,0,0,.55);}
+.adm-modal-icon{width:56px;height:56px;border-radius:50%;margin:0 auto 14px;display:flex;align-items:center;justify-content:center;font-size:26px;line-height:1;background:linear-gradient(135deg,rgba(99,102,241,.12),rgba(14,165,233,.12));box-shadow:inset 0 0 0 1px rgba(99,102,241,.14);}
+.adm-modal-icon:empty{display:none;}
+[data-theme="dark"] .adm-modal-icon{background:rgba(255,255,255,.06);box-shadow:inset 0 0 0 1px rgba(255,255,255,.08);}
+.adm-modal-msg{font-size:14.5px;font-weight:700;color:var(--navy);}
+[data-theme="dark"] .adm-modal-msg{color:var(--ink);}
+/* Inputs inside popups */
+.adm-modal-box .adm-modal-input,.adm-modal-box input[type="text"],.adm-modal-box input[type="email"],.adm-modal-box input[type="password"],.adm-modal-box input[type="number"],.adm-modal-box select,.adm-modal-box textarea{border-radius:12px;border:1px solid var(--paper-line);background:rgba(255,255,255,.85);transition:border-color .15s,box-shadow .15s;}
+.adm-modal-box .adm-modal-input:focus,.adm-modal-box input:focus,.adm-modal-box select:focus,.adm-modal-box textarea:focus{outline:none;border-color:var(--blue);box-shadow:0 0 0 3px rgba(14,122,254,.14);background:#fff;}
+[data-theme="dark"] .adm-modal-box .adm-modal-input,[data-theme="dark"] .adm-modal-box input[type="text"],[data-theme="dark"] .adm-modal-box input[type="email"],[data-theme="dark"] .adm-modal-box input[type="password"],[data-theme="dark"] .adm-modal-box input[type="number"],[data-theme="dark"] .adm-modal-box select,[data-theme="dark"] .adm-modal-box textarea{background:rgba(255,255,255,.04);color:var(--ink);}
+/* Popup buttons: navy main action like the customer side, red stays for delete */
+.adm-modal-btns button{border-radius:10px;font-weight:800;min-width:96px;transition:transform .15s ease,box-shadow .2s ease,background .2s;}
+.adm-modal-btns button:hover{transform:translateY(-1px);}
+.adm-modal-ok{background:var(--navy);color:#fff;box-shadow:0 6px 16px -8px rgba(27,37,86,.6);}
+.adm-modal-ok:hover{background:#26346f;}
+.adm-modal-ok.danger{background:var(--danger);box-shadow:0 6px 16px -8px rgba(224,68,91,.6);}
+.adm-modal-ok.danger:hover{background:#c8334a;}
+[data-theme="dark"] .adm-modal-ok:not(.danger){background:var(--blue);}
+.adm-modal-ok[style*="background:var(--blue)"]{background:var(--navy) !important;}
+[data-theme="dark"] .adm-modal-ok[style*="background:var(--blue)"]{background:var(--blue) !important;}
+.adm-modal-btns .adm-modal-cancel{background:#eef2f8;border:1px solid #d9e1ee !important;color:var(--navy);}
+.adm-modal-btns .adm-modal-cancel:hover{background:#e4eaf4;}
+[data-theme="dark"] .adm-modal-btns .adm-modal-cancel{background:rgba(255,255,255,.06);border-color:rgba(255,255,255,.1) !important;color:var(--ink);}
+/* Customer profile drawer */
+.profile-popup{background:rgba(248,250,253,.97);border-start-start-radius:20px;border-end-start-radius:20px;}
+html[dir="ltr"] .profile-popup{border-radius:20px 0 0 20px;}
+html[dir="rtl"] .profile-popup{border-radius:20px 0 0 20px;}
+.profile-popup-head{background:rgba(255,255,255,.8);backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);border-bottom:1px solid rgba(15,23,42,.06);}
+.profile-popup-head h2{font-size:17px;}
+.popup-close-btn{width:36px;height:36px;border-radius:10px;display:flex;align-items:center;justify-content:center;background:rgba(255,255,255,.8);border:1px solid var(--paper-line);font-size:18px;transition:background .15s,color .15s;}
+.popup-close-btn:hover{background:#fff;color:var(--danger);}
+[data-theme="dark"] .profile-popup{background:rgba(10,14,26,.97);}
+[data-theme="dark"] .profile-popup-head{background:rgba(15,20,36,.85);border-bottom-color:rgba(255,255,255,.07);}
+[data-theme="dark"] .popup-close-btn{background:rgba(255,255,255,.05);border-color:rgba(255,255,255,.08);}
+.pp-tabs{background:rgba(255,255,255,.6);}
+.pp-tab.on{color:var(--navy);}
+.pp-tab.on span{background:var(--navy);}
+[data-theme="dark"] .pp-tabs{background:rgba(255,255,255,.04);}
+[data-theme="dark"] .pp-tab.on{color:#fff;background:var(--blue);}
+[data-theme="dark"] .pp-tab.on span{background:rgba(255,255,255,.2);}
+/* Phone */
+@media (max-width:640px){
+  .adm-modal-overlay{padding:14px;}
+  .adm-modal-box{padding:22px 18px;border-radius:18px;max-height:calc(100vh - 28px);}
+  .adm-modal-btns{flex-wrap:wrap;}
+  .adm-modal-btns button{flex:1;}
+  .profile-popup{border-radius:0 !important;}
+  /* Overview cards: smaller icon tile and number so labels fit */
+  #tab-overview .kpi-row{gap:10px;}
+  #tab-overview .kpi-row > .kpi{grid-template-columns:38px minmax(0,1fr);column-gap:10px;padding:14px 12px;min-height:0;}
+  #tab-overview .kpi-row > .kpi .icon{width:38px;height:38px;border-radius:11px;}
+  #tab-overview .kpi-row > .kpi .icon svg{width:18px;height:18px;}
+  #tab-overview .kpi-row > .kpi .num{font-size:19px !important;}
+  #tab-overview .kpi-row > .kpi #kpiValidity{font-size:13px !important;white-space:normal;}
+  #tab-overview .kpi-row > .kpi .lbl{font-size:11px;}
+  #tab-overview .kpi-row > .kpi .kpi-seg button{font-size:10px;padding:5px 0;}
+  .main .tabpane > .main-head h1{font-size:20px;}
+  .main .panel{padding:14px 12px;}
+  .main .btn{padding:8px 14px;}
+}
+</style>
 </head>
 <body>
 
