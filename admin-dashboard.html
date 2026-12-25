@@ -1437,6 +1437,56 @@ html[dir="ltr"] .side-nav .side-item:hover:not(.on) .sid-chip{transform:scale(1.
 [data-theme="dark"] #tab-overview .kpi-row > .kpi{background:rgba(15,20,36,.72) !important;border-color:rgba(255,255,255,.07);box-shadow:0 4px 20px rgba(0,0,0,.35);}
 [data-theme="dark"] #tab-overview .kpi-row > .kpi .num{color:var(--ink) !important;}
 </style>
+<style id="admV2p2">
+/* ===== Admin look like the customer dashboard (phase 2: inside every tab) ===== */
+#tab-overview{--tc:#6366f1;} #tab-orders{--tc:#2563eb;} #tab-humanizer{--tc:#0d9488;} #tab-payments{--tc:#059669;}
+#tab-accounts{--tc:#ea580c;} #tab-slots{--tc:#7c3aed;} #tab-chat{--tc:#0891b2;} #tab-tickets{--tc:#e11d48;} #tab-broadcast{--tc:#d97706;}
+#tab-store{--tc:#ca8a04;} #tab-devapi{--tc:#7c3aed;} #tab-reviews{--tc:#db2777;}
+#tab-heatmap{--tc:#dc2626;} #tab-uidesign{--tc:#c026d3;} #tab-activity{--tc:#475569;} #tab-backup{--tc:#475569;}
+/* Page title */
+.main .tabpane > .main-head h1{font-size:22px;font-weight:800;letter-spacing:-.2px;display:flex;align-items:center;gap:10px;}
+.main .tabpane > .main-head h1 > svg{color:var(--tc,var(--blue)) !important;stroke:var(--tc,var(--blue));}
+.main .tabpane > .main-head .sub{font-size:12.5px;font-weight:600;}
+.main .section-title{font-size:15px;font-weight:800;}
+.main .panel-head h3{font-size:15px;font-weight:800;}
+/* Cards: soft glass like the customer cards */
+.main .panel,.main .tab-card,#tab-reviews .rv-kpi{background:rgba(255,255,255,.72);border:1px solid rgba(255,255,255,.65);border-radius:16px;box-shadow:0 4px 20px rgba(0,0,0,.06);}
+[data-theme="dark"] .main .panel,[data-theme="dark"] .main .tab-card,[data-theme="dark"] #tab-reviews .rv-kpi{background:rgba(15,20,36,.72);border-color:rgba(255,255,255,.07);box-shadow:0 4px 20px rgba(0,0,0,.35);}
+#tab-reviews .rv-kpi{position:relative;overflow:hidden;border-inline-start-width:1px;}
+#tab-reviews .rv-kpi::before{content:'';position:absolute;inset:0 0 auto 0;height:2px;background:var(--k,#0E7AFE);}
+/* Buttons */
+.main .btn{border-radius:10px;padding:9px 18px;font-weight:800;transition:transform .15s ease,box-shadow .2s ease,background .2s ease;}
+.main .btn:hover{transform:translateY(-1px);}
+.main .btn:active{transform:none;}
+.main .btn-primary{background:var(--navy);color:#fff;border-color:var(--navy);box-shadow:0 6px 16px -8px rgba(27,37,86,.6);}
+.main .btn-primary:hover{background:#26346f;box-shadow:0 10px 22px -10px rgba(27,37,86,.7);}
+[data-theme="dark"] .main .btn-primary{background:var(--blue);border-color:var(--blue);color:#fff;box-shadow:0 6px 16px -8px rgba(14,122,254,.6);}
+.main .btn-outline{background:rgba(255,255,255,.7);border-color:var(--paper-line);color:var(--navy);}
+.main .btn-outline:hover{background:#fff;border-color:#c7d2fe;}
+[data-theme="dark"] .main .btn-outline{background:rgba(255,255,255,.04);color:var(--ink);}
+/* Filter chips */
+.main .chip{background:rgba(255,255,255,.7);border:1px solid var(--paper-line);color:var(--ink-soft);transition:background .15s,border-color .15s,color .15s;}
+.main .chip:hover:not(.on){background:#fff;border-color:#c7d2fe;color:var(--navy);}
+.main .chip.on{background:var(--navy);border-color:var(--navy);color:#fff;box-shadow:0 6px 14px -8px rgba(27,37,86,.6);}
+[data-theme="dark"] .main .chip{background:rgba(255,255,255,.04);border-color:rgba(255,255,255,.08);}
+[data-theme="dark"] .main .chip.on{background:var(--blue);border-color:var(--blue);}
+/* Search boxes */
+.main .search-box{border-radius:12px;border:1px solid var(--paper-line);background:rgba(255,255,255,.8);padding:9px 14px;transition:border-color .15s,box-shadow .15s;}
+.main .search-box:focus{outline:none;border-color:var(--blue);box-shadow:0 0 0 3px rgba(14,122,254,.14);background:#fff;}
+[data-theme="dark"] .main .search-box{background:rgba(255,255,255,.04);color:var(--ink);}
+/* Inner section tabs (store): pill bar like the customer switch */
+.main #tab-store .st-nav{display:flex;width:fit-content;max-width:100%;gap:3px;padding:4px;border:1px solid var(--paper-line);border-bottom:1px solid var(--paper-line);border-radius:12px;background:rgba(255,255,255,.6);}
+.main #tab-store .st-nav button{padding:8px 16px;border-radius:9px;font-size:13px;transition:background .15s,color .15s;}
+.main #tab-store .st-nav button.on{background:var(--navy);color:#fff;}
+.main #tab-store .st-nav button.on::after{display:none;}
+[data-theme="dark"] .main #tab-store .st-nav{background:rgba(255,255,255,.04);border-color:rgba(255,255,255,.08);}
+[data-theme="dark"] .main #tab-store .st-nav button.on{background:var(--blue);}
+/* Tables: clearer header, rows lift a little on hover */
+.main table.tbl th,.main table.data-tbl th,.main table.prob-tbl th{font-size:11px;font-weight:800;letter-spacing:.2px;color:var(--muted);}
+.main table.tbl tbody tr,.main table.data-tbl tbody tr,.main table.prob-tbl tbody tr{transition:transform .15s ease,box-shadow .15s ease;}
+.main table.tbl tbody tr:hover,.main table.data-tbl tbody tr:hover,.main table.prob-tbl tbody tr:hover{box-shadow:0 6px 18px -10px rgba(17,24,39,.18);}
+.main table.data-tbl tr:hover td{background:transparent;}
+</style>
 </head>
 <body>
 
