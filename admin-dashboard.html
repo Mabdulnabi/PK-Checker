@@ -1413,6 +1413,7 @@ html[dir="ltr"] .side-nav .side-item:hover:not(.on) .sid-chip{transform:scale(1.
 /* Overview number cards: icon tile beside the label and number, coloured strip on top */
 #tab-overview .kpi-row{gap:14px;}
 #tab-overview .kpi-row > .kpi{--kl:#6366f1;display:grid !important;grid-template-columns:48px minmax(0,1fr);grid-template-areas:"ic lbl" "ic num" "ic sub" "seg seg" "pick pick";column-gap:14px;row-gap:1px;align-items:center;align-content:center;text-align:start;padding:20px 18px;min-height:104px;border-radius:14px;background:rgba(255,255,255,.78);border:1px solid rgba(255,255,255,.7);box-shadow:0 4px 20px rgba(0,0,0,.06);overflow:hidden;transition:transform .2s,box-shadow .2s;}
+#tab-overview .kpi-row > #kpiUsersCard{display:none !important;}
 #tab-overview .kpi-row > .kpi:hover{transform:translateY(-3px);box-shadow:0 10px 26px rgba(17,24,39,.08);}
 #tab-overview .kpi-row > .kpi::before{content:'';position:absolute;inset:0;width:auto;height:auto;right:0;bottom:0;border-radius:inherit;border-top:2px solid var(--kl);background:linear-gradient(110deg,transparent 55%,color-mix(in srgb,var(--kl) 11%,transparent));pointer-events:none;}
 #tab-overview .kpi-row > .kpi > *{position:relative;z-index:1;}
@@ -1607,7 +1608,7 @@ html[dir="rtl"] .profile-popup{border-radius:20px 0 0 20px;}
         <div class="side-item" data-tab="humanizer" style="--tc:#0d9488" onclick="switchTab('humanizer')"><span class="sid-chip"><span class="ic" data-icon-key="admin_nav_humanizer"><svg viewBox="0 0 16 16" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"><path d="M8.457 5.957 L10.043 7.543 C10.433 7.933 10.433 8.567 10.043 8.957 L5.543 13.457 C5.355 13.645 5.101 13.75 4.836 13.75 L2.25 13.75 L2.25 11.164 C2.25 10.899 2.355 10.645 2.543 10.457 L7.043 5.957 C7.433 5.567 8.067 5.567 8.457 5.957 Z"/><line x1="6.25" y1="6.75" x2="9.25" y2="9.75"/><path d="M12 1.75 C12.225 3.212 12.787 3.775 14.25 4 C12.787 4.225 12.225 4.787 12 6.25 C11.775 4.787 11.213 4.225 9.75 4 C11.213 3.775 11.775 3.212 12 1.75 Z"/></svg></span></span><span data-i18n="nav_humanizer">أنسنة النصوص</span></div>
         <div class="side-item" data-tab="payments" style="--tc:#059669" onclick="switchTab('payments')"><span class="sid-chip"><span class="ic" data-icon-key="admin_nav_payments">💳</span></span><span data-i18n="nav_payments">المدفوعات</span></div>
         <div class="sid-section" data-i18n="adm_sec_customers">العملاء والتواصل</div>
-        <div class="side-item" data-tab="accounts" style="--tc:#ea580c" onclick="switchTab('accounts')"><span class="sid-chip"><span class="ic" data-icon-key="admin_nav_accounts">👤</span></span><span data-i18n="nav_accounts">إدارة الحسابات</span></div>
+        <div class="side-item" data-tab="accounts" style="--tc:#ea580c" onclick="switchTab('accounts')"><span class="sid-chip"><span class="ic" data-icon-key="admin_nav_accounts">👤</span></span><span data-i18n="nav_accounts">إدارة الحسابات</span><span class="side-badge side-count" id="usersSideBadge" style="display:none;" title="عدد المستخدمين" data-i18n-title="lbl_users"></span></div>
         <div class="side-item" data-tab="slots" style="--tc:#7c3aed" onclick="switchTab('slots')"><span class="sid-chip"><span class="ic" data-icon-key="admin_nav_checks">🎫</span></span><span data-i18n="nav_slots">الباقات</span></div>
         <div class="side-item" data-tab="chat" style="--tc:#0891b2" onclick="switchTab('chat')"><span class="sid-chip"><span class="ic" data-icon-key="admin_nav_chat">💬</span></span><span data-i18n="nav_chat">الشات المباشر</span><span class="side-badge" id="chatSideBadge" style="display:none;"></span></div>
         <div class="side-item" data-tab="tickets" style="--tc:#e11d48" onclick="switchTab('tickets')"><span class="sid-chip"><span class="ic" data-icon-key="admin_nav_tickets">🎫</span></span><span data-i18n="nav_tickets">تذاكر الدعم</span><span class="side-badge" id="ticketsSideBadge" style="display:none;"></span></div>
@@ -1756,7 +1757,8 @@ html[dir="rtl"] .profile-popup{border-radius:20px 0 0 20px;}
             </div>
             <div class="kpi-pick" data-kind="rev" hidden></div>
           </div>
-          <div class="kpi"><div class="icon"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="6" cy="5.25" r="2.5"/><path d="M1.75 13.5 C2.25 11.25 3.9 9.75 6 9.75 C8.1 9.75 9.75 11.25 10.25 13.5"/><path d="M10.25 2.85 A2.5 2.5 0 0 1 10.25 7.65"/><path d="M11.75 10 C12.9 10.5 13.7 11.8 14 13.5"/></svg></div><div class="num" id="kpiUsers">—</div><div class="lbl" data-i18n="lbl_users">عدد المستخدمين</div></div>
+          <!-- Users count moved to a badge on the Members tab (hidden, not removed) -->
+          <div class="kpi" id="kpiUsersCard" style="display:none;"><div class="icon"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="6" cy="5.25" r="2.5"/><path d="M1.75 13.5 C2.25 11.25 3.9 9.75 6 9.75 C8.1 9.75 9.75 11.25 10.25 13.5"/><path d="M10.25 2.85 A2.5 2.5 0 0 1 10.25 7.65"/><path d="M11.75 10 C12.9 10.5 13.7 11.8 14 13.5"/></svg></div><div class="num" id="kpiUsers">—</div><div class="lbl" data-i18n="lbl_users">عدد المستخدمين</div></div>
         </div>
 
         <!-- MANUAL PAYMENTS: PayPal manual / bank transfer payments with a Transaction ID that wait for the admin (hidden when none) -->
@@ -5227,6 +5229,8 @@ function renderOverviewStatusKpis(orders, usersCount){
     return false;
   }).length;
   document.getElementById('kpiUsers').textContent = usersCount;
+  const ub = document.getElementById('usersSideBadge');
+  if (ub) { const n = Number(usersCount) || 0; ub.textContent = n.toLocaleString('en-US'); ub.style.display = n > 0 ? '' : 'none'; }
   return { floating, processing, completed, problem };
 }
 
