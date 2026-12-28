@@ -2484,20 +2484,21 @@
   .mf-code-d.copy-btn,.mf-code.copy-btn{opacity:1;}
   .mf-code-d:hover svg{opacity:1;}
 /* An order whose files were deleted: data only, faded, nothing clickable */
-.mf-row.mf-purged{opacity:.45;filter:grayscale(.6);pointer-events:none;user-select:none;}
-.mf-row.mf-purged *{cursor:default !important;}
+.mf-row.mf-purged > .mf-cell:not(.mf-act){opacity:.45;filter:grayscale(.6);pointer-events:none;user-select:none;}
+.mf-row.mf-purged > .mf-cell:not(.mf-act) *{cursor:default !important;}
+.mf-row.mf-purged{border-color:var(--border,#e5e7eb) !important;}
 /* Preview of a deleted file: faded, not clickable (the tooltip still says why) */
 .mf-studio-btn.mf-studio-off,.mf-studio-btn.mf-studio-off:hover,.mf-row .mf-studio-btn.mf-studio-off,.mf-row .mf-studio-btn.mf-studio-off:hover{opacity:.4;cursor:not-allowed;background:#1B2556;box-shadow:none;}
 [data-theme="dark"] .mf-studio-btn.mf-studio-off,[data-theme="dark"] .mf-row .mf-studio-btn.mf-studio-off{background:var(--blue);}
 /* Turnitin Studio (report viewer) window */
 html.rv-lock, html.rv-lock body{overflow:hidden;}
 html.rv-lock #chatBubble{display:none !important;}
-.rv-ov{position:fixed;inset:0;z-index:10050;background:rgba(15,23,42,.55);display:flex;flex-direction:column;padding:18px;}
-.rv-bar{display:flex;align-items:center;gap:10px;background:#1B2556;color:#fff;border-radius:12px 12px 0 0;padding:8px 10px 8px 16px;}
+.rv-ov{position:fixed;inset:0;z-index:10050;background:#f3f3f3;display:flex;flex-direction:column;padding:0;}
+.rv-bar{display:flex;align-items:center;gap:10px;background:#1B2556;color:#fff;border-radius:0;padding:8px 10px 8px 16px;}
 .rv-name{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:600;font-size:14px;}
 .rv-x{background:rgba(255,255,255,.12);border:0;color:#fff;width:34px;height:34px;border-radius:8px;display:inline-flex;align-items:center;justify-content:center;cursor:pointer;}
 .rv-x:hover{background:rgba(255,255,255,.22);}
-.rv-body{position:relative;flex:1;background:#f3f3f3;border-radius:0 0 12px 12px;overflow:hidden;}
+.rv-body{position:relative;flex:1;background:#f3f3f3;border-radius:0;overflow:hidden;}
 .rv-body iframe{position:absolute;inset:0;width:100%;height:100%;border:0;opacity:0;transition:opacity .2s;}
 .rv-ov.rv-ready iframe{opacity:1;}
 .rv-load{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;color:#475569;font-size:14px;}
@@ -16414,9 +16415,9 @@ function renderMyFiles(){
   const shown = myFiles.slice(from, from + MF_PAGE_SIZE);
   list.innerHTML = shown.map(f => {
     const deletable = MF_FINAL.includes(f.status);
-    // A purged order (its files deleted after 24 hours) stays as data only: faded, and inert = nothing in it
-    // can be clicked or focused (downloads, Preview, Humanize, delete, copy).
-    return `<div class="mf-row ${mfStateClass(f)}${f.source === 'api' ? ' row-api' : ''}${f.purged ? ' mf-purged' : ''}"${f.purged ? ' inert aria-disabled="true"' : ''}>
+    // A purged order (its files deleted after 24 hours) stays as data only: faded and inert (downloads,
+    // Preview, Humanize, copy do nothing). Only Delete still works, to take it off the list.
+    return `<div class="mf-row ${mfStateClass(f)}${f.source === 'api' ? ' row-api' : ''}${f.purged ? ' mf-purged' : ''}">
       <div class="mf-cell mf-doc">
         <div class="mf-doc-main">
           <div class="mf-name" title="${escapeHtml(f.file_name || '')}" style="direction:${mfNameDir(f.file_name)}">${escapeHtml(f.file_name || '')}</div>
@@ -16446,6 +16447,7 @@ function renderMyFiles(){
       </div>
     </div>`;
   }).join('') + mfPagerHtml(myFiles.length, from, shown.length, pages);
+  list.querySelectorAll('.mf-row.mf-purged > .mf-cell:not(.mf-act)').forEach(c => { c.inert = true; });
 }
 // My Files in pages of 5, like the TurniScan list: "Showing 1–5 of 12" with Previous / page numbers / Next.
 var MF_PAGE_SIZE = 5;
