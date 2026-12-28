@@ -1146,6 +1146,14 @@
   .my-files{background:var(--paper);border:1px solid var(--paper-line);border-radius:16px;padding:16px;margin-top:20px;}
   .my-files-title{display:flex;align-items:center;gap:10px;font-family:'Cairo',sans-serif;font-size:15px;color:var(--navy);margin-bottom:12px;}
   .my-files-title svg{width:20px;height:20px;fill:none;stroke:var(--blue);stroke-width:2;stroke-linecap:round;stroke-linejoin:round;}
+  /* Check tab: no "New check request" heading; "Submit files" sits in the My Files bar and the drop area
+     inside My Files (only while the customer has no file). */
+  #pane-new-check > .sec-head{display:none !important;}
+  .my-files-title .mf-submit-row{margin:0;margin-inline-start:auto;flex:none;display:flex;}
+  .my-files-title .submit-files-btn{white-space:nowrap;padding:8px 16px;font-size:13px;border-radius:10px;gap:7px;}
+  .my-files-title .submit-files-btn svg{width:15px;height:15px;stroke:currentColor;}
+  .my-files .mf-zone{margin:4px 0 14px;}
+  .my-files.mf-is-empty .mf-cols-head,.my-files.mf-is-empty .my-files-note{display:none;}
   .mf-cols-head,.mf-row{display:grid;grid-template-columns:minmax(0,2.2fr) minmax(0,1fr) minmax(0,1.5fr) minmax(0,1.2fr) minmax(0,1.2fr) 40px;gap:10px;align-items:center;}
   .mf-cols-head{font-size:11px;font-weight:700;color:var(--muted);letter-spacing:.4px;padding:0 16px 8px;text-transform:uppercase;}
   .mf-row{background:var(--paper);border:1px solid var(--paper-line);border-radius:14px;padding:14px 16px;margin-bottom:10px;box-shadow:0 1px 2px rgba(0,0,0,.03);}
@@ -4097,21 +4105,12 @@ try { if (localStorage.getItem('pk-hz-nav') === '0') document.documentElement.cl
        <h2 data-i18n="newcheck_title">طلب فحص جديد</h2>
           <span class="hint" data-i18n="newcheck_hint">ملف واحد في الطلب الواحد</span>
         </div>
-      <div class="submit-files-row">
-        <button class="btn btn-primary submit-files-btn" type="button" onclick="openSubmitFilesModal()"><svg data-icon-key="upload_files_btn_icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 16V4M7 9l5-5 5 5"/><path d="M4 16v3a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-3"/></svg> <span data-i18n="sf_open_btn">إرسال الملفات</span></button>
-      </div>
       </div>
 
       <!-- Service-off banner: shown when service_enabled=false -->
       <div id="serviceOffBanner" style="display:none;background:var(--danger-wash);color:var(--danger);border-radius:10px;padding:12px 16px;margin-bottom:14px;font-size:13px;font-weight:700;text-align:center;"></div>
 
 
-      <div class="uploadzone" id="uploadzoneBox">
-        <input type="file" id="fileInput" accept=".pdf,.docx,application/pdf,application/vnd.openxmlformats-officedocument.wordprocessingml.document" style="display:none;">
-        <div class="uicon"><svg class="ic" data-icon-key="nc_upload" viewBox="0 0 24 24" style="width:20px;height:20px;"><path d="M12 16V4M7 9l5-5 5 5"/><path d="M4 16v3a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-3"/></svg></div>
-        <b data-i18n="upload_cta">اختر الملف أو اسحبه هنا</b>
-        <span data-i18n="upload_hint">PDF, DOCX — حتى 50MB · الاقتباس حتى 50,000 كلمة والذكاء الاصطناعي حتى 30,000 · ملف واحد لكل طلب</span>
-      </div>
 
       <div class="file-chip" id="fileChip" style="display:none;">
         <span class="fchip-ic"><svg data-icon-key="file_chip_icon" class="ic" viewBox="0 0 24 24" style="width:16px;height:16px;"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/></svg></span>
@@ -4182,6 +4181,15 @@ try { if (localStorage.getItem('pk-hz-nav') === '0') document.documentElement.cl
           <svg data-icon-key="my_files_title_icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg>
           <b data-i18n="mf_title">ملفاتي</b>
           <span id="aiuPreviewBtn" class="aiu-prev" hidden><button type="button" class="aiu-prev-btn" onclick="aiuPreview('ai')">👁 بوب أب الذكاء الاصطناعي</button><button type="button" class="aiu-prev-btn" onclick="aiuPreview('sim')">👁 بوب أب الاقتباس</button></span>
+        <div class="submit-files-row mf-submit-row">
+            <button class="btn btn-primary submit-files-btn" type="button" onclick="openSubmitFilesModal()"><svg data-icon-key="upload_files_btn_icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 16V4M7 9l5-5 5 5"/><path d="M4 16v3a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-3"/></svg> <span data-i18n="sf_open_btn">إرسال الملفات</span></button>
+          </div>
+        </div>
+        <div class="uploadzone mf-zone" style="display:none;" id="uploadzoneBox">
+          <input type="file" id="fileInput" accept=".pdf,.docx,application/pdf,application/vnd.openxmlformats-officedocument.wordprocessingml.document" style="display:none;">
+          <div class="uicon"><svg class="ic" data-icon-key="nc_upload" viewBox="0 0 24 24" style="width:20px;height:20px;"><path d="M12 16V4M7 9l5-5 5 5"/><path d="M4 16v3a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-3"/></svg></div>
+          <b data-i18n="upload_cta">اختر الملف أو اسحبه هنا</b>
+          <span data-i18n="upload_hint">PDF, DOCX — حتى 50MB · الاقتباس حتى 50,000 كلمة والذكاء الاصطناعي حتى 30,000 · ملف واحد لكل طلب</span>
         </div>
         <div class="mf-cols-head">
           <span data-i18n="mf_col_doc">الملف</span>
@@ -11645,16 +11653,28 @@ const FILE_RULES = {
 // next layout is in place.
 let _uploadAreaDone = false;
 function renderFileChip(){
+  // The "Submit files" button now sits in the My Files bar and stays there after the first file.
   const submitRow = document.querySelector('.submit-files-row');
-  if(submitRow) submitRow.style.display = _uploadAreaDone ? 'none' : '';
+  if(submitRow) submitRow.style.display = '';
   if(currentFile && currentFile.name){
     fileChip.style.display = 'flex';
     fileChipName.textContent = currentFile.name;
-    uploadzoneBox.style.display = 'none';
   } else {
     fileChip.style.display = 'none';
-    uploadzoneBox.style.display = _uploadAreaDone ? 'none' : 'block';
   }
+  mfSyncZone();
+}
+// The blue drop area shows inside My Files only while the customer has no file yet
+// (hidden until the list has loaded, so it never flashes for a customer who has files).
+var mfLoaded = false;
+function mfSyncZone(){
+  const z = document.getElementById('uploadzoneBox');
+  if (!z) return;
+  let n = 1;
+  try { n = myFiles.length; } catch (e) {}
+  const empty = mfLoaded && !n && !(currentFile && currentFile.name);
+  z.style.display = empty ? 'block' : 'none';
+  document.getElementById('myFilesSection')?.classList.toggle('mf-is-empty', empty);
 }
 renderFileChip();
 
@@ -15693,6 +15713,7 @@ async function loadMyFiles(){
   const { data, error } = await supabaseClient.rpc('my_checked_files');
   if (error) { console.error('loadMyFiles failed:', error); return; }
   myFiles = (Array.isArray(data) ? data : []).filter(f => !mfDeletedIds.has(f.id));
+  mfLoaded = true;
   try { aiuWatch(myFiles); } catch (e) { console.error('aiuWatch', e); }
   renderMyFiles();
 }
@@ -16086,8 +16107,10 @@ function mfStateClass(f){
 function renderMyFiles(){
   const list = document.getElementById('myFilesList');
   if (!list) return;
+  mfSyncZone();
   if (!myFiles.length) {
-    list.innerHTML = `<div class="mf-empty">${escapeHtml(t('mf_empty'))}</div>`;
+    // No file yet: the drop area takes the empty message's place.
+    list.innerHTML = mfLoaded ? '' : `<div class="mf-empty">${escapeHtml(t('mf_empty'))}</div>`;
     return;
   }
   list.innerHTML = myFiles.map(f => {
@@ -20316,7 +20339,7 @@ const TOUR_STEPS_DEF = [
   { id:'txid_input',        target:'#walletTxidInput',         emoji:'🔢', tab:'wallet',    expandPacks:true, scrollBlock:'center' },
   { id:'confirm_pay',       target:'#walletPayBlock .btn-gold', emoji:'✅', tab:'wallet',    expandPacks:true, scrollBlock:'end' },
   { id:'coupon',            target:'.coupon-card',             emoji:'🎟️', tab:'wallet',    expandPacks:true, scrollBlock:'center' },
-  { id:'upload',            target:'#uploadzoneBox',           emoji:'📂', tab:'new-check', scrollBlock:'top' },
+  { id:'upload',            target:'#uploadzoneBox, #myFilesSection',           emoji:'📂', tab:'new-check', scrollBlock:'top' },
   { id:'submitfiles',       target:'.submit-files-btn',        emoji:'📤', tab:'new-check' },
   { id:'pick_package',      target:'#sfDD',                    emoji:'🎫', tab:'new-check', sf:'file', scrollBlock:'center' },
   { id:'filters',           target:'#sfStepFilters',           emoji:'⚙️', tab:'new-check', sf:'filters', scrollBlock:'center' },
