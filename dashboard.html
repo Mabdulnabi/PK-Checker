@@ -6880,7 +6880,7 @@ hz_bal_title:"رصيد الأنسنة", hz_bal_free:"التجربة المجان
     tour_done_title:"كل حاجة واضحة؟", tour_done_desc:"الجولة التعريفية خلصت. تقدر تبدأ دلوقتي وترفع أول ملف بثقة. بالتوفيق! 🌟",
     kpi_slots_label:"فحوصات متبقية", kpi_plan_label:"الخطة الحالية", kpi_plan_sub:"خلال آخر 30 يوم", kpi_plan_upgrade:"ترقية", kpi_plan_tip:"عدد الفحوصات التي اشتريتها خلال آخر 30 يومًا، وعلى أساسه تُحدَّد هدية الأنسنة.", kpi_expiry_label:"تاريخ انتهاء الفحوصات", kpi_api_status:"حالة الـ API",
     api_active:"نشط", api_inactive:"متوقف", api_maintenance:"صيانة", expiry_days_left:"باقي {d} يوم", sf_no_expiry:"بدون انتهاء", sf_no_slots_short:"لا توجد فحوصات",
-    mf_title:"ملفاتي", mf_preview:"معاينة", rv_loading:"جارٍ فتح التقرير…", rv_expired:"انتهت مدة حفظ هذا التقرير (24 ساعة)، ولم يعد من الممكن فتحه.", rv_close:"إغلاق", mf_col_doc:"الملف", mf_col_order:"رقم الطلب", mf_col_time:"تاريخ الإرسال / التسليم", mf_col_ai:"كشف الذكاء الاصطناعي", mf_col_sim:"التشابه", mf_copy_code:"اضغط لنسخ رقم الطلب", mf_size_tip:"حجم الملف", mf_words_tip:"عدد الكلمات حسب Turnitin", mf_words:"كلمة", mf_col_action:"إجراء",
+    mf_title:"ملفاتي", mf_preview:"معاينة", rv_loading:"جارٍ فتح التقرير…", rv_expired:"انتهت مدة حفظ هذا التقرير (24 ساعة)، ولم يعد من الممكن فتحه.", rv_close:"إغلاق", rv_failed:"تعذّر فتح التقرير الآن. يُرجى المحاولة مرة أخرى بعد قليل.", mf_col_doc:"الملف", mf_col_order:"رقم الطلب", mf_col_time:"تاريخ الإرسال / التسليم", mf_col_ai:"كشف الذكاء الاصطناعي", mf_col_sim:"التشابه", mf_copy_code:"اضغط لنسخ رقم الطلب", mf_size_tip:"حجم الملف", mf_words_tip:"عدد الكلمات حسب Turnitin", mf_words:"كلمة", mf_col_action:"إجراء",
     mf_empty:"لسه مفيش ملفات. ابعت ملف عشان تشوف النتايج هنا.", mf_checking:"جاري الفحص", mf_uploading:"جاري الرفع", mf_delivered:"تم التسليم في", mf_delivered_plain:"تم التسليم",
     mf_failed:"فشل الفحص", mf_not_included:"غير مضمّن", mf_result_unavailable:"النتيجة غير متاحة", mf_download:"تحميل", mf_api_tip:"ملف مُرسل من موقعك عن طريق Developer API، وتحته الـ custom_id الخاص بك",
     mf_delete:"حذف الملف", mf_confirm_title:"حذف الملف؟", mf_confirm_body:"هيتمسح الملف {f} والتقارير بتاعته نهائياً. متأكد؟",
@@ -7106,7 +7106,7 @@ hz_bal_title:"Humanizer balance", hz_bal_free:"Free trial", hz_bal_free_unit:"ru
     tour_done_title:"All set!", tour_done_desc:"The tour is complete. You're ready to upload your first file with confidence. Good luck! 🌟",
     kpi_slots_label:"Slots remaining", kpi_plan_label:"Current Plan", kpi_plan_sub:"in the last 30 days", kpi_plan_upgrade:"Upgrade", kpi_plan_tip:"Checks you bought in the last 30 days. Your Humanizer bonus is based on this number.", kpi_expiry_label:"Slots expiry date", kpi_api_status:"API status",
     api_active:"Active", api_inactive:"Inactive", api_maintenance:"Maintenance", expiry_days_left:"{d} days left", sf_no_expiry:"No expiry", sf_no_slots_short:"No slots",
-    mf_title:"My Files", mf_preview:"Preview", rv_loading:"Opening the report…", rv_expired:"This report's 24-hour storage period has ended, so it can no longer be opened.", rv_close:"Close", mf_col_doc:"Document", mf_col_order:"Order #", mf_col_time:"Submitted / Delivery time", mf_col_ai:"AI detection", mf_col_sim:"Similarity", mf_copy_code:"Click to copy the order number", mf_size_tip:"File size", mf_words_tip:"Word count from Turnitin", mf_words:"words", mf_col_action:"Action",
+    mf_title:"My Files", mf_preview:"Preview", rv_loading:"Opening the report…", rv_expired:"This report's 24-hour storage period has ended, so it can no longer be opened.", rv_close:"Close", rv_failed:"The report could not be opened right now. Please try again shortly.", mf_col_doc:"Document", mf_col_order:"Order #", mf_col_time:"Submitted / Delivery time", mf_col_ai:"AI detection", mf_col_sim:"Similarity", mf_copy_code:"Click to copy the order number", mf_size_tip:"File size", mf_words_tip:"Word count from Turnitin", mf_words:"words", mf_col_action:"Action",
     mf_empty:"No files yet. Submit a file to see your results here.", mf_checking:"Checking", mf_uploading:"Uploading", mf_delivered:"Delivered in", mf_delivered_plain:"Delivered",
     mf_failed:"Failed", mf_not_included:"Not included", mf_result_unavailable:"Result unavailable", mf_download:"Download", mf_api_tip:"Sent from your site through the Developer API; your custom_id is shown under it",
     mf_delete:"Delete file", mf_confirm_title:"Delete this file?", mf_confirm_body:"File {f} and its reports will be permanently deleted. Are you sure?",
@@ -16297,7 +16297,7 @@ async function mfStudioPreview(id){
     const r = await res.json().catch(() => ({}));
     if (!res.ok || !r.url) {
       rvClose();
-      toast(r.code === 'expired' ? t('rv_expired') : t('err_generic'));
+      toast(r.code === 'expired' ? t('rv_expired') : t('rv_failed'));
       return;
     }
     if (!ov.isConnected) return;   // closed while the link was on its way
@@ -16307,7 +16307,7 @@ async function mfStudioPreview(id){
   } catch (e) {
     console.error('report viewer', e);
     rvClose();
-    toast(t('err_generic'));
+    toast(t('rv_failed'));
   } finally { rvBusy = false; }
 }
 function rvOpen(name){
