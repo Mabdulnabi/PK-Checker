@@ -2484,7 +2484,7 @@
   .mf-code-d.copy-btn,.mf-code.copy-btn{opacity:1;}
   .mf-code-d:hover svg{opacity:1;}
 /* An order whose files were deleted: data only, faded, nothing clickable */
-.mf-row.mf-purged > .mf-cell:not(.mf-act){opacity:.45;filter:grayscale(.6);pointer-events:none;user-select:none;}
+.mf-row.mf-purged > .mf-cell:not(.mf-act){opacity:.55;pointer-events:none;user-select:none;}
 .mf-row.mf-purged > .mf-cell:not(.mf-act) *{cursor:default !important;}
 .mf-row.mf-purged{border-color:var(--border,#e5e7eb) !important;}
 /* Preview of a deleted file: faded, not clickable (the tooltip still says why) */
@@ -2499,6 +2499,7 @@ html.rv-lock #chatBubble{display:none !important;}
 .rv-x{background:rgba(255,255,255,.12);border:0;color:#fff;width:34px;height:34px;border-radius:8px;display:inline-flex;align-items:center;justify-content:center;cursor:pointer;}
 .rv-x:hover{background:rgba(255,255,255,.22);}
 .rv-body{position:relative;flex:1;background:#f3f3f3;border-radius:0;overflow:hidden;}
+.rv-stage{position:absolute;left:0;top:0;width:100%;height:100%;direction:ltr;transform-origin:0 0;}
 .rv-body iframe{position:absolute;inset:0;width:100%;height:100%;border:0;opacity:0;transition:opacity .2s;}
 .rv-ov.rv-ready iframe{opacity:1;}
 .rv-load{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;color:#475569;font-size:14px;}
@@ -2509,7 +2510,7 @@ html.rv-lock #chatBubble{display:none !important;}
 .rv-brand span{font-weight:700;font-size:16px;color:#1f222a;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
 .rv-spin{width:34px;height:34px;border:3px solid #d7dbe0;border-top-color:#1B2556;border-radius:50%;animation:rvspin .8s linear infinite;}
 @keyframes rvspin{to{transform:rotate(360deg);}}
-@media (max-width:640px){.rv-ov{padding:0;}.rv-bar{border-radius:0;}.rv-body{border-radius:0;}.rv-brand{width:30%;padding:0 8px 0 16px;}.rv-brand span{font-size:14px;}.rv-brand img{height:26px;}}
+@media (max-width:640px){.rv-ov{padding:0;}.rv-bar{border-radius:0;}.rv-body{border-radius:0;}}
   /* ── My Files v2 (Dec 28, 2026): tighter table like the TurniScan list.
      Name on one line (…), order # and date side by side, reports as % + icon, a Turnitin Studio column,
      Humanize as a pencil next to Delete, pages of 5. Every size a little smaller. */
@@ -16327,10 +16328,12 @@ function rvOpen(name){
       <button type="button" class="rv-x" aria-label="${escapeHtml(t('rv_close'))}" title="${escapeHtml(t('rv_close'))}" onclick="rvClose()">
         <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
     <div class="rv-body"><div class="rv-load"><div class="rv-spin"></div><div>${escapeHtml(t('rv_loading'))}</div></div>
-      <iframe title="Turnitin Studio" allow="clipboard-write" referrerpolicy="no-referrer"></iframe>
-      <div class="rv-brand">${rvBrandHtml()}</div></div>`;
+      <div class="rv-stage"><iframe title="Turnitin Studio" allow="clipboard-write" referrerpolicy="no-referrer"></iframe>
+      <div class="rv-brand">${rvBrandHtml()}</div></div></div>`;
   document.body.appendChild(ov);
   document.documentElement.classList.add('rv-lock');
+  rvFit();
+  rvZoom(true);
   return ov;
 }
 // Our name over the provider's name in the viewer's header (the top-left corner of its 64px bar;
@@ -16345,6 +16348,26 @@ function rvClose(){
   const ov = document.getElementById('rvOverlay');
   if (ov) ov.remove();
   document.documentElement.classList.remove('rv-lock');
+  rvZoom(false);
+}
+// The viewer's own phone layout (900px and less) is broken: its side panel takes the whole width, the
+// document gets none and the button that hides the panel sits off screen. So on a narrow screen the
+// viewer is laid out at desktop width (RV_W) and scaled down to fit; pinch zoom is allowed while it is open.
+const RV_W = 1000;
+function rvFit(){
+  const ov = document.getElementById('rvOverlay'); if (!ov) return;
+  const body = ov.querySelector('.rv-body'), st = ov.querySelector('.rv-stage');
+  const w = body.clientWidth, h = body.clientHeight;
+  if (w >= 900) { st.style.width = st.style.height = st.style.transform = ''; return; }
+  const k = w / RV_W;
+  st.style.width = RV_W + 'px'; st.style.height = (h / k) + 'px'; st.style.transform = `scale(${k})`;
+}
+window.addEventListener('resize', rvFit);
+let rvVpPrev = null;
+function rvZoom(on){
+  const m = document.querySelector('meta[name="viewport"]'); if (!m) return;
+  if (on) { if (rvVpPrev == null) rvVpPrev = m.getAttribute('content'); m.setAttribute('content', 'width=device-width, initial-scale=1.0, maximum-scale=5.0, user-scalable=yes'); }
+  else if (rvVpPrev != null) { m.setAttribute('content', rvVpPrev); rvVpPrev = null; }
 }
 document.addEventListener('keydown', e => { if (e.key === 'Escape' && document.getElementById('rvOverlay')) rvClose(); });
 // A long name is cut at its end ("…"): the name's own reading direction decides which side that is.
