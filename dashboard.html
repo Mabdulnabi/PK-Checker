@@ -791,84 +791,94 @@
   .kpi-subcaption{font-size:11px;color:var(--muted);margin-top:6px;font-weight:600;}
 
   /* ===== New Check: compact status cards (icon + label + value on one line, colored strip on top) ===== */
-  :is(#pane-new-check,#pane-my-history) .kpi-row.kpi-lite{gap:14px;margin-bottom:22px;}
+  :is(#pane-new-check,#pane-my-history,#pane-humanizer) .kpi-row.kpi-lite{gap:14px;margin-bottom:22px;}
   /* Same look as the Store's My orders cards: 2px colored line on top, light diagonal tint of the same color */
-  :is(#pane-new-check,#pane-my-history) .kpi-row.kpi-lite > .kpi.kl{--kl:#6366f1;--kl-wash:rgba(99,102,241,.10);position:relative;overflow:visible;display:flex;align-items:center;gap:14px;padding:22px 20px;min-height:104px;box-sizing:border-box;min-height:0;text-align:start;
+  :is(#pane-new-check,#pane-my-history,#pane-humanizer) .kpi-row.kpi-lite > .kpi.kl{--kl:#6366f1;--kl-wash:rgba(99,102,241,.10);position:relative;overflow:visible;display:flex;align-items:center;gap:14px;padding:22px 20px;min-height:104px;box-sizing:border-box;min-height:0;text-align:start;
     background:var(--paper,#fff) !important;border:1px solid var(--paper-line) !important;border-radius:16px;box-shadow:none;transition:transform .2s,box-shadow .2s;}
-  :is(#pane-new-check,#pane-my-history) .kpi-row.kpi-lite > .kpi.kl:hover{transform:translateY(-3px);box-shadow:0 10px 26px rgba(17,24,39,.08);}
+  :is(#pane-new-check,#pane-my-history,#pane-humanizer) .kpi-row.kpi-lite > .kpi.kl:hover{transform:translateY(-3px);box-shadow:0 10px 26px rgba(17,24,39,.08);}
   /* Follows the mouse like the wallet packages and the Store cards: tilt, lift and a gold shine */
-  :is(#pane-new-check,#pane-my-history) .kpi-row.kpi-lite > .kpi.kl.tilt{transform:perspective(900px) rotateX(var(--rx,0deg)) rotateY(var(--ry,0deg)) translateY(-4px);transition:transform .12s ease-out,box-shadow .25s,border-color .25s;
+  :is(#pane-new-check,#pane-my-history,#pane-humanizer) .kpi-row.kpi-lite > .kpi.kl.tilt{transform:perspective(900px) rotateX(var(--rx,0deg)) rotateY(var(--ry,0deg)) translateY(-4px);transition:transform .12s ease-out,box-shadow .25s,border-color .25s;
     border-color:#f0c265 !important;box-shadow:0 18px 36px -18px rgba(212,147,10,.55);background-image:radial-gradient(220px circle at var(--mx,50%) var(--my,50%),rgba(245,190,60,.22),rgba(245,190,60,.07) 40%,transparent 70%) !important;}
-  [data-theme="dark"] :is(#pane-new-check,#pane-my-history) .kpi-row.kpi-lite > .kpi.kl.tilt{border-color:rgba(240,194,101,.6) !important;}
-  @media (prefers-reduced-motion:reduce){ :is(#pane-new-check,#pane-my-history) .kpi-row.kpi-lite > .kpi.kl.tilt{transform:none;} }
-  :is(#pane-new-check,#pane-my-history) .kpi-row.kpi-lite > .kpi.kl::before{content:'';position:absolute;inset:0;border-radius:inherit;border-top:2px solid var(--kl);pointer-events:none;}
-  :is(#pane-new-check,#pane-my-history) .kpi-row.kpi-lite > .kpi.kl::after{content:'';position:absolute;inset:0;border-radius:inherit;background:linear-gradient(110deg,transparent 55%,var(--kl-wash));pointer-events:none;}
-  :is(#pane-new-check,#pane-my-history) .kpi-row.kpi-lite > .kpi.kl > *{position:relative;z-index:1;}
-  :is(#pane-new-check,#pane-my-history) .kpi-row.kpi-lite > .kpi.kl.kl-slots{--kl:#6366f1;--kl-wash:rgba(99,102,241,.10);}
-  :is(#pane-new-check,#pane-my-history) .kpi-row.kpi-lite > .kpi.kl.kl-plan{--kl:#f59e0b;--kl-wash:rgba(245,158,11,.12);}
-  :is(#pane-new-check,#pane-my-history) .kpi-row.kpi-lite > .kpi.kl.kl-api{--kl:#94A3B8;--kl-wash:rgba(148,163,184,.14);}
-  :is(#pane-new-check,#pane-my-history) .kpi-row.kpi-lite > .kpi.kl.kl-api.kl-ok{--kl:#10b981;--kl-wash:rgba(16,185,129,.12);}
-  :is(#pane-new-check,#pane-my-history) .kpi-row.kpi-lite > .kpi.kl.kl-api.kl-bad{--kl:#ef4444;--kl-wash:rgba(239,68,68,.10);}
-  :is(#pane-new-check,#pane-my-history) .kpi-row.kpi-lite > .kpi.kl.kl-done{--kl:#0ea5e9;--kl-wash:rgba(14,165,233,.10);}
-  :is(#pane-new-check,#pane-my-history) .kpi-lite .kl .kl-ic{width:48px;height:48px;border-radius:14px;flex:none;display:flex;align-items:center;justify-content:center;background:var(--kl-wash);color:var(--kl);border:1px solid color-mix(in srgb,var(--kl) 22%,transparent);}
-  :is(#pane-new-check,#pane-my-history) .kpi-lite .kl .kl-ic svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;}
-  :is(#pane-new-check,#pane-my-history) .kpi-lite .kl .kl-ic > span{align-items:center;justify-content:center;}
-  :is(#pane-new-check,#pane-my-history) .kpi-lite .kl .kl-body{flex:1 1 auto;min-width:0;display:flex;flex-direction:column;gap:2px;}
-  :is(#pane-new-check,#pane-my-history) .kpi-lite .kl .lbl{order:-1;margin:0;font-size:12.5px;font-weight:600;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
-  :is(#pane-new-check,#pane-my-history) .kpi-lite .kl .num{font-size:24px;line-height:1.15;color:var(--navy);justify-content:flex-start;}
-  :is(#pane-new-check,#pane-my-history) .kpi-lite .kl .num small{font-size:12px;}
-  :is(#pane-new-check,#pane-my-history) .kpi-lite .kl .kl-sub{font-size:11.5px;color:var(--muted);font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
-  :is(#pane-new-check,#pane-my-history) .kpi-lite .kl .kl-up{display:inline-flex;align-items:center;gap:6px;padding:7px 13px;border-radius:10px;border:1px solid rgba(245,158,11,.45);background:linear-gradient(135deg,#fbbf24,#f59e0b);color:#fff;font:800 12px 'Cairo',sans-serif;cursor:pointer;white-space:nowrap;box-shadow:0 6px 14px -8px rgba(217,119,6,.8);transition:transform .15s,filter .15s;}
-  :is(#pane-new-check,#pane-my-history) .kpi-lite .kl .kl-up:hover{filter:brightness(1.06);transform:translateY(-1px);}
-  :is(#pane-new-check,#pane-my-history) .kpi-lite .kl .kl-up svg{width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round;}
-  :is(#pane-new-check,#pane-my-history) .kpi-lite .kl .kl-link:hover{text-decoration:underline;}
-  html[dir="rtl"] :is(#pane-new-check,#pane-my-history) .kpi-lite .kl .kl-arr{display:inline-block;transform:scaleX(-1);}
-  :is(#pane-new-check,#pane-my-history) .kpi-lite .kl .kl-pill{display:inline-flex;align-items:center;padding:3px 12px;border-radius:999px;font-size:13px;font-weight:800;font-family:'Cairo',sans-serif;background:var(--kl-wash);color:var(--kl);border:1px solid color-mix(in srgb,var(--kl) 30%,transparent);}
-  :is(#pane-new-check,#pane-my-history) .kpi-lite .kl.kl-api.kl-ok .kl-pill{color:#047857;}
-  :is(#pane-new-check,#pane-my-history) .kpi-lite .kl.kl-api.kl-bad .kl-pill{color:#B91C1C;}
+  [data-theme="dark"] :is(#pane-new-check,#pane-my-history,#pane-humanizer) .kpi-row.kpi-lite > .kpi.kl.tilt{border-color:rgba(240,194,101,.6) !important;}
+  @media (prefers-reduced-motion:reduce){ :is(#pane-new-check,#pane-my-history,#pane-humanizer) .kpi-row.kpi-lite > .kpi.kl.tilt{transform:none;} }
+  :is(#pane-new-check,#pane-my-history,#pane-humanizer) .kpi-row.kpi-lite > .kpi.kl::before{content:'';position:absolute;inset:0;border-radius:inherit;border-top:2px solid var(--kl);pointer-events:none;}
+  :is(#pane-new-check,#pane-my-history,#pane-humanizer) .kpi-row.kpi-lite > .kpi.kl::after{content:'';position:absolute;inset:0;border-radius:inherit;background:linear-gradient(110deg,transparent 55%,var(--kl-wash));pointer-events:none;}
+  :is(#pane-new-check,#pane-my-history,#pane-humanizer) .kpi-row.kpi-lite > .kpi.kl > *{position:relative;z-index:1;}
+  :is(#pane-new-check,#pane-my-history,#pane-humanizer) .kpi-row.kpi-lite > .kpi.kl.kl-slots{--kl:#6366f1;--kl-wash:rgba(99,102,241,.10);}
+  :is(#pane-new-check,#pane-my-history,#pane-humanizer) .kpi-row.kpi-lite > .kpi.kl.kl-plan{--kl:#f59e0b;--kl-wash:rgba(245,158,11,.12);}
+  :is(#pane-new-check,#pane-my-history,#pane-humanizer) .kpi-row.kpi-lite > .kpi.kl.kl-api{--kl:#94A3B8;--kl-wash:rgba(148,163,184,.14);}
+  :is(#pane-new-check,#pane-my-history,#pane-humanizer) .kpi-row.kpi-lite > .kpi.kl.kl-api.kl-ok{--kl:#10b981;--kl-wash:rgba(16,185,129,.12);}
+  :is(#pane-new-check,#pane-my-history,#pane-humanizer) .kpi-row.kpi-lite > .kpi.kl.kl-api.kl-bad{--kl:#ef4444;--kl-wash:rgba(239,68,68,.10);}
+  :is(#pane-new-check,#pane-my-history,#pane-humanizer) .kpi-row.kpi-lite > .kpi.kl.kl-done{--kl:#0ea5e9;--kl-wash:rgba(14,165,233,.10);}
+  #pane-humanizer .kpi-row.kpi-lite > .kpi.kl.kl-hzw{--kl:#0d9488;--kl-wash:rgba(13,148,136,.12);}
+  #pane-humanizer .kpi-row.kpi-lite > .kpi.kl.kl-hzp{--kl:#94A3B8;--kl-wash:rgba(148,163,184,.14);}
+  #pane-humanizer .kpi-row.kpi-lite > .kpi.kl.kl-hzp.k-trial{--kl:#f59e0b;--kl-wash:rgba(245,158,11,.12);}
+  #pane-humanizer .kpi-row.kpi-lite > .kpi.kl.kl-hzp.k-gift{--kl:#0891b2;--kl-wash:rgba(8,145,178,.12);}
+  #pane-humanizer .kpi-row.kpi-lite > .kpi.kl.kl-hzp.k-words{--kl:#2563eb;--kl-wash:rgba(37,99,235,.10);}
+  #pane-humanizer .kpi-row.kpi-lite > .kpi.kl.kl-hzp.k-unl{--kl:#d99401;--kl-wash:rgba(217,148,1,.13);}
+  #pane-humanizer .kpi-lite .kl.kl-hzp .kl-pill{color:var(--kl);background:var(--kl-wash);}
+  #pane-humanizer .kpi-row.kpi-lite{margin-bottom:16px;}
+  #pane-humanizer .kpi-lite .kl .kl-pill{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;display:inline-block;}
+  @media (max-width:900px){ #pane-humanizer .kpi-lite .kl .kl-sub{white-space:nowrap;} html #pane-humanizer .kpi-row.kpi-lite > .kpi.kl{flex-wrap:nowrap;} }
+  :is(#pane-new-check,#pane-my-history,#pane-humanizer) .kpi-lite .kl .kl-ic{width:48px;height:48px;border-radius:14px;flex:none;display:flex;align-items:center;justify-content:center;background:var(--kl-wash);color:var(--kl);border:1px solid color-mix(in srgb,var(--kl) 22%,transparent);}
+  :is(#pane-new-check,#pane-my-history,#pane-humanizer) .kpi-lite .kl .kl-ic svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;}
+  :is(#pane-new-check,#pane-my-history,#pane-humanizer) .kpi-lite .kl .kl-ic > span{align-items:center;justify-content:center;}
+  :is(#pane-new-check,#pane-my-history,#pane-humanizer) .kpi-lite .kl .kl-body{flex:1 1 auto;min-width:0;display:flex;flex-direction:column;gap:2px;}
+  :is(#pane-new-check,#pane-my-history,#pane-humanizer) .kpi-lite .kl .lbl{order:-1;margin:0;font-size:12.5px;font-weight:600;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+  :is(#pane-new-check,#pane-my-history,#pane-humanizer) .kpi-lite .kl .num{font-size:24px;line-height:1.15;color:var(--navy);justify-content:flex-start;}
+  :is(#pane-new-check,#pane-my-history,#pane-humanizer) .kpi-lite .kl .num small{font-size:12px;}
+  :is(#pane-new-check,#pane-my-history,#pane-humanizer) .kpi-lite .kl .kl-sub{font-size:11.5px;color:var(--muted);font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+  :is(#pane-new-check,#pane-my-history,#pane-humanizer) .kpi-lite .kl .kl-up{display:inline-flex;align-items:center;gap:6px;padding:7px 13px;border-radius:10px;border:1px solid rgba(245,158,11,.45);background:linear-gradient(135deg,#fbbf24,#f59e0b);color:#fff;font:800 12px 'Cairo',sans-serif;cursor:pointer;white-space:nowrap;box-shadow:0 6px 14px -8px rgba(217,119,6,.8);transition:transform .15s,filter .15s;}
+  :is(#pane-new-check,#pane-my-history,#pane-humanizer) .kpi-lite .kl .kl-up:hover{filter:brightness(1.06);transform:translateY(-1px);}
+  :is(#pane-new-check,#pane-my-history,#pane-humanizer) .kpi-lite .kl .kl-up svg{width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round;}
+  :is(#pane-new-check,#pane-my-history,#pane-humanizer) .kpi-lite .kl .kl-link:hover{text-decoration:underline;}
+  html[dir="rtl"] :is(#pane-new-check,#pane-my-history,#pane-humanizer) .kpi-lite .kl .kl-arr{display:inline-block;transform:scaleX(-1);}
+  :is(#pane-new-check,#pane-my-history,#pane-humanizer) .kpi-lite .kl .kl-pill{display:inline-flex;align-items:center;padding:3px 12px;border-radius:999px;font-size:13px;font-weight:800;font-family:'Cairo',sans-serif;background:var(--kl-wash);color:var(--kl);border:1px solid color-mix(in srgb,var(--kl) 30%,transparent);}
+  :is(#pane-new-check,#pane-my-history,#pane-humanizer) .kpi-lite .kl.kl-api.kl-ok .kl-pill{color:#047857;}
+  :is(#pane-new-check,#pane-my-history,#pane-humanizer) .kpi-lite .kl.kl-api.kl-bad .kl-pill{color:#B91C1C;}
   /* Slots card: Top up and Redeem code as two small icon buttons with a tooltip */
-  :is(#pane-new-check,#pane-my-history) .kpi-lite .kl .kl-acts{display:flex;gap:6px;flex:none;align-self:center;}
-  :is(#pane-new-check,#pane-my-history) .kpi-lite .kl .kl-btn{position:relative !important;inset:auto !important;width:32px;height:32px;padding:0 !important;margin:0 !important;border-radius:10px !important;display:inline-flex;align-items:center;justify-content:center;border:1px solid transparent;box-shadow:none !important;cursor:pointer;}
-  :is(#pane-new-check,#pane-my-history) .kpi-lite .kl .kl-btn.topup-btn{background:var(--blue,#2563EB);color:#fff;}
-  :is(#pane-new-check,#pane-my-history) .kpi-lite .kl .kl-btn.redeem-code-btn{background:var(--ok,#0E9F6E);color:#fff;}
-  :is(#pane-new-check,#pane-my-history) .kpi-lite .kl .kl-btn svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;}
-  :is(#pane-new-check,#pane-my-history) .kpi-lite .kl .kl-btn:hover{filter:brightness(1.08);transform:translateY(-1px);}
-  :is(#pane-new-check,#pane-my-history) .kpi-lite .kl .kl-btn::after{content:attr(data-tip);position:absolute;bottom:calc(100% + 7px);left:50%;transform:translateX(-50%) translateY(3px);background:#0F172A;color:#fff;font:700 11.5px 'Cairo',sans-serif;padding:4px 9px;border-radius:7px;white-space:nowrap;opacity:0;pointer-events:none;transition:opacity .15s,transform .15s;z-index:5;}
-  :is(#pane-new-check,#pane-my-history) .kpi-lite .kl .kl-btn:hover::after,:is(#pane-new-check,#pane-my-history) .kpi-lite .kl .kl-btn:focus-visible::after{opacity:1;transform:translateX(-50%) translateY(0);}
-  [data-theme="dark"] :is(#pane-new-check,#pane-my-history) .kpi-row.kpi-lite > .kpi.kl{background:rgba(15,20,36,.85) !important;border-color:rgba(255,255,255,.08) !important;}
-  [data-theme="dark"] :is(#pane-new-check,#pane-my-history) .kpi-lite .kl .num{color:#E5ECFF;}
-  [data-theme="dark"] :is(#pane-new-check,#pane-my-history) .kpi-lite .kl .kl-link{color:#A5B4FC;}
-  [data-theme="dark"] :is(#pane-new-check,#pane-my-history) .kpi-lite .kl.kl-api.kl-ok .kl-pill{color:#6EE7B7;}
-  [data-theme="dark"] :is(#pane-new-check,#pane-my-history) .kpi-lite .kl.kl-api.kl-bad .kl-pill{color:#FCA5A5;}
+  :is(#pane-new-check,#pane-my-history,#pane-humanizer) .kpi-lite .kl .kl-acts{display:flex;gap:6px;flex:none;align-self:center;}
+  :is(#pane-new-check,#pane-my-history,#pane-humanizer) .kpi-lite .kl .kl-btn{position:relative !important;inset:auto !important;width:32px;height:32px;padding:0 !important;margin:0 !important;border-radius:10px !important;display:inline-flex;align-items:center;justify-content:center;border:1px solid transparent;box-shadow:none !important;cursor:pointer;}
+  :is(#pane-new-check,#pane-my-history,#pane-humanizer) .kpi-lite .kl .kl-btn.topup-btn{background:var(--blue,#2563EB);color:#fff;}
+  :is(#pane-new-check,#pane-my-history,#pane-humanizer) .kpi-lite .kl .kl-btn.redeem-code-btn{background:var(--ok,#0E9F6E);color:#fff;}
+  :is(#pane-new-check,#pane-my-history,#pane-humanizer) .kpi-lite .kl .kl-btn svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;}
+  :is(#pane-new-check,#pane-my-history,#pane-humanizer) .kpi-lite .kl .kl-btn:hover{filter:brightness(1.08);transform:translateY(-1px);}
+  :is(#pane-new-check,#pane-my-history,#pane-humanizer) .kpi-lite .kl .kl-btn::after{content:attr(data-tip);position:absolute;bottom:calc(100% + 7px);left:50%;transform:translateX(-50%) translateY(3px);background:#0F172A;color:#fff;font:700 11.5px 'Cairo',sans-serif;padding:4px 9px;border-radius:7px;white-space:nowrap;opacity:0;pointer-events:none;transition:opacity .15s,transform .15s;z-index:5;}
+  :is(#pane-new-check,#pane-my-history,#pane-humanizer) .kpi-lite .kl .kl-btn:hover::after,:is(#pane-new-check,#pane-my-history,#pane-humanizer) .kpi-lite .kl .kl-btn:focus-visible::after{opacity:1;transform:translateX(-50%) translateY(0);}
+  [data-theme="dark"] :is(#pane-new-check,#pane-my-history,#pane-humanizer) .kpi-row.kpi-lite > .kpi.kl{background:rgba(15,20,36,.85) !important;border-color:rgba(255,255,255,.08) !important;}
+  [data-theme="dark"] :is(#pane-new-check,#pane-my-history,#pane-humanizer) .kpi-lite .kl .num{color:#E5ECFF;}
+  [data-theme="dark"] :is(#pane-new-check,#pane-my-history,#pane-humanizer) .kpi-lite .kl .kl-link{color:#A5B4FC;}
+  [data-theme="dark"] :is(#pane-new-check,#pane-my-history,#pane-humanizer) .kpi-lite .kl.kl-api.kl-ok .kl-pill{color:#6EE7B7;}
+  [data-theme="dark"] :is(#pane-new-check,#pane-my-history,#pane-humanizer) .kpi-lite .kl.kl-api.kl-bad .kl-pill{color:#FCA5A5;}
   @media (max-width:900px){
-    :is(#pane-new-check,#pane-my-history) .kpi-row.kpi-lite{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-bottom:18px;}
-    :is(#pane-new-check,#pane-my-history) .kpi-row.kpi-lite > .kpi.kl{gap:10px;padding:16px 12px;min-height:96px;border-radius:14px;flex-wrap:wrap;}
-    :is(#pane-new-check,#pane-my-history) .kpi-lite .kl .kl-ic{width:38px;height:38px;border-radius:11px;}
-    :is(#pane-new-check,#pane-my-history) .kpi-lite .kl .kl-ic svg{width:18px;height:18px;}
-    :is(#pane-new-check,#pane-my-history) .kpi-lite .kl .num{font-size:19px;}
-    :is(#pane-new-check,#pane-my-history) .kpi-lite .kl .lbl{font-size:11px;}
-    :is(#pane-new-check,#pane-my-history) .kpi-lite .kl .kl-sub{font-size:10.5px;}
-    :is(#pane-new-check,#pane-my-history) .kpi-lite .kl .kl-pill{font-size:11.5px;padding:2px 10px;}
-    :is(#pane-new-check,#pane-my-history) .kpi-lite .kl.kl-slots{flex-wrap:wrap;}
-        :is(#pane-new-check,#pane-my-history) .kpi-lite .kl .kl-acts{flex:1 0 100%;justify-content:flex-end;gap:6px;margin-top:-2px;}
-    :is(#pane-new-check,#pane-my-history) .kpi-lite .kl .kl-up{padding:5px 10px;font-size:11px;}
-    :is(#pane-new-check,#pane-my-history) .kpi-lite .kl .kl-sub{white-space:normal;line-height:1.5;}
-    :is(#pane-new-check,#pane-my-history) .kpi-lite .kl .kl-dot{display:none;}
-    :is(#pane-new-check,#pane-my-history) .kpi-lite .kl .kl-sub .kl-link{display:block;}
-    :is(#pane-new-check,#pane-my-history) .kpi-lite .kl .kl-btn{width:26px;height:26px;border-radius:8px !important;}
-    :is(#pane-new-check,#pane-my-history) .kpi-lite .kl .kl-btn svg{width:13px;height:13px;}
-    :is(#pane-new-check,#pane-my-history) .kpi-lite .kl.kl-slots .kl-body{padding-top:0;}
+    :is(#pane-new-check,#pane-my-history,#pane-humanizer) .kpi-row.kpi-lite{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-bottom:18px;}
+    :is(#pane-new-check,#pane-my-history,#pane-humanizer) .kpi-row.kpi-lite > .kpi.kl{gap:10px;padding:16px 12px;min-height:96px;border-radius:14px;flex-wrap:wrap;}
+    :is(#pane-new-check,#pane-my-history,#pane-humanizer) .kpi-lite .kl .kl-ic{width:38px;height:38px;border-radius:11px;}
+    :is(#pane-new-check,#pane-my-history,#pane-humanizer) .kpi-lite .kl .kl-ic svg{width:18px;height:18px;}
+    :is(#pane-new-check,#pane-my-history,#pane-humanizer) .kpi-lite .kl .num{font-size:19px;}
+    :is(#pane-new-check,#pane-my-history,#pane-humanizer) .kpi-lite .kl .lbl{font-size:11px;}
+    :is(#pane-new-check,#pane-my-history,#pane-humanizer) .kpi-lite .kl .kl-sub{font-size:10.5px;}
+    :is(#pane-new-check,#pane-my-history,#pane-humanizer) .kpi-lite .kl .kl-pill{font-size:11.5px;padding:2px 10px;}
+    :is(#pane-new-check,#pane-my-history,#pane-humanizer) .kpi-lite .kl.kl-slots{flex-wrap:wrap;}
+        :is(#pane-new-check,#pane-my-history,#pane-humanizer) .kpi-lite .kl .kl-acts{flex:1 0 100%;justify-content:flex-end;gap:6px;margin-top:-2px;}
+    :is(#pane-new-check,#pane-my-history,#pane-humanizer) .kpi-lite .kl .kl-up{padding:5px 10px;font-size:11px;}
+    :is(#pane-new-check,#pane-my-history,#pane-humanizer) .kpi-lite .kl .kl-sub{white-space:normal;line-height:1.5;}
+    :is(#pane-new-check,#pane-my-history,#pane-humanizer) .kpi-lite .kl .kl-dot{display:none;}
+    :is(#pane-new-check,#pane-my-history,#pane-humanizer) .kpi-lite .kl .kl-sub .kl-link{display:block;}
+    :is(#pane-new-check,#pane-my-history,#pane-humanizer) .kpi-lite .kl .kl-btn{width:26px;height:26px;border-radius:8px !important;}
+    :is(#pane-new-check,#pane-my-history,#pane-humanizer) .kpi-lite .kl .kl-btn svg{width:13px;height:13px;}
+    :is(#pane-new-check,#pane-my-history,#pane-humanizer) .kpi-lite .kl.kl-slots .kl-body{padding-top:0;}
     /* Slots + Plan: the buttons stand at the card's end edge, one under the other, instead of a line of
        their own, so both cards keep the height of the other two. Upgrade becomes an icon like the others. */
-    :is(#pane-new-check,#pane-my-history) .kpi-row.kpi-lite > .kpi.kl:is(.kl-slots,.kl-plan){flex-wrap:nowrap;}
-    :is(#pane-new-check,#pane-my-history) .kpi-lite .kl:is(.kl-slots,.kl-plan) .kl-acts{position:absolute;inset-inline-end:10px;top:50%;transform:translateY(-50%);flex:none;flex-direction:row;gap:5px;margin:0;z-index:2;}
+    :is(#pane-new-check,#pane-my-history,#pane-humanizer) .kpi-row.kpi-lite > .kpi.kl:is(.kl-slots,.kl-plan){flex-wrap:nowrap;}
+    :is(#pane-new-check,#pane-my-history,#pane-humanizer) .kpi-lite .kl:is(.kl-slots,.kl-plan) .kl-acts{position:absolute;inset-inline-end:10px;top:50%;transform:translateY(-50%);flex:none;flex-direction:row;gap:5px;margin:0;z-index:2;}
     /* Slots: its two buttons one under the other at the edge (beside the number they could touch a big balance). */
-    :is(#pane-new-check,#pane-my-history) .kpi-lite .kl.kl-slots .kl-acts{flex-direction:column;}
-    :is(#pane-new-check,#pane-my-history) .kpi-lite .kl.kl-plan .kl-up{width:28px;height:28px;padding:0;justify-content:center;border-radius:8px;gap:0;}
-    :is(#pane-new-check,#pane-my-history) .kpi-lite .kl.kl-plan .kl-up span{display:none;}
-    :is(#pane-new-check,#pane-my-history) .kpi-lite .kl.kl-plan .kl-up svg{width:14px;height:14px;}
-    :is(#pane-new-check,#pane-my-history) .kpi-lite .kl .kl-btn{width:28px;height:28px;}
-    :is(#pane-new-check,#pane-my-history) .kpi-lite .kl .kl-btn svg{width:14px;height:14px;}
+    :is(#pane-new-check,#pane-my-history,#pane-humanizer) .kpi-lite .kl.kl-slots .kl-acts{flex-direction:column;}
+    :is(#pane-new-check,#pane-my-history,#pane-humanizer) .kpi-lite .kl.kl-plan .kl-up{width:28px;height:28px;padding:0;justify-content:center;border-radius:8px;gap:0;}
+    :is(#pane-new-check,#pane-my-history,#pane-humanizer) .kpi-lite .kl.kl-plan .kl-up span{display:none;}
+    :is(#pane-new-check,#pane-my-history,#pane-humanizer) .kpi-lite .kl.kl-plan .kl-up svg{width:14px;height:14px;}
+    :is(#pane-new-check,#pane-my-history,#pane-humanizer) .kpi-lite .kl .kl-btn{width:28px;height:28px;}
+    :is(#pane-new-check,#pane-my-history,#pane-humanizer) .kpi-lite .kl .kl-btn svg{width:14px;height:14px;}
   }
 
   /* ===== SECTION HEAD ===== */
@@ -4394,6 +4404,39 @@ try { if (localStorage.getItem('pk-hz-nav') === '0') document.documentElement.cl
       <div class="hzx-float" id="hzxFloat" hidden></div>
     </div>
     <div class="tabpane" id="pane-humanizer" style="display:none;">
+      <!-- Status cards: same style and size as the Check tab's cards; filled live by hzKpiPaint / hzKpiRuns -->
+      <div class="kpi-row kpi-lite hz-kpis">
+        <div class="kpi kl kl-hzw">
+          <div class="kl-ic"><svg class="ic" data-icon-key="hz_kpi_words" viewBox="0 0 24 24"><path d="M4 6h16M4 10h16M4 14h10M4 18h7"/><path d="M17 15v6M14 18h6"/></svg></div>
+          <div class="kl-body">
+            <div class="lbl" data-i18n="hzk_words_lbl">رصيد الكلمات</div>
+            <div class="num"><span class="latin" id="hzkWords">—</span> <small id="hzkWordsUnit" data-i18n="hz_words">كلمة</small></div>
+          </div>
+        </div>
+        <div class="kpi kl kl-hzp" id="hzkPlanCard">
+          <div class="kl-ic"><svg class="ic" data-icon-key="hz_kpi_plan" viewBox="0 0 24 24"><path d="M12 3l8 4.5-8 4.5-8-4.5z"/><path d="M4 12l8 4.5 8-4.5"/><path d="M4 16.5L12 21l8-4.5"/></svg></div>
+          <div class="kl-body">
+            <div class="lbl" data-i18n="hzk_plan_lbl">الباقة الحالية</div>
+            <div class="num"><span class="kl-pill" id="hzkPlan">—</span></div>
+            <div class="kl-sub" id="hzkPlanSub"></div>
+          </div>
+        </div>
+        <div class="kpi kl kl-api kl-ok">
+          <div class="kl-ic"><svg class="ic" data-icon-key="hz_kpi_service" viewBox="0 0 24 24"><path d="M13 2L4.5 13.5H11L10 22l8.5-11.5H12z"/></svg></div>
+          <div class="kl-body">
+            <div class="lbl" data-i18n="hzk_svc_lbl">حالة الخدمة</div>
+            <div class="num"><span class="kl-pill" data-i18n="hzk_active">نشطة</span></div>
+          </div>
+        </div>
+        <div class="kpi kl kl-done">
+          <div class="kl-ic"><svg class="ic" data-icon-key="hz_kpi_runs" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M8 12.5l2.5 2.5L16 9.5"/></svg></div>
+          <div class="kl-body">
+            <div class="lbl" data-i18n="hzk_runs_lbl">العمليات الناجحة</div>
+            <div class="num latin" id="hzkDone">—</div>
+            <div class="kl-sub"><span class="latin" id="hzkFailed">0</span> <span data-i18n="hzk_failed">فاشلة</span></div>
+          </div>
+        </div>
+      </div>
      <div class="hz-layout">
       <div class="hz-main">
       <div class="hz-card">
@@ -6830,6 +6873,7 @@ const ICON_SIZE_MAP = {
   tab_home:'18px', tab_new_check:'18px', tab_orders:'18px', tab_wallet:'18px', tab_support:'18px', tab_academic:'24px', tab_my_orders:'24px', tab_focus:'24px', tab_dev_api:'24px', tab_humanizer:'22px',
   ac_cat_all:'100%', badge_instant:'13px', badge_request:'13px', badge_shared:'13px', badge_private:'13px', badge_stock:'13px', badge_sold:'13px', badge_discount:'13px', ac_tab_store:'16px', ac_tab_orders:'16px', ac_tab_wallet:'16px', ac_kpi_active:'16px', ac_kpi_renewal:'16px', ac_kpi_spend:'16px', ac_kpi_savings:'16px', ac_buy:'16px', ac_help:'20px', fx_calc:'16px', fx_export:'16px', fx_import:'16px', fx_fullscreen:'16px', fx_lock:'16px', fx_bookmarks:'16px', fx_notes:'16px', fx_tasks:'16px', fx_calendar:'16px', fx_reminder:'16px', fx_timer_reset:'16px', fx_timer_settings:'16px',
   home_watch:'15px', home_g1:'20px', home_g2:'20px', home_g3:'20px',
+  hz_kpi_words:'18px', hz_kpi_plan:'18px', hz_kpi_service:'18px', hz_kpi_runs:'18px',
   nc_balance:'18px', nc_floating:'18px', nc_plan:'18px', nc_api_active:'18px', nc_api_maintenance:'18px', nc_completed:'18px', redeem_code_icon:'18px',
   nc_upload:'20px', nc_options:'16px', nc_payment:'16px',
   ord_completed:'18px', ord_pending:'18px', ord_rejected:'18px',
@@ -16879,6 +16923,14 @@ var HZ_FREE = { runs: 3, words: 500 };
 var HZ_V2_LIVE = false, HZ_WPC = 500;
 function hzV2(){ return !!(HZ_V2_LIVE || PK_TESTER); }
 Object.assign(I18N.ar, {
+  hzk_words_lbl: 'رصيد الكلمات', hzk_plan_lbl: 'الباقة الحالية', hzk_none: 'لا يوجد رصيد', hzk_svc_lbl: 'حالة الخدمة',
+  hzk_active: 'نشطة', hzk_runs_lbl: 'العمليات الناجحة', hzk_failed: 'فاشلة', hzk_words_left: '{n} كلمة متبقية',
+});
+Object.assign(I18N.en, {
+  hzk_words_lbl: 'Word balance', hzk_plan_lbl: 'Current pack', hzk_none: 'No balance', hzk_svc_lbl: 'Service status',
+  hzk_active: 'Active', hzk_runs_lbl: 'Successful runs', hzk_failed: 'failed', hzk_words_left: '{n} words left',
+});
+Object.assign(I18N.ar, {
   hz2_bal_unl: 'الباقة غير المحدودة', hz2_unl_until: 'حتى {d}', hz2_bal_free_unit: 'عملية (حتى {n} كلمة)',
   hz2_bal_gift: 'هدية باقات الفحص', hz2_gift_exp: 'تنتهي {d}', hz2_gift_exp_n: '{n} كلمة تنتهي {d}', hz2_bal_packs: 'باقات الكلمات',
   hz2_bal_rule: 'تُستخدم التجربة المجانية أولًا، ثم كلمات الهدية، ثم باقات الكلمات، وتُخصم كل عملية بعدد كلماتها. العمليات الفاشلة تُرد بالكامل.',
@@ -18493,6 +18545,7 @@ async function hzSyncBalance(){
     document.getElementById('hzWordBal2').textContent = hzFmt(data.words_balance);
     if (el) el.textContent = data.slots_balance;
     hzxWbPaint();
+    hzKpiPaint(data);
   } catch (e) {}
 }
 // Studio header badge: the words left (same number as the balance pill), refreshed with every balance sync.
@@ -18529,6 +18582,42 @@ function hzPaintV2(data){
   if (rule) { rule.removeAttribute('data-i18n'); rule.textContent = t('hz2_bal_rule') + (unl ? ' ' + t('hz2_bal_rule_unl').replace('{c}', hzFmt(data.daily_cap)) : ''); }
   hzRenderPacksV2();
   hzNavBalPaint(data);
+  hzKpiPaint(data);
+}
+// Humanizer status cards. Words: the same number as the balance pill. Pack: the balance used now, in the
+// same order and colour as the sidebar badge (trial, gift, word packs; unlimited).
+function hzKpiPaint(data){
+  const w = document.getElementById('hzkWords'); if (!w || !data) return;
+  const pill = document.getElementById('hzWordBal'), unit = document.getElementById('hzWordBalUnit');
+  if (pill) w.textContent = pill.textContent;
+  const wu = document.getElementById('hzkWordsUnit'); if (wu) wu.hidden = !!(unit && unit.hidden);
+  const p = data.plan || {};
+  let k = '', name = '', sub = '';
+  if (data.v2) {
+    if (p.kind === 'unlimited') { k = 'unl'; name = t('hz2_bal_unl'); sub = t('hz2_unl_until').replace('{d}', hzDay(p.unlimited_until)); }
+    else if ((p.used_today || 0) < 1 && p.max_words > 0) { k = 'trial'; name = t('hz_bal_free'); sub = '1 ' + t('hz2_bal_free_unit').replace('{n}', hzFmt(p.max_words)); }
+    else if (data.gift_words > 0) { k = 'gift'; name = t('hz2_bal_gift'); sub = t('hzk_words_left').replace('{n}', hzFmt(data.gift_words)); }
+    else if (data.pack_words > 0) { k = 'words'; name = t('hz2_bal_packs'); sub = t('hzk_words_left').replace('{n}', hzFmt(data.pack_words)); }
+  } else {
+    const left = p.runs_per_day == null ? Infinity : Math.max(0, (p.runs_per_day || 0) - (p.used_today || 0));
+    if (left > 0) { k = 'trial'; name = t(p.kind === 'tier' ? 'hz_bal_tier' : 'hz_bal_free'); sub = left === Infinity ? t('hz_unlimited') : left + ' ' + t('hz_bal_free_unit').replace('{n}', hzFmt(p.max_words)); }
+    else if (data.words_balance > 0) { k = 'words'; name = t('hz_bal_words'); sub = t('hzk_words_left').replace('{n}', hzFmt(data.words_balance)); }
+  }
+  const card = document.getElementById('hzkPlanCard');
+  card.className = 'kpi kl kl-hzp' + (k ? ' k-' + k : '') + (card.classList.contains('tilt') ? ' tilt' : '');
+  document.getElementById('hzkPlan').textContent = name || t('hzk_none');
+  document.getElementById('hzkPlanSub').textContent = sub;
+}
+// Successful and failed runs (all of the customer's runs, hidden ones included).
+async function hzKpiRuns(){
+  if (!document.getElementById('hzkDone')) return;
+  try {
+    const q = () => supabaseClient.from('hz_runs').select('id', { count: 'exact', head: true });
+    const [ok, bad] = await Promise.all([q().eq('status', 'done').eq('refunded', false), q().or('status.eq.failed,refunded.eq.true')]);
+    if (ok.error || bad.error) return;
+    document.getElementById('hzkDone').textContent = hzFmt(ok.count);
+    document.getElementById('hzkFailed').textContent = hzFmt(bad.count);
+  } catch (e) {}
 }
 // Sidebar badge: the balance in use now, in that row's colour (trial, then gift, then word packs; unlimited: ∞).
 function hzNavBalPaint(data){
@@ -18612,6 +18701,7 @@ async function hzHideRun(id){
 }
 async function hzRenderRuns(){
   const box = document.getElementById('hzRuns'); if (!box) return;
+  hzKpiRuns();
   const { data, error } = await supabaseClient.rpc('hz_my_runs', { p_limit: 20 });
   if (error) return;
   if (!data || !data.length) { box.innerHTML = '<p class="hz-empty">' + escapeHtml(t('hz_runs_empty')) + '</p>'; return; }
