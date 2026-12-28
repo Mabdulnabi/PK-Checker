@@ -17375,7 +17375,7 @@ async function hzDocLoad(file){
     else { const ps = await hzReadFile(file, msg => { drop.querySelector('b').textContent = msg; }); doc = ps ? { kind: 'pdf', paras: ps.map((text, idx) => ({ idx, text })) } : null; }
   } catch (e) { console.warn('hz read', e); }
   drop.classList.remove('is-busy'); drop.querySelector('b').textContent = t('hz_docs_drop');
-  const paras = (doc?.paras || []).filter(p => p.text).map(p => ({ idx: p.idx, text: p.text, cur: p.text, words: hzWordCount(p.text), flag: null, marks: null, pct: 0, state: 'ready' }));
+  const paras = (doc?.paras || []).filter(p => p.text).map(p => ({ idx: p.idx, text: p.text, prot: p.prot || [], cur: p.text, words: hzWordCount(p.text), flag: null, marks: null, pct: 0, state: 'ready' }));
   if (!paras.length || paras.reduce((a, p) => a + p.words, 0) < HZ_MIN) { toast(t('hz_doc_err'), 'error'); return; }
   if (hzSt && hzSt.paras.some(hzxUpd) && !(await appConfirm(hzxT('replace_q'), { confirmLabel: hzxT('replace_btn') }))) return;
   hzxClose(false); hzx.sel = new Set(); hzx.locked = false;
@@ -17492,6 +17492,133 @@ async function hzDocDownloadDocx(){
 /* ===== Studio: the report's highlights shown on the customer's own file; a paragraph is rewritten in place ===== */
 const HZ_W_NS = 'http://schemas.openxmlformats.org/wordprocessingml/2006/main';
 function hzInFallback(n){ for (let x = n; x; x = x.parentNode) if (x.localName === 'Fallback') return true; return false; }
+
+/* ---- Citations, links and note marks stay live in the studio's Updated.docx ----
+   A paragraph is read as pieces: plain text, and protected pieces kept as the file's own XML: citations
+   (Word's own, Zotero, Mendeley, EndNote: content controls and ADDIN / CITATION fields), links,
+   cross-references, footnote and endnote marks, pictures and bookmarks.
+   Before a run the citation and link texts are swapped for [[n]] tokens, so the humanizer cannot change
+   them; after it they are put back. On download each protected piece goes back where its text now is;
+   one the new wording lost is placed by its position in the original paragraph. */
+// false = back to the old download (the paragraph as one plain run; only note marks, pictures, bookmarks kept).
+var HZ_KEEP_CITES = true;
+const HZ_FLD_KEEP = /\b(ADDIN|CITATION|HYPERLINK|NOTEREF)\b/;
+function hzNodeText(n){
+  if (n.namespaceURI === HZ_W_NS && n.localName === 't') return n.textContent;
+  let out = '';
+  (function walk(x){
+    for (const c of x.childNodes) {
+      if (c.nodeType !== 1 || c.localName === 'Fallback') continue;
+      if (c.namespaceURI === HZ_W_NS) {
+        if (c.localName === 't') { out += c.textContent; continue; }
+        if (c.localName === 'tab' || c.localName === 'br') { out += ' '; continue; }
+        if (c.localName === 'instrText' || c.localName === 'delText' || c.localName === 'del') continue;
+      }
+      walk(c);
+    }
+  })(n);
+  return out;
+}
+function hzDocxSegs(pEl){
+  const segs = [], kids = [...pEl.childNodes].filter(c => c.nodeType === 1 && !(c.namespaceURI === HZ_W_NS && c.localName === 'pPr'));
+  const has = (n, tag) => n.getElementsByTagNameNS(HZ_W_NS, tag).length > 0;
+  const instr = n => [...n.getElementsByTagNameNS(HZ_W_NS, 'instrText')].map(x => x.textContent).join('');
+  const fc = n => { if (n.localName !== 'r') return null; const f = n.getElementsByTagNameNS(HZ_W_NS, 'fldChar')[0]; return f ? (f.getAttributeNS(HZ_W_NS, 'fldCharType') || f.getAttribute('w:fldCharType')) : null; };
+  for (let k = 0; k < kids.length; k++) {
+    const n = kids[k], ln = n.localName;
+    if (ln === 'bookmarkStart' || ln === 'bookmarkEnd') { segs.push({ prot: 'mark', nodes: [n], text: '' }); continue; }
+    if (fc(n) === 'begin') {
+      const g = []; let d = 0, j = k;
+      for (; j < kids.length; j++) { g.push(kids[j]); const f = fc(kids[j]); if (f === 'begin') d++; else if (f === 'end' && --d === 0) break; }
+      if (j >= kids.length) { g.forEach(x => segs.push({ prot: null, nodes: [x], text: hzNodeText(x) })); break; }
+      segs.push({ prot: HZ_FLD_KEEP.test(g.map(instr).join('')) ? 'cite' : null, nodes: g, text: g.map(hzNodeText).join('') });
+      k = j; continue;
+    }
+    if (ln === 'hyperlink') { segs.push({ prot: 'link', nodes: [n], text: hzNodeText(n) }); continue; }
+    if (ln === 'fldSimple') { const code = n.getAttributeNS(HZ_W_NS, 'instr') || n.getAttribute('w:instr') || ''; segs.push({ prot: HZ_FLD_KEEP.test(code) ? 'cite' : null, nodes: [n], text: hzNodeText(n) }); continue; }
+    if (ln === 'sdt') { segs.push({ prot: has(n, 'citation') || HZ_FLD_KEEP.test(instr(n)) ? 'cite' : null, nodes: [n], text: hzNodeText(n) }); continue; }
+    if (['footnoteReference', 'endnoteReference', 'drawing', 'pict', 'object'].some(t => has(n, t))) { segs.push({ prot: 'mark', nodes: [n], text: hzNodeText(n) }); continue; }
+    segs.push({ prot: null, nodes: [n], text: hzNodeText(n) });
+  }
+  segs.forEach(sg => { if (sg.prot && !sg.text.trim()) sg.prot = 'mark'; });
+  return segs;
+}
+const hzSq = x => String(x || '').replace(/\s+/g, ' ').trim();
+// The citation and link texts of a paragraph, in order (kept with the paragraph).
+function hzDocxProt(pEl){ return hzDocxSegs(pEl).filter(g => (g.prot === 'cite' || g.prot === 'link') && hzSq(g.text)).map(g => ({ t: hzSq(g.text), k: g.prot })); }
+function hzFindLoose(str, t, from){
+  const words = hzSq(t).split(' ').filter(Boolean); if (!words.length) return null;
+  const re = new RegExp(words.map(w => w.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('\\s+'), 'g');
+  re.lastIndex = from || 0; const m = re.exec(str);
+  return m ? [m.index, m.index + m[0].length] : null;
+}
+// Citation texts swapped for [[n]] tokens; each token remembered with where it stood (0..1).
+function hzProtect(text, prot, list){
+  if (!prot || !prot.length) return text;
+  let out = '', pos = 0;
+  for (const x of prot) {
+    const t = typeof x === 'string' ? x : x.t, k = (x && x.k) || 'cite';
+    const m = hzFindLoose(text, t, pos); if (!m) continue;
+    const n = list.length + 1; list.push({ n, t, k, r: text.length ? m[0] / text.length : 1 });
+    out += text.slice(pos, m[0]) + '[[' + n + ']]'; pos = m[1];
+  }
+  return out + text.slice(pos);
+}
+// Before the sentence's end mark nearest to `at` (or at the end).
+function hzSentEnd(str, at){
+  const re = /[.!?؟](?=["'”’)\]]*(\s|$))/g; re.lastIndex = Math.max(0, Math.min(at, str.length)); const m = re.exec(str);
+  return m ? m.index : str.length;
+}
+function hzUnprotect(text, own, all){
+  let out = String(text || '');
+  const seen = new Set();
+  out = out.replace(/\[\[\s*(\d+)\s*\]\]/g, (m, d) => {
+    const tk = all.find(x => x.n === +d); if (!tk || seen.has(tk.n)) return '';
+    seen.add(tk.n); return tk.t;
+  });
+  for (const tk of own) {
+    // A lost link is not put back (its words were reworded); a citation is, unless its text is there already.
+    if (seen.has(tk.n) || tk.k === 'link' || hzFindLoose(out, tk.t, 0)) continue;
+    const at = hzSentEnd(out, Math.round(tk.r * out.length));
+    out = (out.slice(0, at).replace(/\s+$/, '') + ' ' + tk.t + out.slice(at)).trim();
+  }
+  return out.replace(/[ \t]{2,}/g, ' ').replace(/ +([.,;:!?؟،])/g, '$1');
+}
+// One rewritten paragraph put back into the file: new text runs, protected pieces where they now stand.
+function hzSpliceParagraph(dom, el, newText, rPr){
+  const segs = hzDocxSegs(el);
+  let acc = 0; segs.forEach(g => { g.at = acc; acc += g.text.length; });
+  const L = acc || 1, orig = segs.map(g => g.text).join('');
+  segs.forEach(g => g.nodes.forEach(n => { if (n.parentNode === el) el.removeChild(n); }));
+  const mkRun = txt => {
+    const r = dom.createElementNS(HZ_W_NS, 'w:r'); if (rPr) r.appendChild(rPr.cloneNode(true));
+    const tt = dom.createElementNS(HZ_W_NS, 'w:t'); tt.setAttribute('xml:space', 'preserve'); tt.textContent = txt; r.appendChild(tt); return r;
+  };
+  const out = []; let pos = 0;
+  const emit = upto => { if (upto > pos) { out.push(mkRun(newText.slice(pos, upto))); pos = upto; } };
+  for (const g of segs) {
+    if (!g.prot) continue;
+    const t = hzSq(g.text);
+    let at = -1, end = -1;
+    if (t) { const m = hzFindLoose(newText, t, pos); if (m) { at = m[0]; end = m[1]; } }
+    if (at < 0) {
+      if (g.prot === 'link') continue;              // the link's words are gone from the new wording
+      const tgt = Math.max(pos, Math.round(g.at / L * newText.length));
+      if (g.at === 0) at = pos;
+      else if (g.at >= acc) at = newText.length;
+      else if (g.prot === 'cite') at = Math.max(pos, hzSentEnd(newText, tgt));
+      else if (/[.!?؟]["'”’)\]]*\s*$/.test(orig.slice(0, g.at))) { const e = hzSentEnd(newText, tgt); at = e < newText.length ? e + 1 : e; }
+      else { const re = /[\s.,;:!?؟،]/g; re.lastIndex = tgt; const m = re.exec(newText); at = m ? m.index : newText.length; }
+      at = Math.max(pos, Math.min(at, newText.length)); end = at;
+      if (g.prot === 'cite') { emit(at); if (at > 0 && !/\s$/.test(newText.slice(0, at))) out.push(mkRun(' ')); g.nodes.forEach(n => out.push(n)); continue; }
+    }
+    emit(at);
+    g.nodes.forEach(n => out.push(n));
+    pos = Math.max(pos, end);
+  }
+  emit(newText.length);
+  out.forEach(n => el.appendChild(n));
+}
 let hzSt = null, hzStFiles = { doc: null, rep: null }, hzStTimer = null, hzStSel = -1;
 function hzStSetFile(kind, f){
   hzStFiles[kind] = f;
@@ -17621,7 +17748,8 @@ async function hzStReadDoc(file){
         if (n.localName === 't' && !hzInFallback(n)) txt += n.textContent;
         else if (n.localName === 'tab' || n.localName === 'br') txt += ' ';
       });
-      return { idx, text: txt.replace(/\s+/g, ' ').trim() };
+      let prot = []; try { prot = hzDocxProt(p); } catch (e) {}
+      return { idx, text: txt.replace(/\s+/g, ' ').trim(), prot };
     });
     return { kind: 'docx', paras };
   }
@@ -17637,7 +17765,7 @@ async function hzStAnalyze(){
     let sh; try { sh = await hzReportShingles(hzStFiles.rep); } catch (e) { console.warn(e); toast(t('hz_st_err_rep'), 'error'); return; }
     const paras = doc.paras.filter(p => p.text).map(p => {
       const m = hzxMarks(p.text, sh);
-      return { idx: p.idx, text: p.text, cur: p.text, words: hzWordCount(p.text), flag: m.flag, marks: m.marks, pct: m.pct, state: 'ready' };
+      return { idx: p.idx, text: p.text, prot: p.prot || [], cur: p.text, words: hzWordCount(p.text), flag: m.flag, marks: m.marks, pct: m.pct, state: 'ready' };
     });
     hzSt = { src: 'report', name: hzStFiles.doc.name, kind: doc.kind, file: hzStFiles.doc, rep: hzStFiles.rep, aiPct: sh.aiPct ?? null, simPct: sh.simPct ?? null, paras, undo: [], redo: [], at: Date.now() };
     hzStSel = -1; hzx.open = false;
@@ -17718,6 +17846,8 @@ async function hzStDownload(){
         if (n > most) { most = n; main = r; }
       }
       const rPr = main?.getElementsByTagNameNS(HZ_W_NS, 'rPr')[0];
+      // Citations, links, note marks, pictures and bookmarks stay live, where their text now stands.
+      if (HZ_KEEP_CITES) { hzSpliceParagraph(dom, el, hzxCur(p), rPr); continue; }
       const kept = [];
       for (const ch of [...el.childNodes]) {
         if (ch.namespaceURI === HZ_W_NS && ch.localName === 'pPr') continue;
@@ -18318,7 +18448,10 @@ function hzxApply(r, idxs){
   if (r.status === 'done') {
     const parts = hzxSplit(r.output_text, idxs.map(i => hzWordCount(P[i].src || hzxCur(P[i]))));
     idxs.forEach((i, k) => {
-      const p = P[i], before = p.src != null ? p.src : hzxCur(p), part = (parts[k] || '').trim();
+      const p = P[i], before = p.src != null ? p.src : hzxCur(p);
+      let part = (parts[k] || '').trim();
+      if (part && p.ptokRun && p.ptokRun === r.id) part = hzUnprotect(part, p.ptok || [], p.ptokAll || p.ptok || []);
+      else if (part) part = part.replace(/\[\[\s*\d+\s*\]\]/g, '');
       const prev = { cur: before, state: p.prev || 'ready' };
       let now = part ? part : before;
       if (p.part) { now = part ? before.split(p.part).join(part) : before; }
@@ -18329,7 +18462,7 @@ function hzxApply(r, idxs){
   } else {
     idxs.forEach(i => { const p = P[i]; p.state = p.prev || 'ready'; });
   }
-  idxs.forEach(i => { const p = P[i]; delete p.run; delete p.src; delete p.prev; delete p.part; });
+  idxs.forEach(i => { const p = P[i]; delete p.run; delete p.src; delete p.prev; delete p.part; delete p.ptok; delete p.ptokAll; delete p.ptokRun; });
   hzStSave();
 }
 async function hzxRun(){
@@ -18373,7 +18506,10 @@ async function hzxRunChunks(chunks, left, part){
     hzx.prog = { i: k + 1, n: chunks.length };
     c.idx.forEach(i => { P[i].state = 'running'; if (part) P[i].part = part; });
     hzxRender();
-    const text = part || c.idx.map(i => P[i].src).join('\n\n');
+    const tok = [];
+    const prot1 = i => { const before = tok.length; const out = hzProtect(i === -1 ? part : P[i].src, P[i === -1 ? c.idx[0] : i].prot, tok); P[i === -1 ? c.idx[0] : i].ptok = tok.slice(before); return out; };
+    const text = part ? prot1(-1) : c.idx.map(i => prot1(i)).join('\n\n');
+    c.idx.forEach(i => { P[i].ptokAll = tok; });
     const title = hzSt.name.replace(/\.(docx|pdf)$/i, '') + ' — ¶' + c.idx.map(i => i + 1).join(',').slice(0, 60);
     const st = await hzxStart(text, title);
     if (!st.id) {
@@ -18382,7 +18518,7 @@ async function hzxRunChunks(chunks, left, part){
       else toast(t({ RUN_IN_PROGRESS: 'hz_err_busy', TEXT_TOO_SHORT: 'hz_err_short', WORD_LIMIT_EXCEEDED: 'hz_err_long' }[st.error] || 'hz_err_failed'), 'error');
       stop = true; continue;
     }
-    c.idx.forEach(i => { P[i].run = st.id; }); hzStSave();
+    c.idx.forEach(i => { P[i].run = st.id; P[i].ptokRun = st.id; }); hzStSave();
     const r = await hzxWait(st.id);
     if (!r) { stop = true; toast(t('hz_err_failed'), 'error'); continue; }   // still running: picked up again on next open
     hzxApply(r, c.idx);
