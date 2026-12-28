@@ -6197,7 +6197,11 @@ async function uploadManualReportFile(orderId, kind, inputEl){
 // When the file was purged (24 hours) the button stays but is disabled, like the customer's.
 // AI Highlights refused by TurniScan's API but asked for by the customer: the admin makes it on TurniScan's site
 // (by the TS file number); the site pulls it every minute for 24 hours.
+// Manual AI Highlights notice (floating button, its sound, the badge on the order row): off.
+// true = back on. The server side (marking and the 1-minute pull) is unchanged.
+var HL_MANUAL_NOTIFY = false;
 function hlManualPending(o){
+  if (!HL_MANUAL_NOTIFY) return false;
   return !!(o.ai_highlights_manual_at && !o.ai_highlights_url && Date.now() - Date.parse(o.ai_highlights_manual_at) < 24 * 3600 * 1000);
 }
 // Floating alert while any order waits for a manual highlights report; a click shows the first one.
@@ -13672,7 +13676,7 @@ function openSfxSettings(){
   PKSfx.renderPanel(panel, [
     { id: 'orders', label: ar ? 'الطلبات والفحص' : 'Orders and checks', sample: 'incoming' },
     { id: 'chat', label: ar ? 'اللايف شات' : 'Live chat', sample: 'chat_in' },
-    { id: 'action', label: ar ? 'حاجات محتاجة تدخلك (دفع يدوي، تظليل يدوي)' : 'Needs your action (manual payment, manual highlights)', sample: 'attention' },
+    { id: 'action', label: ar ? 'حاجات محتاجة تدخلك (دفع يدوي)' : 'Needs your action (manual payment)', sample: 'attention' },
     { id: 'money', label: ar ? 'الشحن والمتجر' : 'Top-ups and store', sample: 'topup' },
     { id: 'tickets', label: ar ? 'التذاكر' : 'Tickets', sample: 'ticket' },
     { id: 'users', label: ar ? 'عملاء جدد وأونلاين' : 'New and online customers', sample: 'welcome' },
