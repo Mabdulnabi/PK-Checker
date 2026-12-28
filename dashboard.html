@@ -2629,8 +2629,8 @@ html.rv-lock #chatBubble{display:none !important;}
     .mf-when{display:inline-flex;align-items:center;gap:6px;font-weight:600;white-space:nowrap;min-width:0;}
     .mf-when small{font-size:13px;font-weight:500;}
     .mf-sep{display:inline-block;width:5px;height:5px;border-radius:50%;background:var(--paper-line);}
-    .mf-row .mf-ai{grid-column:1;grid-row:3;min-width:0;}
-    .mf-row .mf-sim{grid-column:2;grid-row:3;min-width:0;}
+    .mf-row .mf-sim{grid-column:1;grid-row:3;min-width:0;}
+    .mf-row .mf-ai{grid-column:2;grid-row:3;min-width:0;}
     /* Phone: the highlights button is the full-width one under both reports, not the small one under AI */
     .mf-row .mf-hzw{display:block;grid-column:1 / span 2;grid-row:4;min-width:0;}
     .mf-row .mf-ai-stack .mf-dl-hz{display:none;}
@@ -4343,8 +4343,8 @@ try { if (localStorage.getItem('pk-hz-nav') === '0') document.documentElement.cl
           <span data-i18n="mf_col_doc">الملف</span>
           <span data-i18n="mf_col_order">رقم الطلب</span>
           <span data-i18n="mf_col_time">تاريخ الإرسال / التسليم</span>
-          <span data-i18n="mf_col_ai">كشف الذكاء الاصطناعي</span>
           <span data-i18n="mf_col_sim">التشابه</span>
+          <span data-i18n="mf_col_ai">كشف الذكاء الاصطناعي</span>
           <span>Turnitin Studio</span>
           <span data-i18n="mf_col_action">إجراء</span>
         </div>
@@ -16520,8 +16520,8 @@ function renderMyFiles(){
         <div class="mf-when">${escapeHtml(mfDate(f.submitted_at))} <i class="mf-sep" aria-hidden="true"></i><small>${escapeHtml(mfTime(f.submitted_at))}</small></div>
         ${mfStatusCell(f)}
       </div>
-      <div class="mf-cell mf-ai"><span class="mf-lbl">${escapeHtml(t('mf_col_ai'))}</span>${mfScoreCell(f, 'ai')}</div>
       <div class="mf-cell mf-sim"><span class="mf-lbl">${escapeHtml(t('mf_col_sim'))}</span>${mfScoreCell(f, 'sim')}</div>
+      <div class="mf-cell mf-ai"><span class="mf-lbl">${escapeHtml(t('mf_col_ai'))}</span>${mfScoreCell(f, 'ai')}</div>
       ${MF_HZ_IN_ACTION ? '' : mfHzWide(f)}${mfHlWide(f)}
       <div class="mf-cell mf-studio"><span class="mf-lbl">Turnitin Studio</span>${mfStudioCell(f)}</div>
       <div class="mf-cell mf-act">
@@ -20893,8 +20893,8 @@ function buildMockOrderRow(){
       </div>
       <div class="mf-cell mf-order">PK-DEMO-001</div>
       <div class="mf-cell mf-time"><div>${ar?'منذ قليل':'Just now'}</div></div>
-      <div class="mf-cell mf-ai"><span class="mf-lbl">${escapeHtml(t('mf_col_ai'))}</span><button class="mf-dl ${mfTone('ai', '91%')}" type="button" onclick="event.preventDefault()"><span class="mf-dl-pct">91%</span>${MF_DL2_IC}<span class="mf-dl-word">${escapeHtml(t('mf_download'))}</span></button></div>
       <div class="mf-cell mf-sim"><span class="mf-lbl">${escapeHtml(t('mf_col_sim'))}</span><button class="mf-dl ${mfTone('sim', '12%')}" type="button" onclick="event.preventDefault()"><span class="mf-dl-pct">12%</span>${MF_DL2_IC}<span class="mf-dl-word">${escapeHtml(t('mf_download'))}</span></button></div>
+      <div class="mf-cell mf-ai"><span class="mf-lbl">${escapeHtml(t('mf_col_ai'))}</span><button class="mf-dl ${mfTone('ai', '91%')}" type="button" onclick="event.preventDefault()"><span class="mf-dl-pct">91%</span>${MF_DL2_IC}<span class="mf-dl-word">${escapeHtml(t('mf_download'))}</span></button></div>
       <div class="mf-cell mf-studio"><span class="mf-lbl">Turnitin Studio</span><button class="mf-studio-btn" type="button" onclick="event.preventDefault()">${MF_PREV_IC}<span>${escapeHtml(t('mf_preview'))}</span></button></div>
       <div class="mf-cell mf-act">${tourHzRowOn() ? `<button class="mf-hz-ic" type="button" onclick="event.preventDefault()">${MF_HZ_IC}</button>` : ''}<button class="mf-del" type="button" disabled>${delIcon}</button></div>
     </div>`;
