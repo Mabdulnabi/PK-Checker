@@ -2483,6 +2483,9 @@
   .mf-code-d:hover{background:var(--paper-soft);border-color:var(--paper-line);}
   .mf-code-d.copy-btn,.mf-code.copy-btn{opacity:1;}
   .mf-code-d:hover svg{opacity:1;}
+/* An order whose files were deleted: data only, faded, nothing clickable */
+.mf-row.mf-purged{opacity:.45;filter:grayscale(.6);pointer-events:none;user-select:none;}
+.mf-row.mf-purged *{cursor:default !important;}
 /* Preview of a deleted file: faded, not clickable (the tooltip still says why) */
 .mf-studio-btn.mf-studio-off,.mf-studio-btn.mf-studio-off:hover,.mf-row .mf-studio-btn.mf-studio-off,.mf-row .mf-studio-btn.mf-studio-off:hover{opacity:.4;cursor:not-allowed;background:#1B2556;box-shadow:none;}
 [data-theme="dark"] .mf-studio-btn.mf-studio-off,[data-theme="dark"] .mf-row .mf-studio-btn.mf-studio-off{background:var(--blue);}
@@ -6888,7 +6891,7 @@ hz_bal_title:"رصيد الأنسنة", hz_bal_free:"التجربة المجان
     mf_failed:"فشل الفحص", mf_not_included:"غير مضمّن", mf_result_unavailable:"النتيجة غير متاحة", mf_download:"تحميل", mf_api_tip:"ملف مُرسل من موقعك عن طريق Developer API، وتحته الـ custom_id الخاص بك",
     mf_delete:"حذف الملف", mf_confirm_title:"حذف الملف؟", mf_confirm_body:"هيتمسح الملف {f} والتقارير بتاعته نهائياً. متأكد؟",
     mf_delete_yes:"حذف", mf_delete_no:"إلغاء", mf_err_delete:"تعذر حذف الملف، حاول تاني.",
-    mf_retention_note:"حمّل ملفاتك واحفظها، بتتمسح تلقائياً بعد 24 ساعة من انتهاء الفحص.",
+    mf_retention_note:"يُرجى تحميل ملفاتك وحفظها، إذ تُحذف تلقائيًا بعد 24 ساعة من انتهاء الفحص.",
     sf_open_btn:"إرسال الملفات", sf_opt_left:"{n} فحص متبقي", sf_opt_none:"خلصت", sf_opt_expired:"منتهية", sf_opt_until:"تنتهي: {d}", sf_slot_pick:"اختار الباقة", sf_pick_slot_err:"اختار باقة متاحة الأول", sf_title:"Pro Keys · رفع الملفات", sf_slot_label:"نوع الفحص", sf_no_slots:"مفيش فحوصات متاحة",
     sf_opt_label:"Plagiarism + AI ({n} فحص متبقي - تنتهي: {d})", sf_pick:"ارفع ورقتك البحثية أو رسالتك هنا", sf_formats:"PDF أو DOCX فقط، حتى 50MB · الاقتباس حتى 50,000 كلمة والذكاء الاصطناعي حتى 30,000", sf_browse:"تصفح الملف",
     sf_err_format:"الصيغة دي مش مدعومة. ارفع ملف DOCX أو PDF بس.", sf_err_size:"حجم الملف يتجاوز الحد الأقصى المسموح (50 ميجابايت). يُرجى رفع ملف أصغر.", sf_err_words:"يحتوي الملف على نحو {n} كلمة، والحد الأقصى المسموح به 50,000 كلمة. يُرجى تقسيم الملف إلى أجزاء أصغر ورفع كل جزء في طلب مستقل.", sf_ai_warn_title:"تنبيه بشأن تقرير الذكاء الاصطناعي", sf_ai_warn:"يحتوي الملف على نحو {n} كلمة، وهو ما يتجاوز الحد الأقصى لكشف الذكاء الاصطناعي في Turnitin (30,000 كلمة). إذا تابعت بهذا الملف، فسيظهر تقرير الاقتباس فقط دون تقرير الذكاء الاصطناعي. للحصول على التقريرين معًا، يُرجى تقسيم الملف إلى أجزاء لا يتجاوز كل منها 30,000 كلمة ورفع كل جزء في طلب مستقل.", sf_err_words_title:"الملف يتجاوز الحد المسموح", sf_tracked:"الملف يحتوي على تعديلات متتبعة (Track Changes)، والنص المحذوف فيها يُحسب ضمن عدد الكلمات. يُرجى فتح الملف في Word واختيار مراجعة ← قبول كل التغييرات، ثم حفظه ورفعه مرة أخرى.", sf_counting:"جارٍ التحقق من عدد كلمات الملف...", sf_terms_title:"شروط الاستخدام",
@@ -15881,7 +15884,7 @@ function aiuWatch(files){
   aiuPrev = Object.fromEntries(files.map(f => [f.id, sig(f)]));
   if (!(AIU_LIVE || PK_TESTER)) return;
   const shown = aiuShownList();
-  const high = f => aiuKindOf(f) && !shown.includes(f.id);
+  const high = f => !f.purged && aiuKindOf(f) && !shown.includes(f.id);
   // While the page is open: a report that just arrived. On opening the page: one finished in the last 24 hours.
   const hit = seen
     ? files.find(f => high(f) && seen[f.id] !== undefined && seen[f.id] !== sig(f))
@@ -16217,7 +16220,7 @@ const MF_DL2_IC = '<svg class="mf-dl-ic" viewBox="0 0 16 16" aria-hidden="true">
 const MF_PREV_IC = '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2 8 C3.4 5.2 5.6 3.75 8 3.75 C10.4 3.75 12.6 5.2 14 8 C12.6 10.8 10.4 12.25 8 12.25 C5.6 12.25 3.4 10.8 2 8 Z"/><circle cx="8" cy="8" r="2.25"/></svg>';
 // Humanize as a pencil next to Delete: same rule as the old button (AI report delivered, AI score above 20%).
 function mfHzIcon(f){
-  if (f.status !== 'completed' || f.check_type === 'sim_only' || !f.has_ai_report || !(Number(f.ai_score) > 20) || !mfHzBtn()) return '';
+  if (f.purged || f.status !== 'completed' || f.check_type === 'sim_only' || !f.has_ai_report || !(Number(f.ai_score) > 20) || !mfHzBtn()) return '';
   const tip = escapeHtml(t('nav_humanizer'));
   return `<button class="mf-hz-ic" type="button" onclick="mfHzStudio('${f.id}', this)" title="${tip}" aria-label="${tip}">${MF_HZ_IC}</button>`;
 }
@@ -16374,7 +16377,7 @@ const MF_DL_IC = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11M
 const MF_GEN_IC = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9z"/><path d="M19 15l.8 2.2L22 18l-2.2.8L19 21l-.8-2.2L16 18l2.2-.8z"/></svg>';
 // Phone only: the full-width "Humanize" button under the two reports (in the place of the AI Highlights one).
 function mfHzWide(f){
-  if (f.status !== 'completed' || f.check_type === 'sim_only' || !f.has_ai_report || !(Number(f.ai_score) > 20) || !mfHzBtn()) return '';
+  if (f.purged || f.status !== 'completed' || f.check_type === 'sim_only' || !f.has_ai_report || !(Number(f.ai_score) > 20) || !mfHzBtn()) return '';
   return `<div class="mf-cell mf-hzw"><button class="mf-hlw-btn mf-hzw-btn" type="button" onclick="goTab('humanizer')">${MF_HZ_IC}<span>Humanize</span></button></div>`;
 }
 function mfHlWide(f){
@@ -16411,7 +16414,9 @@ function renderMyFiles(){
   const shown = myFiles.slice(from, from + MF_PAGE_SIZE);
   list.innerHTML = shown.map(f => {
     const deletable = MF_FINAL.includes(f.status);
-    return `<div class="mf-row ${mfStateClass(f)}${f.source === 'api' ? ' row-api' : ''}">
+    // A purged order (its files deleted after 24 hours) stays as data only: faded, and inert = nothing in it
+    // can be clicked or focused (downloads, Preview, Humanize, delete, copy).
+    return `<div class="mf-row ${mfStateClass(f)}${f.source === 'api' ? ' row-api' : ''}${f.purged ? ' mf-purged' : ''}"${f.purged ? ' inert aria-disabled="true"' : ''}>
       <div class="mf-cell mf-doc">
         <div class="mf-doc-main">
           <div class="mf-name" title="${escapeHtml(f.file_name || '')}" style="direction:${mfNameDir(f.file_name)}">${escapeHtml(f.file_name || '')}</div>
