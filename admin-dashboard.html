@@ -1136,6 +1136,13 @@
   .rv-reply-acts button{border:1px solid var(--paper-line);background:var(--paper);border-radius:7px;padding:4px 11px;font-family:'Cairo',sans-serif;font-size:11.5px;font-weight:700;cursor:pointer;color:var(--ink);}
   .rv-reply-acts button.primary{background:var(--blue);border-color:var(--blue);color:#fff;}
   .rv-reply-acts button.del{color:var(--danger);}
+  .live-studio{display:inline-flex;flex-wrap:wrap;align-items:center;gap:4px 6px;margin-top:5px;padding:3px 9px;border-radius:8px;font-size:11.5px;font-weight:800;max-width:260px;}
+  .live-studio small{font-weight:600;font-size:10.5px;opacity:.85;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:150px;}
+  .live-studio em{font-style:normal;font-weight:600;font-size:10px;opacity:.7;}
+  .live-studio.ls-tu{background:#e0e7ff;color:#3730a3;}
+  .live-studio.ls-hz{background:#ccfbf1;color:#0f766e;}
+  [data-theme="dark"] .live-studio.ls-tu{background:rgba(99,102,241,.18);color:#c7d2fe;}
+  [data-theme="dark"] .live-studio.ls-hz{background:rgba(45,212,191,.15);color:#5eead4;}
   .live-page{display:inline-flex;align-items:center;gap:6px;font-weight:700;font-size:12px;color:var(--navy);}
   .live-dot{width:7px;height:7px;border-radius:50%;background:#0E9F6E;box-shadow:0 0 0 3px rgba(14,159,110,.2);flex:none;animation:ovPulse 2s ease-in-out infinite;}
   .live-page-at{font-size:10.5px;color:var(--muted);margin-inline-start:13px;}
@@ -5641,7 +5648,10 @@ function _renderOnlineUsers(){
     const pageCell = pageName
       ? `<span class="live-page"><span class="live-dot"></span>${escapeHtml(pageName)}</span><div class="live-page-at">${u.page_at ? timeAgo(u.page_at) : ''}</div>`
       : '<span style="color:var(--muted);">—</span>';
-    return `<tr class="row-ok"><td style="white-space:nowrap;"><b>${pk}</b>${pk !== '—' ? cpBtn(pk) : ''}</td><td>${name}</td><td style="direction:ltr;">${email}</td><td>${creditsHtml}</td><td>${pageCell}</td><td>${since}</td><td>${sendBtn}</td></tr>`;
+    // A studio open right now on the customer's page (sent with the presence): which one, and its file.
+    const STU = { turnitin: ['📄', 'فاتح Turnitin Studio', 'Turnitin Studio open', 'tu'], humanizer: ['✍️', 'فاتح Humanizer Studio', 'Humanizer Studio open', 'hz'] }[u.studio];
+    const studioCell = STU ? `<div class="live-studio ls-${STU[3]}" title="${escapeHtml(u.studio_file || '')}">${STU[0]} ${currentLang === 'ar' ? STU[1] : STU[2]}${u.studio_file ? `<small dir="auto">${escapeHtml(u.studio_file)}</small>` : ''}${u.studio_at ? `<em>${timeAgo(u.studio_at)}</em>` : ''}</div>` : '';
+    return `<tr class="row-ok"><td style="white-space:nowrap;"><b>${pk}</b>${pk !== '—' ? cpBtn(pk) : ''}</td><td>${name}</td><td style="direction:ltr;">${email}</td><td>${creditsHtml}</td><td>${pageCell}${studioCell}</td><td>${since}</td><td>${sendBtn}</td></tr>`;
   }).join('');
 
   renderPaginationBar('onlineUsers', 'onlineUsersPagination', users.length);
@@ -13965,7 +13975,8 @@ const CUST_TAB_KEY = { 'new-check': 'nav_new_check', orders: 'nav_orders', walle
   academic: 'nav_academic', focus: 'nav_focus', support: 'nav_support', 'my-profile': 'nav_my_profile' };
 const CUST_TAB_FALLBACK = { 'new-check': ['فحص جديد', 'New Check'], orders: ['ملفاتي', 'My files'], wallet: ['المحفظة', 'Wallet'],
   'my-history': ['السجل', 'History'], academic: ['الأدوات الأكاديمية', 'Academic Tools'], focus: ['وضع التركيز', 'Focus mode'],
-  support: ['الدعم', 'Support'], 'my-profile': ['حسابي', 'My Account'], 'dev-api': ['Developer API', 'Developer API'] };
+  support: ['الدعم', 'Support'], 'my-profile': ['حسابي', 'My Account'], 'dev-api': ['Developer API', 'Developer API'],
+  humanizer: ['أنسنة النصوص', 'AI Humanizer'], reviews: ['التقييمات', 'Reviews'] };
 const AC_SUB_NAME = { store: ['المتجر', 'Store'], orders: ['طلباتي', 'My orders'], wallet: ['المحفظة', 'Wallet'], checkout: ['الدفع', 'Checkout'] };
 function custText(key){
   const l = admAr() ? 'ar' : 'en';

@@ -10130,6 +10130,14 @@ function pkAreaLabel(area){
   if (extra) label += ' › ' + extra;
   return label.slice(0, 90);
 }
+// Which studio the customer has open right now ('turnitin' = report viewer, 'humanizer' = Humanizer Studio,
+// '' = none) and its file, sent with the presence so the admin's online-users list shows it.
+function pkSetStudio(kind, file){
+  window._pkStudio = kind ? { studio: kind, studio_file: String(file || '').slice(0, 120), studio_at: new Date().toISOString() } : { studio: '', studio_file: '', studio_at: '' };
+  try {
+    if (window._pkOnlineCh && window._pkPresence) { Object.assign(window._pkPresence, window._pkStudio); window._pkOnlineCh.track(window._pkPresence); }
+  } catch (e) {}
+}
 function pkSetArea(area){
   if (!area || area === window._pkArea) return;
   window._pkArea = area;
@@ -16391,6 +16399,7 @@ function rvOpen(name){
       <div class="rv-brand">${rvBrandHtml()}</div></div></div>`;
   document.body.appendChild(ov);
   document.documentElement.classList.add('rv-lock');
+  pkSetStudio('turnitin', name);
   rvFit();
   rvZoom(true);
   return ov;
@@ -16405,7 +16414,7 @@ function rvBrandHtml(){
 }
 function rvClose(){
   const ov = document.getElementById('rvOverlay');
-  if (ov) ov.remove();
+  if (ov) { ov.remove(); pkSetStudio(''); }
   document.documentElement.classList.remove('rv-lock');
   rvZoom(false);
 }
@@ -18047,6 +18056,7 @@ function hzxOpen(){
   if (!hzx.open) { hzx.filter = 'doc'; hzx.sel = new Set(); hzx.focus = -1; hzx.success = false; hzx.textSel = null; hzx.mode = hzSt.src === 'docs' ? 'whole' : 'pick'; }
   if (el.parentNode !== document.body) document.body.appendChild(el);   // above every layer of the page
   hzx.open = true; el.hidden = false; document.documentElement.classList.add('hzx-lock');
+  pkSetStudio('humanizer', hzSt.name);
   el.setAttribute('dir', hzxRtl() ? 'rtl' : 'ltr');
   hzxUrl(true);
   if (!hzState) hzSyncBalance().then(hzxPanel);
@@ -18057,6 +18067,7 @@ function hzxClose(nav = true){
   const el = document.getElementById('hzx'); if (!el || !hzx.open) return;
   hzxEditFlush(); hzx.orig.clear();
   hzx.open = false; el.hidden = true; document.documentElement.classList.remove('hzx-lock');
+  pkSetStudio('');
   if (hzx.pdfUrl) { URL.revokeObjectURL(hzx.pdfUrl); hzx.pdfUrl = null; }
   if (nav) hzxUrl(false);
   hzxCards();
@@ -19851,6 +19862,7 @@ async function refreshCheckSettings(){
         email: currentUser.email || '',
         joined_at: new Date().toISOString(),
         page: window._pkArea, page_label: pkAreaLabel(window._pkArea), page_at: new Date().toISOString(),
+        ...(window._pkStudio || {}),
       };
       window._pkOnlineCh = onlineCh;
       onlineCh.subscribe(async (status) => {
