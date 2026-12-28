@@ -858,6 +858,17 @@
     :is(#pane-new-check,#pane-my-history) .kpi-lite .kl .kl-btn{width:26px;height:26px;border-radius:8px !important;}
     :is(#pane-new-check,#pane-my-history) .kpi-lite .kl .kl-btn svg{width:13px;height:13px;}
     :is(#pane-new-check,#pane-my-history) .kpi-lite .kl.kl-slots .kl-body{padding-top:0;}
+    /* Slots + Plan: the buttons stand at the card's end edge, one under the other, instead of a line of
+       their own, so both cards keep the height of the other two. Upgrade becomes an icon like the others. */
+    :is(#pane-new-check,#pane-my-history) .kpi-row.kpi-lite > .kpi.kl:is(.kl-slots,.kl-plan){flex-wrap:nowrap;}
+    :is(#pane-new-check,#pane-my-history) .kpi-lite .kl:is(.kl-slots,.kl-plan) .kl-acts{position:absolute;inset-inline-end:10px;top:50%;transform:translateY(-50%);flex:none;flex-direction:row;gap:5px;margin:0;z-index:2;}
+    /* Slots: its two buttons one under the other at the edge (beside the number they could touch a big balance). */
+    :is(#pane-new-check,#pane-my-history) .kpi-lite .kl.kl-slots .kl-acts{flex-direction:column;}
+    :is(#pane-new-check,#pane-my-history) .kpi-lite .kl.kl-plan .kl-up{width:28px;height:28px;padding:0;justify-content:center;border-radius:8px;gap:0;}
+    :is(#pane-new-check,#pane-my-history) .kpi-lite .kl.kl-plan .kl-up span{display:none;}
+    :is(#pane-new-check,#pane-my-history) .kpi-lite .kl.kl-plan .kl-up svg{width:14px;height:14px;}
+    :is(#pane-new-check,#pane-my-history) .kpi-lite .kl .kl-btn{width:28px;height:28px;}
+    :is(#pane-new-check,#pane-my-history) .kpi-lite .kl .kl-btn svg{width:14px;height:14px;}
   }
 
   /* ===== SECTION HEAD ===== */
@@ -4193,7 +4204,7 @@ try { if (localStorage.getItem('pk-hz-nav') === '0') document.documentElement.cl
             <div class="num"><span class="latin" id="kpiPlanNum">—</span> <small data-i18n="kpi_credits_unit">فحص</small></div>
             <div class="kl-sub"><span data-i18n="kpi_plan_sub">خلال آخر 30 يوم</span></div>
           </div>
-          <div class="kl-acts"><button type="button" class="kl-up" onclick="goTab('wallet')"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 17l6-6 4 4 8-8"/><path d="M15 7h6v6"/></svg><span data-i18n="kpi_plan_upgrade">ترقية</span></button>
+          <div class="kl-acts"><button type="button" class="kl-up" onclick="goTab('wallet')" data-i18n-tip="kpi_plan_upgrade" aria-label="ترقية"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 17l6-6 4 4 8-8"/><path d="M15 7h6v6"/></svg><span data-i18n="kpi_plan_upgrade">ترقية</span></button>
           </div>
         </div>
         <div class="kpi kl kl-api" id="kpiApiCard">
@@ -6877,6 +6888,8 @@ hz_bal_title:"رصيد الأنسنة", hz_bal_free:"التجربة المجان
     tour_submit_title:"أرسل للفحص", tour_submit_desc:"لما تكون الملف محمّل والخيارات محددة، اضغط هنا لترسل الطلب. هيظهر في تاب \"ملفاتي\" مباشرةً.",
     tour_result_title:"نتائجك هنا", tour_result_desc:"بعد ما الفحص يكتمل هتلاقي طلبك هنا بالحالة. الطلبات بتتحدث تلقائياً من غير ما تعيد تحميل الصفحة.",
     tour_download_title:"حمّل التقرير وقيّم تجربتك", tour_download_desc:"زرار التحميل بيحملك التقرير مباشرةً. بعده هتظهر لك نجوم التقييم — رأيك بيساعدنا نتحسن!",
+    tour_preview_title:"معاينة التقرير داخل الموقع", tour_preview_desc:"يفتح زر «معاينة» التقرير كاملًا داخل الموقع، فتتصفّح مواضع التشابه ومصادرها دون تحميل أي ملف. تُتاح المعاينة مدة 24 ساعة من اكتمال الفحص.",
+    tour_humanize_title:"أعِد صياغة النص المرصود", tour_humanize_desc:"يظهر هذا الزر عندما تتجاوز نسبة الذكاء الاصطناعي 20%. اضغط عليه ليُفتح ملفك وتقريره مباشرةً في أنسنة النصوص، دون أن تُعيد رفعهما.",
  tour_academic_title:"المتجر 🎓", tour_academic_desc:"متجر لاشتراكات وأدوات بتساعدك في الدراسة والبحث، بأسعار خاصة لعملاء PK Checker. فيه 3 تابات: المتجر، وطلباتي، والمحفظة.",
     tour_ac_store_title:"المتجر 🛍️", tour_ac_store_desc:"اختار الأداة اللي محتاجها ومدة الاشتراك، وشوف نوع الحساب (خاص أو مشترك) وطريقة التوصيل، وادفع من محفظة المتجر أو بأي طريقة دفع.",
     tour_ac_orders_title:"طلباتي 📦", tour_ac_orders_desc:"كل اشتراكاتك في مكان واحد: حالة كل طلب، وتاريخ انتهائه، وبيانات الدخول أول ما يتسلم.",
@@ -7103,6 +7116,8 @@ hz_bal_title:"Humanizer balance", hz_bal_free:"Free trial", hz_bal_free_unit:"ru
     tour_submit_title:"Submit for checking", tour_submit_desc:"Once your file is uploaded and options selected, press here to submit. It will appear in \"My Files\" instantly.",
     tour_result_title:"Your results are here", tour_result_desc:"Once the check is complete you'll find your order here with its status. Orders update automatically without refreshing.",
     tour_download_title:"Download & rate your experience", tour_download_desc:"The download button fetches your report directly. Afterwards the star rating appears — your feedback helps us improve!",
+    tour_preview_title:"Preview the report on our site", tour_preview_desc:"The Preview button opens the full report right here, so you can browse the matches and their sources without downloading anything. Preview is available for 24 hours after the check completes.",
+    tour_humanize_title:"Rewrite flagged text", tour_humanize_desc:"This button appears when the AI score is above 20%. Click it to open your file and its report straight in the AI Humanizer, without uploading them again.",
  tour_academic_title:"Store 🎓", tour_academic_desc:"A store of subscriptions and tools for studying and research, at special prices for PK Checker customers. It has 3 tabs: Store, My orders and Wallet.",
     tour_ac_store_title:"Store 🛍️", tour_ac_store_desc:"Pick the tool you need and its length, see the account type (private or shared) and how it is delivered, then pay from the store wallet or any payment method.",
     tour_ac_orders_title:"My orders 📦", tour_ac_orders_desc:"All your subscriptions in one place: each order's status, its end date and your login details once delivered.",
@@ -20731,6 +20746,8 @@ const TOUR_STEPS_DEF = [
   { id:'submit',            target:'#sfUploadBtn',             emoji:'🚀', tab:'new-check', sf:'filters', scrollBlock:'center' },
   { id:'result',            target:'#myFilesSection',          emoji:'📊', tab:'new-check', mockOrder:true },
   { id:'download',          target:'.tour-mock-row .mf-dl, #myFilesSection', emoji:'⬇️', tab:'new-check', mockOrder:true },
+  { id:'preview',           target:'.tour-mock-row .mf-studio-btn, #myFilesSection', emoji:'👁️', tab:'new-check', mockOrder:true },
+  { id:'humanize',          target:'.tour-mock-row .mf-hz-ic, #myFilesSection', emoji:'✍️', tab:'new-check', mockOrder:true, when: tourHzRowOn },
   // AI Humanizer (shown only where the tab is on). The old steps above keep their places.
   { id:'hz_nav',            target:'[data-tab="humanizer"]',   emoji:'✍️', scrollBlock:'center', when: tourHzOn },
   { id:'hz_tabs',           target:'#pane-humanizer .hz-tabs', emoji:'🧭', tab:'humanizer', scrollBlock:'start', when: tourHzOn, hzTab:'text' },
@@ -20751,6 +20768,7 @@ const TOUR_STEPS_DEF = [
 // New steps (AI Humanizer, Reviews): approved, shown to every customer (TOUR_NEW_LIVE).
 const TOUR_NEW_LIVE = true;
 function tourNewOn(){ return TOUR_NEW_LIVE || (typeof PK_TESTER !== 'undefined' && PK_TESTER); }
+function tourHzRowOn(){ return tourHzOn() && typeof mfHzBtn === 'function' && mfHzBtn(); }
 function tourHzOn(){ return tourNewOn() && ((typeof PK_TESTER !== 'undefined' && PK_TESTER) || (typeof HZ_PUBLIC !== 'undefined' && HZ_PUBLIC)); }
 function getSteps(){
   return TOUR_STEPS_DEF.filter(s => !s.when || s.when()).map(s => ({
@@ -20788,7 +20806,7 @@ function buildMockOrderRow(){
       <div class="mf-cell mf-ai"><span class="mf-lbl">${escapeHtml(t('mf_col_ai'))}</span><button class="mf-dl ${mfTone('ai', '91%')}" type="button" onclick="event.preventDefault()"><span class="mf-dl-pct">91%</span>${MF_DL2_IC}<span class="mf-dl-word">${escapeHtml(t('mf_download'))}</span></button></div>
       <div class="mf-cell mf-sim"><span class="mf-lbl">${escapeHtml(t('mf_col_sim'))}</span><button class="mf-dl ${mfTone('sim', '12%')}" type="button" onclick="event.preventDefault()"><span class="mf-dl-pct">12%</span>${MF_DL2_IC}<span class="mf-dl-word">${escapeHtml(t('mf_download'))}</span></button></div>
       <div class="mf-cell mf-studio"><span class="mf-lbl">Turnitin Studio</span><button class="mf-studio-btn" type="button" onclick="event.preventDefault()">${MF_PREV_IC}<span>${escapeHtml(t('mf_preview'))}</span></button></div>
-      <div class="mf-cell mf-act"><button class="mf-del" type="button" disabled>${delIcon}</button></div>
+      <div class="mf-cell mf-act">${tourHzRowOn() ? `<button class="mf-hz-ic" type="button" onclick="event.preventDefault()">${MF_HZ_IC}</button>` : ''}<button class="mf-del" type="button" disabled>${delIcon}</button></div>
     </div>`;
 }
 
