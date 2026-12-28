@@ -2483,6 +2483,63 @@
   .mf-code-d:hover{background:var(--paper-soft);border-color:var(--paper-line);}
   .mf-code-d.copy-btn,.mf-code.copy-btn{opacity:1;}
   .mf-code-d:hover svg{opacity:1;}
+  /* ── My Files v2 (Dec 28, 2026): tighter table like the TurniScan list.
+     Name on one line (…), order # and date side by side, reports as % + icon, a Turnitin Studio column,
+     Humanize as a pencil next to Delete, pages of 5. Every size a little smaller. */
+  .mf-cols-head,.mf-row{grid-template-columns:minmax(0,2.4fr) 112px 150px minmax(0,1fr) minmax(0,1fr) 104px 76px;gap:10px;}
+  .mf-cols-head{font-size:10.5px;padding:0 14px 6px;}
+  .mf-row{padding:10px 14px;margin-bottom:8px;border-radius:12px;}
+  .mf-row .mf-doc-main{width:100%;}
+  .mf-name{display:block;width:100%;font-size:13px;text-align:right;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;overflow-wrap:normal;word-break:normal;line-height:1.4;}
+  html[dir="ltr"] .mf-name{text-align:left;}
+  .mf-badges{gap:5px;margin-top:5px;}
+  .mf-badge.mf-brand{height:21px;padding:0 8px;}
+  .mf-badge.mf-brand .pk-brand{height:15px;}
+  .mf-badge.mf-brand .pk-brand.it{height:9px;}
+  .mf-meta-b{height:20px;padding:0 6px;font-size:10px;}
+  .mf-meta-ic{width:12px;height:12px;}
+  .mf-order{font-size:11.5px;}
+  .mf-code-d{padding:2px 5px;}
+  .mf-time{font-size:11.5px;}
+  .mf-status{margin-top:4px;font-size:10.5px;padding:2px 8px;}
+  .mf-ai-wl,.ai-wl-badge,.ai-ns-badge{transform:scale(.92);}
+  /* Report buttons: the new colour scale (mfTone) */
+  .mf-dl{width:auto;min-width:76px;max-width:100%;gap:6px;padding:6px 12px;border-radius:8px;font-size:12px;font-weight:700;box-shadow:none;transition:all .15s ease;}
+  .mf-dl:active:not(:disabled){transform:scale(.95);}
+  .mf-dl .mf-dl-ic{width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex:none;}
+  .mf-dl-pct{direction:ltr;unicode-bidi:isolate;}
+  .mf-dl.mf-t-green{background:#ecfdf5;color:#047857;border:1px solid rgba(167,243,208,.9);}
+  .mf-dl.mf-t-green:hover:not(:disabled){background:#d1fae5;}
+  .mf-dl.mf-t-yellow{background:#fefce8;color:#854d0e;border:1px solid rgba(253,224,71,.9);}
+  .mf-dl.mf-t-yellow:hover:not(:disabled){background:#fef9c3;}
+  .mf-dl.mf-t-rose{background:#fff1f2;color:#be123c;border:1px solid rgba(254,205,211,.9);}
+  .mf-dl.mf-t-rose:hover:not(:disabled){background:#ffe4e6;}
+  .mf-dl.mf-t-red{background:#dc2626;color:#fff;border:1px solid #b91c1c;box-shadow:0 1px 2px rgba(0,0,0,.05);}
+  .mf-dl.mf-t-red:hover:not(:disabled){background:#b91c1c;}
+  /* Turnitin Studio: "Preview" in the site blue */
+  .mf-studio-btn{display:inline-flex;align-items:center;justify-content:center;gap:5px;padding:6px 12px;border-radius:8px;border:none;background:var(--blue);color:#fff;font:700 12px 'Cairo',sans-serif;cursor:pointer;white-space:nowrap;transition:all .15s ease;box-shadow:0 4px 10px -6px rgba(14,122,254,.7);}
+  .mf-studio-btn:hover{background:#0B66D6;}
+  .mf-studio-btn:active{transform:scale(.95);}
+  .mf-studio-btn svg{width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round;flex:none;}
+  /* Action: Humanize pencil (AI Humanizer teal) next to Delete */
+  .mf-row .mf-act{flex-direction:row;gap:6px;}
+  .mf-hz-ic{width:28px;height:28px;border-radius:8px;border:none;background:#0d9488;color:#fff;display:inline-flex;align-items:center;justify-content:center;cursor:pointer;padding:0;flex:none;transition:all .15s ease;box-shadow:0 4px 10px -6px rgba(13,148,136,.7);}
+  .mf-hz-ic:hover{background:#0f766e;}
+  .mf-hz-ic:active{transform:scale(.95);}
+  .mf-hz-ic svg{width:15px;height:15px;}
+  .mf-del,.mf-cancel-x{width:28px;height:28px;border-radius:8px;flex:none;}
+  .mf-del svg,.mf-cancel-x svg{width:14px;height:14px;}
+  /* Pages */
+  .mf-pager{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;padding:10px 4px 2px;font-family:'Cairo',sans-serif;}
+  .mf-pg-info{font-size:12px;color:var(--muted);font-weight:600;}
+  .mf-pg-btns{display:flex;align-items:center;gap:5px;}
+  .mf-pg-nav,.mf-pg-num{display:inline-flex;align-items:center;justify-content:center;gap:4px;min-width:30px;height:30px;padding:0 9px;border-radius:8px;border:1px solid var(--paper-line);background:var(--paper);color:var(--navy);font:700 12px 'Cairo',sans-serif;cursor:pointer;transition:all .15s ease;}
+  .mf-pg-nav svg{width:13px;height:13px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round;}
+  .mf-pg-nav:hover:not(:disabled),.mf-pg-num:hover{background:var(--paper-soft);}
+  .mf-pg-nav:disabled{opacity:.45;cursor:not-allowed;}
+  .mf-pg-num.on{background:#1B2556;border-color:#1B2556;color:#fff;}
+  [data-theme="dark"] .mf-pg-num.on{background:var(--blue);border-color:var(--blue);}
+  .mf-pg-gap{color:var(--muted);font-weight:700;padding:0 2px;}
   @media (max-width:640px){
     .my-files{padding:12px;}
     .mf-cols-head{display:none;}
@@ -4203,6 +4260,7 @@ try { if (localStorage.getItem('pk-hz-nav') === '0') document.documentElement.cl
           <span data-i18n="mf_col_time">تاريخ الإرسال / التسليم</span>
           <span data-i18n="mf_col_ai">كشف الذكاء الاصطناعي</span>
           <span data-i18n="mf_col_sim">التشابه</span>
+          <span>Turnitin Studio</span>
           <span data-i18n="mf_col_action">إجراء</span>
         </div>
         <div id="myFilesList" class="mf-list"></div>
@@ -6766,7 +6824,7 @@ hz_bal_title:"رصيد الأنسنة", hz_bal_free:"التجربة المجان
     tour_done_title:"كل حاجة واضحة؟", tour_done_desc:"الجولة التعريفية خلصت. تقدر تبدأ دلوقتي وترفع أول ملف بثقة. بالتوفيق! 🌟",
     kpi_slots_label:"فحوصات متبقية", kpi_plan_label:"الخطة الحالية", kpi_plan_sub:"خلال آخر 30 يوم", kpi_plan_upgrade:"ترقية", kpi_plan_tip:"عدد الفحوصات التي اشتريتها خلال آخر 30 يومًا، وعلى أساسه تُحدَّد هدية الأنسنة.", kpi_expiry_label:"تاريخ انتهاء الفحوصات", kpi_api_status:"حالة الـ API",
     api_active:"نشط", api_inactive:"متوقف", api_maintenance:"صيانة", expiry_days_left:"باقي {d} يوم", sf_no_expiry:"بدون انتهاء", sf_no_slots_short:"لا توجد فحوصات",
-    mf_title:"ملفاتي", mf_col_doc:"الملف", mf_col_order:"رقم الطلب", mf_col_time:"تاريخ الإرسال / التسليم", mf_col_ai:"كشف الذكاء الاصطناعي", mf_col_sim:"التشابه", mf_copy_code:"اضغط لنسخ رقم الطلب", mf_size_tip:"حجم الملف", mf_words_tip:"عدد الكلمات حسب Turnitin", mf_words:"كلمة", mf_col_action:"إجراء",
+    mf_title:"ملفاتي", mf_preview:"معاينة", mf_col_doc:"الملف", mf_col_order:"رقم الطلب", mf_col_time:"تاريخ الإرسال / التسليم", mf_col_ai:"كشف الذكاء الاصطناعي", mf_col_sim:"التشابه", mf_copy_code:"اضغط لنسخ رقم الطلب", mf_size_tip:"حجم الملف", mf_words_tip:"عدد الكلمات حسب Turnitin", mf_words:"كلمة", mf_col_action:"إجراء",
     mf_empty:"لسه مفيش ملفات. ابعت ملف عشان تشوف النتايج هنا.", mf_checking:"جاري الفحص", mf_uploading:"جاري الرفع", mf_delivered:"تم التسليم في", mf_delivered_plain:"تم التسليم",
     mf_failed:"فشل الفحص", mf_not_included:"غير مضمّن", mf_result_unavailable:"النتيجة غير متاحة", mf_download:"تحميل", mf_api_tip:"ملف مُرسل من موقعك عن طريق Developer API، وتحته الـ custom_id الخاص بك",
     mf_delete:"حذف الملف", mf_confirm_title:"حذف الملف؟", mf_confirm_body:"هيتمسح الملف {f} والتقارير بتاعته نهائياً. متأكد؟",
@@ -6992,7 +7050,7 @@ hz_bal_title:"Humanizer balance", hz_bal_free:"Free trial", hz_bal_free_unit:"ru
     tour_done_title:"All set!", tour_done_desc:"The tour is complete. You're ready to upload your first file with confidence. Good luck! 🌟",
     kpi_slots_label:"Slots remaining", kpi_plan_label:"Current Plan", kpi_plan_sub:"in the last 30 days", kpi_plan_upgrade:"Upgrade", kpi_plan_tip:"Checks you bought in the last 30 days. Your Humanizer bonus is based on this number.", kpi_expiry_label:"Slots expiry date", kpi_api_status:"API status",
     api_active:"Active", api_inactive:"Inactive", api_maintenance:"Maintenance", expiry_days_left:"{d} days left", sf_no_expiry:"No expiry", sf_no_slots_short:"No slots",
-    mf_title:"My Files", mf_col_doc:"Document", mf_col_order:"Order #", mf_col_time:"Submitted / Delivery time", mf_col_ai:"AI detection", mf_col_sim:"Similarity", mf_copy_code:"Click to copy the order number", mf_size_tip:"File size", mf_words_tip:"Word count from Turnitin", mf_words:"words", mf_col_action:"Action",
+    mf_title:"My Files", mf_preview:"Preview", mf_col_doc:"Document", mf_col_order:"Order #", mf_col_time:"Submitted / Delivery time", mf_col_ai:"AI detection", mf_col_sim:"Similarity", mf_copy_code:"Click to copy the order number", mf_size_tip:"File size", mf_words_tip:"Word count from Turnitin", mf_words:"words", mf_col_action:"Action",
     mf_empty:"No files yet. Submit a file to see your results here.", mf_checking:"Checking", mf_uploading:"Uploading", mf_delivered:"Delivered in", mf_delivered_plain:"Delivered",
     mf_failed:"Failed", mf_not_included:"Not included", mf_result_unavailable:"Result unavailable", mf_download:"Download", mf_api_tip:"Sent from your site through the Developer API; your custom_id is shown under it",
     mf_delete:"Delete file", mf_confirm_title:"Delete this file?", mf_confirm_body:"File {f} and its reports will be permanently deleted. Are you sure?",
@@ -16044,7 +16102,7 @@ function mfScoreCell(f, kind){
   if (f.status !== 'completed') return `<span class="mf-muted">${escapeHtml(t('mf_failed'))}</span>`;
   const hasReport = kind === 'ai' ? f.has_ai_report : f.has_sim_report;
   const score = kind === 'ai' ? f.ai_score : f.similarity_score;
-  let label, high = false;
+  let label, high = false, pctN = null;
   if (score === null || score === undefined) {
     // The AI report prints "*%" instead of the number when the score is 20% or below,
     // so a stored AI report with no number is that case, not a missing result.
@@ -16054,17 +16112,51 @@ function mfScoreCell(f, kind){
     const pct = Math.round(Number(score));
     label = pct + '%';
     high = pct > 20;
+    pctN = pct;
   }
-  const btn = `<button class="mf-dl${high ? ' mf-dl-high' : ''}" type="button" ${hasReport ? '' : 'disabled'} onclick="downloadOrderReport('${f.id}', '${kind}')">
-      ${label} <svg data-icon-key="my_files_download_icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11M7 10l5 5 5-5"/><path d="M5 20h14"/></svg> ${escapeHtml(t('mf_download'))}
+  // The percentage and a download icon only (the word "Download" is on the tooltip); colour by mfTone.
+  const btn = `<button class="mf-dl ${mfTone(kind, label)}" type="button" ${hasReport ? '' : 'disabled'} onclick="downloadOrderReport('${f.id}', '${kind}')" title="${escapeHtml(t('mf_download'))}" aria-label="${escapeHtml(t('mf_download') + ' ' + label)}">
+      <span class="mf-dl-pct">${label}</span>${MF_DL2_IC}
     </button>`;
-  // "Humanize" (AI Humanizer colour and icon) under the AI report: opens the AI Humanizer tab.
-  const hzb = kind === 'ai' && hasReport && high ? mfHzBtn() : '';   // only when the AI score is above 20%
+  // "Humanize" now sits as a pencil in the Action column (mfHzIcon); the old button under the AI report is off.
+  const hzb = !MF_HZ_IN_ACTION && kind === 'ai' && hasReport && high ? mfHzBtn() : '';   // only when the AI score is above 20%
   if (hzb) {
     const inner = mfScoreCellAi(f, btn);
     return inner.startsWith('<div class="mf-ai-stack">') ? inner.replace(/<\/div>$/, hzb + '</div>') : `<div class="mf-ai-stack">${inner}${hzb}</div>`;
   }
   return mfScoreCellAi(f, btn, kind);
+}
+// Report button colours (green / yellow, similarity only / rose / dark red). "*" or "*%" and any value
+// that is not a number count as green. Yellow is never used for AI: AI up to 20% stays green.
+function mfTone(kind, raw){
+  const v = String(raw ?? '').trim();
+  if (v === '*' || v === '*%') return 'mf-t-green';
+  const n = parseFloat(v.replace(/[^0-9.]/g, ''));
+  if (!isFinite(n)) return 'mf-t-green';
+  if (n > 80) return 'mf-t-red';
+  if (n > 20) return 'mf-t-rose';
+  if (kind !== 'ai' && n > 10) return 'mf-t-yellow';
+  return 'mf-t-green';
+}
+var MF_HZ_IN_ACTION = true;
+const MF_DL2_IC = '<svg class="mf-dl-ic" viewBox="0 0 16 16" aria-hidden="true"><line x1="8" y1="2.25" x2="8" y2="9.25"/><path d="M4.75 6 L8 9.25 L11.25 6"/><path d="M2.5 10.5 L2.5 12 C2.5 12.828 3.172 13.5 4 13.5 L12 13.5 C12.828 13.5 13.5 12.828 13.5 12 L13.5 10.5"/></svg>';
+const MF_PREV_IC = '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M5.25 2 L9 2 L12.75 5.75 L12.75 12 C12.75 13.105 11.855 14 10.75 14 L5.25 14 C4.145 14 3.25 13.105 3.25 12 L3.25 4 C3.25 2.895 4.145 2 5.25 2 Z"/><path d="M9 2 L9 4.75 C9 5.302 9.448 5.75 10 5.75 L12.75 5.75"/><path d="M4.75 9.5 C6.25 6.75 9.75 6.75 11.25 9.5 C9.75 12.25 6.25 12.25 4.75 9.5 Z"/><circle cx="8" cy="9.5" r="1.056" fill="currentColor" stroke="none"/></svg>';
+// Humanize as a pencil next to Delete: same rule as the old button (AI report delivered, AI score above 20%).
+function mfHzIcon(f){
+  if (f.status !== 'completed' || f.check_type === 'sim_only' || !f.has_ai_report || !(Number(f.ai_score) > 20) || !mfHzBtn()) return '';
+  const tip = escapeHtml(t('nav_humanizer'));
+  return `<button class="mf-hz-ic" type="button" onclick="goTab('humanizer')" title="${tip}" aria-label="${tip}">${MF_HZ_IC}</button>`;
+}
+// Turnitin Studio column: "Preview" for a delivered file (its content comes in the next phase).
+function mfStudioCell(f){
+  if (f.status !== 'completed') return '<span class="mf-muted">—</span>';
+  return `<button class="mf-studio-btn" type="button" onclick="mfStudioPreview('${f.id}')">${MF_PREV_IC}<span>${escapeHtml(t('mf_preview'))}</span></button>`;
+}
+function mfStudioPreview(id){ toast(t('plan_soon')); }
+// A long name is cut at its end ("…"): the name's own reading direction decides which side that is.
+function mfNameDir(name){
+  const m = String(name || '').match(/[A-Za-z\u0590-\u08FF]/);
+  return m && /[\u0590-\u08FF]/.test(m[0]) ? 'rtl' : 'ltr';
 }
 function mfHzBtn(){
   if (!((typeof PK_TESTER !== 'undefined' && PK_TESTER) || (typeof HZ_PUBLIC !== 'undefined' && HZ_PUBLIC))) return '';
@@ -16123,12 +16215,16 @@ function renderMyFiles(){
     list.innerHTML = mfLoaded ? '' : `<div class="mf-empty">${escapeHtml(t('mf_empty'))}</div>`;
     return;
   }
-  list.innerHTML = myFiles.map(f => {
+  const pages = Math.max(1, Math.ceil(myFiles.length / MF_PAGE_SIZE));
+  mfPage = Math.min(Math.max(1, mfPage), pages);
+  const from = (mfPage - 1) * MF_PAGE_SIZE;
+  const shown = myFiles.slice(from, from + MF_PAGE_SIZE);
+  list.innerHTML = shown.map(f => {
     const deletable = MF_FINAL.includes(f.status);
     return `<div class="mf-row ${mfStateClass(f)}${f.source === 'api' ? ' row-api' : ''}">
       <div class="mf-cell mf-doc">
         <div class="mf-doc-main">
-          <div class="mf-name">${escapeHtml(f.file_name || '')}</div>
+          <div class="mf-name" title="${escapeHtml(f.file_name || '')}" style="direction:${mfNameDir(f.file_name)}">${escapeHtml(f.file_name || '')}</div>
           <div class="mf-badges">
             <span class="mf-badge mf-brand" title="${escapeHtml(mfBadge(f))}">${pkBrandImg(f.check_type)}</span>
             ${mfMetaBadges(f)}
@@ -16144,16 +16240,48 @@ function renderMyFiles(){
       </div>
       <div class="mf-cell mf-ai"><span class="mf-lbl">${escapeHtml(t('mf_col_ai'))}</span>${mfScoreCell(f, 'ai')}</div>
       <div class="mf-cell mf-sim"><span class="mf-lbl">${escapeHtml(t('mf_col_sim'))}</span>${mfScoreCell(f, 'sim')}</div>
-      ${mfHzWide(f)}${mfHlWide(f)}
+      ${MF_HZ_IN_ACTION ? '' : mfHzWide(f)}${mfHlWide(f)}
+      <div class="mf-cell mf-studio"><span class="mf-lbl">Turnitin Studio</span>${mfStudioCell(f)}</div>
       <div class="mf-cell mf-act">
-        ${f.status === 'queued'
+        ${mfHzIcon(f)}${f.status === 'queued'
           ? `<button type="button" class="mf-cancel-x" onclick="cancelQueuedOrder('${f.id}')" title="${escapeHtml(t('mf_cancel_queued'))}" aria-label="${escapeHtml(t('mf_cancel_queued'))}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>`
           : `<button class="mf-del" type="button" ${deletable ? '' : 'disabled'} onclick="deleteMyFile('${f.id}')" aria-label="${escapeHtml(t('mf_delete'))}">
           <svg data-icon-key="my_files_delete_icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h18M8 6V4h8v2M6 6l1 14h10l1-14"/></svg>
         </button>`}
       </div>
     </div>`;
-  }).join('');
+  }).join('') + mfPagerHtml(myFiles.length, from, shown.length, pages);
+}
+// My Files in pages of 5, like the TurniScan list: "Showing 1–5 of 12" with Previous / page numbers / Next.
+var MF_PAGE_SIZE = 5;
+var mfPage = 1;
+function mfGoPage(n){
+  mfPage = n;
+  renderMyFiles();
+  document.getElementById('myFilesSection')?.scrollIntoView({ block: 'start', behavior: 'smooth' });
+}
+function mfPagerHtml(total, from, count, pages){
+  if (pages <= 1) return '';
+  const ar = currentLang === 'ar';
+  const info = ar ? `عرض ${from + 1}–${from + count} من ${total}` : `Showing ${from + 1}–${from + count} of ${total} files`;
+  // Page numbers: all of them up to 7 pages, otherwise the first, the last and the ones around this page.
+  let nums = [];
+  if (pages <= 7) nums = Array.from({ length: pages }, (_, i) => i + 1);
+  else {
+    const set = new Set([1, pages, mfPage - 1, mfPage, mfPage + 1].filter(n => n >= 1 && n <= pages));
+    const arr = [...set].sort((a, b) => a - b);
+    arr.forEach((n, i) => { if (i && n - arr[i - 1] > 1) nums.push('…'); nums.push(n); });
+  }
+  const chev = d => `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${d}"/></svg>`;
+  const back = ar ? 'M9 6l6 6-6 6' : 'M15 6l-6 6 6 6', fwd = ar ? 'M15 6l-6 6 6 6' : 'M9 6l6 6-6 6';
+  return `<div class="mf-pager">
+    <span class="mf-pg-info">${info}</span>
+    <div class="mf-pg-btns">
+      <button type="button" class="mf-pg-nav" ${mfPage <= 1 ? 'disabled' : ''} onclick="mfGoPage(${mfPage - 1})">${chev(back)}<span>${ar ? 'السابق' : 'Prev'}</span></button>
+      ${nums.map(n => n === '…' ? '<span class="mf-pg-gap">…</span>' : `<button type="button" class="mf-pg-num${n === mfPage ? ' on' : ''}" onclick="mfGoPage(${n})">${n}</button>`).join('')}
+      <button type="button" class="mf-pg-nav" ${mfPage >= pages ? 'disabled' : ''} onclick="mfGoPage(${mfPage + 1})"><span>${ar ? 'التالي' : 'Next'}</span>${chev(fwd)}</button>
+    </div>
+  </div>`;
 }
 
 // The customer cancels an order that is still waiting in the queue (not yet accepted by the check service).
@@ -20425,8 +20553,9 @@ function buildMockOrderRow(){
       </div>
       <div class="mf-cell mf-order">PK-DEMO-001</div>
       <div class="mf-cell mf-time"><div>${ar?'منذ قليل':'Just now'}</div></div>
-      <div class="mf-cell mf-ai"><button class="mf-dl" type="button" onclick="event.preventDefault()">91% ${dlIcon} ${ar?'تحميل':'Download'}</button></div>
-      <div class="mf-cell mf-sim"><button class="mf-dl" type="button" onclick="event.preventDefault()">12% ${dlIcon} ${ar?'تحميل':'Download'}</button></div>
+      <div class="mf-cell mf-ai"><span class="mf-lbl">${escapeHtml(t('mf_col_ai'))}</span><button class="mf-dl ${mfTone('ai', '91%')}" type="button" onclick="event.preventDefault()"><span class="mf-dl-pct">91%</span>${MF_DL2_IC}</button></div>
+      <div class="mf-cell mf-sim"><span class="mf-lbl">${escapeHtml(t('mf_col_sim'))}</span><button class="mf-dl ${mfTone('sim', '12%')}" type="button" onclick="event.preventDefault()"><span class="mf-dl-pct">12%</span>${MF_DL2_IC}</button></div>
+      <div class="mf-cell mf-studio"><span class="mf-lbl">Turnitin Studio</span><button class="mf-studio-btn" type="button" onclick="event.preventDefault()">${MF_PREV_IC}<span>${escapeHtml(t('mf_preview'))}</span></button></div>
       <div class="mf-cell mf-act"><button class="mf-del" type="button" disabled>${delIcon}</button></div>
     </div>`;
 }
