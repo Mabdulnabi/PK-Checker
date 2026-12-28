@@ -2483,6 +2483,26 @@
   .mf-code-d:hover{background:var(--paper-soft);border-color:var(--paper-line);}
   .mf-code-d.copy-btn,.mf-code.copy-btn{opacity:1;}
   .mf-code-d:hover svg{opacity:1;}
+/* Turnitin Studio (report viewer) window */
+html.rv-lock, html.rv-lock body{overflow:hidden;}
+html.rv-lock #chatBubble{display:none !important;}
+.rv-ov{position:fixed;inset:0;z-index:10050;background:rgba(15,23,42,.55);display:flex;flex-direction:column;padding:18px;}
+.rv-bar{display:flex;align-items:center;gap:10px;background:#1B2556;color:#fff;border-radius:12px 12px 0 0;padding:8px 10px 8px 16px;}
+.rv-name{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:600;font-size:14px;}
+.rv-x{background:rgba(255,255,255,.12);border:0;color:#fff;width:34px;height:34px;border-radius:8px;display:inline-flex;align-items:center;justify-content:center;cursor:pointer;}
+.rv-x:hover{background:rgba(255,255,255,.22);}
+.rv-body{position:relative;flex:1;background:#f3f3f3;border-radius:0 0 12px 12px;overflow:hidden;}
+.rv-body iframe{position:absolute;inset:0;width:100%;height:100%;border:0;opacity:0;transition:opacity .2s;}
+.rv-ov.rv-ready iframe{opacity:1;}
+.rv-load{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;color:#475569;font-size:14px;}
+.rv-ov.rv-ready .rv-load{display:none;}
+.rv-brand{direction:ltr;justify-content:flex-start;position:absolute;left:0;top:0;height:62px;width:min(240px,28%);background:#f9f9f9;display:none;align-items:center;padding:0 16px;z-index:2;pointer-events:none;}
+.rv-ov.rv-ready .rv-brand{display:flex;}
+.rv-brand img{height:34px;width:auto;max-width:100%;object-fit:contain;object-position:left center;}
+.rv-brand span{font-weight:700;font-size:16px;color:#1f222a;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.rv-spin{width:34px;height:34px;border:3px solid #d7dbe0;border-top-color:#1B2556;border-radius:50%;animation:rvspin .8s linear infinite;}
+@keyframes rvspin{to{transform:rotate(360deg);}}
+@media (max-width:640px){.rv-ov{padding:0;}.rv-bar{border-radius:0;}.rv-body{border-radius:0;}.rv-brand{width:30%;padding:0 8px 0 16px;}.rv-brand span{font-size:14px;}.rv-brand img{height:26px;}}
   /* ── My Files v2 (Dec 28, 2026): tighter table like the TurniScan list.
      Name on one line (…), order # and date side by side, reports as % + icon, a Turnitin Studio column,
      Humanize as a pencil next to Delete, pages of 5. Every size a little smaller. */
@@ -6860,7 +6880,7 @@ hz_bal_title:"رصيد الأنسنة", hz_bal_free:"التجربة المجان
     tour_done_title:"كل حاجة واضحة؟", tour_done_desc:"الجولة التعريفية خلصت. تقدر تبدأ دلوقتي وترفع أول ملف بثقة. بالتوفيق! 🌟",
     kpi_slots_label:"فحوصات متبقية", kpi_plan_label:"الخطة الحالية", kpi_plan_sub:"خلال آخر 30 يوم", kpi_plan_upgrade:"ترقية", kpi_plan_tip:"عدد الفحوصات التي اشتريتها خلال آخر 30 يومًا، وعلى أساسه تُحدَّد هدية الأنسنة.", kpi_expiry_label:"تاريخ انتهاء الفحوصات", kpi_api_status:"حالة الـ API",
     api_active:"نشط", api_inactive:"متوقف", api_maintenance:"صيانة", expiry_days_left:"باقي {d} يوم", sf_no_expiry:"بدون انتهاء", sf_no_slots_short:"لا توجد فحوصات",
-    mf_title:"ملفاتي", mf_preview:"معاينة", mf_col_doc:"الملف", mf_col_order:"رقم الطلب", mf_col_time:"تاريخ الإرسال / التسليم", mf_col_ai:"كشف الذكاء الاصطناعي", mf_col_sim:"التشابه", mf_copy_code:"اضغط لنسخ رقم الطلب", mf_size_tip:"حجم الملف", mf_words_tip:"عدد الكلمات حسب Turnitin", mf_words:"كلمة", mf_col_action:"إجراء",
+    mf_title:"ملفاتي", mf_preview:"معاينة", rv_loading:"جارٍ فتح التقرير…", rv_expired:"انتهت مدة حفظ هذا التقرير (24 ساعة)، ولم يعد من الممكن فتحه.", rv_close:"إغلاق", mf_col_doc:"الملف", mf_col_order:"رقم الطلب", mf_col_time:"تاريخ الإرسال / التسليم", mf_col_ai:"كشف الذكاء الاصطناعي", mf_col_sim:"التشابه", mf_copy_code:"اضغط لنسخ رقم الطلب", mf_size_tip:"حجم الملف", mf_words_tip:"عدد الكلمات حسب Turnitin", mf_words:"كلمة", mf_col_action:"إجراء",
     mf_empty:"لسه مفيش ملفات. ابعت ملف عشان تشوف النتايج هنا.", mf_checking:"جاري الفحص", mf_uploading:"جاري الرفع", mf_delivered:"تم التسليم في", mf_delivered_plain:"تم التسليم",
     mf_failed:"فشل الفحص", mf_not_included:"غير مضمّن", mf_result_unavailable:"النتيجة غير متاحة", mf_download:"تحميل", mf_api_tip:"ملف مُرسل من موقعك عن طريق Developer API، وتحته الـ custom_id الخاص بك",
     mf_delete:"حذف الملف", mf_confirm_title:"حذف الملف؟", mf_confirm_body:"هيتمسح الملف {f} والتقارير بتاعته نهائياً. متأكد؟",
@@ -7086,7 +7106,7 @@ hz_bal_title:"Humanizer balance", hz_bal_free:"Free trial", hz_bal_free_unit:"ru
     tour_done_title:"All set!", tour_done_desc:"The tour is complete. You're ready to upload your first file with confidence. Good luck! 🌟",
     kpi_slots_label:"Slots remaining", kpi_plan_label:"Current Plan", kpi_plan_sub:"in the last 30 days", kpi_plan_upgrade:"Upgrade", kpi_plan_tip:"Checks you bought in the last 30 days. Your Humanizer bonus is based on this number.", kpi_expiry_label:"Slots expiry date", kpi_api_status:"API status",
     api_active:"Active", api_inactive:"Inactive", api_maintenance:"Maintenance", expiry_days_left:"{d} days left", sf_no_expiry:"No expiry", sf_no_slots_short:"No slots",
-    mf_title:"My Files", mf_preview:"Preview", mf_col_doc:"Document", mf_col_order:"Order #", mf_col_time:"Submitted / Delivery time", mf_col_ai:"AI detection", mf_col_sim:"Similarity", mf_copy_code:"Click to copy the order number", mf_size_tip:"File size", mf_words_tip:"Word count from Turnitin", mf_words:"words", mf_col_action:"Action",
+    mf_title:"My Files", mf_preview:"Preview", rv_loading:"Opening the report…", rv_expired:"This report's 24-hour storage period has ended, so it can no longer be opened.", rv_close:"Close", mf_col_doc:"Document", mf_col_order:"Order #", mf_col_time:"Submitted / Delivery time", mf_col_ai:"AI detection", mf_col_sim:"Similarity", mf_copy_code:"Click to copy the order number", mf_size_tip:"File size", mf_words_tip:"Word count from Turnitin", mf_words:"words", mf_col_action:"Action",
     mf_empty:"No files yet. Submit a file to see your results here.", mf_checking:"Checking", mf_uploading:"Uploading", mf_delivered:"Delivered in", mf_delivered_plain:"Delivered",
     mf_failed:"Failed", mf_not_included:"Not included", mf_result_unavailable:"Result unavailable", mf_download:"Download", mf_api_tip:"Sent from your site through the Developer API; your custom_id is shown under it",
     mf_delete:"Delete file", mf_confirm_title:"Delete this file?", mf_confirm_body:"File {f} and its reports will be permanently deleted. Are you sure?",
@@ -16259,7 +16279,65 @@ function mfStudioCell(f){
   if (f.status !== 'completed') return '<span class="mf-muted">—</span>';
   return `<button class="mf-studio-btn" type="button" onclick="mfStudioPreview('${f.id}')">${MF_PREV_IC}<span>${escapeHtml(t('mf_preview'))}</span></button>`;
 }
-function mfStudioPreview(id){ toast(t('plan_soon')); }
+// Turnitin Studio: TurniScan's live report viewer (filters, exclusions, sources) in a full-screen window.
+// The server mints a one-time link (report-viewer function); the API key never reaches the page.
+let rvBusy = false;
+async function mfStudioPreview(id){
+  if (rvBusy) return;
+  rvBusy = true;
+  const f = (typeof myFiles !== 'undefined' ? myFiles : []).find(x => x.id === id) || {};
+  const ov = rvOpen(f.file_name || '');
+  try {
+    const { data: { session } } = await supabaseClient.auth.getSession();
+    const res = await fetch(`${FN_BASE}/report-viewer`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${session?.access_token || ''}` },
+      body: JSON.stringify({ order_id: id }),
+    });
+    const r = await res.json().catch(() => ({}));
+    if (!res.ok || !r.url) {
+      rvClose();
+      toast(r.code === 'expired' ? t('rv_expired') : t('err_generic'));
+      return;
+    }
+    if (!ov.isConnected) return;   // closed while the link was on its way
+    const fr = ov.querySelector('iframe');
+    fr.addEventListener('load', () => ov.classList.add('rv-ready'), { once: true });
+    fr.src = r.url;
+  } catch (e) {
+    console.error('report viewer', e);
+    rvClose();
+    toast(t('err_generic'));
+  } finally { rvBusy = false; }
+}
+function rvOpen(name){
+  rvClose();
+  const ov = document.createElement('div');
+  ov.id = 'rvOverlay'; ov.className = 'rv-ov';
+  ov.innerHTML = `<div class="rv-bar"><span class="rv-name" dir="auto">${escapeHtml(name)}</span>
+      <button type="button" class="rv-x" aria-label="${escapeHtml(t('rv_close'))}" title="${escapeHtml(t('rv_close'))}" onclick="rvClose()">
+        <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
+    <div class="rv-body"><div class="rv-load"><div class="rv-spin"></div><div>${escapeHtml(t('rv_loading'))}</div></div>
+      <iframe title="Turnitin Studio" allow="clipboard-write" referrerpolicy="no-referrer"></iframe>
+      <div class="rv-brand">${rvBrandHtml()}</div></div>`;
+  document.body.appendChild(ov);
+  document.documentElement.classList.add('rv-lock');
+  return ov;
+}
+// Our name over the provider's name in the viewer's header (the top-left corner of its 64px bar;
+// Download / Details on the right and the file name in the middle stay visible).
+function rvBrandHtml(){
+  const img = document.querySelector('img[data-icon-key="logo_index"]');
+  const src = img && img.getAttribute('src') || '';
+  return src && !src.startsWith('data:image/svg+xml,%3Csvg xmlns=\'http://www.w3.org/2000/svg\' width=\'1\'')
+    ? `<img src="${escapeHtml(src)}" alt="PK Checker">` : '<span>PK Checker</span>';
+}
+function rvClose(){
+  const ov = document.getElementById('rvOverlay');
+  if (ov) ov.remove();
+  document.documentElement.classList.remove('rv-lock');
+}
+document.addEventListener('keydown', e => { if (e.key === 'Escape' && document.getElementById('rvOverlay')) rvClose(); });
 // A long name is cut at its end ("…"): the name's own reading direction decides which side that is.
 function mfNameDir(name){
   const m = String(name || '').match(/[A-Za-z\u0590-\u08FF]/);
