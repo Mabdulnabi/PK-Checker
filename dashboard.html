@@ -2483,6 +2483,9 @@
   .mf-code-d:hover{background:var(--paper-soft);border-color:var(--paper-line);}
   .mf-code-d.copy-btn,.mf-code.copy-btn{opacity:1;}
   .mf-code-d:hover svg{opacity:1;}
+/* Preview of a deleted file: faded, not clickable (the tooltip still says why) */
+.mf-studio-btn.mf-studio-off,.mf-studio-btn.mf-studio-off:hover,.mf-row .mf-studio-btn.mf-studio-off,.mf-row .mf-studio-btn.mf-studio-off:hover{opacity:.4;cursor:not-allowed;background:#1B2556;box-shadow:none;}
+[data-theme="dark"] .mf-studio-btn.mf-studio-off,[data-theme="dark"] .mf-row .mf-studio-btn.mf-studio-off{background:var(--blue);}
 /* Turnitin Studio (report viewer) window */
 html.rv-lock, html.rv-lock body{overflow:hidden;}
 html.rv-lock #chatBubble{display:none !important;}
@@ -16277,6 +16280,8 @@ async function mfReportBlob(orderId, kind){
 // Turnitin Studio column: "Preview" for a delivered file (its content comes in the next phase).
 function mfStudioCell(f){
   if (f.status !== 'completed') return '<span class="mf-muted">—</span>';
+  // The viewer is gone once the file is deleted (here or at TurniScan after 24 hours): faded, not clickable.
+  if (f.viewer_ok === false) return `<button class="mf-studio-btn mf-studio-off" type="button" disabled aria-disabled="true" title="${escapeHtml(t('rv_expired'))}">${MF_PREV_IC}<span>${escapeHtml(t('mf_preview'))}</span></button>`;
   return `<button class="mf-studio-btn" type="button" onclick="mfStudioPreview('${f.id}')">${MF_PREV_IC}<span>${escapeHtml(t('mf_preview'))}</span></button>`;
 }
 // Turnitin Studio: TurniScan's live report viewer (filters, exclusions, sources) in a full-screen window.
