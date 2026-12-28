@@ -2510,7 +2510,7 @@ html.rv-lock #chatBubble{display:none !important;}
 .rv-brand span{font-weight:700;font-size:16px;color:#1f222a;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
 .rv-spin{width:34px;height:34px;border:3px solid #d7dbe0;border-top-color:#1B2556;border-radius:50%;animation:rvspin .8s linear infinite;}
 @keyframes rvspin{to{transform:rotate(360deg);}}
-@media (max-width:640px){.rv-ov{padding:0;}.rv-bar{border-radius:0;}.rv-body{border-radius:0;}}
+@media (max-width:640px){.rv-ov{padding:0;}.rv-bar{border-radius:0;}.rv-body{border-radius:0;}html:not(.rv-scale) .rv-brand{width:30%;padding:0 8px 0 16px;}html:not(.rv-scale) .rv-brand span{font-size:14px;}html:not(.rv-scale) .rv-brand img{height:26px;}}
   /* ── My Files v2 (Dec 28, 2026): tighter table like the TurniScan list.
      Name on one line (…), order # and date side by side, reports as % + icon, a Turnitin Studio column,
      Humanize as a pencil next to Delete, pages of 5. Every size a little smaller. */
@@ -16354,17 +16354,21 @@ function rvClose(){
 // document gets none and the button that hides the panel sits off screen. So on a narrow screen the
 // viewer is laid out at desktop width (RV_W) and scaled down to fit; pinch zoom is allowed while it is open.
 const RV_W = 1000;
+// Off for now (back to the viewer's own phone layout while it is tried on a real phone); true = scale.
+var RV_SCALE_PHONES = false;
 function rvFit(){
   const ov = document.getElementById('rvOverlay'); if (!ov) return;
   const body = ov.querySelector('.rv-body'), st = ov.querySelector('.rv-stage');
   const w = body.clientWidth, h = body.clientHeight;
-  if (w >= 900) { st.style.width = st.style.height = st.style.transform = ''; return; }
+  document.documentElement.classList.toggle('rv-scale', RV_SCALE_PHONES && w < 900);
+  if (!RV_SCALE_PHONES || w >= 900) { st.style.width = st.style.height = st.style.transform = ''; return; }
   const k = w / RV_W;
   st.style.width = RV_W + 'px'; st.style.height = (h / k) + 'px'; st.style.transform = `scale(${k})`;
 }
 window.addEventListener('resize', rvFit);
 let rvVpPrev = null;
 function rvZoom(on){
+  if (!RV_SCALE_PHONES) return;
   const m = document.querySelector('meta[name="viewport"]'); if (!m) return;
   if (on) { if (rvVpPrev == null) rvVpPrev = m.getAttribute('content'); m.setAttribute('content', 'width=device-width, initial-scale=1.0, maximum-scale=5.0, user-scalable=yes'); }
   else if (rvVpPrev != null) { m.setAttribute('content', rvVpPrev); rvVpPrev = null; }
