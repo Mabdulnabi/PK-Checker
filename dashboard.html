@@ -2486,7 +2486,7 @@
   /* ── My Files v2 (Dec 28, 2026): tighter table like the TurniScan list.
      Name on one line (…), order # and date side by side, reports as % + icon, a Turnitin Studio column,
      Humanize as a pencil next to Delete, pages of 5. Every size a little smaller. */
-  .mf-cols-head,.mf-row{grid-template-columns:minmax(0,2.4fr) 112px 150px minmax(0,1fr) minmax(0,1fr) 104px 76px;gap:10px;}
+  .mf-cols-head,.mf-row{grid-template-columns:minmax(0,2.2fr) 112px 150px minmax(0,1.1fr) minmax(0,1.1fr) 104px 76px;gap:10px;}
   .mf-cols-head{font-size:10.5px;padding:0 14px 6px;}
   .mf-row{padding:10px 14px;margin-bottom:8px;border-radius:12px;}
   .mf-row .mf-doc-main{width:100%;}
@@ -2508,6 +2508,10 @@
   .mf-dl:active:not(:disabled){transform:scale(.95);}
   .mf-dl .mf-dl-ic{width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex:none;}
   .mf-dl-pct{direction:ltr;unicode-bidi:isolate;}
+  .mf-dl-word{font-weight:700;}
+  .mf-hz-ic.busy{opacity:.6;cursor:progress;}
+  .mf-hz-ic.busy svg{animation:mfHzPulse 1s ease-in-out infinite;}
+  @keyframes mfHzPulse{50%{opacity:.35;}}
   .mf-dl.mf-t-green{background:#ecfdf5;color:#047857;border:1px solid rgba(167,243,208,.9);}
   .mf-dl.mf-t-green:hover:not(:disabled){background:#d1fae5;}
   .mf-dl.mf-t-yellow{background:#fefce8;color:#854d0e;border:1px solid rgba(253,224,71,.9);}
@@ -2517,8 +2521,10 @@
   .mf-dl.mf-t-red{background:#dc2626;color:#fff;border:1px solid #b91c1c;box-shadow:0 1px 2px rgba(0,0,0,.05);}
   .mf-dl.mf-t-red:hover:not(:disabled){background:#b91c1c;}
   /* Turnitin Studio: "Preview" in the site blue */
-  .mf-studio-btn{display:inline-flex;align-items:center;justify-content:center;gap:5px;padding:6px 12px;border-radius:8px;border:none;background:var(--blue);color:#fff;font:700 12px 'Cairo',sans-serif;cursor:pointer;white-space:nowrap;transition:all .15s ease;box-shadow:0 4px 10px -6px rgba(14,122,254,.7);}
-  .mf-studio-btn:hover{background:#0B66D6;}
+  .mf-studio-btn{display:inline-flex;align-items:center;justify-content:center;gap:5px;padding:6px 12px;border-radius:8px;border:none;background:#1B2556;color:#fff;font:700 12px 'Cairo',sans-serif;cursor:pointer;white-space:nowrap;transition:all .15s ease;box-shadow:0 4px 10px -6px rgba(27,37,86,.6);}
+  .mf-studio-btn:hover{background:#26326e;}
+  [data-theme="dark"] .mf-studio-btn{background:var(--blue);}
+  .mf-studio-btn svg{stroke-width:1.7 !important;}
   .mf-studio-btn:active{transform:scale(.95);}
   .mf-studio-btn svg{width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round;flex:none;}
   /* Action: Humanize pencil (AI Humanizer teal) next to Delete */
@@ -16146,7 +16152,7 @@ function mfScoreCell(f, kind){
   }
   // The percentage and a download icon only (the word "Download" is on the tooltip); colour by mfTone.
   const btn = `<button class="mf-dl ${mfTone(kind, label)}" type="button" ${hasReport ? '' : 'disabled'} onclick="downloadOrderReport('${f.id}', '${kind}')" title="${escapeHtml(t('mf_download'))}" aria-label="${escapeHtml(t('mf_download') + ' ' + label)}">
-      <span class="mf-dl-pct">${label}</span>${MF_DL2_IC}
+      <span class="mf-dl-pct">${label}</span>${MF_DL2_IC}<span class="mf-dl-word">${escapeHtml(t('mf_download'))}</span>
     </button>`;
   // "Humanize" now sits as a pencil in the Action column (mfHzIcon); the old button under the AI report is off.
   const hzb = !MF_HZ_IN_ACTION && kind === 'ai' && hasReport && high ? mfHzBtn() : '';   // only when the AI score is above 20%
@@ -16170,12 +16176,68 @@ function mfTone(kind, raw){
 }
 var MF_HZ_IN_ACTION = true;
 const MF_DL2_IC = '<svg class="mf-dl-ic" viewBox="0 0 16 16" aria-hidden="true"><line x1="8" y1="2.25" x2="8" y2="9.25"/><path d="M4.75 6 L8 9.25 L11.25 6"/><path d="M2.5 10.5 L2.5 12 C2.5 12.828 3.172 13.5 4 13.5 L12 13.5 C12.828 13.5 13.5 12.828 13.5 12 L13.5 10.5"/></svg>';
-const MF_PREV_IC = '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M5.25 2 L9 2 L12.75 5.75 L12.75 12 C12.75 13.105 11.855 14 10.75 14 L5.25 14 C4.145 14 3.25 13.105 3.25 12 L3.25 4 C3.25 2.895 4.145 2 5.25 2 Z"/><path d="M9 2 L9 4.75 C9 5.302 9.448 5.75 10 5.75 L12.75 5.75"/><path d="M4.75 9.5 C6.25 6.75 9.75 6.75 11.25 9.5 C9.75 12.25 6.25 12.25 4.75 9.5 Z"/><circle cx="8" cy="9.5" r="1.056" fill="currentColor" stroke="none"/></svg>';
+const MF_PREV_IC = '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2 8 C3.4 5.2 5.6 3.75 8 3.75 C10.4 3.75 12.6 5.2 14 8 C12.6 10.8 10.4 12.25 8 12.25 C5.6 12.25 3.4 10.8 2 8 Z"/><circle cx="8" cy="8" r="2.25"/></svg>';
 // Humanize as a pencil next to Delete: same rule as the old button (AI report delivered, AI score above 20%).
 function mfHzIcon(f){
   if (f.status !== 'completed' || f.check_type === 'sim_only' || !f.has_ai_report || !(Number(f.ai_score) > 20) || !mfHzBtn()) return '';
   const tip = escapeHtml(t('nav_humanizer'));
-  return `<button class="mf-hz-ic" type="button" onclick="goTab('humanizer')" title="${tip}" aria-label="${tip}">${MF_HZ_IC}</button>`;
+  return `<button class="mf-hz-ic" type="button" onclick="mfHzStudio('${f.id}', this)" title="${tip}" aria-label="${tip}">${MF_HZ_IC}</button>`;
+}
+// Humanize: fetches this check's AI report and the original file (both kept 24 hours) and opens them
+// straight in the Humanizer Studio, so the customer does not download and upload them again.
+// Missing original (old order, or a format the Studio does not read): the Studio opens with the report
+// already attached and asks for the file.
+var mfHzBusy = false;
+async function mfHzStudio(orderId, btn){
+  if (mfHzBusy) return;
+  const f = myFiles.find(x => x.id === orderId);
+  if (!f) return;
+  mfHzBusy = true;
+  if (btn) { btn.classList.add('busy'); btn.disabled = true; }
+  try {
+    const base = (f.file_name || f.display_id || 'file').replace(/\.[^.]+$/, '');
+    const [rep, doc] = await Promise.all([
+      mfReportBlob(orderId, 'ai').then(b => b ? new File([b], `AI_${base}.pdf`, { type: 'application/pdf' }) : null).catch(() => null),
+      mfSourceFile(f).catch(() => null),
+    ]);
+    goTab('humanizer');
+    await new Promise(r => setTimeout(r, 350));
+    hzTab('studio');
+    try { await hzStRestore(); } catch (e) {}
+    if (rep && doc && hzSt && hzSt.paras.some(hzxUpd) && !(await appConfirm(hzxT('replace_q'), { confirmLabel: hzxT('replace_btn') }))) return;
+    if (rep) hzStSetFile('rep', rep);
+    if (doc) hzStSetFile('doc', doc);
+    if (rep && doc) { await hzStAnalyze(); return; }
+    toast(hx(rep ? 'تعذّر جلب الملف الأصلي. أرفقه لفتح الاستوديو.' : 'تعذّر جلب تقرير الذكاء الاصطناعي. أرفق الملفين لفتح الاستوديو.',
+             rep ? 'Could not fetch the original file. Attach it to open the Studio.' : 'Could not fetch the AI report. Attach both files to open the Studio.'), 'info');
+  } finally {
+    mfHzBusy = false;
+    if (btn) { btn.classList.remove('busy'); btn.disabled = false; }
+  }
+}
+// The customer's own copy of the file that was checked (order-source-files, kept 24 hours).
+async function mfSourceFile(f){
+  const { data: list } = await supabaseClient.storage.from('order-source-files').list(f.id, { limit: 10 });
+  const obj = (list || []).find(o => /^source\.(docx|pdf)$/i.test(o.name));
+  if (!obj) return null;
+  const { data: blob, error } = await supabaseClient.storage.from('order-source-files').download(`${f.id}/${obj.name}`);
+  if (error || !blob) return null;
+  const ext = obj.name.split('.').pop().toLowerCase();
+  let name = f.file_name || `${f.display_id || 'file'}.${ext}`;
+  if (!new RegExp('\\.' + ext + '$', 'i').test(name)) name = name.replace(/\.[^.]+$/, '') + '.' + ext;
+  return new File([blob], name, { type: ext === 'pdf' ? 'application/pdf' : 'application/vnd.openxmlformats-officedocument.wordprocessingml.document' });
+}
+// One report as a Blob (the same get-report call as the download buttons).
+async function mfReportBlob(orderId, kind){
+  const { data: { session } } = await supabaseClient.auth.getSession();
+  const res = await fetch(`${FN_BASE}/get-report`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${session?.access_token || ''}` },
+    body: JSON.stringify({ order_id: orderId, report_type: kind }),
+  });
+  if (!res.ok) return null;
+  const b = await res.blob();
+  return b && b.size ? b : null;
 }
 // Turnitin Studio column: "Preview" for a delivered file (its content comes in the next phase).
 function mfStudioCell(f){
@@ -17232,6 +17294,13 @@ async function hzDocDownloadDocx(){
 const HZ_W_NS = 'http://schemas.openxmlformats.org/wordprocessingml/2006/main';
 function hzInFallback(n){ for (let x = n; x; x = x.parentNode) if (x.localName === 'Fallback') return true; return false; }
 let hzSt = null, hzStFiles = { doc: null, rep: null }, hzStTimer = null, hzStSel = -1;
+function hzStSetFile(kind, f){
+  hzStFiles[kind] = f;
+  const el = document.getElementById(kind === 'doc' ? 'hzStDocName' : 'hzStRepName');
+  if (el) el.textContent = f.name;
+  const go = document.getElementById('hzStGo');
+  if (go) go.disabled = !(hzStFiles.doc && hzStFiles.rep);
+}
 function hzStPick(kind, inp){
   const f = inp.files?.[0]; inp.value = '';
   if (!f) return;
@@ -17483,6 +17552,7 @@ async function hzStRestore(){
     const db = await hzIdb();
     const d = await new Promise(ok => { const q = db.transaction('studio').objectStore('studio').get(hzDocKey()); q.onsuccess = () => ok(q.result); q.onerror = () => ok(null); });
     if (!d || !Array.isArray(d.paras) || !d.file) { hzxBootDone(); return; }
+    if (hzSt) return;   // a file was opened while this was loading (e.g. Humanize from My Files)
     hzSt = d; if (!hzSt.src) hzSt.src = 'report';
     hzSt.paras.forEach(hzxCur);
     hzxCards();
@@ -20583,8 +20653,8 @@ function buildMockOrderRow(){
       </div>
       <div class="mf-cell mf-order">PK-DEMO-001</div>
       <div class="mf-cell mf-time"><div>${ar?'منذ قليل':'Just now'}</div></div>
-      <div class="mf-cell mf-ai"><span class="mf-lbl">${escapeHtml(t('mf_col_ai'))}</span><button class="mf-dl ${mfTone('ai', '91%')}" type="button" onclick="event.preventDefault()"><span class="mf-dl-pct">91%</span>${MF_DL2_IC}</button></div>
-      <div class="mf-cell mf-sim"><span class="mf-lbl">${escapeHtml(t('mf_col_sim'))}</span><button class="mf-dl ${mfTone('sim', '12%')}" type="button" onclick="event.preventDefault()"><span class="mf-dl-pct">12%</span>${MF_DL2_IC}</button></div>
+      <div class="mf-cell mf-ai"><span class="mf-lbl">${escapeHtml(t('mf_col_ai'))}</span><button class="mf-dl ${mfTone('ai', '91%')}" type="button" onclick="event.preventDefault()"><span class="mf-dl-pct">91%</span>${MF_DL2_IC}<span class="mf-dl-word">${escapeHtml(t('mf_download'))}</span></button></div>
+      <div class="mf-cell mf-sim"><span class="mf-lbl">${escapeHtml(t('mf_col_sim'))}</span><button class="mf-dl ${mfTone('sim', '12%')}" type="button" onclick="event.preventDefault()"><span class="mf-dl-pct">12%</span>${MF_DL2_IC}<span class="mf-dl-word">${escapeHtml(t('mf_download'))}</span></button></div>
       <div class="mf-cell mf-studio"><span class="mf-lbl">Turnitin Studio</span><button class="mf-studio-btn" type="button" onclick="event.preventDefault()">${MF_PREV_IC}<span>${escapeHtml(t('mf_preview'))}</span></button></div>
       <div class="mf-cell mf-act"><button class="mf-del" type="button" disabled>${delIcon}</button></div>
     </div>`;
