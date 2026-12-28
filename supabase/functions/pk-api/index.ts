@@ -25,9 +25,10 @@ const FINAL = ["completed", "error", "rejected", "failed_invalid", "cancelled"];
 const PUBLIC_BASE = "https://www.pkchecker.com/v1";
 const MAX_BYTES = 50 * 1024 * 1024;
 const FORMATS = ["pdf", "docx", "doc", "txt", "odt"];
-// AI Highlights report (on, as on the site). TurniScan makes it for completed checks whose AI score is *%
-// or 1-19% and that are under 22,000 words. false = the option is ignored and the link is always null.
-const AI_HIGHLIGHTS_READY = true;
+// AI Highlights report. TurniScan makes it for completed checks whose AI score is *% or 1-19% and that
+// are under 22,000 words. false = the option is ignored and the link is always null.
+// Off (Dec 28, 2026): TurniScan dropped it (its AI report shows the score directly); hidden on the site too.
+const AI_HIGHLIGHTS_READY = false;
 
 const CORS = {
   "Access-Control-Allow-Origin": "*",
