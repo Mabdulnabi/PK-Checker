@@ -14551,6 +14551,9 @@ function addOrderToLocalState(orderRow, fileName, fileToSubmit, checkTypeDb, wil
 // transfer, then hands the file to the check provider. Handles all three
 // outcomes (manual-mode-disabled bailout, API success, API failure)
 // exactly as before extraction.
+// Upload, submission and acceptance need no popup: the badges in My Files show each step.
+// Only problems (busy queue, failure) still open one. true = the old success popups.
+var SUBMIT_SUCCESS_POPUPS = false;
 async function submitOrderViaApi(orderRow, fileToSubmit){
   // Mark the order as "uploading" in the DB BEFORE the slow file transfer
   // starts. This matters because large files (up to the 50MB limit) can
@@ -14571,7 +14574,7 @@ async function submitOrderViaApi(orderRow, fileToSubmit){
     const lm = orders.find(o => o.id === orderRow.id);
     if (lm) { lm.phase = 'floating'; lm.status = 'floating'; }
     renderOrders(); renderKpis();
-    await appAlert(
+    if (SUBMIT_SUCCESS_POPUPS) await appAlert(
       currentLang === 'ar'
         ? 'تم إرسال ملفك بنجاح وسيتم فحصه قريباً.'
         : 'Your file was submitted successfully and will be checked shortly.',
@@ -14599,7 +14602,7 @@ async function submitOrderViaApi(orderRow, fileToSubmit){
     const pendingOrder = orders.find(o => o.id === orderRow.id);
     if (pendingOrder) pendingOrder.phase = 'checking';
     renderOrders(); renderKpis();
-    await appAlert(currentLang === 'ar'
+    if (SUBMIT_SUCCESS_POPUPS) await appAlert(currentLang === 'ar'
       ? 'تم إرسال ملفك، وجاري التأكد من استلامه من خدمة الفحص. هيتحدث الطلب تلقائياً.'
       : 'Your file was sent. We are confirming it reached the check service; the order will update automatically.', {icon:'success'});
     return;
@@ -14613,7 +14616,7 @@ async function submitOrderViaApi(orderRow, fileToSubmit){
     }
     renderOrders();
     renderKpis();
-    await appAlert(currentLang==='ar' ? 'تم إرسال ملفك لخدمة الفحص بنجاح.' : 'Your file was submitted to the check service successfully.', {icon:'success'});
+    if (SUBMIT_SUCCESS_POPUPS) await appAlert(currentLang==='ar' ? 'تم إرسال ملفك لخدمة الفحص بنجاح.' : 'Your file was submitted to the check service successfully.', {icon:'success'});
   } else {
     // The order and the wallet deduction already happened — we do not
     // reverse them automatically here. Persist the failure reason so the
@@ -14648,7 +14651,7 @@ async function finalizeManualOrder(orderRow){
   if (localOrderManual) { localOrderManual.phase = 'floating'; localOrderManual.status = 'floating'; }
   renderOrders();
   renderKpis();
-  await appAlert(currentLang==='ar' ? 'تم إرسال ملفك لخدمة الفحص بنجاح.' : 'Your file was submitted to the check service successfully.', {icon:'success'});
+  if (SUBMIT_SUCCESS_POPUPS) await appAlert(currentLang==='ar' ? 'تم إرسال ملفك لخدمة الفحص بنجاح.' : 'Your file was submitted to the check service successfully.', {icon:'success'});
 }
 
 async function loadSlots(){
@@ -14790,6 +14793,9 @@ async function submitOrder(){
 
   const fileToSubmit = currentFile; // hold a reference: currentFile gets reset before the API call returns
   const fileName = fileToSubmit.name;
+  // The upload window closes as soon as the upload starts (not when it ends), so the customer never
+  // thinks it failed and sends the file again. My Files shows the progress with its badges.
+  if (typeof window._sfHandedOff === 'function') { try { window._sfHandedOff(); } catch {} window._sfHandedOff = null; }
   const checkTypeDb = checkType==='sim' ? 'sim_only' : 'sim_ai';
   // sim+AI used to always force the API path ("no manual alternative for
   // AI"), but the admin panel now has full manual-upload support for AI
@@ -14808,8 +14814,10 @@ async function submitOrder(){
     const orderRow = await insertOrderRow(fileName, fileToSubmit, checkTypeDb, willUseApi);
     window.PKSfx && PKSfx.play('submit');
 
-    // Best-effort temp copy of the original file — never blocks the check submission.
-    await backupOrderSourceFile(orderRow, fileToSubmit, fileName);
+    // Best-effort temp copy of the original file — never blocks the check submission. It now uploads
+    // alongside the check (it used to hold everything until it finished).
+    const backupJob = backupOrderSourceFile(orderRow, fileToSubmit, fileName);
+    if (typeof loadMyFiles === 'function') loadMyFiles();   // the new row (Uploading) shows at once
 
     // 2) Update local state to reflect the new order immediately (optimistic UI).
     // The slot is reserved by submit-check (API) or reserve-order-slot (manual).
@@ -14831,9 +14839,11 @@ async function submitOrder(){
       await reserveOrderSlot(orderRow);
       await finalizeManualOrder(orderRow);
     }
+    await backupJob;
     await loadSlots();
     renderKpis();
     updatePrice();
+    if (typeof loadMyFiles === 'function') loadMyFiles();
   } catch (err) {
     console.error('submitOrder failed:', err);
     const errMsg = err?.message || err?.toString() || '';
@@ -15709,7 +15719,9 @@ async function sfUploadFile(){
   pendingDocLang = sfFileLang;      // saved with the order (AI language badge)
   pendingGrantId = sfSelectedGrant.grant_id;
   btn.disabled = true;
+  let handedOff = false;
   window._sfHandedOff = () => {
+    handedOff = true;
     sfFile = null;
     _uploadAreaDone = true;
     closeSubmitFilesModal();
@@ -15718,6 +15730,9 @@ async function sfUploadFile(){
     await submitOrder();
   } finally {
     window._sfHandedOff = null;
+    // The window closed when the upload started; if it then failed (the error message already
+    // showed), the file is dropped so the customer simply uploads it again.
+    if (handedOff && currentFile) { currentFile = null; pendingWordCount = null; pendingDocLang = null; }
     btn.disabled = false;
     pendingGrantId = null;
     if (!currentFile) {

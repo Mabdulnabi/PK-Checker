@@ -2774,7 +2774,11 @@ function pkGoApp(tab, mode){
     setTimeout(() => el.classList.remove('show'), 4000);
   }
 
+  // A label that is not on the page (e.g. replaced by a spinner) is skipped instead of stopping the switch.
+  const AM_NULL_EL = { style: {}, classList: { add(){}, remove(){}, toggle(){} }, set textContent(v){}, set innerHTML(v){} };
+  function amSafeById(id){ return document.getElementById(id) || AM_NULL_EL; }
   function amSwitchToForm(formId){
+    const byId = amSafeById;
     const isTabForm = formId === 'login' || formId === 'signup';
     document.querySelectorAll('.am-form').forEach(f => f.classList.remove('show'));
     byId('am' + formId.charAt(0).toUpperCase() + formId.slice(1)).classList.add('show');
@@ -2902,7 +2906,7 @@ function pkGoApp(tab, mode){
       });
     }).catch(e => {
       showMsg('amLoginError', e.message);
-      btn.disabled = false; btn.innerHTML = '<span>' + L.login + '</span>';
+      btn.disabled = false; btn.innerHTML = '<span id="amLoginBtnText">' + L.loginBtn + '</span>';
     });
   });
 
@@ -2958,13 +2962,12 @@ function pkGoApp(tab, mode){
       });
     }).then(result => {
       showSuccessMsg('amSignupSuccess', result && result.needsEmailConfirmation ? L.confirmEmailSent : L.created);
-      setTimeout(() => {
-        amSwitchToForm('login');
-        btn.disabled = false; btn.innerHTML = '<span>' + L.signup + '</span>';
-      }, 2200);
+      // The button is freed first: a problem while switching forms can never leave it spinning.
+      btn.disabled = false; btn.innerHTML = '<span id="amSignupBtnText">' + L.signupBtn + '</span>';
+      setTimeout(() => { try { amSwitchToForm('login'); } catch (e) { console.error('amSwitchToForm', e); } }, 2200);
     }).catch(e => {
       showMsg('amSignupError', e.message);
-      btn.disabled = false; btn.innerHTML = '<span>' + L.signup + '</span>';
+      btn.disabled = false; btn.innerHTML = '<span id="amSignupBtnText">' + L.signupBtn + '</span>';
     });
   });
 

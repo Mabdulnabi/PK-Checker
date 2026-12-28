@@ -843,10 +843,11 @@ body {
       } else {
         showSuccess('signupSuccess', text[lang].created);
       }
+      // The button is freed first: a problem while switching forms can never leave it spinning.
+      btn.disabled = false;
+      btn.innerHTML = '<span>' + text[lang].signup + '</span>';
       setTimeout(function() {
-        switchToForm('login');
-        btn.disabled = false;
-        btn.innerHTML = '<span>' + text[lang].signup + '</span>';
+        try { switchToForm('login'); } catch (e) { console.error('switchToForm', e); }
       }, 2500);
     }).catch(function(e) {
       showError('signupError', e.message);
