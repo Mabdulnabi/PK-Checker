@@ -5,7 +5,7 @@
 create table if not exists public.rs_settings (
   id int primary key default 1 check (id = 1),
   is_public boolean not null default false,          -- off: test accounts only
-  trial_points int not null default 10,
+  trial_points int not null default 0,  -- free trial off (owner decision); set it from the admin to turn it back on
   trial_days int not null default 30,
   usd_rate numeric not null default 55,              -- EGP per USD, for the admin's cost/margin figures
   low_balance_usd numeric not null default 10,       -- admin alert under this estimated balance
