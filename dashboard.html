@@ -4173,8 +4173,18 @@ try { if (localStorage.getItem('pk-hz-nav') === '0') document.documentElement.cl
   .rs-st.done{background:#dcfce7;color:#15803d;} .rs-st.running{background:#ecfccb;color:#4d7c0f;} .rs-st.failed{background:#fee2e2;color:#b91c1c;}
   .rs-run .hz-copy{margin:0;flex:none;}
   .rs-prices{margin-top:12px;border:1px solid var(--paper-line);border-radius:12px;overflow:hidden;}
-  .rs-prices div{display:flex;justify-content:space-between;gap:8px;padding:6px 11px;font-size:12px;color:var(--muted);font-weight:600;}
-  .rs-prices div + div{border-top:1px solid var(--paper-line);}
+  .rs-prices details + details{border-top:1px solid var(--paper-line);}
+  .rs-prices summary{display:flex;align-items:center;gap:8px;padding:8px 11px;cursor:pointer;list-style:none;font-size:12.5px;font-weight:700;color:var(--navy);}
+  .rs-prices summary::-webkit-details-marker{display:none;}
+  .rs-prices summary::after{content:'';width:7px;height:7px;border:solid var(--muted);border-width:0 1.6px 1.6px 0;transform:rotate(45deg);margin-inline-start:4px;transition:transform .2s;}
+  .rs-prices details[open] summary::after{transform:rotate(-135deg);}
+  .rs-prices details[open] summary{background:color-mix(in srgb,var(--c) 8%,transparent);}
+  .rs-pg-ic{width:22px;height:22px;border-radius:7px;display:grid;place-items:center;background:color-mix(in srgb,var(--c) 14%,transparent);color:var(--c);flex:none;}
+  .rs-pg-ic svg{width:13px;height:13px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;}
+  .rs-pg-n{flex:1;}
+  .rs-prices summary i{font-style:normal;font-size:11px;color:var(--c);background:color-mix(in srgb,var(--c) 12%,transparent);border-radius:999px;padding:1px 7px;}
+  .rs-prices button{display:flex;width:100%;justify-content:space-between;gap:8px;padding:6px 11px;padding-inline-start:41px;font:inherit;font-size:12px;color:var(--muted);font-weight:600;background:none;border:0;border-top:1px dashed var(--paper-line);cursor:pointer;text-align:start;}
+  .rs-prices button:hover{color:var(--c);background:color-mix(in srgb,var(--c) 5%,transparent);}
   .rs-prices b{color:var(--navy);white-space:nowrap;}
   @media print{ body.rs-printing > *:not(#rsPrint){display:none !important;} #rsPrint{display:block !important;} }
   #rsPrint{display:none;}
@@ -22290,7 +22300,7 @@ function rsPaintTabs(){
     `<button type="button" role="tab" class="rs-sub${x.id === rsTool ? ' on' : ''}" data-rs="${x.id}" onclick="rsPickTool('${x.id}')"><span class="si">${rsSvg(x.ic)}</span><span class="sn"><b>${escapeHtml(t('rs_t_' + x.id))}</b><small><span class="latin">${rsPts(x.id)}</span> ${escapeHtml(t('rs_points'))}</small></span>${x.nw ? `<i class="rs-new">${escapeHtml(t('nav_badge_new') || 'جديد')}</i>` : ''}</button>`).join('');
   requestAnimationFrame(() => { gbox.querySelector('.on')?.scrollIntoView({ inline: 'nearest', block: 'nearest' }); box.querySelector('.on')?.scrollIntoView({ inline: 'nearest', block: 'nearest' }); rsArrows(); });
 }
-function rsPickGroup(id){ rsGroupTool[rsGroup] = rsTool; rsGroup = id; rsTool = rsGroupTool[id] || ''; rsPaintTabs(); rsPickTool(rsTool); }
+function rsPickGroup(id){ rsGroupTool[rsGroup] = rsTool; rsGroup = id; rsTool = rsGroupTool[id] || ''; rsPaintTabs(); rsPickTool(rsTool); const d = document.querySelector(`#rsPrices details[data-g="${id}"]`); if (d) d.open = true; }
 // Arrows: shown only on the side where more tabs are hidden.
 function rsArrows(){
   document.querySelectorAll('#pane-research .rs-row').forEach(w => {
@@ -22365,8 +22375,19 @@ function rsPaintStatus(){
   document.getElementById('rskPlanSub').textContent = k && d.next_expiry ? t('rs_k_exp').replace('{d}', hzDay(d.next_expiry)) : k && d.kind === 'paid' ? t('rs_pack_life') : '';
   document.getElementById('rskDone').textContent = hzFmt(d.done || 0);
   document.getElementById('rskFailed').textContent = hzFmt(d.failed || 0);
-  document.getElementById('rsPrices').innerHTML = RS_TOOLS.filter(x => d.tools?.[x.id]?.on !== false)
-    .map(x => `<div><span>${escapeHtml(t('rs_t_' + x.id))}</span><b><span class="latin">${rsPts(x.id)}</span> ${escapeHtml(t('rs_points'))}</b></div>`).join('');
+  rsPaintPrices();
+}
+// Points per tool, grouped like the tabs (each group folds; the group open in the tabs is unfolded).
+// Clicking a tool opens it.
+function rsPaintPrices(){
+  const box = document.getElementById('rsPrices'); if (!box || !rsState) return;
+  const open = new Set([...box.querySelectorAll('details[open]')].map(x => x.dataset.g));
+  if (!box.children.length || !open.size) open.add(rsGroup);
+  box.innerHTML = RS_GROUPS.map(g => {
+    const tools = RS_TOOLS.filter(x => x.g === g.id && rsOn(x)); if (!tools.length) return '';
+    return `<details data-g="${g.id}" style="--c:${g.c}"${open.has(g.id) ? ' open' : ''}><summary><span class="rs-pg-ic">${rsSvg(g.ic)}</span><span class="rs-pg-n">${escapeHtml(t('rs_g_' + g.id))}</span><i class="latin">${tools.length}</i></summary>${
+      tools.map(x => `<button type="button" onclick="rsPickTool('${x.id}');document.getElementById('rsPanel')?.scrollIntoView({behavior:'smooth',block:'start'})"><span>${escapeHtml(t('rs_t_' + x.id))}</span><b><span class="latin">${rsPts(x.id)}</span> ${escapeHtml(t('rs_points'))}</b></button>`).join('')}</details>`;
+  }).join('');
 }
 async function rsRenderPacks(repaint){
   const box = document.getElementById('rsPacks'); if (!box) return;
