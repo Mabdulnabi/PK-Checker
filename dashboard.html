@@ -10519,6 +10519,42 @@ function pkSetStudio(kind, file){
     if (window._pkOnlineCh && window._pkPresence) { Object.assign(window._pkPresence, window._pkStudio); window._pkOnlineCh.track(window._pkPresence); }
   } catch (e) {}
 }
+// ---- Online status for the admin ----
+// A visit starts when the page opens, and goes on through reloads and short breaks; a gap of more than
+// 30 minutes starts a new one. (Before this, a phone tab left open for days came back "online since 2 days".)
+function pkVisitStart(){
+  const now = Date.now(); let v = null;
+  try { v = JSON.parse(localStorage.getItem('pk-visit') || 'null'); } catch (e) {}
+  if (!v || !v.start || now - (v.last || 0) > 30 * 60e3) v = { start: now };
+  v.last = now;
+  try { localStorage.setItem('pk-visit', JSON.stringify(v)); } catch (e) {}
+  return new Date(v.start).toISOString();
+}
+// The customer is shown online only while the page is in front: hidden for 2 minutes (another tab, the phone
+// locked, the app in the background) takes them off the list, and coming back puts them on again. Closing the
+// page takes them off at once (pagehide also fires on phones, where beforeunload often does not).
+// While the page is in front, seen_at is refreshed every 4 minutes; the admin hides entries not refreshed.
+function pkPresenceWatch(ch, siteCh){
+  let away = null, on = !document.hidden;
+  const show = () => {
+    if (on) return; on = true;
+    Object.assign(window._pkPresence, { joined_at: pkVisitStart(), seen_at: new Date().toISOString() });
+    try { ch.track(window._pkPresence); siteCh.track({ online_at: new Date().toISOString() }); } catch (e) {}
+  };
+  const hide = () => { if (!on) return; on = false; try { pkVisitStart(); ch.untrack(); siteCh.untrack(); } catch (e) {} };
+  document.addEventListener('visibilitychange', () => {
+    clearTimeout(away);
+    if (document.hidden) away = setTimeout(hide, 2 * 60e3); else show();
+  });
+  setInterval(() => {
+    if (document.hidden || !on) return;
+    window._pkPresence.seen_at = new Date().toISOString(); pkVisitStart();
+    try { ch.track(window._pkPresence); } catch (e) {}
+  }, 4 * 60e3);
+  const bye = () => { try { hide(); supabaseClient.removeChannel(ch); supabaseClient.removeChannel(siteCh); } catch (e) {} };
+  window.addEventListener('pagehide', bye);
+  window.addEventListener('beforeunload', bye);
+}
 function pkSetArea(area){
   try { setTimeout(pkFaqChips, 400); } catch (e) {}
   if (!area || area === window._pkArea) return;
@@ -20234,9 +20270,8 @@ async function refreshCheckSettings(){
       config: { presence: { key: PROKEYS_USER_ID } }
     });
     sitePresenceChannel.subscribe(async (status) => {
-      if (status === 'SUBSCRIBED') await sitePresenceChannel.track({ online_at: new Date().toISOString() });
+      if (status === 'SUBSCRIBED' && !document.hidden) await sitePresenceChannel.track({ online_at: new Date().toISOString() });
     });
-    window.addEventListener('beforeunload', () => supabaseClient.removeChannel(sitePresenceChannel));
 
     // Admin online-users panel — join shared presence channel with profile data.
     // We defer slightly so currentUser is populated by loadUserProfile().
@@ -20246,20 +20281,21 @@ async function refreshCheckSettings(){
         : 0;
       const onlineCh = supabaseClient.channel('prokeys-online');
       // The page they are on travels with it, and is updated on every tab change (pkSetArea).
+      // joined_at is the start of this visit (pkVisitStart), seen_at the last time the page was in front.
       window._pkPresence = {
         user_id: PROKEYS_USER_ID,
         name: currentUser.name || '',
         pk: pkNum || 0,
         email: currentUser.email || '',
-        joined_at: new Date().toISOString(),
+        joined_at: pkVisitStart(), seen_at: new Date().toISOString(),
         page: window._pkArea, page_label: pkAreaLabel(window._pkArea), page_at: new Date().toISOString(),
         ...(window._pkStudio || {}),
       };
       window._pkOnlineCh = onlineCh;
       onlineCh.subscribe(async (status) => {
-        if (status === 'SUBSCRIBED') await onlineCh.track(window._pkPresence);
+        if (status === 'SUBSCRIBED' && !document.hidden) await onlineCh.track(window._pkPresence);
       });
-      window.addEventListener('beforeunload', () => supabaseClient.removeChannel(onlineCh));
+      pkPresenceWatch(onlineCh, sitePresenceChannel);
     }, 1500);
   }
 })();

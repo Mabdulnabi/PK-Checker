@@ -5635,6 +5635,7 @@ function initOnlinePresence(){
     _renderOnlineUsers();
   })
   .subscribe();
+  setInterval(_renderOnlineUsers, 60e3);
 }
 
 // Each missing profile is asked for once (a customer without a profile row would otherwise be
@@ -5656,7 +5657,11 @@ async function _fetchMissingOnlineProfiles(){
 
 function _renderOnlineUsers(){
   const byUser = {};
-  Object.values(_onlinePresenceMap).forEach(p => {
+  // Leftovers are skipped: a page that sends seen_at refreshes it every 4 minutes while in front, so one not
+  // refreshed for 12 minutes is asleep; an older page (no seen_at) is skipped after 12 hours.
+  const now = Date.now();
+  const fresh = (p) => p.seen_at ? now - Date.parse(p.seen_at) < 12 * 60e3 : !p.joined_at || now - Date.parse(p.joined_at) < 12 * 3600e3;
+  Object.values(_onlinePresenceMap).filter(fresh).forEach(p => {
     const cur = byUser[p.user_id];
     if (!cur || String(p.page_at || p.joined_at || '') > String(cur.page_at || cur.joined_at || '')) byUser[p.user_id] = p;
   });
