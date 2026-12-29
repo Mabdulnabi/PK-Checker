@@ -10,7 +10,7 @@
 (function () {
   var PK_SNOW = true;
   // 'crystal' = six-armed snowflakes that turn as they drift (the page's last demo); 'dots' = round flakes.
-  var PK_SNOW_STYLE = 'crystal';
+  var PK_SNOW_STYLE = 'dots';
   // How far down the screen the snow falls (0.25 = the top quarter); it fades out before that line.
   // The fall is quicker in a shorter band, so the flakes keep about the same speed. 1 = the whole screen.
   var PK_SNOW_ZONE = 0.25;
