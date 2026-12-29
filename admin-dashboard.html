@@ -1613,6 +1613,7 @@ html[dir="rtl"] .profile-popup{border-radius:20px 0 0 20px;}
         <div class="side-item on" data-tab="overview" style="--tc:#6366f1" onclick="switchTab('overview')"><span class="sid-chip"><span class="ic" data-icon-key="admin_nav_overview">◷</span></span><span data-i18n="nav_overview">Dashboard</span></div>
         <div class="side-item" data-tab="orders" style="--tc:#2563eb" onclick="switchTab('orders')"><span class="sid-chip"><span class="ic" data-icon-key="admin_nav_orders">▤</span></span><span data-i18n="nav_orders">الطلبات</span></div>
         <div class="side-item" data-tab="humanizer" style="--tc:#0d9488" onclick="switchTab('humanizer')"><span class="sid-chip"><span class="ic" data-icon-key="admin_nav_humanizer"><svg viewBox="0 0 16 16" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"><path d="M8.457 5.957 L10.043 7.543 C10.433 7.933 10.433 8.567 10.043 8.957 L5.543 13.457 C5.355 13.645 5.101 13.75 4.836 13.75 L2.25 13.75 L2.25 11.164 C2.25 10.899 2.355 10.645 2.543 10.457 L7.043 5.957 C7.433 5.567 8.067 5.567 8.457 5.957 Z"/><line x1="6.25" y1="6.75" x2="9.25" y2="9.75"/><path d="M12 1.75 C12.225 3.212 12.787 3.775 14.25 4 C12.787 4.225 12.225 4.787 12 6.25 C11.775 4.787 11.213 4.225 9.75 4 C11.213 3.775 11.775 3.212 12 1.75 Z"/></svg></span></span><span data-i18n="nav_humanizer">أنسنة النصوص</span></div>
+        <div class="side-item" data-tab="research" style="--tc:#7c3aed" onclick="switchTab('research')"><span class="sid-chip"><span class="ic" data-icon-key="admin_nav_research"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5V5a2 2 0 0 1 2-2h11v13H6a2 2 0 0 0-2 2z"/><path d="M4 19.5A2 2 0 0 0 6 21h11"/><circle cx="16.5" cy="16.5" r="3"/><path d="M18.7 18.7L21 21"/></svg></span></span><span data-i18n="nav_research">الباحث الأكاديمي</span><b id="rsaNavDot" hidden style="margin-inline-start:auto;width:9px;height:9px;border-radius:50%;background:#e11d48;display:inline-block"></b></div>
         <div class="side-item" data-tab="payments" style="--tc:#059669" onclick="switchTab('payments')"><span class="sid-chip"><span class="ic" data-icon-key="admin_nav_payments">💳</span></span><span data-i18n="nav_payments">المدفوعات</span></div>
         <div class="sid-section" data-i18n="adm_sec_customers">العملاء والتواصل</div>
         <div class="side-item" data-tab="accounts" style="--tc:#ea580c" onclick="switchTab('accounts')"><span class="sid-chip"><span class="ic" data-icon-key="admin_nav_accounts">👤</span></span><span data-i18n="nav_accounts">إدارة الحسابات</span><span class="side-badge side-count" id="usersSideBadge" style="display:none;" title="عدد المستخدمين" data-i18n-title="lbl_users"></span></div>
@@ -2423,6 +2424,52 @@ html[dir="rtl"] .profile-popup{border-radius:20px 0 0 20px;}
           <div class="da-filters" id="daLogFilters"></div>
           <div style="overflow-x:auto;"><table class="tbl" id="daLog"></table></div>
           <div class="da-pager" id="daLogPager"></div>
+        </div>
+      </div>
+
+      <!-- Research Assistant (SciSpace): estimated balance, settings, tool points, packs, requests. Logic: rsa* -->
+      <div class="tabpane hza-ext" id="tab-research">
+        <style>
+          #tab-research .hzk-bal{--kl:#7c3aed;--kl-wash:rgba(124,58,237,.10);}
+          #tab-research .hzk-bal.low{--kl:#e11d48;--kl-wash:rgba(225,29,72,.10);}
+          #tab-research .hzk-cost{--kl:#f59e0b;--kl-wash:rgba(245,158,11,.10);}
+          #tab-research .rsa-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px;margin-bottom:14px;}
+          @media (max-width:1000px){#tab-research .rsa-grid{grid-template-columns:1fr;}}
+          #tab-research .rsa-box{background:var(--paper);border:1px solid var(--paper-line);border-radius:16px;padding:14px 16px;}
+          #tab-research .rsa-box h4{margin:0 0 10px;font-size:14px;color:var(--ink);display:flex;align-items:center;justify-content:space-between;gap:8px;}
+          #tab-research .rsa-note{font-size:11.5px;color:var(--muted);font-weight:700;line-height:1.7;margin:8px 0 0;}
+          #tab-research .rsa-warn{border:1px solid #fecdd3;background:#fff1f2;color:#be123c;border-radius:12px;padding:10px 12px;font-size:12.5px;font-weight:800;margin-bottom:14px;}
+          [data-theme="dark"] #tab-research .rsa-warn{background:rgba(225,29,72,.1);border-color:rgba(225,29,72,.35);}
+          #tab-research .tbl input[type=number]{width:80px;}
+          #tab-research .rsa-tw{overflow-x:auto;border:1px solid var(--paper-line);border-radius:12px;}
+        </style>
+        <div id="rsaWarn"></div>
+        <div class="hzk-row" id="rsaKpis"><div class="hza-empty">…</div></div>
+        <div class="rsa-grid">
+          <div class="rsa-box">
+            <h4><span id="rsaBalTitle"></span><span class="hza-muted" id="rsaSynced"></span></h4>
+            <div class="hza-form">
+              <label><span id="rsaSyncLbl"></span><input type="number" id="rsaSyncAmt" step="0.01" min="0" placeholder="0.00"></label>
+              <button class="hza-btn blue" onclick="rsaLedger('sync')" id="rsaSyncBtn"></button>
+              <label><span id="rsaTopLbl"></span><input type="number" id="rsaTopAmt" step="0.01" min="0" placeholder="50"></label>
+              <button class="hza-btn green" onclick="rsaLedger('topup')" id="rsaTopBtn"></button>
+            </div>
+            <p class="rsa-note" id="rsaBalNote"></p>
+            <div class="rsa-tw" style="margin-top:10px"><table class="tbl" id="rsaLedger"></table></div>
+          </div>
+          <div class="rsa-box">
+            <h4 id="rsaSetTitle"></h4>
+            <div class="hza-form" id="rsaSettings"></div>
+            <p class="rsa-note" id="rsaSetNote"></p>
+          </div>
+        </div>
+        <div class="rsa-grid">
+          <div class="rsa-box" style="grid-column:1/-1"><h4 id="rsaToolsTitle"></h4><div class="rsa-tw"><table class="tbl" id="rsaTools"></table></div><p class="rsa-note" id="rsaToolsNote"></p></div>
+          <div class="rsa-box"><h4 id="rsaPacksTitle"></h4><div class="rsa-tw"><table class="tbl" id="rsaPacks"></table></div></div>
+        </div>
+        <div class="rsa-box">
+          <h4><span id="rsaRunsTitle"></span><span class="hza-form"><input id="rsaSearch" placeholder="PK / PKR-…" onkeydown="if(event.key==='Enter')rsaRuns()"><button class="hza-btn" onclick="rsaRuns()" id="rsaRefresh"></button></span></h4>
+          <div class="rsa-tw"><table class="tbl" id="rsaRuns"></table></div>
         </div>
       </div>
 
@@ -4868,6 +4915,7 @@ function switchTab(tab){
   if (tab === 'reviews') loadReviewsTab();
   if (tab === 'devapi') loadDevApiTab();
   if (tab === 'humanizer') loadHumanizerTab();
+  if (tab === 'research' && typeof loadResearchTab === 'function') loadResearchTab();
   if (tab === 'heatmap' && typeof loadHeatmap === 'function') loadHeatmap();
   if (tab === 'broadcast') initBroadcastTab();
   if (tab === 'activity') initActivityTab();
@@ -7216,6 +7264,12 @@ const UI_ICON_MAP=[
   {key:'hz_kpi_plan',imgSize:'18px',label_ar:'بطاقة الباقة الحالية',label_en:'Current pack card',context_ar:'بطاقات حالة أعلى تاب أنسنة النصوص',context_en:'Status cards, AI Humanizer tab',defaultSvg:'<svg viewBox="0 0 24 24" style="width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;"><path d="M12 3l8 4.5-8 4.5-8-4.5z"/><path d="M4 12l8 4.5 8-4.5"/><path d="M4 16.5L12 21l8-4.5"/></svg>',section:'humanizer',section_ar:'أيقونات أنسنة النصوص',section_en:'AI Humanizer icons'},
   {key:'hz_kpi_service',imgSize:'18px',label_ar:'بطاقة حالة الخدمة',label_en:'Service status card',context_ar:'بطاقات حالة أعلى تاب أنسنة النصوص',context_en:'Status cards, AI Humanizer tab',defaultSvg:'<svg viewBox="0 0 24 24" style="width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;"><path d="M13 2L4.5 13.5H11L10 22l8.5-11.5H12z"/></svg>',section:'humanizer',section_ar:'أيقونات أنسنة النصوص',section_en:'AI Humanizer icons'},
   {key:'hz_kpi_runs',imgSize:'18px',label_ar:'بطاقة العمليات الناجحة والفاشلة',label_en:'Successful / failed runs card',context_ar:'بطاقات حالة أعلى تاب أنسنة النصوص',context_en:'Status cards, AI Humanizer tab',defaultSvg:'<svg viewBox="0 0 24 24" style="width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;"><circle cx="12" cy="12" r="9"/><path d="M8 12.5l2.5 2.5L16 9.5"/></svg>',section:'humanizer',section_ar:'أيقونات أنسنة النصوص',section_en:'AI Humanizer icons'},
+  {key:'tab_research',imgSize:'20px',label_ar:'تاب الباحث الأكاديمي',label_en:'Research Assistant tab',context_ar:'شريط التنقل الرئيسي',context_en:'Main nav bar',defaultSvg:'<svg viewBox="0 0 24 24" style="width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;"><path d="M4 19.5V5a2 2 0 0 1 2-2h11v13H6a2 2 0 0 0-2 2z"/><path d="M4 19.5A2 2 0 0 0 6 21h11"/><circle cx="16.5" cy="16.5" r="3"/><path d="M18.7 18.7L21 21"/></svg>',section:'research',section_ar:'أيقونات الباحث الأكاديمي',section_en:'Research Assistant icons'},
+  {key:'rs_kpi_points',imgSize:'18px',label_ar:'بطاقة رصيد النقاط',label_en:'Points balance card',context_ar:'بطاقات حالة أعلى تاب الباحث الأكاديمي',context_en:'Status cards, Research Assistant tab',defaultSvg:'<svg viewBox="0 0 24 24" style="width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;"><circle cx="12" cy="12" r="9"/><path d="M12 7v10M8.5 9.5h5a2 2 0 0 1 0 4h-3a2 2 0 0 0 0 4h5"/></svg>',section:'research',section_ar:'أيقونات الباحث الأكاديمي',section_en:'Research Assistant icons'},
+  {key:'rs_kpi_plan',imgSize:'18px',label_ar:'بطاقة الباقة الحالية',label_en:'Current pack card',context_ar:'بطاقات حالة أعلى تاب الباحث الأكاديمي',context_en:'Status cards, Research Assistant tab',defaultSvg:'<svg viewBox="0 0 24 24" style="width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;"><path d="M12 3l8 4.5-8 4.5-8-4.5z"/><path d="M4 12l8 4.5 8-4.5"/><path d="M4 16.5L12 21l8-4.5"/></svg>',section:'research',section_ar:'أيقونات الباحث الأكاديمي',section_en:'Research Assistant icons'},
+  {key:'rs_kpi_service',imgSize:'18px',label_ar:'بطاقة حالة الخدمة',label_en:'Service status card',context_ar:'بطاقات حالة أعلى تاب الباحث الأكاديمي',context_en:'Status cards, Research Assistant tab',defaultSvg:'<svg viewBox="0 0 24 24" style="width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;"><path d="M13 2L4.5 13.5H11L10 22l8.5-11.5H12z"/></svg>',section:'research',section_ar:'أيقونات الباحث الأكاديمي',section_en:'Research Assistant icons'},
+  {key:'rs_kpi_runs',imgSize:'18px',label_ar:'بطاقة الطلبات الناجحة',label_en:'Successful requests card',context_ar:'بطاقات حالة أعلى تاب الباحث الأكاديمي',context_en:'Status cards, Research Assistant tab',defaultSvg:'<svg viewBox="0 0 24 24" style="width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;"><circle cx="12" cy="12" r="9"/><path d="M8 12.5l2.5 2.5L16 9.5"/></svg>',section:'research',section_ar:'أيقونات الباحث الأكاديمي',section_en:'Research Assistant icons'},
+  {key:'admin_nav_research',imgSize:'18px',label_ar:'أيقونة "الباحث الأكاديمي"',label_en:'"Research Assistant" nav icon',context_ar:'القائمة الجانبية للأدمن — تاب الباحث الأكاديمي',context_en:'Admin sidebar — Research Assistant tab',defaultSvg:'<svg viewBox="0 0 24 24" style="width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;"><path d="M4 19.5V5a2 2 0 0 1 2-2h11v13H6a2 2 0 0 0-2 2z"/><path d="M4 19.5A2 2 0 0 0 6 21h11"/><circle cx="16.5" cy="16.5" r="3"/><path d="M18.7 18.7L21 21"/></svg>',section:'research',section_ar:'أيقونات الباحث الأكاديمي',section_en:'Research Assistant icons'},
   {key:'nc_balance',imgSize:'18px',label_ar:'بطاقة الفحوصات المتبقية',label_en:'Slots remaining card',context_ar:'بطاقات حالة أعلى تاب فحص جديد',context_en:'Status cards, New Check tab',defaultSvg:'<svg viewBox="0 0 24 24" style="width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:2;"><circle cx="12" cy="12" r="9"/><path d="M12 7v10M9 9.5c0-1.4 1.3-2.5 3-2.5s3 1 3 2.2c0 2.8-6 1.8-6 5 0 1.4 1.3 2.3 3 2.3s3-1 3-2.3"/></svg>',section:'newcheck',section_ar:'أيقونات فحص جديد',section_en:'New Check icons'},
   {key:'nc_floating',imgSize:'18px',label_ar:'بطاقة تاريخ انتهاء الفحوصات',label_en:'Slots expiry date card',context_ar:'بطاقات حالة أعلى تاب فحص جديد',context_en:'Status cards, New Check tab',defaultSvg:'<svg viewBox="0 0 24 24" style="width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:2;"><path d="M6 2h12M6 22h12M7 2c0 5 5 6 5 10s-5 5-5 10M17 2c0 5-5 6-5 10s5 5 5 10"/></svg>',section:'newcheck',section_ar:'أيقونات فحص جديد',section_en:'New Check icons'},
   {key:'nc_plan',imgSize:'18px',label_ar:'بطاقة الخطة الحالية (فحوصات آخر 30 يوم)',label_en:'Current Plan card (checks in the last 30 days)',context_ar:'بطاقات حالة أعلى تاب فحص جديد',context_en:'Status cards, New Check tab',defaultSvg:'<svg viewBox="0 0 24 24" style="width:20px;height:20px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;"><path d="M3 8l4.5 4L12 5l4.5 7L21 8l-2 11H5z"/><path d="M5 19h14"/></svg>',section:'newcheck',section_ar:'أيقونات فحص جديد',section_en:'New Check icons'},
@@ -13976,7 +14030,7 @@ const CUST_TAB_KEY = { 'new-check': 'nav_new_check', orders: 'nav_orders', walle
 const CUST_TAB_FALLBACK = { 'new-check': ['فحص جديد', 'New Check'], orders: ['ملفاتي', 'My files'], wallet: ['المحفظة', 'Wallet'],
   'my-history': ['السجل', 'History'], academic: ['الأدوات الأكاديمية', 'Academic Tools'], focus: ['وضع التركيز', 'Focus mode'],
   support: ['الدعم', 'Support'], 'my-profile': ['حسابي', 'My Account'], 'dev-api': ['Developer API', 'Developer API'],
-  humanizer: ['أنسنة النصوص', 'AI Humanizer'], reviews: ['التقييمات', 'Reviews'] };
+  humanizer: ['أنسنة النصوص', 'AI Humanizer'], research: ['الباحث الأكاديمي', 'Research Assistant'], reviews: ['التقييمات', 'Reviews'] };
 const AC_SUB_NAME = { store: ['المتجر', 'Store'], orders: ['طلباتي', 'My orders'], wallet: ['المحفظة', 'Wallet'], checkout: ['الدفع', 'Checkout'] };
 function custText(key){
   const l = admAr() ? 'ar' : 'en';
@@ -14186,4 +14240,132 @@ function admTitleIcons(){
   admChatBubbleSync();
   ovPaintRefreshed();
 })();
+</script>
+<script>
+/* ===== Admin: Research Assistant (SciSpace) =====
+   SciSpace has no balance endpoint: the balance shown is an estimate = last synced balance + top-ups - each run's real cost. */
+Object.assign(I18N.ar, { nav_research: 'الباحث الأكاديمي' });
+Object.assign(I18N.en, { nav_research: 'Research Assistant' });
+const ra = (a, e) => currentLang === 'en' ? e : a;
+const RSA_TOOL = { search: ['البحث عن مراجع', 'Find sources'], summary: ['تلخيص ملف', 'Summarise a file'], compare: ['مقارنة الأوراق', 'Compare papers'],
+  review: ['مراجعة قبل التسليم', 'Pre-submission review'], litreview: ['مراجعة أدبيات', 'Literature review'], cite: ['اقتراح مراجع (الاستوديو)', 'Suggest references (studio)'] };
+const rsaTool = (id) => (RSA_TOOL[id] || [id, id])[currentLang === 'en' ? 1 : 0];
+const rsaUsd = (v, d = 2) => v == null ? '—' : '$' + Number(v).toFixed(d);
+const rsaN = (v) => Number(v || 0).toLocaleString('en-US');
+let rsaO = null;
+async function loadResearchTab(){
+  const kp = document.getElementById('rsaKpis'); if (!kp) return;
+  const { data: o, error } = await supabaseClient.rpc('admin_rs_overview');
+  if (error || !o) { kp.innerHTML = `<div class="hza-empty">${ra('مقدرناش نحمّل البيانات', 'Could not load')}</div>`; return; }
+  rsaO = o; rsaPaint(); rsaRuns();
+}
+function rsaPaint(){
+  const o = rsaO; if (!o) return;
+  const b = o.balance || {}, st = o.settings || {}, rate = Number(st.usd_rate || 55);
+  const low = b.known && Number(b.balance_usd) < Number(st.low_balance_usd || 0);
+  document.getElementById('rsaNavDot').hidden = !low;
+  document.getElementById('rsaWarn').innerHTML = !b.known
+    ? `<div class="rsa-warn" style="background:#fffbeb;border-color:#fde68a;color:#92400e">${ra('لسه مدخلتش رصيد SciSpace. افتح صفحة Billing في لوحة SciSpace واكتب الرصيد هنا في «مزامنة الرصيد» علشان الحساب يبدأ.', 'No SciSpace balance yet. Open Billing in the SciSpace dashboard and enter the balance under "Sync balance" to start the estimate.')}</div>`
+    : low ? `<div class="rsa-warn">⚠️ ${ra(`رصيد SciSpace قرّب يخلص: حوالي ${rsaUsd(b.balance_usd)} (أقل من ${rsaUsd(st.low_balance_usd)}). اشحن من صفحة Billing أو فعّل Auto-recharge هناك.`, `SciSpace balance is low: about ${rsaUsd(b.balance_usd)} (under ${rsaUsd(st.low_balance_usd)}). Top up in Billing or turn on Auto-recharge there.`)}</div>` : '';
+  const card = (cls, ic, lbl, num, sub) => `<div class="hzk ${cls}"><div class="hzk-top"><div class="hzk-ic">${ic}</div><div class="hzk-body"><div class="hzk-lbl">${lbl}</div><div class="hzk-num">${num}</div>${sub ? `<div class="hzk-sub">${sub}</div>` : ''}</div></div></div>`;
+  const I = (p) => `<svg viewBox="0 0 24 24">${p}</svg>`;
+  document.getElementById('rsaKpis').innerHTML =
+      card('hzk-bal' + (low ? ' low' : ''), I('<rect x="2" y="6" width="20" height="13" rx="2"/><path d="M2 10h20M6 15h4"/>'), ra('رصيد SciSpace (تقديري)', 'SciSpace balance (est.)'), b.known ? rsaUsd(b.balance_usd) : '—', b.known ? `≈ ${rsaN(Math.round(b.balance_usd * rate))} ${ra('ج.م', 'EGP')}` : ra('محتاج مزامنة', 'needs sync'))
+    + card('hzk-cost', I('<path d="M3 17l6-6 4 4 8-8"/><path d="M14 7h7v7"/>'), ra('التكلفة', 'Cost'), rsaUsd(o.spent_30d), `${ra('النهارده', 'today')} ${rsaUsd(o.spent_today)} · ${ra('آخر 30 يوم', 'last 30 days')}`)
+    + card('hzk-runs', I('<circle cx="12" cy="12" r="9"/><path d="M8 12.5l2.5 2.5L16 9.5"/>'), ra('الطلبات (30 يوم)', 'Requests (30 days)'), rsaN(o.runs_30d), `${ra('النهارده', 'today')} ${rsaN(o.runs_today)} · ${rsaN(o.failed_30d)} ${ra('فشلت', 'failed')} · ${rsaN(o.running)} ${ra('شغالة', 'running')}`)
+    + card('hzk-sales', I('<path d="M12 2v20M17 6H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/>'), ra('مبيعات الباقات (30 يوم)', 'Pack sales (30 days)'), `${rsaN(o.sales_30d)} ${ra('ج.م', 'EGP')}`,
+        `${ra('الربح التقريبي', 'approx. profit')} ${rsaN(Math.round(o.sales_30d - o.spent_30d * rate))} ${ra('ج.م', 'EGP')}`);
+  // Balance book
+  document.getElementById('rsaBalTitle').textContent = ra('رصيد SciSpace', 'SciSpace balance');
+  document.getElementById('rsaSynced').textContent = b.synced_at ? ra('آخر مزامنة: ', 'Last sync: ') + new Date(b.synced_at).toLocaleString(currentLang === 'en' ? 'en-GB' : 'ar-EG') : '';
+  document.getElementById('rsaSyncLbl').textContent = ra('الرصيد الحقيقي ($)', 'Real balance ($)');
+  document.getElementById('rsaSyncBtn').textContent = ra('مزامنة الرصيد', 'Sync balance');
+  document.getElementById('rsaTopLbl').textContent = ra('مبلغ شحنته ($)', 'Amount added ($)');
+  document.getElementById('rsaTopBtn').textContent = ra('تسجيل شحن', 'Log top-up');
+  document.getElementById('rsaBalNote').textContent = ra('SciSpace مفيهوش API للرصيد، فالرقم ده تقديري: آخر رصيد دخّلته + اللي شحنته بعده − تكلفة كل طلب الحقيقية. كل فترة افتح Billing في SciSpace واعمل «مزامنة» بالرقم الحقيقي. البحث محسوب $0.015 للمرة.',
+    'SciSpace has no balance API, so this is an estimate: last synced balance + top-ups since − each request\'s real cost. Sync with the real figure from SciSpace Billing from time to time. Searches count $0.015 each.');
+  document.getElementById('rsaLedger').innerHTML = `<thead><tr><th>${ra('النوع', 'Type')}</th><th>${ra('المبلغ', 'Amount')}</th><th>${ra('الوقت', 'Time')}</th></tr></thead><tbody>${
+    (o.ledger || []).map(l => `<tr><td><span class="hza-pill ${l.kind === 'sync' ? 'info' : 'ok'}">${l.kind === 'sync' ? ra('مزامنة', 'Sync') : ra('شحن', 'Top-up')}</span></td><td class="hza-mono">${rsaUsd(l.amount_usd)}</td><td class="hza-muted">${new Date(l.created_at).toLocaleString(currentLang === 'en' ? 'en-GB' : 'ar-EG')}</td></tr>`).join('')
+    || `<tr><td colspan="3" class="hza-empty">${ra('مفيش حركات لسه', 'Nothing yet')}</td></tr>`}</tbody>`;
+  // Settings
+  document.getElementById('rsaSetTitle').textContent = ra('الإعدادات', 'Settings');
+  const f = (id, lbl, v, step) => `<label>${lbl}<input type="number" id="${id}" value="${v ?? ''}" step="${step || 1}" min="0" style="width:110px"></label>`;
+  document.getElementById('rsaSettings').innerHTML =
+      `<label>${ra('متاح لكل العملاء', 'Open to all customers')}<select id="rsaPublic"><option value="false"${st.is_public ? '' : ' selected'}>${ra('لا (حسابات التجربة بس)', 'No (test accounts only)')}</option><option value="true"${st.is_public ? ' selected' : ''}>${ra('أيوه', 'Yes')}</option></select></label>`
+    + f('rsaTrial', ra('نقاط التجربة المجانية', 'Free trial points'), st.trial_points)
+    + f('rsaTrialDays', ra('صلاحية التجربة (يوم)', 'Trial validity (days)'), st.trial_days)
+    + f('rsaRate', ra('سعر الدولار (ج.م)', 'USD rate (EGP)'), st.usd_rate, '0.5')
+    + f('rsaLow', ra('نبّهني لما الرصيد يقل عن ($)', 'Alert under ($)'), st.low_balance_usd, '1')
+    + `<button class="hza-btn solid" style="background:#7c3aed;border-color:#7c3aed" onclick="rsaSaveSettings()">${ra('حفظ', 'Save')}</button>`;
+  document.getElementById('rsaSetNote').textContent = ra(`التاب ظاهر دلوقتي لـ ${o.testers} حساب تجربة${st.is_public ? ' ولكل العملاء' : ' بس'}. لازم سر SCISPACE_API_KEY يكون متحط في Supabase (Edge Functions → Secrets) علشان الأدوات تشتغل.`,
+    `The tab is shown to ${o.testers} test account(s)${st.is_public ? ' and all customers' : ' only'}. The SCISPACE_API_KEY secret must be set in Supabase (Edge Functions → Secrets) for the tools to work.`);
+  // Tools: points, on/off, real cost (30 days) and margin at the cheapest point price
+  const packs = o.packs || []; const cheapest = packs.filter(p => p.is_active).reduce((m, p) => Math.min(m, Number(p.price_egp) / p.points), Infinity);
+  document.getElementById('rsaToolsTitle').innerHTML = `<span>${ra('أسعار الأدوات بالنقاط', 'Tool prices (points)')}</span><button class="hza-btn" onclick="rsaSaveTools()">${ra('حفظ', 'Save')}</button>`;
+  document.getElementById('rsaTools').innerHTML = `<thead><tr><th>${ra('الأداة', 'Tool')}</th><th>${ra('النقاط', 'Points')}</th><th>${ra('شغالة', 'On')}</th><th>${ra('متوسط التكلفة', 'Avg cost')}</th><th>${ra('أعلى تكلفة', 'Max cost')}</th><th>${ra('الهامش (أرخص نقطة)', 'Margin (cheapest point)')}</th></tr></thead><tbody>${
+    (o.tools || []).map(tl => { const c = (o.by_tool || {})[tl.id] || {}; const rev = isFinite(cheapest) ? tl.points * cheapest : null;
+      const m = rev && c.max_cost ? (rev / (c.max_cost * rate)) : null;
+      return `<tr><td><b>${rsaTool(tl.id)}</b>${c.runs ? `<div class="hza-muted">${rsaN(c.runs)} ${ra('طلب', 'runs')}</div>` : ''}</td><td><input type="number" min="0" data-tool="${tl.id}" value="${tl.points}"></td>
+        <td><input type="checkbox" data-tool-on="${tl.id}"${tl.is_active ? ' checked' : ''}></td><td class="hza-mono">${rsaUsd(c.avg_cost, 3)}</td><td class="hza-mono">${rsaUsd(c.max_cost, 3)}</td>
+        <td>${m == null ? '<span class="hza-muted">—</span>' : `<span class="hza-pill ${m >= 1.5 ? 'ok' : m >= 1.1 ? 'warn' : 'bad'}">×${m.toFixed(2)}</span>`}</td></tr>`; }).join('')}</tbody>`;
+  document.getElementById('rsaToolsNote').textContent = ra('الهامش = سعر النقاط بأرخص نقطة ÷ أعلى تكلفة حقيقية اتسجلت. أخضر من ×1.5، أصفر من ×1.1، أحمر أقل من كدا.', 'Margin = points at the cheapest point price ÷ the highest real cost seen. Green ≥ ×1.5, amber ≥ ×1.1, red below.');
+  document.getElementById('rsaPacksTitle').innerHTML = `<span>${ra('باقات النقاط', 'Points packs')}</span><button class="hza-btn" onclick="rsaSavePacks()">${ra('حفظ', 'Save')}</button>`;
+  document.getElementById('rsaPacks').innerHTML = `<thead><tr><th>${ra('الباقة', 'Pack')}</th><th>${ra('النقاط', 'Points')}</th><th>${ra('السعر (ج.م)', 'Price (EGP)')}</th><th>${ra('سعر النقطة', 'Per point')}</th><th>${ra('ظاهرة', 'Shown')}</th></tr></thead><tbody>${
+    packs.map(p => `<tr><td><b>${currentLang === 'en' ? p.name_en : p.name_ar}</b><div class="hza-muted">${p.expiry_days ? p.expiry_days + ra(' يوم', ' days') : ''}</div></td>
+      <td><input type="number" min="1" data-pack-pts="${p.id}" value="${p.points}"></td><td><input type="number" min="0" data-pack-price="${p.id}" value="${Number(p.price_egp)}"></td>
+      <td class="hza-mono">${(Number(p.price_egp) / p.points).toFixed(2)}</td><td><input type="checkbox" data-pack-on="${p.id}"${p.is_active ? ' checked' : ''}></td></tr>`).join('')}</tbody>`;
+  document.getElementById('rsaRunsTitle').textContent = ra('الطلبات', 'Requests');
+  document.getElementById('rsaRefresh').textContent = ra('تحديث', 'Refresh');
+}
+async function rsaSave(payload){
+  const { data, error } = await supabaseClient.rpc('admin_rs_save', { p: payload });
+  if (error || !data) { toast(ra('الحفظ فشل', 'Save failed'), 'error'); return; }
+  rsaO = data; rsaPaint(); toast(ra('اتحفظ ✓', 'Saved ✓'), 'success');
+}
+function rsaSaveSettings(){
+  rsaSave({ settings: { is_public: document.getElementById('rsaPublic').value === 'true', trial_points: Number(document.getElementById('rsaTrial').value),
+    trial_days: Number(document.getElementById('rsaTrialDays').value), usd_rate: Number(document.getElementById('rsaRate').value), low_balance_usd: Number(document.getElementById('rsaLow').value) } });
+}
+function rsaSaveTools(){
+  const tools = {}; document.querySelectorAll('#rsaTools [data-tool]').forEach(i => { tools[i.dataset.tool] = { points: Number(i.value), on: document.querySelector(`#rsaTools [data-tool-on="${i.dataset.tool}"]`).checked }; });
+  rsaSave({ tools });
+}
+function rsaSavePacks(){
+  const packs = {}; document.querySelectorAll('#rsaPacks [data-pack-pts]').forEach(i => { const id = i.dataset.packPts;
+    packs[id] = { points: Number(i.value), price_egp: Number(document.querySelector(`#rsaPacks [data-pack-price="${id}"]`).value), on: document.querySelector(`#rsaPacks [data-pack-on="${id}"]`).checked }; });
+  rsaSave({ packs });
+}
+async function rsaLedger(kind){
+  const inp = document.getElementById(kind === 'sync' ? 'rsaSyncAmt' : 'rsaTopAmt'); const v = Number(inp.value);
+  if (!(v >= 0) || inp.value === '' || (kind === 'topup' && v <= 0)) { toast(ra('اكتب مبلغ صحيح', 'Enter a valid amount'), 'error'); return; }
+  const ok = await adminConfirm(kind === 'sync' ? ra(`تسجيل رصيد SciSpace الحقيقي = $${v}؟`, `Set the real SciSpace balance to $${v}?`) : ra(`تسجيل شحن $${v}؟`, `Log a $${v} top-up?`), { icon: '💳', confirmLabel: ra('تأكيد', 'Confirm') });
+  if (!ok) return;
+  const { error } = await supabaseClient.rpc('admin_rs_ledger_add', { p_kind: kind, p_amount: v, p_note: null });
+  if (error) { toast(ra('فشل', 'Failed'), 'error'); return; }
+  inp.value = ''; loadResearchTab();
+}
+async function rsaRuns(){
+  const tb = document.getElementById('rsaRuns'); if (!tb) return;
+  const { data, error } = await supabaseClient.rpc('admin_rs_runs', { p_search: document.getElementById('rsaSearch').value || null, p_limit: 100 });
+  if (error) { tb.innerHTML = `<tr><td class="hza-empty">${ra('مقدرناش نحمّل الطلبات', 'Could not load')}</td></tr>`; return; }
+  const rate = Number(rsaO?.settings?.usd_rate || 55);
+  const st = { done: ['ok', ra('تم', 'Done')], running: ['vio', ra('شغال', 'Running')], failed: ['bad', ra('فشل', 'Failed')] };
+  tb.innerHTML = `<thead><tr><th>${ra('الكود', 'Code')}</th><th>${ra('العميل', 'Customer')}</th><th>${ra('الأداة', 'Tool')}</th><th>${ra('الموضوع / الملف', 'Topic / file')}</th><th>${ra('الحالة', 'Status')}</th><th>${ra('النقاط', 'Points')}</th><th>${ra('التكلفة', 'Cost')}</th><th>${ra('الوقت', 'Time')}</th></tr></thead><tbody>${
+    (data || []).map(r => { const s2 = st[r.status] || ['off', r.status]; const secs = r.finished_at ? Math.round((new Date(r.finished_at) - new Date(r.created_at)) / 1000) : null;
+      return `<tr><td class="hza-mono">${escapeHtml(r.display_id || '')}</td><td><span title="${escapeHtml(r.full_name || '')}"><b>PK${r.pk_number ?? '?'}</b></span></td><td>${rsaTool(r.tool)}</td>
+        <td><div class="hza-prev">${escapeHtml(r.file_name || r.title || '')}</div></td>
+        <td><span class="hza-pill ${s2[0]}">${s2[1]}</span>${r.refunded ? ` <span class="hza-pill warn">${ra('اترد', 'refunded')}</span>` : ''}${r.error_code ? `<div class="hza-mono hza-muted">${escapeHtml(r.error_code)}</div>` : ''}</td>
+        <td class="hza-mono">${r.points}</td><td class="hza-mono">${rsaUsd(r.cost_usd, 3)}${r.cost_usd != null ? `<div class="hza-muted">≈ ${(r.cost_usd * rate).toFixed(1)} ${ra('ج', 'EGP')}</div>` : ''}</td>
+        <td class="hza-muted">${new Date(r.created_at).toLocaleString(currentLang === 'en' ? 'en-GB' : 'ar-EG')}${secs != null ? `<div>${secs}s</div>` : ''}</td></tr>`; }).join('')
+    || `<tr><td colspan="8" class="hza-empty">${ra('مفيش طلبات لسه', 'No requests yet')}</td></tr>`}</tbody>`;
+}
+// Low-balance alert once the admin is signed in: red dot on the tab + one toast per session.
+setTimeout(async () => {
+  try {
+    const { data: o } = await supabaseClient.rpc('admin_rs_overview'); if (!o) return;
+    const b = o.balance || {}; const low = b.known && Number(b.balance_usd) < Number(o.settings?.low_balance_usd || 0);
+    const dot = document.getElementById('rsaNavDot'); if (dot) dot.hidden = !low;
+    if (low && !sessionStorage.getItem('rsa-low-told')) { sessionStorage.setItem('rsa-low-told', '1'); toast(ra(`⚠️ رصيد SciSpace قرّب يخلص (حوالي $${Number(b.balance_usd).toFixed(2)})`, `⚠️ SciSpace balance is low (about $${Number(b.balance_usd).toFixed(2)})`), 'error'); }
+  } catch (e) {}
+}, 9000);
 </script>
