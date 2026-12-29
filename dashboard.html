@@ -1220,12 +1220,16 @@
   .sidebar-nav > .sid-section{ flex:none; }
   /* Compact sidebar: every tab fits without a scrollbar */
   .sidebar-nav{ gap:2px; }
-  .sidebar-nav > .sidebar-item{ flex:none; padding:6px 12px; gap:16px; }
-  .sidebar-nav .sid-chip{ width:30px; height:30px; border-radius:9px; }
-  .sidebar-nav .sid-chip svg{ width:19px; height:19px; }
-  .sidebar-nav > .sidebar-item > span{ font-size:13.5px; }
-  .sidebar-nav > .sid-section{ padding:8px 14px 2px; }
-  @media (max-height:800px){
+  .sidebar-nav > .sidebar-item{ flex:none; padding:5px 12px; gap:18px; }
+  .sidebar-nav .sid-chip{ width:32px; height:32px; border-radius:9px; }
+  .sidebar-nav .sid-chip svg{ width:20px; height:20px; }
+  .sidebar-nav > .sidebar-item > span{ font-size:14px; }
+  .sidebar-nav > .sid-section{ padding:7px 14px 2px; }
+  @media (max-height:760px){
+    .sidebar-nav > .sidebar-item{ padding:3px 12px; }
+    .sidebar-nav > .sid-section{ padding:4px 14px 1px; }
+  }
+  @media (max-height:700px){
     .sidebar-nav > .sidebar-item{ padding:5px 12px; }
     .sidebar-nav .sid-chip{ width:28px; height:28px; }
     .sidebar-nav .sid-chip svg{ width:18px; height:18px; }
@@ -2242,6 +2246,10 @@
   .rvp-reply-h svg{ width:14px; height:14px; }
   .rvp-reply p{ margin:0; font-size:13px; color:var(--ink-soft); line-height:1.7; white-space:pre-wrap; }
   .rvp-mine{ border:1.5px solid #93c5fd; background:linear-gradient(180deg,#eff6ff,var(--paper)); }
+  .rvp-add{ display:flex; flex-wrap:wrap; gap:10px; margin:0 0 16px; }
+  .rvp-add-btn{ display:inline-flex !important; align-items:center; gap:8px; align-self:auto !important; background:#E8A020 !important; }
+  .rvp-add-btn .rvp-brand, .rvp-add-btn .hz-about-badge{ background:#fff; border-radius:8px; padding:2px 7px; display:inline-flex; align-items:center; }
+  .rvp-add-btn .rvp-brand img{ height:14px; width:auto; display:block; }
   .rvp-mine-h{ display:flex; align-items:center; justify-content:space-between; gap:8px; flex-wrap:wrap; }
   .rvp-mine-h h3{ margin:0; font-size:15px; font-weight:900; color:#1d4ed8; }
   .rvp-st{ font-size:11px; font-weight:900; padding:2px 10px; border-radius:999px; border:1px solid; white-space:nowrap; }
@@ -8544,8 +8552,13 @@ function rvTrBadge(r, t){
 }
 function rvToggleOrig(id){ rvShowOrig.has(id) ? rvShowOrig.delete(id) : rvShowOrig.add(id); renderReviewsPane(); }
 function rvStarsHtml(n){ n = Math.round(Number(n) || 0); return '★'.repeat(n) + `<i>${'★'.repeat(5 - n)}</i>`; }
+let rvHzUsed = false;
 async function loadReviewsFeed(){
   try {
+    if (PROKEYS_USER_ID && !rvHzUsed) {
+      const { data: hzOne } = await supabaseClient.from('hz_runs').select('id').eq('user_id', PROKEYS_USER_ID).eq('status', 'done').limit(1);
+      rvHzUsed = !!(hzOne && hzOne.length);
+    }
     const { data, error } = await supabaseClient.rpc('reviews_feed');
     if (error || !data) return;
     rvFeed = data;
@@ -8594,6 +8607,7 @@ function renderReviewsPane(){
       </div>
     </div>
     ${mineAll.map(rvMineHtml).join('')}
+    ${rvAddHtml(mineAll)}
     <div class="rvp-stats">
       <div class="rvp-stat rv-aos" style="--d:0ms"><b>${fmt(n)}</b><span>${hx('تقييم منشور', 'Published reviews')}</span></div>
       <div class="rvp-stat rv-aos" style="--d:90ms"><b>${fmt(rvFeed.verified || 0)}</b><span>${hx('مشترٍ موثّق', 'Verified buyers')}</span></div>
@@ -8627,6 +8641,16 @@ function rvAboutHtml(r){
   if (r.check_service) return `<div class="rvp-about">${hx('عن:', 'About:')} <span class="rvp-brand" title="${r.check_service === 'ithenticate' ? 'iThenticate Plag + AI' : 'Turnitin Plag + AI'}">${pkBrandImg(r.check_service)}</span></div>`;
   const txt = currentLang === 'en' ? (r.about_en || r.about) : (r.about || r.about_en);
   return (txt || '').trim() ? `<div class="rvp-about">${hx('عن:', 'About:')} <b dir="auto">${escapeHtml(txt)}</b></div>` : '';
+}
+// A button per service the customer used and has not reviewed yet: it opens the review card in that tab.
+function rvAddHtml(mineAll){
+  const has = (fn) => mineAll.some(m => fn(m.check_service));
+  const btns = [];
+  if (Array.isArray(typeof orders !== 'undefined' ? orders : null) && orders.some(o => o.phase === 'completed') && !has(v => v === 'turnitin' || v === 'ithenticate'))
+    btns.push(`<button type="button" class="rvp-mine-btn rvp-add-btn" onclick="pkOpenReviewCard('check')">★ ${hx('أرسل تقييمي', 'Submit my review')}<span class="rvp-brand">${pkBrandImg('turnitin')}</span></button>`);
+  if (rvHzUsed && !has(v => v === 'humanizer'))
+    btns.push(`<button type="button" class="rvp-mine-btn rvp-add-btn" onclick="pkOpenReviewCard('hz')">★ ${hx('أرسل تقييمي', 'Submit my review')}<span class="hz-about-badge">AI Humanizer</span></button>`);
+  return btns.length ? `<div class="rvp-add rv-aos">${btns.join('')}</div>` : '';
 }
 // The customer's own reviews (one per service): shown first, each editable any time; an edit goes live once
 // an admin approves it. rvEditing holds the id of the review being edited.
@@ -21131,6 +21155,21 @@ function maybeShowOnboarding(profileData){
     localStorage.setItem(PRC_DISMISS[kind], '1');
     document.getElementById(PRC_CARD_ID[kind])?.remove();
   }
+
+  // From the Reviews tab: the customer asks to review a service, even after closing the invite before.
+  window.pkOpenReviewCard = function(kind){
+    kind = kind === 'hz' ? 'hz' : 'check';
+    localStorage.removeItem(PRC_DISMISS[kind]);
+    goTab(kind === 'hz' ? 'humanizer' : 'new-check');
+    let n = 0;
+    const tryShow = () => {
+      renderCard(kind);
+      const c = document.getElementById(PRC_CARD_ID[kind]);
+      if (c) { c.scrollIntoView({ behavior: 'smooth', block: 'center' }); return; }
+      if (++n < 10) setTimeout(tryShow, 400);
+    };
+    setTimeout(tryShow, 500);
+  };
 
   async function submitReview(kind, stars){
     kind = kind === 'hz' ? 'hz' : 'check';
