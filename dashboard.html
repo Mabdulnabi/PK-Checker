@@ -791,25 +791,25 @@
   .kpi-subcaption{font-size:11px;color:var(--muted);margin-top:6px;font-weight:600;}
 
   /* ===== New Check: compact status cards (icon + label + value on one line, colored strip on top) ===== */
-  :is(#pane-new-check,#pane-my-history,#pane-humanizer) .kpi-row.kpi-lite{gap:14px;margin-bottom:22px;}
+  :is(#pane-new-check,#pane-my-history,#pane-humanizer,#pane-research) .kpi-row.kpi-lite{gap:14px;margin-bottom:22px;}
   /* Same look as the Store's My orders cards: 2px colored line on top, light diagonal tint of the same color */
-  :is(#pane-new-check,#pane-my-history,#pane-humanizer) .kpi-row.kpi-lite > .kpi.kl{--kl:#6366f1;--kl-wash:rgba(99,102,241,.10);position:relative;overflow:visible;display:flex;align-items:center;gap:14px;padding:22px 20px;min-height:104px;box-sizing:border-box;min-height:0;text-align:start;
+  :is(#pane-new-check,#pane-my-history,#pane-humanizer,#pane-research) .kpi-row.kpi-lite > .kpi.kl{--kl:#6366f1;--kl-wash:rgba(99,102,241,.10);position:relative;overflow:visible;display:flex;align-items:center;gap:14px;padding:22px 20px;min-height:104px;box-sizing:border-box;min-height:0;text-align:start;
     background:var(--paper,#fff) !important;border:1px solid var(--paper-line) !important;border-radius:16px;box-shadow:none;transition:transform .2s,box-shadow .2s;}
-  :is(#pane-new-check,#pane-my-history,#pane-humanizer) .kpi-row.kpi-lite > .kpi.kl:hover{transform:translateY(-3px);box-shadow:0 10px 26px rgba(17,24,39,.08);}
+  :is(#pane-new-check,#pane-my-history,#pane-humanizer,#pane-research) .kpi-row.kpi-lite > .kpi.kl:hover{transform:translateY(-3px);box-shadow:0 10px 26px rgba(17,24,39,.08);}
   /* Follows the mouse like the wallet packages and the Store cards: tilt, lift and a gold shine */
-  :is(#pane-new-check,#pane-my-history,#pane-humanizer) .kpi-row.kpi-lite > .kpi.kl.tilt{transform:perspective(900px) rotateX(var(--rx,0deg)) rotateY(var(--ry,0deg)) translateY(-4px);transition:transform .12s ease-out,box-shadow .25s,border-color .25s;
+  :is(#pane-new-check,#pane-my-history,#pane-humanizer,#pane-research) .kpi-row.kpi-lite > .kpi.kl.tilt{transform:perspective(900px) rotateX(var(--rx,0deg)) rotateY(var(--ry,0deg)) translateY(-4px);transition:transform .12s ease-out,box-shadow .25s,border-color .25s;
     border-color:#f0c265 !important;box-shadow:0 18px 36px -18px rgba(212,147,10,.55);background-image:radial-gradient(220px circle at var(--mx,50%) var(--my,50%),rgba(245,190,60,.22),rgba(245,190,60,.07) 40%,transparent 70%) !important;}
-  [data-theme="dark"] :is(#pane-new-check,#pane-my-history,#pane-humanizer) .kpi-row.kpi-lite > .kpi.kl.tilt{border-color:rgba(240,194,101,.6) !important;}
-  @media (prefers-reduced-motion:reduce){ :is(#pane-new-check,#pane-my-history,#pane-humanizer) .kpi-row.kpi-lite > .kpi.kl.tilt{transform:none;} }
-  :is(#pane-new-check,#pane-my-history,#pane-humanizer) .kpi-row.kpi-lite > .kpi.kl::before{content:'';position:absolute;inset:0;border-radius:inherit;border-top:2px solid var(--kl);pointer-events:none;}
-  :is(#pane-new-check,#pane-my-history,#pane-humanizer) .kpi-row.kpi-lite > .kpi.kl::after{content:'';position:absolute;inset:0;border-radius:inherit;background:linear-gradient(110deg,transparent 55%,var(--kl-wash));pointer-events:none;}
-  :is(#pane-new-check,#pane-my-history,#pane-humanizer) .kpi-row.kpi-lite > .kpi.kl > *{position:relative;z-index:1;}
-  :is(#pane-new-check,#pane-my-history,#pane-humanizer) .kpi-row.kpi-lite > .kpi.kl.kl-slots{--kl:#6366f1;--kl-wash:rgba(99,102,241,.10);}
-  :is(#pane-new-check,#pane-my-history,#pane-humanizer) .kpi-row.kpi-lite > .kpi.kl.kl-plan{--kl:#f59e0b;--kl-wash:rgba(245,158,11,.12);}
-  :is(#pane-new-check,#pane-my-history,#pane-humanizer) .kpi-row.kpi-lite > .kpi.kl.kl-api{--kl:#94A3B8;--kl-wash:rgba(148,163,184,.14);}
-  :is(#pane-new-check,#pane-my-history,#pane-humanizer) .kpi-row.kpi-lite > .kpi.kl.kl-api.kl-ok{--kl:#10b981;--kl-wash:rgba(16,185,129,.12);}
-  :is(#pane-new-check,#pane-my-history,#pane-humanizer) .kpi-row.kpi-lite > .kpi.kl.kl-api.kl-bad{--kl:#ef4444;--kl-wash:rgba(239,68,68,.10);}
-  :is(#pane-new-check,#pane-my-history,#pane-humanizer) .kpi-row.kpi-lite > .kpi.kl.kl-done{--kl:#0ea5e9;--kl-wash:rgba(14,165,233,.10);}
+  [data-theme="dark"] :is(#pane-new-check,#pane-my-history,#pane-humanizer,#pane-research) .kpi-row.kpi-lite > .kpi.kl.tilt{border-color:rgba(240,194,101,.6) !important;}
+  @media (prefers-reduced-motion:reduce){ :is(#pane-new-check,#pane-my-history,#pane-humanizer,#pane-research) .kpi-row.kpi-lite > .kpi.kl.tilt{transform:none;} }
+  :is(#pane-new-check,#pane-my-history,#pane-humanizer,#pane-research) .kpi-row.kpi-lite > .kpi.kl::before{content:'';position:absolute;inset:0;border-radius:inherit;border-top:2px solid var(--kl);pointer-events:none;}
+  :is(#pane-new-check,#pane-my-history,#pane-humanizer,#pane-research) .kpi-row.kpi-lite > .kpi.kl::after{content:'';position:absolute;inset:0;border-radius:inherit;background:linear-gradient(110deg,transparent 55%,var(--kl-wash));pointer-events:none;}
+  :is(#pane-new-check,#pane-my-history,#pane-humanizer,#pane-research) .kpi-row.kpi-lite > .kpi.kl > *{position:relative;z-index:1;}
+  :is(#pane-new-check,#pane-my-history,#pane-humanizer,#pane-research) .kpi-row.kpi-lite > .kpi.kl.kl-slots{--kl:#6366f1;--kl-wash:rgba(99,102,241,.10);}
+  :is(#pane-new-check,#pane-my-history,#pane-humanizer,#pane-research) .kpi-row.kpi-lite > .kpi.kl.kl-plan{--kl:#f59e0b;--kl-wash:rgba(245,158,11,.12);}
+  :is(#pane-new-check,#pane-my-history,#pane-humanizer,#pane-research) .kpi-row.kpi-lite > .kpi.kl.kl-api{--kl:#94A3B8;--kl-wash:rgba(148,163,184,.14);}
+  :is(#pane-new-check,#pane-my-history,#pane-humanizer,#pane-research) .kpi-row.kpi-lite > .kpi.kl.kl-api.kl-ok{--kl:#10b981;--kl-wash:rgba(16,185,129,.12);}
+  :is(#pane-new-check,#pane-my-history,#pane-humanizer,#pane-research) .kpi-row.kpi-lite > .kpi.kl.kl-api.kl-bad{--kl:#ef4444;--kl-wash:rgba(239,68,68,.10);}
+  :is(#pane-new-check,#pane-my-history,#pane-humanizer,#pane-research) .kpi-row.kpi-lite > .kpi.kl.kl-done{--kl:#0ea5e9;--kl-wash:rgba(14,165,233,.10);}
   #pane-humanizer .kpi-row.kpi-lite > .kpi.kl.kl-hzw{--kl:#0d9488;--kl-wash:rgba(13,148,136,.12);}
   #pane-humanizer .kpi-row.kpi-lite > .kpi.kl.kl-hzp{--kl:#94A3B8;--kl-wash:rgba(148,163,184,.14);}
   #pane-humanizer .kpi-row.kpi-lite > .kpi.kl.kl-hzp.k-trial{--kl:#f59e0b;--kl-wash:rgba(245,158,11,.12);}
@@ -820,65 +820,65 @@
   #pane-humanizer .kpi-row.kpi-lite{margin-bottom:16px;}
   #pane-humanizer .kpi-lite .kl .kl-pill{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;display:inline-block;}
   @media (max-width:900px){ #pane-humanizer .kpi-lite .kl .kl-sub{white-space:nowrap;} html #pane-humanizer .kpi-row.kpi-lite > .kpi.kl{flex-wrap:nowrap;} }
-  :is(#pane-new-check,#pane-my-history,#pane-humanizer) .kpi-lite .kl .kl-ic{width:48px;height:48px;border-radius:14px;flex:none;display:flex;align-items:center;justify-content:center;background:var(--kl-wash);color:var(--kl);border:1px solid color-mix(in srgb,var(--kl) 22%,transparent);}
-  :is(#pane-new-check,#pane-my-history,#pane-humanizer) .kpi-lite .kl .kl-ic svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;}
-  :is(#pane-new-check,#pane-my-history,#pane-humanizer) .kpi-lite .kl .kl-ic > span{align-items:center;justify-content:center;}
-  :is(#pane-new-check,#pane-my-history,#pane-humanizer) .kpi-lite .kl .kl-body{flex:1 1 auto;min-width:0;display:flex;flex-direction:column;gap:2px;}
-  :is(#pane-new-check,#pane-my-history,#pane-humanizer) .kpi-lite .kl .lbl{order:-1;margin:0;font-size:12.5px;font-weight:600;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
-  :is(#pane-new-check,#pane-my-history,#pane-humanizer) .kpi-lite .kl .num{font-size:24px;line-height:1.15;color:var(--navy);justify-content:flex-start;}
-  :is(#pane-new-check,#pane-my-history,#pane-humanizer) .kpi-lite .kl .num small{font-size:12px;}
-  :is(#pane-new-check,#pane-my-history,#pane-humanizer) .kpi-lite .kl .kl-sub{font-size:11.5px;color:var(--muted);font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
-  :is(#pane-new-check,#pane-my-history,#pane-humanizer) .kpi-lite .kl .kl-up{display:inline-flex;align-items:center;gap:6px;padding:7px 13px;border-radius:10px;border:1px solid rgba(245,158,11,.45);background:linear-gradient(135deg,#fbbf24,#f59e0b);color:#fff;font:800 12px 'Cairo',sans-serif;cursor:pointer;white-space:nowrap;box-shadow:0 6px 14px -8px rgba(217,119,6,.8);transition:transform .15s,filter .15s;}
-  :is(#pane-new-check,#pane-my-history,#pane-humanizer) .kpi-lite .kl .kl-up:hover{filter:brightness(1.06);transform:translateY(-1px);}
-  :is(#pane-new-check,#pane-my-history,#pane-humanizer) .kpi-lite .kl .kl-up svg{width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round;}
-  :is(#pane-new-check,#pane-my-history,#pane-humanizer) .kpi-lite .kl .kl-link:hover{text-decoration:underline;}
-  html[dir="rtl"] :is(#pane-new-check,#pane-my-history,#pane-humanizer) .kpi-lite .kl .kl-arr{display:inline-block;transform:scaleX(-1);}
-  :is(#pane-new-check,#pane-my-history,#pane-humanizer) .kpi-lite .kl .kl-pill{display:inline-flex;align-items:center;padding:3px 12px;border-radius:999px;font-size:13px;font-weight:800;font-family:'Cairo',sans-serif;background:var(--kl-wash);color:var(--kl);border:1px solid color-mix(in srgb,var(--kl) 30%,transparent);}
-  :is(#pane-new-check,#pane-my-history,#pane-humanizer) .kpi-lite .kl.kl-api.kl-ok .kl-pill{color:#047857;}
-  :is(#pane-new-check,#pane-my-history,#pane-humanizer) .kpi-lite .kl.kl-api.kl-bad .kl-pill{color:#B91C1C;}
+  :is(#pane-new-check,#pane-my-history,#pane-humanizer,#pane-research) .kpi-lite .kl .kl-ic{width:48px;height:48px;border-radius:14px;flex:none;display:flex;align-items:center;justify-content:center;background:var(--kl-wash);color:var(--kl);border:1px solid color-mix(in srgb,var(--kl) 22%,transparent);}
+  :is(#pane-new-check,#pane-my-history,#pane-humanizer,#pane-research) .kpi-lite .kl .kl-ic svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;}
+  :is(#pane-new-check,#pane-my-history,#pane-humanizer,#pane-research) .kpi-lite .kl .kl-ic > span{align-items:center;justify-content:center;}
+  :is(#pane-new-check,#pane-my-history,#pane-humanizer,#pane-research) .kpi-lite .kl .kl-body{flex:1 1 auto;min-width:0;display:flex;flex-direction:column;gap:2px;}
+  :is(#pane-new-check,#pane-my-history,#pane-humanizer,#pane-research) .kpi-lite .kl .lbl{order:-1;margin:0;font-size:12.5px;font-weight:600;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+  :is(#pane-new-check,#pane-my-history,#pane-humanizer,#pane-research) .kpi-lite .kl .num{font-size:24px;line-height:1.15;color:var(--navy);justify-content:flex-start;}
+  :is(#pane-new-check,#pane-my-history,#pane-humanizer,#pane-research) .kpi-lite .kl .num small{font-size:12px;}
+  :is(#pane-new-check,#pane-my-history,#pane-humanizer,#pane-research) .kpi-lite .kl .kl-sub{font-size:11.5px;color:var(--muted);font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+  :is(#pane-new-check,#pane-my-history,#pane-humanizer,#pane-research) .kpi-lite .kl .kl-up{display:inline-flex;align-items:center;gap:6px;padding:7px 13px;border-radius:10px;border:1px solid rgba(245,158,11,.45);background:linear-gradient(135deg,#fbbf24,#f59e0b);color:#fff;font:800 12px 'Cairo',sans-serif;cursor:pointer;white-space:nowrap;box-shadow:0 6px 14px -8px rgba(217,119,6,.8);transition:transform .15s,filter .15s;}
+  :is(#pane-new-check,#pane-my-history,#pane-humanizer,#pane-research) .kpi-lite .kl .kl-up:hover{filter:brightness(1.06);transform:translateY(-1px);}
+  :is(#pane-new-check,#pane-my-history,#pane-humanizer,#pane-research) .kpi-lite .kl .kl-up svg{width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round;}
+  :is(#pane-new-check,#pane-my-history,#pane-humanizer,#pane-research) .kpi-lite .kl .kl-link:hover{text-decoration:underline;}
+  html[dir="rtl"] :is(#pane-new-check,#pane-my-history,#pane-humanizer,#pane-research) .kpi-lite .kl .kl-arr{display:inline-block;transform:scaleX(-1);}
+  :is(#pane-new-check,#pane-my-history,#pane-humanizer,#pane-research) .kpi-lite .kl .kl-pill{display:inline-flex;align-items:center;padding:3px 12px;border-radius:999px;font-size:13px;font-weight:800;font-family:'Cairo',sans-serif;background:var(--kl-wash);color:var(--kl);border:1px solid color-mix(in srgb,var(--kl) 30%,transparent);}
+  :is(#pane-new-check,#pane-my-history,#pane-humanizer,#pane-research) .kpi-lite .kl.kl-api.kl-ok .kl-pill{color:#047857;}
+  :is(#pane-new-check,#pane-my-history,#pane-humanizer,#pane-research) .kpi-lite .kl.kl-api.kl-bad .kl-pill{color:#B91C1C;}
   /* Slots card: Top up and Redeem code as two small icon buttons with a tooltip */
-  :is(#pane-new-check,#pane-my-history,#pane-humanizer) .kpi-lite .kl .kl-acts{display:flex;gap:6px;flex:none;align-self:center;}
-  :is(#pane-new-check,#pane-my-history,#pane-humanizer) .kpi-lite .kl .kl-btn{position:relative !important;inset:auto !important;width:32px;height:32px;padding:0 !important;margin:0 !important;border-radius:10px !important;display:inline-flex;align-items:center;justify-content:center;border:1px solid transparent;box-shadow:none !important;cursor:pointer;}
-  :is(#pane-new-check,#pane-my-history,#pane-humanizer) .kpi-lite .kl .kl-btn.topup-btn{background:var(--blue,#2563EB);color:#fff;}
-  :is(#pane-new-check,#pane-my-history,#pane-humanizer) .kpi-lite .kl .kl-btn.redeem-code-btn{background:var(--ok,#0E9F6E);color:#fff;}
-  :is(#pane-new-check,#pane-my-history,#pane-humanizer) .kpi-lite .kl .kl-btn svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;}
-  :is(#pane-new-check,#pane-my-history,#pane-humanizer) .kpi-lite .kl .kl-btn:hover{filter:brightness(1.08);transform:translateY(-1px);}
-  :is(#pane-new-check,#pane-my-history,#pane-humanizer) .kpi-lite .kl .kl-btn::after{content:attr(data-tip);position:absolute;bottom:calc(100% + 7px);left:50%;transform:translateX(-50%) translateY(3px);background:#0F172A;color:#fff;font:700 11.5px 'Cairo',sans-serif;padding:4px 9px;border-radius:7px;white-space:nowrap;opacity:0;pointer-events:none;transition:opacity .15s,transform .15s;z-index:5;}
-  :is(#pane-new-check,#pane-my-history,#pane-humanizer) .kpi-lite .kl .kl-btn:hover::after,:is(#pane-new-check,#pane-my-history,#pane-humanizer) .kpi-lite .kl .kl-btn:focus-visible::after{opacity:1;transform:translateX(-50%) translateY(0);}
-  [data-theme="dark"] :is(#pane-new-check,#pane-my-history,#pane-humanizer) .kpi-row.kpi-lite > .kpi.kl{background:rgba(15,20,36,.85) !important;border-color:rgba(255,255,255,.08) !important;}
-  [data-theme="dark"] :is(#pane-new-check,#pane-my-history,#pane-humanizer) .kpi-lite .kl .num{color:#E5ECFF;}
-  [data-theme="dark"] :is(#pane-new-check,#pane-my-history,#pane-humanizer) .kpi-lite .kl .kl-link{color:#A5B4FC;}
-  [data-theme="dark"] :is(#pane-new-check,#pane-my-history,#pane-humanizer) .kpi-lite .kl.kl-api.kl-ok .kl-pill{color:#6EE7B7;}
-  [data-theme="dark"] :is(#pane-new-check,#pane-my-history,#pane-humanizer) .kpi-lite .kl.kl-api.kl-bad .kl-pill{color:#FCA5A5;}
+  :is(#pane-new-check,#pane-my-history,#pane-humanizer,#pane-research) .kpi-lite .kl .kl-acts{display:flex;gap:6px;flex:none;align-self:center;}
+  :is(#pane-new-check,#pane-my-history,#pane-humanizer,#pane-research) .kpi-lite .kl .kl-btn{position:relative !important;inset:auto !important;width:32px;height:32px;padding:0 !important;margin:0 !important;border-radius:10px !important;display:inline-flex;align-items:center;justify-content:center;border:1px solid transparent;box-shadow:none !important;cursor:pointer;}
+  :is(#pane-new-check,#pane-my-history,#pane-humanizer,#pane-research) .kpi-lite .kl .kl-btn.topup-btn{background:var(--blue,#2563EB);color:#fff;}
+  :is(#pane-new-check,#pane-my-history,#pane-humanizer,#pane-research) .kpi-lite .kl .kl-btn.redeem-code-btn{background:var(--ok,#0E9F6E);color:#fff;}
+  :is(#pane-new-check,#pane-my-history,#pane-humanizer,#pane-research) .kpi-lite .kl .kl-btn svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;}
+  :is(#pane-new-check,#pane-my-history,#pane-humanizer,#pane-research) .kpi-lite .kl .kl-btn:hover{filter:brightness(1.08);transform:translateY(-1px);}
+  :is(#pane-new-check,#pane-my-history,#pane-humanizer,#pane-research) .kpi-lite .kl .kl-btn::after{content:attr(data-tip);position:absolute;bottom:calc(100% + 7px);left:50%;transform:translateX(-50%) translateY(3px);background:#0F172A;color:#fff;font:700 11.5px 'Cairo',sans-serif;padding:4px 9px;border-radius:7px;white-space:nowrap;opacity:0;pointer-events:none;transition:opacity .15s,transform .15s;z-index:5;}
+  :is(#pane-new-check,#pane-my-history,#pane-humanizer,#pane-research) .kpi-lite .kl .kl-btn:hover::after,:is(#pane-new-check,#pane-my-history,#pane-humanizer,#pane-research) .kpi-lite .kl .kl-btn:focus-visible::after{opacity:1;transform:translateX(-50%) translateY(0);}
+  [data-theme="dark"] :is(#pane-new-check,#pane-my-history,#pane-humanizer,#pane-research) .kpi-row.kpi-lite > .kpi.kl{background:rgba(15,20,36,.85) !important;border-color:rgba(255,255,255,.08) !important;}
+  [data-theme="dark"] :is(#pane-new-check,#pane-my-history,#pane-humanizer,#pane-research) .kpi-lite .kl .num{color:#E5ECFF;}
+  [data-theme="dark"] :is(#pane-new-check,#pane-my-history,#pane-humanizer,#pane-research) .kpi-lite .kl .kl-link{color:#A5B4FC;}
+  [data-theme="dark"] :is(#pane-new-check,#pane-my-history,#pane-humanizer,#pane-research) .kpi-lite .kl.kl-api.kl-ok .kl-pill{color:#6EE7B7;}
+  [data-theme="dark"] :is(#pane-new-check,#pane-my-history,#pane-humanizer,#pane-research) .kpi-lite .kl.kl-api.kl-bad .kl-pill{color:#FCA5A5;}
   @media (max-width:900px){
-    :is(#pane-new-check,#pane-my-history,#pane-humanizer) .kpi-row.kpi-lite{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-bottom:18px;}
-    :is(#pane-new-check,#pane-my-history,#pane-humanizer) .kpi-row.kpi-lite > .kpi.kl{gap:10px;padding:16px 12px;min-height:96px;border-radius:14px;flex-wrap:wrap;}
-    :is(#pane-new-check,#pane-my-history,#pane-humanizer) .kpi-lite .kl .kl-ic{width:38px;height:38px;border-radius:11px;}
-    :is(#pane-new-check,#pane-my-history,#pane-humanizer) .kpi-lite .kl .kl-ic svg{width:18px;height:18px;}
-    :is(#pane-new-check,#pane-my-history,#pane-humanizer) .kpi-lite .kl .num{font-size:19px;}
-    :is(#pane-new-check,#pane-my-history,#pane-humanizer) .kpi-lite .kl .lbl{font-size:11px;}
-    :is(#pane-new-check,#pane-my-history,#pane-humanizer) .kpi-lite .kl .kl-sub{font-size:10.5px;}
-    :is(#pane-new-check,#pane-my-history,#pane-humanizer) .kpi-lite .kl .kl-pill{font-size:11.5px;padding:2px 10px;}
-    :is(#pane-new-check,#pane-my-history,#pane-humanizer) .kpi-lite .kl.kl-slots{flex-wrap:wrap;}
-        :is(#pane-new-check,#pane-my-history,#pane-humanizer) .kpi-lite .kl .kl-acts{flex:1 0 100%;justify-content:flex-end;gap:6px;margin-top:-2px;}
-    :is(#pane-new-check,#pane-my-history,#pane-humanizer) .kpi-lite .kl .kl-up{padding:5px 10px;font-size:11px;}
-    :is(#pane-new-check,#pane-my-history,#pane-humanizer) .kpi-lite .kl .kl-sub{white-space:normal;line-height:1.5;}
-    :is(#pane-new-check,#pane-my-history,#pane-humanizer) .kpi-lite .kl .kl-dot{display:none;}
-    :is(#pane-new-check,#pane-my-history,#pane-humanizer) .kpi-lite .kl .kl-sub .kl-link{display:block;}
-    :is(#pane-new-check,#pane-my-history,#pane-humanizer) .kpi-lite .kl .kl-btn{width:26px;height:26px;border-radius:8px !important;}
-    :is(#pane-new-check,#pane-my-history,#pane-humanizer) .kpi-lite .kl .kl-btn svg{width:13px;height:13px;}
-    :is(#pane-new-check,#pane-my-history,#pane-humanizer) .kpi-lite .kl.kl-slots .kl-body{padding-top:0;}
+    :is(#pane-new-check,#pane-my-history,#pane-humanizer,#pane-research) .kpi-row.kpi-lite{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-bottom:18px;}
+    :is(#pane-new-check,#pane-my-history,#pane-humanizer,#pane-research) .kpi-row.kpi-lite > .kpi.kl{gap:10px;padding:16px 12px;min-height:96px;border-radius:14px;flex-wrap:wrap;}
+    :is(#pane-new-check,#pane-my-history,#pane-humanizer,#pane-research) .kpi-lite .kl .kl-ic{width:38px;height:38px;border-radius:11px;}
+    :is(#pane-new-check,#pane-my-history,#pane-humanizer,#pane-research) .kpi-lite .kl .kl-ic svg{width:18px;height:18px;}
+    :is(#pane-new-check,#pane-my-history,#pane-humanizer,#pane-research) .kpi-lite .kl .num{font-size:19px;}
+    :is(#pane-new-check,#pane-my-history,#pane-humanizer,#pane-research) .kpi-lite .kl .lbl{font-size:11px;}
+    :is(#pane-new-check,#pane-my-history,#pane-humanizer,#pane-research) .kpi-lite .kl .kl-sub{font-size:10.5px;}
+    :is(#pane-new-check,#pane-my-history,#pane-humanizer,#pane-research) .kpi-lite .kl .kl-pill{font-size:11.5px;padding:2px 10px;}
+    :is(#pane-new-check,#pane-my-history,#pane-humanizer,#pane-research) .kpi-lite .kl.kl-slots{flex-wrap:wrap;}
+        :is(#pane-new-check,#pane-my-history,#pane-humanizer,#pane-research) .kpi-lite .kl .kl-acts{flex:1 0 100%;justify-content:flex-end;gap:6px;margin-top:-2px;}
+    :is(#pane-new-check,#pane-my-history,#pane-humanizer,#pane-research) .kpi-lite .kl .kl-up{padding:5px 10px;font-size:11px;}
+    :is(#pane-new-check,#pane-my-history,#pane-humanizer,#pane-research) .kpi-lite .kl .kl-sub{white-space:normal;line-height:1.5;}
+    :is(#pane-new-check,#pane-my-history,#pane-humanizer,#pane-research) .kpi-lite .kl .kl-dot{display:none;}
+    :is(#pane-new-check,#pane-my-history,#pane-humanizer,#pane-research) .kpi-lite .kl .kl-sub .kl-link{display:block;}
+    :is(#pane-new-check,#pane-my-history,#pane-humanizer,#pane-research) .kpi-lite .kl .kl-btn{width:26px;height:26px;border-radius:8px !important;}
+    :is(#pane-new-check,#pane-my-history,#pane-humanizer,#pane-research) .kpi-lite .kl .kl-btn svg{width:13px;height:13px;}
+    :is(#pane-new-check,#pane-my-history,#pane-humanizer,#pane-research) .kpi-lite .kl.kl-slots .kl-body{padding-top:0;}
     /* Slots + Plan: the buttons stand at the card's end edge, one under the other, instead of a line of
        their own, so both cards keep the height of the other two. Upgrade becomes an icon like the others. */
-    :is(#pane-new-check,#pane-my-history,#pane-humanizer) .kpi-row.kpi-lite > .kpi.kl:is(.kl-slots,.kl-plan){flex-wrap:nowrap;}
-    :is(#pane-new-check,#pane-my-history,#pane-humanizer) .kpi-lite .kl:is(.kl-slots,.kl-plan) .kl-acts{position:absolute;inset-inline-end:10px;top:50%;transform:translateY(-50%);flex:none;flex-direction:row;gap:5px;margin:0;z-index:2;}
+    :is(#pane-new-check,#pane-my-history,#pane-humanizer,#pane-research) .kpi-row.kpi-lite > .kpi.kl:is(.kl-slots,.kl-plan){flex-wrap:nowrap;}
+    :is(#pane-new-check,#pane-my-history,#pane-humanizer,#pane-research) .kpi-lite .kl:is(.kl-slots,.kl-plan) .kl-acts{position:absolute;inset-inline-end:10px;top:50%;transform:translateY(-50%);flex:none;flex-direction:row;gap:5px;margin:0;z-index:2;}
     /* Slots: its two buttons one under the other at the edge (beside the number they could touch a big balance). */
-    :is(#pane-new-check,#pane-my-history,#pane-humanizer) .kpi-lite .kl.kl-slots .kl-acts{flex-direction:column;}
-    :is(#pane-new-check,#pane-my-history,#pane-humanizer) .kpi-lite .kl.kl-plan .kl-up{width:28px;height:28px;padding:0;justify-content:center;border-radius:8px;gap:0;}
-    :is(#pane-new-check,#pane-my-history,#pane-humanizer) .kpi-lite .kl.kl-plan .kl-up span{display:none;}
-    :is(#pane-new-check,#pane-my-history,#pane-humanizer) .kpi-lite .kl.kl-plan .kl-up svg{width:14px;height:14px;}
-    :is(#pane-new-check,#pane-my-history,#pane-humanizer) .kpi-lite .kl .kl-btn{width:28px;height:28px;}
-    :is(#pane-new-check,#pane-my-history,#pane-humanizer) .kpi-lite .kl .kl-btn svg{width:14px;height:14px;}
+    :is(#pane-new-check,#pane-my-history,#pane-humanizer,#pane-research) .kpi-lite .kl.kl-slots .kl-acts{flex-direction:column;}
+    :is(#pane-new-check,#pane-my-history,#pane-humanizer,#pane-research) .kpi-lite .kl.kl-plan .kl-up{width:28px;height:28px;padding:0;justify-content:center;border-radius:8px;gap:0;}
+    :is(#pane-new-check,#pane-my-history,#pane-humanizer,#pane-research) .kpi-lite .kl.kl-plan .kl-up span{display:none;}
+    :is(#pane-new-check,#pane-my-history,#pane-humanizer,#pane-research) .kpi-lite .kl.kl-plan .kl-up svg{width:14px;height:14px;}
+    :is(#pane-new-check,#pane-my-history,#pane-humanizer,#pane-research) .kpi-lite .kl .kl-btn{width:28px;height:28px;}
+    :is(#pane-new-check,#pane-my-history,#pane-humanizer,#pane-research) .kpi-lite .kl .kl-btn svg{width:14px;height:14px;}
   }
 
   /* ===== SECTION HEAD ===== */
@@ -3959,6 +3959,114 @@ if (new URLSearchParams(location.search).has('preview')) {
 try { if (localStorage.getItem('pk-hz-nav') === '0') document.documentElement.classList.add('hz-nav-off'); } catch (e) {}
 </script>
 <style>html.hz-nav-off .hz-nav{display:none;}</style>
+<script>try { if (localStorage.getItem('pk-rs-nav') === '1') document.documentElement.classList.add('rs-nav-on'); } catch (e) {}</script>
+<style>
+  /* Research Assistant (SciSpace): hidden until the account may use it (test accounts, or rs_settings.is_public) */
+  html:not(.rs-nav-on) .rs-nav{display:none !important;}
+  .sidebar-item[data-tab="research"]{ --tab-color:#7c3aed; }
+  .mob-nav-item[data-tab="research"]{ --tc:#7c3aed; }
+  .sid-chip.sid-violet{background:rgba(124,58,237,.12);color:#7c3aed;}
+  #pane-research .kpi-row.kpi-lite{margin-bottom:16px;}
+  #pane-research .kpi-row.kpi-lite > .kpi.kl.kl-rsp{--kl:#7c3aed;--kl-wash:rgba(124,58,237,.11);}
+  #pane-research .kpi-row.kpi-lite > .kpi.kl.kl-rsk{--kl:#94A3B8;--kl-wash:rgba(148,163,184,.14);}
+  #pane-research .kpi-row.kpi-lite > .kpi.kl.kl-rsk.k-trial{--kl:#f59e0b;--kl-wash:rgba(245,158,11,.12);}
+  #pane-research .kpi-row.kpi-lite > .kpi.kl.kl-rsk.k-gift{--kl:#0891b2;--kl-wash:rgba(8,145,178,.12);}
+  #pane-research .kpi-row.kpi-lite > .kpi.kl.kl-rsk.k-paid{--kl:#2563eb;--kl-wash:rgba(37,99,235,.10);}
+  #pane-research .kpi-lite .kl .kl-pill{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;display:inline-block;}
+  @media (max-width:900px){ #pane-research .kpi-lite .kl .kl-sub{white-space:nowrap;} html #pane-research .kpi-row.kpi-lite > .kpi.kl{flex-wrap:nowrap;} }
+  #pane-research .hz-title-ic{background:#7c3aed1c;color:#7c3aed;}
+  #pane-research .hz-beta{background:#7c3aed;}
+  #pane-research .hz-tab.on .hz-tab-ic{color:#7c3aed;}
+  #pane-research .hz-go{background:#7c3aed;box-shadow:0 6px 16px -8px rgba(124,58,237,.8);}
+  #pane-research .hz-go:disabled{background:var(--paper-soft);color:var(--muted);box-shadow:none;}
+  #pane-research .hz-input{min-height:150px;}
+  #pane-research .hz-input:focus{border-color:#7c3aed;box-shadow:0 0 0 3px #7c3aed1f;}
+  #pane-research .hz-link:hover{color:#7c3aed;}
+  #pane-research .hz-bal-pill{background:#ede9fe;color:#6d28d9;}
+  [data-theme="dark"] #pane-research .hz-bal-pill{background:rgba(167,139,250,.15);color:#c4b5fd;}
+  #pane-research .hz-pack:hover{border-color:#c4b5fd;}
+  #pane-research .hz-pack:has(input:checked){border-color:#7c3aed;background:#f5f3ff;box-shadow:0 0 0 3px #7c3aed1a;}
+  [data-theme="dark"] #pane-research .hz-pack:has(input:checked){background:rgba(124,58,237,.12);}
+  #pane-research .hz-pack-p{color:#6d28d9;}
+  #pane-research .hz-pack-tag{background:#7c3aed;}
+  #pane-research .hz-pack-tag.hz-tag-best{background:#16a34a;}
+  #pane-research .hz-topup-btn{color:#6d28d9;}
+  #pane-research .hz-topup-btn:hover{border-color:#7c3aed;}
+  .rs-tabs{flex-wrap:wrap;}
+  .rs-tabs .hz-tab{flex:1 1 auto;white-space:nowrap;font-size:12.5px;padding:9px 10px;}
+  .rs-file[hidden],.rs-opts label[hidden]{display:none !important;}
+  .rs-pts{font-style:normal;font-size:10px;font-weight:800;color:#6d28d9;background:#ede9fe;border-radius:6px;padding:0 6px;line-height:1.7;font-family:'Plus Jakarta Sans','Cairo',sans-serif;}
+  [data-theme="dark"] .rs-pts{background:rgba(167,139,250,.15);color:#c4b5fd;}
+  .rs-desc{margin:0 0 12px;font-size:13px;color:var(--muted);line-height:1.8;}
+  .rs-file{display:flex;align-items:center;gap:12px;border:1.5px dashed var(--paper-line);border-radius:14px;padding:16px;cursor:pointer;margin-bottom:10px;background:var(--paper-soft);transition:border-color .15s,background .15s;}
+  .rs-file:hover,.rs-file.drag{border-color:#7c3aed;background:#f5f3ff;}
+  [data-theme="dark"] .rs-file:hover,[data-theme="dark"] .rs-file.drag{background:rgba(124,58,237,.1);}
+  .rs-file svg{width:28px;height:28px;color:#7c3aed;flex:none;}
+  .rs-file b{display:block;font-size:13.5px;color:var(--navy);word-break:break-all;}
+  .rs-file small{font-size:11.5px;color:var(--muted);}
+  .rs-file input{display:none;}
+  .rs-opts{display:flex;flex-wrap:wrap;gap:10px 16px;margin-top:10px;font-size:12.5px;color:var(--muted);font-weight:700;align-items:center;}
+  .rs-opts label{display:inline-flex;align-items:center;gap:6px;}
+  .rs-opts select,.rs-opts input[type=number]{border:1.5px solid var(--paper-line);border-radius:9px;background:var(--paper);color:var(--navy);padding:5px 8px;font:700 12.5px 'Cairo',sans-serif;}
+  .rs-opts input[type=number]{width:84px;}
+  .rs-opts input[type=checkbox]{accent-color:#7c3aed;}
+  .rs-cost{font-size:12.5px;color:var(--muted);font-weight:700;}
+  .rs-cost b{color:#6d28d9;}
+  .rs-note{margin:12px 0 0;font-size:11.5px;color:var(--muted);line-height:1.7;}
+  .rs-result{margin-top:16px;border:1.5px solid #ddd6fe;border-radius:14px;background:var(--paper);overflow:hidden;}
+  [data-theme="dark"] .rs-result{border-color:rgba(167,139,250,.3);}
+  .rs-result-head{display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:10px 14px;border-bottom:1px solid #ddd6fe;background:#f5f3ff;}
+  [data-theme="dark"] .rs-result-head{background:rgba(124,58,237,.08);border-color:rgba(167,139,250,.25);}
+  .rs-result-head b{font-size:13.5px;color:#5b21b6;}
+  [data-theme="dark"] .rs-result-head b{color:#c4b5fd;}
+  .rs-result-head .rs-meta{font-size:11.5px;color:var(--muted);}
+  .rs-result-head .hz-copy:first-of-type{margin-inline-start:auto;}
+  .rs-result-head .hz-copy + .hz-copy{margin-inline-start:0;}
+  .rs-body{padding:16px 18px;font-size:14.5px;line-height:1.9;color:var(--navy);max-height:70vh;overflow:auto;}
+  .rs-body h1,.rs-body h2,.rs-body h3,.rs-body h4{margin:16px 0 6px;line-height:1.5;color:var(--navy);}
+  .rs-body h1{font-size:19px;} .rs-body h2{font-size:17px;} .rs-body h3{font-size:15.5px;} .rs-body h4{font-size:14.5px;}
+  .rs-body p{margin:0 0 10px;}
+  .rs-body ul,.rs-body ol{margin:0 0 10px;padding-inline-start:22px;}
+  .rs-body table{border-collapse:collapse;width:100%;margin:8px 0 14px;font-size:13px;display:block;overflow-x:auto;}
+  .rs-body th,.rs-body td{border:1px solid var(--paper-line);padding:6px 8px;vertical-align:top;text-align:start;}
+  .rs-body th{background:var(--paper-soft);font-weight:800;}
+  .rs-body sup{color:#6d28d9;font-weight:800;font-size:11px;}
+  .rs-body a{color:#6d28d9;}
+  .rs-body code{background:var(--paper-soft);border-radius:5px;padding:0 4px;font-size:12.5px;}
+  .rs-refs{border-top:1px solid var(--paper-line);padding:12px 18px 14px;font-size:12.5px;color:var(--muted);}
+  .rs-refs h4{margin:0 0 6px;font-size:13px;color:var(--navy);}
+  .rs-refs ol{margin:0;padding-inline-start:20px;display:flex;flex-direction:column;gap:4px;}
+  .rs-refs a{color:#6d28d9;word-break:break-all;}
+  .rs-arts{display:flex;flex-wrap:wrap;gap:8px;padding:0 18px 14px;}
+  .rs-paper{padding:12px 18px;border-bottom:1px solid var(--paper-line);}
+  .rs-paper:last-child{border-bottom:none;}
+  .rs-paper-t{font-size:14.5px;font-weight:800;color:var(--navy);line-height:1.6;direction:ltr;text-align:left;}
+  .rs-paper-t a{color:inherit;text-decoration:none;}
+  .rs-paper-t a:hover{color:#6d28d9;text-decoration:underline;}
+  .rs-paper-m{font-size:12px;color:var(--muted);margin-top:2px;direction:ltr;text-align:left;}
+  .rs-paper-x{font-size:12.5px;color:var(--navy);opacity:.85;margin-top:6px;line-height:1.7;direction:ltr;text-align:left;}
+  .rs-paper-b{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px;align-items:center;}
+  .rs-chip{font-size:10.5px;font-weight:800;border-radius:6px;padding:1px 7px;background:var(--paper-soft);color:var(--muted);border:1px solid var(--paper-line);}
+  .rs-chip.oa{background:#dcfce7;color:#15803d;border-color:#86efac;}
+  .rs-wait{display:flex;align-items:center;gap:12px;padding:18px;}
+  .rs-wait .hz-spin{border-color:#ddd6fe;border-top-color:#7c3aed;}
+  .rs-wait b{display:block;font-size:13.5px;color:var(--navy);}
+  .rs-wait small{font-size:12px;color:var(--muted);}
+  .rs-run{display:flex;align-items:center;gap:10px;padding:10px 4px;border-bottom:1px solid var(--paper-line);font-size:12.5px;}
+  .rs-run:last-child{border-bottom:none;}
+  .rs-run-main{flex:1;min-width:0;}
+  .rs-run-main b{display:block;font-size:13px;color:var(--navy);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+  .rs-run-main small{color:var(--muted);}
+  .rs-st{flex:none;font-size:11px;font-weight:800;border-radius:7px;padding:2px 8px;white-space:nowrap;}
+  .rs-st.done{background:#dcfce7;color:#15803d;} .rs-st.running{background:#ede9fe;color:#6d28d9;} .rs-st.failed{background:#fee2e2;color:#b91c1c;}
+  .rs-run .hz-copy{margin:0;flex:none;}
+  .rs-prices{margin-top:12px;border:1px solid var(--paper-line);border-radius:12px;overflow:hidden;}
+  .rs-prices div{display:flex;justify-content:space-between;gap:8px;padding:6px 11px;font-size:12px;color:var(--muted);font-weight:600;}
+  .rs-prices div + div{border-top:1px solid var(--paper-line);}
+  .rs-prices b{color:var(--navy);white-space:nowrap;}
+  @media print{ body.rs-printing > *:not(#rsPrint){display:none !important;} #rsPrint{display:block !important;} }
+  #rsPrint{display:none;}
+</style>
 </head>
 <body>
 
@@ -3989,6 +4097,12 @@ try { if (localStorage.getItem('pk-hz-nav') === '0') document.documentElement.cl
           <svg data-icon-key="tab_humanizer" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round" width="22" height="22"><path d="M8.457 5.957 L10.043 7.543 C10.433 7.933 10.433 8.567 10.043 8.957 L5.543 13.457 C5.355 13.645 5.101 13.75 4.836 13.75 L2.25 13.75 L2.25 11.164 C2.25 10.899 2.355 10.645 2.543 10.457 L7.043 5.957 C7.433 5.567 8.067 5.567 8.457 5.957 Z"/><line x1="6.25" y1="6.75" x2="9.25" y2="9.75"/><path d="M12 1.75 C12.225 3.212 12.787 3.775 14.25 4 C12.787 4.225 12.225 4.787 12 6.25 C11.775 4.787 11.213 4.225 9.75 4 C11.213 3.775 11.775 3.212 12 1.75 Z"/></svg>
         </div>
         <span data-i18n="nav_humanizer">أنسنة النصوص</span><b class="hz-nav-bal" id="hzNavBal" hidden></b><span class="nav-badge nav-beta-badge" data-i18n="nav_badge_beta">تجريبي</span>
+      </div>
+      <div class="navtab sidebar-item rs-nav" data-tab="research">
+        <div class="sid-chip sid-violet">
+          <svg data-icon-key="tab_research" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" width="22" height="22"><path d="M4 19.5V5a2 2 0 0 1 2-2h11v13H6a2 2 0 0 0-2 2z"/><path d="M4 19.5A2 2 0 0 0 6 21h11"/><circle cx="16.5" cy="16.5" r="3"/><path d="M18.7 18.7L21 21"/></svg>
+        </div>
+        <span data-i18n="nav_research">الباحث الأكاديمي</span>
       </div>
       <div class="navtab sidebar-item" data-tab="focus">
         <div class="sid-chip sid-cyan">
@@ -4618,6 +4732,105 @@ try { if (localStorage.getItem('pk-hz-nav') === '0') document.documentElement.cl
             </form>
             <div class="coupon-msg" id="hzCodeMsg" role="alert"></div>
           </div>
+        </div>
+      </aside>
+     </div>
+    </div>
+
+    <!-- Research Assistant (SciSpace API). Logic: rs* functions; texts: I18N rs_* -->
+    <div class="tabpane" id="pane-research" style="display:none;">
+      <div class="kpi-row kpi-lite rs-kpis">
+        <div class="kpi kl kl-rsp">
+          <div class="kl-ic"><svg class="ic" data-icon-key="rs_kpi_points" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v10M8.5 9.5h5a2 2 0 0 1 0 4h-3a2 2 0 0 0 0 4h5"/></svg></div>
+          <div class="kl-body">
+            <div class="lbl" data-i18n="rsk_points_lbl">رصيد النقاط</div>
+            <div class="num"><span class="latin" id="rskPoints">—</span> <small data-i18n="rs_points">نقطة</small></div>
+          </div>
+        </div>
+        <div class="kpi kl kl-rsk" id="rskPlanCard">
+          <div class="kl-ic"><svg class="ic" data-icon-key="rs_kpi_plan" viewBox="0 0 24 24"><path d="M12 3l8 4.5-8 4.5-8-4.5z"/><path d="M4 12l8 4.5 8-4.5"/><path d="M4 16.5L12 21l8-4.5"/></svg></div>
+          <div class="kl-body">
+            <div class="lbl" data-i18n="hzk_plan_lbl">الباقة الحالية</div>
+            <div class="num"><span class="kl-pill" id="rskPlan">—</span></div>
+            <div class="kl-sub" id="rskPlanSub"></div>
+          </div>
+        </div>
+        <div class="kpi kl kl-api kl-ok">
+          <div class="kl-ic"><svg class="ic" data-icon-key="rs_kpi_service" viewBox="0 0 24 24"><path d="M13 2L4.5 13.5H11L10 22l8.5-11.5H12z"/></svg></div>
+          <div class="kl-body">
+            <div class="lbl" data-i18n="hzk_svc_lbl">حالة الخدمة</div>
+            <div class="num"><span class="kl-pill" data-i18n="hzk_active">نشطة</span></div>
+          </div>
+        </div>
+        <div class="kpi kl kl-done">
+          <div class="kl-ic"><svg class="ic" data-icon-key="rs_kpi_runs" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M8 12.5l2.5 2.5L16 9.5"/></svg></div>
+          <div class="kl-body">
+            <div class="lbl" data-i18n="rsk_runs_lbl">الطلبات الناجحة</div>
+            <div class="num latin" id="rskDone">—</div>
+            <div class="kl-sub"><span class="latin" id="rskFailed">0</span> <span data-i18n="hzk_failed">فاشلة</span></div>
+          </div>
+        </div>
+      </div>
+     <div class="hz-layout">
+      <div class="hz-main">
+      <div class="hz-card rs-card">
+        <div class="hz-head">
+          <h2 class="hz-title"><span class="hz-title-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 19.5V5a2 2 0 0 1 2-2h11v13H6a2 2 0 0 0-2 2z"/><path d="M4 19.5A2 2 0 0 0 6 21h11"/><circle cx="16.5" cy="16.5" r="3"/><path d="M18.7 18.7L21 21"/></svg></span><span data-i18n="rs_title">الباحث الأكاديمي</span><span class="hz-beta" data-i18n="nav_badge_beta">تجريبي</span></h2>
+          <p class="hz-sub" data-i18n="rs_sub">ابحث عن مراجع موثوقة، ولخّص أبحاثك، واحصل على مراجعة احترافية قبل التسليم.</p>
+        </div>
+        <div class="hz-tabs rs-tabs" role="tablist" id="rsTabs"></div>
+        <p class="rs-desc" id="rsDesc"></p>
+        <label class="rs-file" id="rsFileBox" hidden ondragover="event.preventDefault();this.classList.add('drag')" ondragleave="this.classList.remove('drag')" ondrop="rsDrop(event)">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5"/><path d="M12 17v-6M9.5 13.5L12 11l2.5 2.5"/></svg>
+          <span><b id="rsFileName" data-i18n="rs_file_pick">اسحب الملف هنا أو اضغط للاختيار</b><small data-i18n="rs_file_hint">PDF أو Word، حتى 20 ميجابايت</small></span>
+          <input type="file" id="rsFile" accept=".pdf,.doc,.docx,.txt,.rtf,.odt" onchange="rsPickFile(this.files[0])">
+        </label>
+        <textarea id="rsQuery" class="hz-input" dir="auto" maxlength="6000" oninput="rsSync()"></textarea>
+        <div class="rs-opts">
+          <label id="rsOptStyle"><span data-i18n="rs_opt_style">أسلوب التوثيق</span>
+            <select id="rsStyle" onchange="rsRepaintRefs()"><option value="apa">APA</option><option value="ieee">IEEE</option><option value="harvard">Harvard</option><option value="mla">MLA</option></select></label>
+          <label id="rsOptLang"><span data-i18n="rs_opt_lang">لغة النتيجة</span>
+            <select id="rsLang"><option value="ar" data-i18n="rs_lang_ar">العربية</option><option value="en" data-i18n="rs_lang_en">الإنجليزية</option></select></label>
+          <label id="rsOptYear"><span data-i18n="rs_opt_year">من سنة</span> <input type="number" id="rsYear" min="1900" max="2100" placeholder="2015"></label>
+          <label id="rsOptOa"><input type="checkbox" id="rsOa"> <span data-i18n="rs_opt_oa">المتاح مجانًا فقط</span></label>
+        </div>
+        <div class="hz-bar">
+          <span class="rs-cost" id="rsCost"></span>
+          <button type="button" class="hz-go" id="rsGo" onclick="rsStart()" disabled><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg><span data-i18n="rs_go">ابدأ</span></button>
+        </div>
+        <p class="rs-note" data-i18n="rs_note_integrity">راجع المراجع قبل الاعتماد عليها، والتزم بقواعد جامعتك في استخدام أدوات الذكاء الاصطناعي.</p>
+        <div id="rsResult"></div>
+      </div>
+      <div class="hz-card hz-runs rs-runs">
+        <div class="hz-runs-head" style="display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:8px;">
+          <h3 style="margin:0;font-size:16px;color:var(--navy);" data-i18n="rs_runs_title">سجل الطلبات</h3>
+          <button type="button" class="hz-link" onclick="rsRenderRuns()" data-i18n="hz_refresh">تحديث</button>
+        </div>
+        <div id="rsRuns"><p class="hz-empty" data-i18n="rs_runs_empty">لم تُنشئ أي طلب بعد. اختر أداة للبدء.</p></div>
+      </div>
+      </div>
+
+      <aside class="hz-side">
+        <div class="hz-card hz-buy">
+          <div class="hz-buy-head">
+            <h3 data-i18n="rs_bal_title">رصيد النقاط</h3>
+            <span class="hz-bal-pill"><b id="rsBal">0</b> <span data-i18n="rs_points">نقطة</span></span>
+          </div>
+          <div class="rs-prices" id="rsPrices"></div>
+          <p class="hz-buy-sub" data-i18n="rs_bal_rule">تُخصم كل أداة بعدد نقاطها، وتُستخدم نقاط التجربة والهدايا أولًا. الطلبات الفاشلة تُرد نقاطها بالكامل.</p>
+          <div class="hz-packs" id="rsPacks" role="radiogroup"></div>
+          <div class="hz-wal">
+            <span class="hz-bal-ic hz-ic-wal"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.25 4.75c0-.83.67-1.5 1.5-1.5h7.5v2.5"/><rect x="2.25" y="4.75" width="11.5" height="8.5" rx="1.5"/><circle cx="10.75" cy="9" r=".6" fill="currentColor" stroke="none"/></svg></span>
+            <span class="hz-wal-t"><b data-i18n="hz_wal_title">رصيد المحفظة</b><small data-i18n="hz_wal_sub">تُدفع الباقات من رصيد المحفظة، واشحنها بأي وسيلة دفع.</small></span>
+            <b class="hz-wal-v"><span id="rsWalBal">0</span> <small class="hz-cur">ج.م</small></b>
+          </div>
+          <div class="hz-total">
+            <span id="rsTotalName">—</span>
+            <b><span id="rsTotalPrice">—</span> <small class="hz-cur">ج.م</small></b>
+          </div>
+          <button type="button" class="hz-go hz-buy-btn" id="rsBuyBtn" onclick="rsBuy()" data-i18n="hz_buy">شراء الباقة</button>
+          <button type="button" class="hz-topup-btn" onclick="rsTopup()" data-i18n="hz_topup">شحن المحفظة</button>
+          <p class="hz-buy-sub" data-i18n="rs_buy_note">تُخصم قيمة الباقة من رصيد المحفظة وتُضاف النقاط فورًا. بدون تجديد تلقائي.</p>
         </div>
       </aside>
      </div>
@@ -6685,7 +6898,7 @@ var PK_DOCS = /^\/api-docs\/?$/.test(location.pathname) || new URLSearchParams(l
 // Each tab has its own address (/store, /wallet, ...; old links dashboard.html#store still work): a link, the landing page's buttons
 // or a bookmark opens that tab, after login when needed. The pane ids stay as they are.
 var PK_TAB_SLUGS = { 'new-check': 'check', 'orders': 'orders', 'wallet': 'wallet', 'my-history': 'history', 'academic': 'store',
-  'focus': 'focus', 'dev-api': 'api', 'reviews': 'reviews', 'support': 'faqs', 'my-profile': 'account', 'humanizer': 'humanizer' };
+  'focus': 'focus', 'dev-api': 'api', 'reviews': 'reviews', 'support': 'faqs', 'my-profile': 'account', 'humanizer': 'humanizer', 'research': 'research' };
 function pkTabFromHash(h){
   h = String(h || '').replace(/^#/, '').trim().toLowerCase();
   if (!h) return null;
@@ -10197,6 +10410,7 @@ function goTab(tab, persist = true){
     if(tab === 'support'){ loadFaqs(); }
     if(tab === 'my-profile'){ openMyProfileTab(); }
     if(tab === 'humanizer'){ hzSyncBalance(); hzRenderRuns(); hzLoadWallet(); hzDocRestore(); hzStRestore(); }
+    if(tab === 'research' && typeof rsBoot === 'function'){ rsBoot(); }
     return;
   }
 
@@ -10225,6 +10439,7 @@ function goTab(tab, persist = true){
     if(tab === 'support'){ loadFaqs(); }
     if(tab === 'my-profile'){ openMyProfileTab(); }
     if(tab === 'humanizer'){ hzSyncBalance(); hzRenderRuns(); hzLoadWallet(); hzDocRestore(); hzStRestore(); }
+    if(tab === 'research' && typeof rsBoot === 'function'){ rsBoot(); }
   });
 }
 document.querySelectorAll('.navtab[data-tab]').forEach(el => {
@@ -11764,6 +11979,7 @@ function applyLang(){
   const editLabel = document.getElementById('chatEditLabel');
   if (editLabel) editLabel.textContent = currentLang==='ar' ? 'تعديل الرسالة' : 'Editing message';
   if (typeof hzPaintV2 === 'function' && typeof hzState !== 'undefined' && hzState && hzState.v2) { try { hzPaintV2(hzState); } catch (e) {} }
+  if (typeof rsOnLang === 'function') rsOnLang();
 }
 document.getElementById('langSwitch').onclick = ()=>{
   currentLang = currentLang==='ar' ? 'en' : 'ar';
@@ -16990,6 +17206,7 @@ function hzCurPaint(){ document.querySelectorAll('.hz-cur').forEach(el => { el.t
 // Currency switched: repaint the pack lists, total and wallet.
 function hzCurRefresh(){
   try {
+    if (typeof rsOnLang === 'function') rsOnLang();
     if (typeof hzV2 === 'function' && hzV2()) hzRenderPacksV2();
     const el = document.getElementById('hzWalBal'); if (el) el.textContent = acMoneyNum(hzWallet);
     const inp = document.querySelector('input[name="hzPack"]:checked'); const tp = document.getElementById('hzTotalPrice');
@@ -17079,6 +17296,8 @@ async function loadTesterFlag(){
     if (hs) HZ_FREE = { runs: Number(hs.free_runs_per_day), words: Number(hs.free_max_words) };
   } catch (e) {}
   if (typeof renderPacks === 'function' && typeof TOPUP_PACKS !== 'undefined' && TOPUP_PACKS.length) renderPacks();
+  try { const { data: rsS } = await supabaseClient.from('rs_settings').select('is_public').eq('id', 1).maybeSingle(); window.RS_PUBLIC = !!(rsS && rsS.is_public); } catch (e) {}
+  if (typeof rsShowNav === 'function') { rsShowNav(); if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', () => rsShowNav(), { once: true }); }
   if (typeof hzShowNav === 'function') { hzShowNav(); if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', () => hzShowNav(), { once: true }); }
   // The phones' bottom bar comes later in the page: shown again once the whole page is read.
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', () => showDevApiNav(), { once: true });
@@ -20778,6 +20997,12 @@ function maybeShowOnboarding(profileData){
     </div>
     <span class="mob-label" data-i18n="nav_humanizer">أنسنة النصوص</span>
   </div>
+  <div class="mob-nav-item rs-nav" data-tab="research" onclick="goTab('research')">
+    <div class="mob-icon" data-icon-key="tab_research">
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" width="22" height="22"><path d="M4 19.5V5a2 2 0 0 1 2-2h11v13H6a2 2 0 0 0-2 2z"/><path d="M4 19.5A2 2 0 0 0 6 21h11"/><circle cx="16.5" cy="16.5" r="3"/><path d="M18.7 18.7L21 21"/></svg>
+    </div>
+    <span class="mob-label" data-i18n="nav_research">الباحث الأكاديمي</span>
+  </div>
   <div class="mob-nav-item" data-tab="wallet" onclick="goTab('wallet')">
     <div class="mob-icon" data-icon-key="tab_wallet">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" fill="currentColor" width="22" height="22"><path d="M224,80V192a8,8,0,0,1-8,8H56a16,16,0,0,1-16-16V56A16,16,0,0,0,56,72H216A8,8,0,0,1,224,80Z" opacity="0.2"/><path d="M216,64H56a8,8,0,0,1,0-16H192a8,8,0,0,0,0-16H56A24,24,0,0,0,32,56V184a24,24,0,0,0,24,24H216a16,16,0,0,0,16-16V80A16,16,0,0,0,216,64Zm0,128H56a8,8,0,0,1-8-8V78.63A23.84,23.84,0,0,0,56,80H216Zm-48-60a12,12,0,1,1,12,12A12,12,0,0,1,168,132Z"/></svg>
@@ -21645,6 +21870,458 @@ async function pwaInstallNow(){
   document.addEventListener('mouseout', e => { if (!e.relatedTarget) glow.classList.remove('on'); });
   window.addEventListener('blur', () => glow.classList.remove('on'));
 })();
+</script>
+<script>
+/* ===== Research Assistant (SciSpace API) =====
+   Tools run in the "research" edge function; points/packs/runs in the rs_* tables.
+   Texts are formal Arabic (customer side) and English. */
+Object.assign(I18N.ar, {
+  nav_research: 'الباحث الأكاديمي', rs_title: 'الباحث الأكاديمي',
+  rs_sub: 'ابحث عن مراجع موثوقة، ولخّص أبحاثك، واحصل على مراجعة احترافية قبل التسليم.',
+  rs_t_search: 'البحث عن مراجع', rs_t_summary: 'تلخيص ملف', rs_t_compare: 'مقارنة الأوراق', rs_t_review: 'مراجعة قبل التسليم', rs_t_litreview: 'مراجعة أدبيات', rs_t_cite: 'اقتراح مراجع',
+  rs_d_search: 'اكتب موضوعك أو جملة من بحثك، وستظهر لك أوراق علمية حقيقية مع المرجع جاهزًا للنسخ بالأسلوب الذي تختاره.',
+  rs_d_summary: 'ارفع ملف بحثك أو أي ورقة علمية، وستحصل على ملخص منظم يشمل الأهداف والمنهجية وأهم النتائج.',
+  rs_d_compare: 'اكتب موضوعك، وسنجمع أهم الأوراق المنشورة عنه ونقارن بينها في جدول (المنهج، والبيانات، والنتائج، والقيود).',
+  rs_d_review: 'ارفع مسودة بحثك، وستحصل على تقرير بأسلوب المحكّمين يوضح نقاط القوة والضعف وقائمة بالتعديلات المقترحة قبل التسليم.',
+  rs_d_litreview: 'اكتب موضوع بحثك، وستحصل على مراجعة أدبيات منظمة مدعومة بمراجع حقيقية وقائمة مراجع كاملة.',
+  rs_ph_topic: 'اكتب موضوع البحث أو سؤالك البحثي…', rs_ph_search: 'اكتب موضوعًا أو جملة من بحثك…', rs_ph_note: 'ملاحظة اختيارية: ما الذي تريد التركيز عليه؟',
+  rs_file_pick: 'اسحب الملف هنا أو اضغط للاختيار', rs_file_hint: 'PDF أو Word، حتى 20 ميجابايت',
+  rs_opt_style: 'أسلوب التوثيق', rs_opt_lang: 'لغة النتيجة', rs_lang_ar: 'العربية', rs_lang_en: 'الإنجليزية', rs_opt_year: 'من سنة', rs_opt_oa: 'المتاح مجانًا فقط',
+  rs_cost: 'تُخصم {n} نقطة', rs_go: 'ابدأ', rs_points: 'نقطة',
+  rs_running: 'جارٍ العمل على طلبك… قد يستغرق ذلك عدة دقائق، ويمكنك مغادرة الصفحة وستجده في سجل الطلبات.',
+  rs_step1: 'جارٍ البحث في قواعد البيانات العلمية…', rs_step2: 'جارٍ قراءة الأوراق والمصادر…', rs_step3: 'جارٍ كتابة النتيجة…',
+  rs_result: 'النتيجة', rs_copy: 'نسخ', rs_copied: 'تم النسخ', rs_dl_word: 'تحميل Word', rs_dl_pdf: 'طباعة / PDF', rs_refs: 'المراجع', rs_page: 'صفحة',
+  rs_partial: 'تنبيه: لم تكتمل النتيجة بالكامل، وهذا ما أمكن إنجازه.',
+  rs_found: '{n} ورقة', rs_copy_ref: 'نسخ المرجع', rs_copy_all: 'نسخ كل المراجع', rs_cited: 'استشهاد', rs_oa: 'متاح مجانًا', rs_open: 'فتح الورقة',
+  rs_no_results: 'لم نعثر على نتائج. جرّب كلمات أخرى.',
+  rs_runs_title: 'سجل الطلبات', rs_runs_empty: 'لم تُنشئ أي طلب بعد. اختر أداة للبدء.', rs_view: 'عرض', rs_del: 'حذف', rs_del_q: 'حذف هذا الطلب من السجل؟',
+  rs_st_running: 'قيد التنفيذ', rs_st_done: 'تم', rs_st_failed: 'فشل (أُعيدت النقاط)',
+  rs_bal_title: 'رصيد النقاط', rs_bal_rule: 'تُخصم كل أداة بعدد نقاطها، وتُستخدم نقاط التجربة والهدايا أولًا. الطلبات الفاشلة تُرد نقاطها بالكامل.',
+  rs_pack_valid: 'صالحة {d} يومًا', rs_pack_per: '{p} للنقطة',
+  rs_buy_confirm: 'شراء «{n}» ({p} نقطة) مقابل {m} من رصيد المحفظة؟', rs_buy_ok: 'تمت إضافة {p} نقطة إلى رصيدك.',
+  rs_buy_note: 'تُخصم قيمة الباقة من رصيد المحفظة وتُضاف النقاط فورًا. بدون تجديد تلقائي.',
+  rsk_points_lbl: 'رصيد النقاط', rsk_runs_lbl: 'الطلبات الناجحة', rs_k_trial: 'تجربة مجانية', rs_k_gift: 'هدية', rs_k_paid: 'باقة مدفوعة', rs_k_exp: 'تنتهي {d}',
+  rs_err_no_balance: 'رصيد نقاطك لا يكفي لهذه الأداة ({n} نقطة). اشترِ باقة من القائمة الجانبية.',
+  rs_err_busy: 'لديك عدة طلبات قيد التنفيذ. انتظر حتى ينتهي أحدها.',
+  rs_err_failed: 'تعذّر تنفيذ الطلب، ولم تُخصم أي نقاط من رصيدك. حاول مرة أخرى.',
+  rs_err_paused: 'الخدمة غير متاحة مؤقتًا، يُرجى المحاولة لاحقًا. لم تُخصم أي نقاط.',
+  rs_err_file: 'اختر ملف PDF أو Word لا يتجاوز 20 ميجابايت.', rs_err_query: 'اكتب موضوعًا أو نصًا أولًا.',
+  rs_err_blocked: 'تعذّر تنفيذ هذا الطلب لمخالفته سياسة المحتوى، وأُعيدت النقاط.',
+  rs_note_integrity: 'راجع المراجع قبل الاعتماد عليها، والتزم بقواعد جامعتك في استخدام أدوات الذكاء الاصطناعي.',
+});
+Object.assign(I18N.en, {
+  nav_research: 'Research Assistant', rs_title: 'Research Assistant',
+  rs_sub: 'Find trusted sources, summarise your research and get a professional review before you submit.',
+  rs_t_search: 'Find sources', rs_t_summary: 'Summarise a file', rs_t_compare: 'Compare papers', rs_t_review: 'Pre-submission review', rs_t_litreview: 'Literature review', rs_t_cite: 'Suggest references',
+  rs_d_search: 'Type your topic or a sentence from your work to get real papers with the reference ready to copy in your chosen style.',
+  rs_d_summary: 'Upload your paper or any article to get a structured summary of its aims, methods and key findings.',
+  rs_d_compare: 'Type your topic and we will gather the key published papers and compare them in a table (method, data, findings, limitations).',
+  rs_d_review: 'Upload your draft to get a reviewer-style report with strengths, weaknesses and a list of suggested revisions before you submit.',
+  rs_d_litreview: 'Type your research topic to get a structured literature review backed by real papers and a full reference list.',
+  rs_ph_topic: 'Type your research topic or question…', rs_ph_search: 'Type a topic or a sentence from your work…', rs_ph_note: 'Optional note: what should we focus on?',
+  rs_file_pick: 'Drop your file here or click to choose', rs_file_hint: 'PDF or Word, up to 20 MB',
+  rs_opt_style: 'Citation style', rs_opt_lang: 'Output language', rs_lang_ar: 'Arabic', rs_lang_en: 'English', rs_opt_year: 'From year', rs_opt_oa: 'Open access only',
+  rs_cost: '{n} points', rs_go: 'Start', rs_points: 'points',
+  rs_running: 'Working on your request… this can take a few minutes. You can leave the page; it will be in your request history.',
+  rs_step1: 'Searching scholarly databases…', rs_step2: 'Reading papers and sources…', rs_step3: 'Writing the result…',
+  rs_result: 'Result', rs_copy: 'Copy', rs_copied: 'Copied', rs_dl_word: 'Download Word', rs_dl_pdf: 'Print / PDF', rs_refs: 'References', rs_page: 'page',
+  rs_partial: 'Note: the result is not complete; this is what was finished.',
+  rs_found: '{n} papers', rs_copy_ref: 'Copy reference', rs_copy_all: 'Copy all references', rs_cited: 'citations', rs_oa: 'Open access', rs_open: 'Open paper',
+  rs_no_results: 'No results. Try other words.',
+  rs_runs_title: 'Request history', rs_runs_empty: 'You have not made any requests yet. Choose a tool to start.', rs_view: 'View', rs_del: 'Delete', rs_del_q: 'Remove this request from your history?',
+  rs_st_running: 'In progress', rs_st_done: 'Done', rs_st_failed: 'Failed (points refunded)',
+  rs_bal_title: 'Points balance', rs_bal_rule: 'Each tool uses its own number of points; trial and gift points are used first. Failed requests are refunded in full.',
+  rs_pack_valid: 'valid {d} days', rs_pack_per: '{p} per point',
+  rs_buy_confirm: 'Buy "{n}" ({p} points) for {m} from your wallet balance?', rs_buy_ok: '{p} points were added to your balance.',
+  rs_buy_note: 'The pack is paid from your wallet balance and the points are added at once. No auto-renewal.',
+  rsk_points_lbl: 'Points balance', rsk_runs_lbl: 'Successful requests', rs_k_trial: 'Free trial', rs_k_gift: 'Gift', rs_k_paid: 'Paid pack', rs_k_exp: 'ends {d}',
+  rs_err_no_balance: 'Your points are not enough for this tool ({n} points). Buy a pack from the side panel.',
+  rs_err_busy: 'You have several requests in progress. Please wait for one to finish.',
+  rs_err_failed: 'The request could not be completed and no points were deducted. Please try again.',
+  rs_err_paused: 'The service is temporarily unavailable; please try again later. No points were deducted.',
+  rs_err_file: 'Choose a PDF or Word file up to 20 MB.', rs_err_query: 'Type a topic or text first.',
+  rs_err_blocked: 'This request could not be processed under the content policy; your points were refunded.',
+  rs_note_integrity: "Check the sources before relying on them, and follow your university's rules on using AI tools.",
+});
+
+window.RS_PUBLIC = window.RS_PUBLIC || false;
+const RS_TOOLS = [
+  { id: 'search', file: false, ph: 'rs_ph_search', ic: '<circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/>' },
+  { id: 'summary', file: true, ph: 'rs_ph_note', ic: '<path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M9 13h6M9 17h4"/>' },
+  { id: 'compare', file: false, ph: 'rs_ph_topic', ic: '<rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 10h18M9 4v16"/>' },
+  { id: 'review', file: true, ph: 'rs_ph_note', ic: '<path d="M9 11l2 2 4-4"/><path d="M20 12a8 8 0 1 1-16 0 8 8 0 0 1 16 0z"/>' },
+  { id: 'litreview', file: false, ph: 'rs_ph_topic', ic: '<path d="M4 19.5V5a2 2 0 0 1 2-2h12v18H6a2 2 0 0 1-2-1.5z"/><path d="M8 7h6M8 11h8"/>' },
+];
+const RS_FILE_MAX = 20 * 1024 * 1024;
+let rsState = null, rsPacks = null, rsTool = 'search', rsFileObj = null, rsBooted = false, rsWallet = 0;
+let rsShown = null;          // the run shown in the result box
+const rsPolls = new Map();   // run id -> timer
+const rsTool$ = (id) => RS_TOOLS.find(x => x.id === id) || RS_TOOLS[0];
+const rsPts = (id) => Number(rsState?.tools?.[id]?.points ?? ({ search: 2, summary: 4, compare: 8, review: 70, litreview: 100 })[id] ?? 0);
+
+function rsShowNav(){
+  const on = !!((typeof PK_TESTER !== 'undefined' && PK_TESTER) || window.RS_PUBLIC);
+  document.documentElement.classList.toggle('rs-nav-on', on);
+  try { localStorage.setItem('pk-rs-nav', on ? '1' : '0'); } catch (e) {}
+  const open = document.getElementById('pane-research')?.style.display === 'block';
+  if (!on && open) { goTab('new-check'); return; }
+  if (on && open && !rsBooted) rsBoot();
+}
+function rsTranslate(){
+  document.querySelectorAll('#pane-research [data-i18n], .rs-nav [data-i18n]').forEach(el => { el.textContent = t(el.dataset.i18n); });
+}
+function rsOnLang(){
+  if (!document.getElementById('pane-research')) return;
+  rsTranslate(); rsPaintTabs(); rsPickTool(rsTool, true); rsPaintStatus(); rsRenderPacks(true);
+  const w = document.getElementById('rsWalBal'); if (w) w.textContent = acMoneyNum(rsWallet);
+  if (typeof hzCurPaint === 'function') hzCurPaint();
+  if (rsShown) rsShowRun(rsShown, true);
+  if (rsBooted) rsRenderRuns();
+}
+async function rsBoot(){
+  rsBooted = true;
+  rsTranslate(); rsPaintTabs(); rsPickTool(rsTool, true);
+  await Promise.all([rsSync(true), rsRenderPacks(), rsLoadWallet()]);
+  rsRenderRuns();
+}
+function rsPaintTabs(){
+  const box = document.getElementById('rsTabs'); if (!box) return;
+  box.innerHTML = RS_TOOLS.filter(x => rsState?.tools?.[x.id]?.on !== false).map(x =>
+    `<button type="button" class="hz-tab${x.id === rsTool ? ' on' : ''}" data-rs="${x.id}" role="tab" onclick="rsPickTool('${x.id}')"><svg class="hz-tab-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${x.ic}</svg><span>${escapeHtml(t('rs_t_' + x.id))}</span><em class="rs-pts latin">${rsPts(x.id)}</em></button>`).join('');
+}
+function rsPickTool(id, keep){
+  rsTool = id; const tl = rsTool$(id);
+  document.querySelectorAll('#rsTabs .hz-tab').forEach(b => b.classList.toggle('on', b.dataset.rs === id));
+  document.getElementById('rsDesc').textContent = t('rs_d_' + id);
+  document.getElementById('rsFileBox').hidden = !tl.file;
+  const q = document.getElementById('rsQuery'); q.placeholder = t(tl.ph); q.style.minHeight = tl.file ? '70px' : '';
+  document.getElementById('rsOptLang').hidden = id === 'search';
+  document.getElementById('rsOptYear').hidden = id !== 'search';
+  document.getElementById('rsOptOa').hidden = id !== 'search';
+  const st = document.getElementById('rsStyle');
+  // The agent writes APA or IEEE; the search results can also be copied in Harvard and MLA.
+  [...st.options].forEach(o => { o.hidden = id !== 'search' && (o.value === 'harvard' || o.value === 'mla'); });
+  if (st.selectedOptions[0]?.hidden) st.value = 'apa';
+  if (!keep) { const l = document.getElementById('rsLang'); if (l && !l.dataset.touched) l.value = currentLang === 'ar' ? 'ar' : 'en'; }
+  rsSync();
+}
+function rsPickFile(f){
+  if (!f) return;
+  if (f.size > RS_FILE_MAX || !/\.(pdf|docx?|txt|rtf|odt)$/i.test(f.name)) { toast(t('rs_err_file'), 'error'); return; }
+  rsFileObj = f; const n = document.getElementById('rsFileName'); n.textContent = f.name; n.removeAttribute('data-i18n');
+  rsSync();
+}
+function rsDrop(e){ e.preventDefault(); e.currentTarget.classList.remove('drag'); rsPickFile(e.dataTransfer?.files?.[0]); }
+
+// ---- balance, KPI cards, packs, wallet ----
+async function rsSync(first){
+  if (first !== true) { rsSyncForm(); return; }
+  try {
+    const { data, error } = await supabaseClient.rpc('rs_status');
+    if (!error && data) { rsState = data; rsPaintStatus(); rsPaintTabs(); rsSyncForm(); }
+  } catch (e) {}
+}
+// rsSync() with no argument (form input) only refreshes the button; rsSync(true) reloads the balance.
+const rsSyncForm = () => { const tl = rsTool$(rsTool), q = (document.getElementById('rsQuery').value || '').trim();
+  document.getElementById('rsGo').disabled = !(tl.file ? !!rsFileObj : q.length >= 3);
+  document.getElementById('rsCost').innerHTML = t('rs_cost').replace('{n}', `<b class="latin">${rsPts(rsTool)}</b>`); };
+function rsPaintStatus(){
+  const d = rsState; if (!d) return;
+  const pts = Number(d.points || 0);
+  document.getElementById('rskPoints').textContent = hzFmt(pts);
+  document.getElementById('rsBal').textContent = hzFmt(pts);
+  const k = d.kind || '';
+  const card = document.getElementById('rskPlanCard');
+  card.className = 'kpi kl kl-rsk' + (k ? ' k-' + k : '') + (card.classList.contains('tilt') ? ' tilt' : '');
+  document.getElementById('rskPlan').textContent = k ? t('rs_k_' + k) : t('hzk_none');
+  document.getElementById('rskPlanSub').textContent = k && d.next_expiry ? t('rs_k_exp').replace('{d}', hzDay(d.next_expiry)) : '';
+  document.getElementById('rskDone').textContent = hzFmt(d.done || 0);
+  document.getElementById('rskFailed').textContent = hzFmt(d.failed || 0);
+  document.getElementById('rsPrices').innerHTML = RS_TOOLS.filter(x => d.tools?.[x.id]?.on !== false)
+    .map(x => `<div><span>${escapeHtml(t('rs_t_' + x.id))}</span><b><span class="latin">${rsPts(x.id)}</span> ${escapeHtml(t('rs_points'))}</b></div>`).join('');
+}
+async function rsRenderPacks(repaint){
+  const box = document.getElementById('rsPacks'); if (!box) return;
+  if (!rsPacks && !repaint) {
+    const { data } = await supabaseClient.from('rs_packs').select('id,points,price_egp,expiry_days,name_ar,name_en,tag,sort_order').eq('is_active', true).order('sort_order');
+    rsPacks = data || [];
+  }
+  if (!rsPacks || !rsPacks.length) { box.innerHTML = ''; return; }
+  const cur = document.querySelector('input[name="rsPack"]:checked')?.dataset.pack;
+  const pick = rsPacks.some(k => k.id === cur) ? cur : (rsPacks.find(k => k.tag === 'popular') || rsPacks[0]).id;
+  box.innerHTML = rsPacks.map(k => {
+    const name = currentLang === 'ar' ? k.name_ar : k.name_en;
+    const tag = k.tag === 'popular' ? `<em class="hz-pack-tag">${t('hz_pack_popular')}</em>` : k.tag === 'best' ? `<em class="hz-pack-tag hz-tag-best">${t('hz_pack_best')}</em>` : '';
+    const per = hzPrice(Number(k.price_egp) / k.points, 1) + ' ' + hzCur();
+    const sub = t('rs_pack_per').replace('{p}', per) + (k.expiry_days ? ' · ' + t('rs_pack_valid').replace('{d}', k.expiry_days) : '');
+    return `<label class="hz-pack"><input type="radio" name="rsPack" data-pack="${escapeHtml(k.id)}" data-price="${Number(k.price_egp)}" data-points="${k.points}" data-name="${escapeHtml(name)}" onchange="rsPickPack()"${k.id === pick ? ' checked' : ''}>
+      ${tag}<span class="hz-pack-t"><b>${escapeHtml(name)} · <span class="latin">${hzFmt(k.points)}</span> ${escapeHtml(t('rs_points'))}</b><small>${escapeHtml(sub)}</small></span>
+      <span class="hz-pack-p">${hzPrice(k.price_egp)} <small>${hzCur()}</small></span></label>`;
+  }).join('');
+  rsPickPack();
+}
+function rsPickPack(){
+  const inp = document.querySelector('input[name="rsPack"]:checked'); if (!inp) return;
+  document.getElementById('rsTotalName').textContent = `${inp.dataset.name} · ${hzFmt(inp.dataset.points)} ${t('rs_points')}`;
+  document.getElementById('rsTotalPrice').textContent = hzPrice(inp.dataset.price);
+  if (typeof hzCurPaint === 'function') hzCurPaint();
+}
+async function rsLoadWallet(){
+  const { data } = await supabaseClient.from('store_wallet').select('balance_egp').maybeSingle();
+  rsWallet = Number(data?.balance_egp || 0);
+  const el = document.getElementById('rsWalBal'); if (el) el.textContent = acMoneyNum(rsWallet);
+  if (typeof hzCurPaint === 'function') hzCurPaint();
+}
+async function rsBuy(){
+  const inp = document.querySelector('input[name="rsPack"]:checked'); if (!inp) return;
+  const price = Number(inp.dataset.price);
+  await rsLoadWallet();
+  if (rsWallet < price) { toast(t('hz_buy_low').replace('{p}', acMoney(Math.ceil(price - rsWallet))), 'error'); return; }
+  const ok = await appConfirm(t('rs_buy_confirm').replace('{n}', inp.dataset.name).replace('{p}', hzFmt(inp.dataset.points)).replace('{m}', hzMoney(price)), { confirmLabel: t('hz_buy') });
+  if (!ok) return;
+  const btn = document.getElementById('rsBuyBtn'); btn.disabled = true;
+  try {
+    const { data, error } = await supabaseClient.rpc('rs_buy_pack', { p_pack: inp.dataset.pack });
+    if (error || !data?.ok) {
+      if (data?.error === 'INSUFFICIENT_BALANCE') toast(t('hz_buy_low').replace('{p}', acMoney(Math.ceil(data.price_egp - data.balance_egp))), 'error');
+      else toast(t('hz_buy_fail'), 'error');
+      return;
+    }
+    window.PKSfx && PKSfx.play('purchase'); if (typeof launchConfetti === 'function') launchConfetti();
+    toast(t('rs_buy_ok').replace('{p}', hzFmt(data.points)), 'success');
+    rsLoadWallet(); rsSync(true);
+  } finally { btn.disabled = false; }
+}
+// Top-up: the store wallet's own top-up, with the missing amount filled in (as in the humanizer).
+function rsTopup(){
+  const inp = document.querySelector('input[name="rsPack"]:checked'); const need = inp ? Math.max(50, Math.ceil(Number(inp.dataset.price) - rsWallet)) : 0;
+  goTab('academic');
+  setTimeout(() => { try { acSub('wallet'); if (!acTop) acwToggleTopup(); if (need && acTop) { acTop.cur = 'EGP'; acTop.egp = need; renderAcwTopup(); } } catch (e) {} }, 700);
+}
+
+// ---- run a tool ----
+async function rsStart(){
+  const tl = rsTool$(rsTool), q = (document.getElementById('rsQuery').value || '').trim();
+  if (tl.file && !rsFileObj) { toast(t('rs_err_file'), 'error'); return; }
+  if (!tl.file && q.length < 3) { toast(t('rs_err_query'), 'error'); return; }
+  if (rsState && Number(rsState.points || 0) < rsPts(rsTool)) { toast(t('rs_err_no_balance').replace('{n}', rsPts(rsTool)), 'error'); return; }
+  const btn = document.getElementById('rsGo'); btn.disabled = true;
+  const style = document.getElementById('rsStyle').value, lang = document.getElementById('rsLang').value;
+  try {
+    let res;
+    const auth = { Authorization: `Bearer ${await hzToken()}` };
+    if (tl.file) {
+      const fd = new FormData();
+      fd.append('action', 'start'); fd.append('tool', rsTool); fd.append('query', q); fd.append('style', style); fd.append('lang', lang);
+      fd.append('file', rsFileObj, rsFileObj.name);
+      res = await fetch(`${FN_BASE}/research`, { method: 'POST', headers: auth, body: fd });
+    } else {
+      res = await fetch(`${FN_BASE}/research`, { method: 'POST', headers: { ...auth, 'Content-Type': 'application/json' },
+        body: JSON.stringify({ action: 'start', tool: rsTool, query: q, style: style === 'ieee' ? 'ieee' : 'apa', lang,
+          year_from: Number(document.getElementById('rsYear').value) || null, oa: document.getElementById('rsOa').checked }) });
+    }
+    const j = await res.json().catch(() => ({}));
+    if (!res.ok || !j.run_id || j.error) {
+      const e = j.error;
+      toast(e === 'NO_BALANCE' ? t('rs_err_no_balance').replace('{n}', j.points_needed || rsPts(rsTool)) : e === 'RUN_IN_PROGRESS' ? t('rs_err_busy')
+        : e === 'SERVICE_PAUSED' || e === 'NOT_CONFIGURED' ? t('rs_err_paused') : e === 'FILE_TOO_LARGE' || e === 'BAD_FILE_TYPE' || e === 'NO_FILE' ? t('rs_err_file') : t('rs_err_failed'), 'error');
+      rsSync(true); rsRenderRuns();
+      return;
+    }
+    rsSync(true);
+    if (j.status === 'done') { await rsOpenRun(j.run_id); }
+    else { rsShowRun({ id: j.run_id, tool: rsTool, status: 'running', title: tl.file ? rsFileObj.name : q }); rsWatch(j.run_id); }
+    rsRenderRuns();
+  } catch (e) { toast(t('rs_err_failed'), 'error'); }
+  finally { rsSyncForm(); }
+}
+function rsWatch(id){
+  if (rsPolls.has(id)) return;
+  let n = 0;
+  const tick = async () => {
+    n++;
+    try {
+      const res = await fetch(`${FN_BASE}/research`, { method: 'POST', headers: { Authorization: `Bearer ${await hzToken()}`, 'Content-Type': 'application/json' }, body: JSON.stringify({ action: 'poll', run_id: id }) });
+      const r = await res.json().catch(() => null);
+      if (r && r.status && r.status !== 'running') {
+        rsPolls.delete(id);
+        if (rsShown && rsShown.id === id) rsShowRun(r);
+        if (r.status === 'done') { window.PKSfx && PKSfx.play('success'); }
+        rsSync(true); rsRenderRuns();
+        return;
+      }
+      if (rsShown && rsShown.id === id) rsPaintWait(n);
+    } catch (e) {}
+    rsPolls.set(id, setTimeout(tick, n < 10 ? 6000 : 12000));
+  };
+  rsPolls.set(id, setTimeout(tick, 5000));
+}
+async function rsOpenRun(id){
+  const { data } = await supabaseClient.rpc('rs_get_run', { p_run: id });
+  if (!data) return;
+  rsShowRun(data);
+  if (data.status === 'running') rsWatch(id);
+  document.getElementById('rsResult')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+}
+
+// ---- result ----
+function rsPaintWait(n){
+  const s = document.getElementById('rsWaitStep'); if (!s) return;
+  s.textContent = t(n < 3 ? 'rs_step1' : n < 8 ? 'rs_step2' : 'rs_step3');
+}
+function rsShowRun(r, keepScroll){
+  rsShown = r;
+  const box = document.getElementById('rsResult'); if (!box) return;
+  const head = (extra) => `<div class="rs-result-head"><b>${escapeHtml(t('rs_t_' + r.tool))}</b><span class="rs-meta">${r.display_id ? `<span class="hz-run-code">${escapeHtml(r.display_id)}</span> · ` : ''}${escapeHtml((r.title || '').slice(0, 80))}</span>${extra || ''}</div>`;
+  if (r.status === 'running') {
+    box.innerHTML = `<div class="rs-result">${head()}<div class="rs-wait"><span class="hz-spin"></span><span><b id="rsWaitStep">${escapeHtml(t('rs_step1'))}</b><small>${escapeHtml(t('rs_running'))}</small></span></div></div>`;
+    return;
+  }
+  if (r.status === 'failed') {
+    box.innerHTML = `<div class="rs-result">${head()}<div class="rs-body"><p>${escapeHtml(r.error_code === 'CONTENT_BLOCKED' ? t('rs_err_blocked') : t('rs_err_failed'))}</p></div></div>`;
+    return;
+  }
+  if (r.tool === 'search') {
+    const papers = r.output?.papers || [];
+    const btns = papers.length ? `<button type="button" class="hz-copy" onclick="rsCopyAllRefs()">${escapeHtml(t('rs_copy_all'))}</button>` : '';
+    box.innerHTML = `<div class="rs-result">${head(`<span class="rs-meta">· ${escapeHtml(t('rs_found').replace('{n}', papers.length))}</span>${btns}`)}<div id="rsPapers">${
+      papers.length ? papers.map((p, i) => rsPaperHtml(p, i)).join('') : `<div class="rs-body"><p>${escapeHtml(t('rs_no_results'))}</p></div>`}</div></div>`;
+    return;
+  }
+  const o = r.output || {};
+  const cites = (o.citations || []).map(c => {
+    const label = escapeHtml(c.label || ('[' + c.index + ']'));
+    if (c.type === 'paper') return `<li>${label} ${escapeHtml(c.title || '')}${c.doi ? ` — <a href="https://doi.org/${encodeURI(c.doi)}" target="_blank" rel="noopener">doi:${escapeHtml(c.doi)}</a>` : ''}</li>`;
+    if (c.type === 'web') return `<li>${label} <a href="${/^https?:/i.test(c.url || '') ? escapeHtml(c.url) : '#'}" target="_blank" rel="noopener">${escapeHtml(c.title || c.url || '')}</a></li>`;
+    if (c.type === 'file') return `<li>${label} ${escapeHtml((c.path || '').split('/').pop())}${c.page ? ` (${escapeHtml(t('rs_page'))} ${c.page})` : ''}</li>`;
+    return '';
+  }).join('');
+  const arts = (o.artifacts || []).map(a => `<button type="button" class="hz-copy" onclick="rsFile('${escapeHtml(r.id)}','${escapeHtml(a.id)}','${escapeHtml(a.name || 'file').replace(/'/g, '')}')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg>${escapeHtml(a.name || 'file')}</button>`).join('');
+  const rtl = (r.input?.lang || currentLang) === 'ar';
+  box.innerHTML = `<div class="rs-result">${head(`<button type="button" class="hz-copy" onclick="rsCopyText()">${escapeHtml(t('rs_copy'))}</button><button type="button" class="hz-copy" onclick="rsDownloadWord()">${escapeHtml(t('rs_dl_word'))}</button><button type="button" class="hz-copy" onclick="rsPrint()">${escapeHtml(t('rs_dl_pdf'))}</button>`)}
+    ${o.partial ? `<div class="rs-body" style="padding-bottom:0"><p style="color:#b45309;font-weight:700">${escapeHtml(t('rs_partial'))}</p></div>` : ''}
+    <div class="rs-body" id="rsBody" dir="${rtl ? 'rtl' : 'ltr'}">${rsMd(r.output_text || '')}</div>
+    ${cites ? `<div class="rs-refs" dir="${rtl ? 'rtl' : 'ltr'}"><h4>${escapeHtml(t('rs_refs'))}</h4><ol style="list-style:none;padding:0">${cites}</ol></div>` : ''}
+    ${arts ? `<div class="rs-arts">${arts}</div>` : ''}</div>`;
+}
+// Markdown from the agent -> safe HTML (escaped first; headings, lists, tables, bold/italic, links, [n] markers).
+function rsMd(src){
+  const inline = (s) => escapeHtml(s)
+    .replace(/\*\*([^*]+)\*\*/g, '<b>$1</b>').replace(/(^|[^*])\*([^*\n]+)\*/g, '$1<i>$2</i>')
+    .replace(/`([^`]+)`/g, '<code>$1</code>')
+    .replace(/\[([^\]]+)\]\((https?:\/\/[^\s)]+)\)/g, '<a href="$2" target="_blank" rel="noopener">$1</a>')
+    .replace(/\[(\d+(?:\s*[,–-]\s*\d+)*)\]/g, '<sup>[$1]</sup>');
+  const lines = String(src || '').replace(/\r\n/g, '\n').split('\n');
+  let html = '', list = null, para = [];
+  const flushP = () => { if (para.length) { html += '<p>' + para.map(inline).join('<br>') + '</p>'; para = []; } };
+  const flushL = () => { if (list) { html += `</${list}>`; list = null; } };
+  for (let i = 0; i < lines.length; i++) {
+    const ln = lines[i];
+    if (/^\s*\|.*\|\s*$/.test(ln) && /^\s*\|?\s*:?-{2,}/.test(lines[i + 1] || '')) {
+      flushP(); flushL();
+      const cells = (l) => l.trim().replace(/^\||\|$/g, '').split('|').map(c => c.trim());
+      html += '<table><thead><tr>' + cells(ln).map(c => `<th>${inline(c)}</th>`).join('') + '</tr></thead><tbody>';
+      i += 2;
+      while (i < lines.length && /^\s*\|.*\|\s*$/.test(lines[i])) { html += '<tr>' + cells(lines[i]).map(c => `<td>${inline(c)}</td>`).join('') + '</tr>'; i++; }
+      i--; html += '</tbody></table>'; continue;
+    }
+    let m;
+    if ((m = ln.match(/^(#{1,6})\s+(.*)$/))) { flushP(); flushL(); const lv = Math.min(4, m[1].length); html += `<h${lv}>${inline(m[2])}</h${lv}>`; continue; }
+    if ((m = ln.match(/^\s*[-*•]\s+(.*)$/))) { flushP(); if (list !== 'ul') { flushL(); html += '<ul>'; list = 'ul'; } html += `<li>${inline(m[1])}</li>`; continue; }
+    if ((m = ln.match(/^\s*\d+[.)]\s+(.*)$/))) { flushP(); if (list !== 'ol') { flushL(); html += '<ol>'; list = 'ol'; } html += `<li>${inline(m[1])}</li>`; continue; }
+    if (/^\s*(---|\*\*\*)\s*$/.test(ln)) { flushP(); flushL(); html += '<hr>'; continue; }
+    if (!ln.trim()) { flushP(); flushL(); continue; }
+    flushL(); para.push(ln);
+  }
+  flushP(); flushL();
+  return html;
+}
+// ---- search results: references in APA / IEEE / Harvard / MLA ----
+function rsName(n){ const p = String(n || '').trim().split(/\s+/); const last = p.pop() || ''; return { last, first: p, ini: p.map(x => x[0] ? x[0].toUpperCase() + '.' : '').join(' ') }; }
+function rsRef(p, style){
+  const A = (p.authors || []).map(rsName), y = p.year || 'n.d.', ti = p.title || '', j = p.journal ? p.journal : '', doi = p.doi ? `https://doi.org/${p.doi}` : (p.url || '');
+  const list = (arr, sep, last) => arr.length <= 1 ? (arr[0] || '') : arr.slice(0, -1).join(sep) + last + arr[arr.length - 1];
+  if (style === 'ieee') {
+    const a = A.slice(0, 6).map(x => `${x.ini} ${x.last}`.trim()); const au = A.length > 6 ? a[0] + ' et al.' : list(a, ', ', ', and ');
+    return `${au}, "${ti}," ${j ? j + ', ' : ''}${y}${p.doi ? `, doi: ${p.doi}` : ''}.`;
+  }
+  if (style === 'harvard') {
+    const a = A.map(x => `${x.last}, ${x.ini}`.trim()); const au = A.length > 3 ? a[0] + ' et al.' : list(a, ', ', ' and ');
+    return `${au} (${y}) '${ti}'${j ? `, ${j}` : ''}.${doi ? ' ' + doi : ''}`;
+  }
+  if (style === 'mla') {
+    const f = A[0] ? `${A[0].last}, ${A[0].first.join(' ')}`.trim() : ''; const au = A.length > 2 ? f + ', et al.' : A.length === 2 ? `${f}, and ${A[1].first.join(' ')} ${A[1].last}`.trim() : f;
+    return `${au ? au.replace(/\.$/, '') + '. ' : ''}"${ti}." ${j ? j + ', ' : ''}${y}${doi ? ', ' + doi.replace(/^https?:\/\//, '') : ''}.`;
+  }
+  const a = A.slice(0, 20).map(x => `${x.last}, ${x.ini}`.trim()); const au = list(a, ', ', ', & ');
+  return `${au ? au + ' ' : ''}(${y}). ${ti}.${j ? ' ' + j + '.' : ''}${doi ? ' ' + doi : ''}`;
+}
+function rsPaperHtml(p, i){
+  const style = document.getElementById('rsStyle')?.value || 'apa';
+  const au = (p.authors || []).slice(0, 4).join(', ') + ((p.authors || []).length > 4 ? ' et al.' : '');
+  const meta = [au, p.year, p.journal].filter(Boolean).map(escapeHtml).join(' · ');
+  const href = p.url && /^https?:/i.test(p.url) ? escapeHtml(p.url) : '';
+  return `<div class="rs-paper"><div class="rs-paper-t">${i + 1}. ${href ? `<a href="${href}" target="_blank" rel="noopener">${escapeHtml(p.title)}</a>` : escapeHtml(p.title)}</div>
+    <div class="rs-paper-m">${meta}</div>
+    ${p.tldr ? `<div class="rs-paper-x">${escapeHtml(p.tldr)}</div>` : ''}
+    <div class="rs-paper-b">${p.citations != null ? `<span class="rs-chip"><span class="latin">${hzFmt(p.citations)}</span> ${escapeHtml(t('rs_cited'))}</span>` : ''}${p.oa ? `<span class="rs-chip oa">${escapeHtml(t('rs_oa'))}</span>` : ''}
+      <button type="button" class="hz-copy" style="margin-inline-start:auto" onclick="rsCopyRef(${i})" title="${escapeHtml(rsRef(p, style))}">${escapeHtml(t('rs_copy_ref'))}</button>
+      ${href ? `<a class="hz-copy" style="margin:0;text-decoration:none" href="${href}" target="_blank" rel="noopener">${escapeHtml(t('rs_open'))}</a>` : ''}</div></div>`;
+}
+function rsRepaintRefs(){ if (rsShown && rsShown.tool === 'search' && rsShown.status === 'done') rsShowRun(rsShown); }
+async function rsCopy(text){ try { await navigator.clipboard.writeText(text); toast(t('rs_copied'), 'success'); } catch (e) {} }
+function rsCopyRef(i){ const p = rsShown?.output?.papers?.[i]; if (p) rsCopy(rsRef(p, document.getElementById('rsStyle').value)); }
+function rsCopyAllRefs(){ const st = document.getElementById('rsStyle').value; rsCopy((rsShown?.output?.papers || []).map(p => rsRef(p, st)).join('\n\n')); }
+function rsCopyText(){ const el = document.getElementById('rsBody'); if (el) rsCopy(el.innerText); }
+function rsDocHtml(){
+  const body = document.getElementById('rsBody')?.innerHTML || '', refs = document.querySelector('#rsResult .rs-refs')?.innerHTML || '';
+  const rtl = document.getElementById('rsBody')?.dir === 'rtl';
+  return `<html dir="${rtl ? 'rtl' : 'ltr'}"><head><meta charset="utf-8"><title>${escapeHtml(rsShown?.title || 'Research')}</title><style>body{font-family:${rtl ? "'Traditional Arabic','Arial'" : "'Times New Roman'"},serif;font-size:13pt;line-height:1.7}table{border-collapse:collapse}td,th{border:1px solid #999;padding:4px 6px}</style></head><body><h2>${escapeHtml(t('rs_t_' + (rsShown?.tool || 'summary')))}</h2>${body}${refs}</body></html>`;
+}
+function rsDownloadWord(){
+  const blob = new Blob(['\ufeff' + rsDocHtml()], { type: 'application/msword' });
+  const a = document.createElement('a'); a.href = URL.createObjectURL(blob);
+  a.download = `${(rsShown?.display_id || 'research')}.doc`; document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+}
+function rsPrint(){
+  const w = window.open('', '_blank'); if (!w) return;
+  w.document.write(rsDocHtml()); w.document.close(); w.focus(); setTimeout(() => w.print(), 400);
+}
+async function rsFile(runId, fileId, name){
+  try {
+    const res = await fetch(`${FN_BASE}/research`, { method: 'POST', headers: { Authorization: `Bearer ${await hzToken()}`, 'Content-Type': 'application/json' }, body: JSON.stringify({ action: 'file', run_id: runId, file_id: fileId }) });
+    if (!res.ok) { toast(t('rs_err_failed'), 'error'); return; }
+    const blob = await res.blob(); const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name || 'file';
+    document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+  } catch (e) { toast(t('rs_err_failed'), 'error'); }
+}
+
+// ---- history ----
+async function rsRenderRuns(){
+  const box = document.getElementById('rsRuns'); if (!box) return;
+  const { data, error } = await supabaseClient.rpc('rs_my_runs', { p_limit: 30 });
+  if (error) return;
+  if (!data || !data.length) { box.innerHTML = '<p class="hz-empty">' + escapeHtml(t('rs_runs_empty')) + '</p>'; return; }
+  const loc = currentLang === 'ar' ? 'ar-EG' : 'en-GB';
+  box.innerHTML = data.map(r => {
+    if (r.status === 'running') rsWatch(r.id);
+    const when = new Date(r.created_at).toLocaleString(loc, { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
+    return `<div class="rs-run"><div class="rs-run-main"><b>${escapeHtml(t('rs_t_' + r.tool))} · ${escapeHtml(r.title || '')}</b><small><span class="hz-run-code">${escapeHtml(r.display_id || '')}</span> · ${escapeHtml(when)} · <span class="latin">${r.points}</span> ${escapeHtml(t('rs_points'))}</small></div>
+      <span class="rs-st ${r.status}">${escapeHtml(t('rs_st_' + r.status))}</span>
+      <button type="button" class="hz-copy" onclick="rsOpenRun('${r.id}')">${escapeHtml(t('rs_view'))}</button>
+      ${r.status !== 'running' ? `<button type="button" class="hz-copy" onclick="rsHide('${r.id}')" aria-label="${escapeHtml(t('rs_del'))}">✕</button>` : ''}</div>`;
+  }).join('');
+}
+async function rsHide(id){
+  if (!(await appConfirm(t('rs_del_q'), { danger: true, confirmLabel: t('rs_del') }))) return;
+  await supabaseClient.rpc('rs_hide_run', { p_run: id });
+  if (rsShown && rsShown.id === id) { rsShown = null; document.getElementById('rsResult').innerHTML = ''; }
+  rsRenderRuns();
+}
+document.getElementById('rsLang')?.addEventListener('change', e => { e.target.dataset.touched = '1'; });
+// The nav is decided by loadTesterFlag (rsShowNav) once the account is known; the class from the last visit shows it meanwhile.
+if (document.getElementById('pane-research')?.style.display === 'block' && document.documentElement.classList.contains('rs-nav-on')) rsBoot();
 </script>
 </body>
 </html>
