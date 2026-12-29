@@ -21060,9 +21060,11 @@ function maybeShowOnboarding(profileData){
   const PRC_CARD_ID = { check: 'publicReviewCard', hz: 'hzReviewCard' };
   const PRC_DISMISS = { check: DISMISS_KEY, hz: 'prokeys-hz-review-dismissed' };
 
-  function renderCard(kind){
+  function renderCard(kind, inReviews){
     kind = kind === 'hz' ? 'hz' : 'check';
-    const anchor = kind === 'hz' ? document.querySelector('#pane-humanizer .hz-card.hz-runs, .hz-card.hz-runs') : document.getElementById('myFilesSection');
+    // From the Reviews tab the card opens right under its buttons, in the same tab.
+    const anchor = inReviews ? document.querySelector('#pane-reviews .rvp-add')
+      : kind === 'hz' ? document.querySelector('#pane-humanizer .hz-card.hz-runs, .hz-card.hz-runs') : document.getElementById('myFilesSection');
     if (!anchor || document.getElementById(PRC_CARD_ID[kind])) return;
     ensurePrcStyle();
     const T = prcTx(kind);
@@ -21095,7 +21097,7 @@ function maybeShowOnboarding(profileData){
       </div>
       </div>
     `;
-    anchor.insertAdjacentElement(kind === 'hz' ? 'beforebegin' : 'afterend', card);
+    anchor.insertAdjacentElement(inReviews ? 'afterend' : (kind === 'hz' ? 'beforebegin' : 'afterend'), card);
 
     const q = sel => card.querySelector(sel);
     const starEls = Array.from(card.querySelectorAll('#prcStars i'));
@@ -21163,15 +21165,11 @@ function maybeShowOnboarding(profileData){
   window.pkOpenReviewCard = function(kind){
     kind = kind === 'hz' ? 'hz' : 'check';
     localStorage.removeItem(PRC_DISMISS[kind]);
-    goTab(kind === 'hz' ? 'humanizer' : 'new-check');
-    let n = 0;
-    const tryShow = () => {
-      renderCard(kind);
-      const c = document.getElementById(PRC_CARD_ID[kind]);
-      if (c) { c.scrollIntoView({ behavior: 'smooth', block: 'center' }); return; }
-      if (++n < 10) setTimeout(tryShow, 400);
-    };
-    setTimeout(tryShow, 500);
+    // One card at a time, opened in the Reviews tab itself (a copy left in another tab is closed first).
+    Object.values(PRC_CARD_ID).forEach(id => document.getElementById(id)?.remove());
+    renderCard(kind, true);
+    const c = document.getElementById(PRC_CARD_ID[kind]);
+    if (c) { c.style.marginTop = '12px'; c.scrollIntoView({ behavior: 'smooth', block: 'center' }); }
   };
 
   async function submitReview(kind, stars){
