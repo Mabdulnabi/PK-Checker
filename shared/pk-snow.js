@@ -11,6 +11,9 @@
   var PK_SNOW = true;
   // 'crystal' = six-armed snowflakes that turn as they drift (the page's last demo); 'dots' = round flakes.
   var PK_SNOW_STYLE = 'crystal';
+  // How far down the screen the snow falls (0.25 = the top quarter); it fades out before that line.
+  // The fall is quicker in a shorter band, so the flakes keep about the same speed. 1 = the whole screen.
+  var PK_SNOW_ZONE = 0.25;
   if (!PK_SNOW || window.PK_SNOW_OFF || window.__pkSnow) return;
   window.__pkSnow = true;
   var N = 30;
@@ -32,7 +35,9 @@
     + '@keyframes pk-fs-drift{from{translate:-100% 0;}to{translate:100% 0;}}'
     + '@keyframes pk-fs-spin{from{rotate:0deg;}to{rotate:360deg;}}';
   var css = ''
-    + '.pk-snow{position:fixed;inset:0;z-index:60;pointer-events:none;overflow:hidden;}'
+    + '.pk-snow{position:fixed;left:0;right:0;top:0;height:' + (PK_SNOW_ZONE * 100) + 'vh;z-index:60;pointer-events:none;overflow:hidden;'
+    + (PK_SNOW_ZONE < 1 ? '-webkit-mask-image:linear-gradient(#000 55%,transparent);mask-image:linear-gradient(#000 55%,transparent);}'
+                        + '.pk-snow .pk-flake{--pace:' + Math.max(0.3, PK_SNOW_ZONE * 1.6).toFixed(2) + ';}' : '}')
     + 'html.rv-lock .pk-snow,html.hzx-lock .pk-snow,html.pk-touring .pk-snow{display:none;}'
     + '.pk-snow .pk-flake{position:absolute;top:0;bottom:0;width:var(--size);'
     + 'animation:pk-fs-fall linear infinite;'
