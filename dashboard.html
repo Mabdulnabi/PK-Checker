@@ -1504,7 +1504,34 @@
   .hzx-p.f-sim .hzx-pt mark{background:#fecaca;}
   .hzx-pbtns{position:absolute;top:10px;inset-inline-end:10px;display:flex;gap:4px;}
   .hzx-pbtns .hzx-pen{position:static;}
-  [dir="rtl"] .hzx-p,.hzx-p{padding-inline-end:76px;}
+  [dir="rtl"] .hzx-p,.hzx-p{padding-inline-end:108px;}
+  @media (max-width:640px){ [dir="rtl"] .hzx-p,.hzx-p{padding-inline-end:12px;padding-top:46px;} }
+  /* Suggest references: the button, the box under the paragraph, and the low-balance window */
+  .hzx-refbtn{color:#2563eb;}
+  .hzx-refbtn.on{color:#2563eb;border-color:#93c5fd;background:#eff6ff;}
+  .hzx-refs{margin:-4px 0 12px;border:1px solid #bfdbfe;border-radius:12px;background:#f8fbff;padding:10px 12px;}
+  .hzx-refs-h{display:flex;align-items:center;gap:7px;color:#1d4ed8;font-size:12.5px;margin-bottom:6px;}
+  .hzx-refs-h svg{width:16px;height:16px;flex:none;}
+  .hzx-refs-x{margin-inline-start:auto;border:0;background:transparent;color:#64748b;cursor:pointer;font-size:13px;padding:2px 6px;}
+  .hzx-ref{padding:8px 0;border-top:1px dashed #dbeafe;}
+  .hzx-ref:first-of-type{border-top:0;}
+  .hzx-ref-t{font-size:13px;font-weight:700;color:var(--navy);line-height:1.5;}
+  .hzx-ref-m{font-size:11.5px;color:#64748b;margin-top:2px;}
+  .hzx-ref-b{display:flex;gap:6px;margin-top:6px;flex-wrap:wrap;}
+  .hzx-ref-b .hzx-btn-o{padding:5px 10px;font-size:11.5px;text-decoration:none;display:inline-flex;align-items:center;}
+  .hzx-ref-note,.hzx-ref-none,.hzx-ref-wait{margin:6px 0 0;font-size:11.5px;color:#64748b;display:flex;align-items:center;gap:7px;}
+  .hzx-ref-spin{width:13px;height:13px;border:2px solid #bfdbfe;border-top-color:#2563eb;border-radius:50%;animation:hzxRefSpin .8s linear infinite;flex:none;}
+  @keyframes hzxRefSpin{to{transform:rotate(360deg);}}
+  .hzx-rl-ov{position:fixed;inset:0;z-index:100005;background:rgba(15,23,42,.5);display:flex;align-items:center;justify-content:center;padding:16px;}
+  .hzx-rl{position:relative;width:min(460px,100%);max-height:90vh;overflow:auto;background:var(--paper,#fff);border-radius:16px;padding:20px 18px 16px;box-shadow:0 20px 50px rgba(15,23,42,.3);}
+  .hzx-rl .hzx-refs-x{position:absolute;top:10px;inset-inline-end:10px;}
+  .hzx-rl h3{display:flex;align-items:center;gap:8px;margin:0 0 6px;font-size:16px;color:var(--navy);}
+  .hzx-rl h3 svg{width:20px;height:20px;color:#2563eb;}
+  .hzx-rl p{margin:0 0 12px;font-size:12.5px;line-height:1.7;color:#475569;}
+  .hzx-rl-packs{display:flex;flex-direction:column;gap:8px;}
+  .hzx-rl-acts{display:flex;gap:8px;margin-top:14px;}
+  .hzx-rl-acts button{flex:1;padding:10px 12px;}
+  html.hzx-lock .app-modal-overlay{z-index:100010;}
   .hzx-pen.hzx-cmp{opacity:1;color:#b45309;}
   .hzx-pen.hzx-cmp.on{background:#fef3c7;border-color:#fcd34d;color:#92400e;}
   .hzx-p.is-orig{background:#fffbeb;border-inline-start-color:#f59e0b;}
@@ -18446,6 +18473,19 @@ const HZX_T = {
   cmp_orig:     ['عرض النص الأصلي', 'Show original'],
   cmp_new:      ['عرض النص الجديد', 'Show new text'],
   orig_tag:     ['النص الأصلي', 'Original text'],
+  // "Suggest references" (a Co-SciSpace search for one paragraph, 2 points)
+  ref_tip:      ['اقترح مراجع (نقطتان)', 'Suggest references (2 points)'],
+  ref_wait:     ['جارٍ البحث عن مراجع مناسبة…', 'Finding matching references…'],
+  ref_title:    ['مراجع مقترحة لهذه الفقرة', 'Suggested references for this paragraph'],
+  ref_copy:     ['نسخ المرجع', 'Copy citation'],
+  ref_copied:   ['تم نسخ المرجع', 'Citation copied'],
+  ref_open:     ['فتح الورقة', 'Open paper'],
+  ref_note:     ['راجع كل مرجع قبل الاستشهاد به.', 'Check each reference before citing it.'],
+  ref_none:     ['لم نعثر على مراجع مناسبة لهذه الفقرة.', 'No matching references were found for this paragraph.'],
+  ref_short:    ['الفقرة قصيرة جدًا للبحث عن مراجع.', 'This paragraph is too short to search for references.'],
+  ref_low_t:    ['رصيد مساعد SciSpace غير كافٍ', 'Not enough Co-SciSpace points'],
+  ref_low_b:    ['تحتاج إلى نقطتين لاقتراح المراجع. اختر باقة، وإن لم يكفِ رصيد محفظتك فاشحنها أولًا.', 'You need 2 points to suggest references. Pick a pack; if your wallet balance is not enough, top it up first.'],
+  ref_topup:    ['اشحن المحفظة', 'Top up wallet'],
 };
 function hzxT(k, v){
   let s = (HZX_T[k] || [k, k])[currentLang === 'ar' ? 0 : 1];
@@ -18463,6 +18503,7 @@ const HZX_IC = {
   pen: HZX_SV('<path d="M10.5 2.75 L13.25 5.5 L6 12.75 L2.75 13.25 L3.25 10 Z"/><line x1="9" y1="4.25" x2="11.75" y2="7"/>'),
   info: HZX_SV('<circle cx="8" cy="8" r="6.25"/><line x1="8" y1="7.25" x2="8" y2="11"/><circle cx="8" cy="5" r=".5" fill="currentColor"/>'),
   lock: HZX_SV('<rect x="3" y="7" width="10" height="7" rx="1.6"/><path d="M5.25 7 V5 A2.75 2.75 0 0 1 10.75 5 V7"/>'),
+  book: HZX_SV('<path d="M2.75 3.25 C4.5 2.5 6.5 2.6 8 3.6 C9.5 2.6 11.5 2.5 13.25 3.25 L13.25 12.75 C11.5 12 9.5 12.1 8 13.1 C6.5 12.1 4.5 12 2.75 12.75 Z"/><line x1="8" y1="3.6" x2="8" y2="13.1"/>'),
   bulb: HZX_SV('<path d="M6 11.5 h4 M6.5 13.75 h3 M5.25 9.25 A4 4 0 1 1 10.75 9.25 C10.1 9.8 10 10.4 10 11.5 H6 C6 10.4 5.9 9.8 5.25 9.25 Z"/>'),
 };
 const hzx = { orig: new Set(), open: false, filter: 'doc', sel: new Set(), mode: 'pick', focus: -1, success: false, busy: false, prog: null, locked: false, textSel: null, pdfUrl: null, pushed: false };
@@ -18623,8 +18664,119 @@ function hzxParaHtml(p, i){
     + (run || q ? '' : '<span class="hzx-pbtns">'
       + (upd ? '<button type="button" class="hzx-pen hzx-cmp' + (orig ? ' on' : '') + '" title="' + escapeHtml(hzxT(orig ? 'cmp_new' : 'cmp_orig')) + '" aria-pressed="' + orig + '" onclick="event.stopPropagation();hzxCmp(' + i + ')">' + HZX_IC.cmp + '</button>' : '')
       + (orig ? '' : '<button type="button" class="hzx-pen" title="' + escapeHtml(hzxT('edit')) + '" onclick="event.stopPropagation();hzxEdit(' + i + ')">' + HZX_IC.pen + '</button>')
+      + '<button type="button" class="hzx-pen hzx-refbtn' + (hzxRefs[i] ? ' on' : '') + '" title="' + escapeHtml(hzxT('ref_tip')) + '" onclick="event.stopPropagation();hzxRefFind(' + i + ')">' + HZX_IC.book + '</button>'
       + '</span>')
-    + '</div>';
+    + '</div>' + hzxRefBox(i);
+}
+// ---- Suggest references: a Co-SciSpace search on the paragraph's text (2 points, the "Find a source" tool) ----
+const hzxRefs = {};   // paragraph index -> { busy, papers, none }
+function hzxRefBox(i){
+  const r = hzxRefs[i]; if (!r) return '';
+  if (r.p && !(hzSt && hzSt.paras && hzSt.paras[i] === r.p)) { delete hzxRefs[i]; return ''; }   // another file is open now
+  let body;
+  if (r.busy) body = '<p class="hzx-ref-wait"><span class="hzx-ref-spin"></span>' + escapeHtml(hzxT('ref_wait')) + '</p>';
+  else if (!r.papers || !r.papers.length) body = '<p class="hzx-ref-none">' + escapeHtml(hzxT('ref_none')) + '</p>';
+  else body = r.papers.map((p, k) => {
+    const au = (p.authors || []).slice(0, 3).join(', ') + ((p.authors || []).length > 3 ? ' et al.' : '');
+    const meta = [au, p.year, p.journal].filter(Boolean).map(escapeHtml).join(' · ');
+    const href = p.url && /^https?:/i.test(p.url) ? escapeHtml(p.url) : '';
+    return '<div class="hzx-ref"><div class="hzx-ref-t" dir="auto">' + (k + 1) + '. ' + escapeHtml(p.title || '') + '</div>'
+      + (meta ? '<div class="hzx-ref-m" dir="auto">' + meta + '</div>' : '')
+      + '<div class="hzx-ref-b"><button type="button" class="hzx-btn-o" onclick="hzxRefCopy(' + i + ',' + k + ')">' + escapeHtml(hzxT('ref_copy')) + '</button>'
+      + (href ? '<a class="hzx-btn-o" href="' + href + '" target="_blank" rel="noopener">' + escapeHtml(hzxT('ref_open')) + '</a>' : '') + '</div></div>';
+  }).join('') + '<p class="hzx-ref-note">' + escapeHtml(hzxT('ref_note')) + '</p>';
+  return '<div class="hzx-refs" id="hzxRefs' + i + '"><div class="hzx-refs-h">' + HZX_IC.book + '<b>' + escapeHtml(hzxT('ref_title')) + '</b>'
+    + '<button type="button" class="hzx-refs-x" aria-label="close" onclick="hzxRefClose(' + i + ')">✕</button></div>' + body + '</div>';
+}
+function hzxRefPaint(i){
+  const old = document.getElementById('hzxRefs' + i), para = document.getElementById('hzxp' + i);
+  const html = hzxRefBox(i);
+  if (old) { if (html) old.outerHTML = html; else old.remove(); }
+  else if (para && html) para.insertAdjacentHTML('afterend', html);
+  para?.querySelector('.hzx-refbtn')?.classList.toggle('on', !!hzxRefs[i]);
+}
+function hzxRefClose(i){ delete hzxRefs[i]; hzxRefPaint(i); }
+async function hzxRefCopy(i, k){
+  const p = hzxRefs[i]?.papers?.[k]; if (!p) return;
+  try { await navigator.clipboard.writeText(rsRef(p, 'apa')); toast(hzxT('ref_copied'), 'success'); } catch (e) {}
+}
+async function hzxRefFind(i){
+  const P = hzSt && hzSt.paras, p = P && P[i]; if (!p) return;
+  if (hzxRefs[i]) { if (!hzxRefs[i].busy) hzxRefClose(i); return; }   // a second press closes the box
+  const text = String(hzxCur(p) || '').replace(/\s+/g, ' ').trim();
+  if (hzWordCount(text) < 12) { toast(hzxT('ref_short'), 'error'); return; }
+  try {
+    const { data } = await supabaseClient.rpc('rs_status');
+    if (data) { rsState = data; if (Number(data.points || 0) < rsPts('search')) { hzxRefLow(); return; } }
+  } catch (e) {}
+  hzxRefs[i] = { busy: true, p }; hzxRefPaint(i);
+  try {
+    const res = await fetch(`${FN_BASE}/research`, { method: 'POST', headers: { Authorization: `Bearer ${await hzToken()}`, 'Content-Type': 'application/json' },
+      body: JSON.stringify({ action: 'start', tool: 'search', query: text.slice(0, 700), style: 'apa', lang: currentLang === 'ar' ? 'ar' : 'en' }) });
+    const j = await res.json().catch(() => ({}));
+    if (!res.ok || !j.run_id || j.error) {
+      delete hzxRefs[i]; hzxRefPaint(i);
+      if (j.error === 'NO_BALANCE') { hzxRefLow(); return; }
+      toast(j.error === 'RUN_IN_PROGRESS' ? t('rs_err_busy') : j.error === 'SERVICE_PAUSED' || j.error === 'NOT_CONFIGURED' ? t('rs_err_paused') : t('rs_err_failed'), 'error');
+      return;
+    }
+    const { data: run } = await supabaseClient.rpc('rs_get_run', { p_run: j.run_id });
+    if (!hzxRefs[i]) return;   // closed meanwhile
+    hzxRefs[i] = { papers: (run?.output?.papers || []).slice(0, 5), p }; hzxRefPaint(i);
+    if (typeof rsSync === 'function') rsSync(true);
+  } catch (e) { delete hzxRefs[i]; hzxRefPaint(i); toast(t('rs_err_failed'), 'error'); }
+}
+// Not enough points: the Co-SciSpace packs, bought from the wallet, or a wallet top-up for the missing amount.
+async function hzxRefLow(){
+  if (!rsPacks) { const { data } = await supabaseClient.from('rs_packs').select('id,points,price_egp,expiry_days,name_ar,name_en,tag,sort_order').eq('is_active', true).order('sort_order'); rsPacks = data || []; }
+  await rsLoadWallet();
+  document.getElementById('hzxRefLow')?.remove();
+  const pick = (rsPacks.find(k => k.tag === 'popular') || rsPacks[0] || {}).id;
+  const packs = rsPacks.map(k => {
+    const name = currentLang === 'ar' ? k.name_ar : k.name_en;
+    const tag = k.tag === 'popular' ? `<em class="hz-pack-tag">${t('hz_pack_popular')}</em>` : k.tag === 'best' ? `<em class="hz-pack-tag hz-tag-best">${t('hz_pack_best')}</em>` : '';
+    const sub = t('rs_pack_per').replace('{p}', hzPrice(Number(k.price_egp) / k.points, 1) + ' ' + hzCur()) + ' · ' + (k.expiry_days ? t('rs_pack_valid').replace('{d}', k.expiry_days) : t('rs_pack_life'));
+    return `<label class="hz-pack"><input type="radio" name="hzxRefPack" data-pack="${escapeHtml(k.id)}" data-price="${Number(k.price_egp)}" data-points="${k.points}" data-name="${escapeHtml(name)}"${k.id === pick ? ' checked' : ''}>
+      ${tag}<span class="hz-pack-t"><b>${escapeHtml(name)} · <span class="latin">${hzFmt(k.points)}</span> ${escapeHtml(t('rs_points'))}</b><small>${escapeHtml(sub)}</small></span>
+      <span class="hz-pack-p">${hzPrice(k.price_egp)} <small>${hzCur()}</small></span></label>`;
+  }).join('');
+  const ov = document.createElement('div'); ov.id = 'hzxRefLow'; ov.className = 'hzx-rl-ov';
+  ov.innerHTML = `<div class="hzx-rl" role="dialog" aria-modal="true"><button type="button" class="hzx-refs-x" aria-label="close" onclick="document.getElementById('hzxRefLow').remove()">✕</button>
+    <h3>${HZX_IC.book}<span>${escapeHtml(hzxT('ref_low_t'))}</span></h3><p>${escapeHtml(hzxT('ref_low_b'))}</p>
+    <div class="hzx-rl-packs">${packs}</div>
+    <div class="hzx-rl-acts"><button type="button" class="hzx-btn-p" onclick="hzxRefBuy(this)">${escapeHtml(t('hz_buy'))}</button><button type="button" class="hzx-btn-o" onclick="hzxRefTopup()">${escapeHtml(hzxT('ref_topup'))}</button></div></div>`;
+  ov.addEventListener('click', e => { if (e.target === ov) ov.remove(); });
+  document.body.appendChild(ov);
+  if (typeof hzCurPaint === 'function') hzCurPaint();
+}
+async function hzxRefBuy(btn){
+  const inp = document.querySelector('input[name="hzxRefPack"]:checked'); if (!inp) return;
+  const price = Number(inp.dataset.price);
+  await rsLoadWallet();
+  if (rsWallet < price) { toast(t('hz_buy_low').replace('{p}', acMoney(Math.ceil(price - rsWallet))), 'error'); return; }
+  const ok = await appConfirm(t('rs_buy_confirm').replace('{n}', inp.dataset.name).replace('{p}', hzFmt(inp.dataset.points)).replace('{m}', hzMoney(price)), { confirmLabel: t('hz_buy') });
+  if (!ok) return;
+  btn.disabled = true;
+  try {
+    const { data, error } = await supabaseClient.rpc('rs_buy_pack', { p_pack: inp.dataset.pack });
+    if (error || !data?.ok) {
+      if (data?.error === 'INSUFFICIENT_BALANCE') toast(t('hz_buy_low').replace('{p}', acMoney(Math.ceil(data.price_egp - data.balance_egp))), 'error');
+      else toast(t('hz_buy_fail'), 'error');
+      return;
+    }
+    window.PKSfx && PKSfx.play('purchase');
+    toast(t('rs_buy_ok').replace('{p}', hzFmt(data.points)), 'success');
+    document.getElementById('hzxRefLow')?.remove();
+    rsLoadWallet(); if (typeof rsSync === 'function') rsSync(true);
+  } finally { btn.disabled = false; }
+}
+function hzxRefTopup(){
+  const inp = document.querySelector('input[name="hzxRefPack"]:checked');
+  const need = inp ? Math.max(50, Math.ceil(Number(inp.dataset.price) - rsWallet)) : 0;
+  document.getElementById('hzxRefLow')?.remove();
+  hzxClose();
+  goTab('academic');
+  setTimeout(() => { try { acSub('wallet'); if (!acTop) acwToggleTopup(); if (need && acTop) { acTop.cur = 'EGP'; acTop.egp = need; renderAcwTopup(); } } catch (e) {} }, 700);
 }
 function hzxDoc(){
   const box = document.getElementById('hzxDoc'), bar = document.getElementById('hzxHlBar'), pdf = document.getElementById('hzxPdf');
