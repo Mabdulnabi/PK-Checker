@@ -9180,7 +9180,7 @@ function stOrdRow(o){
   const acts = [];
   if (sub && o.status === 'paid') acts.push(`<button type="button" class="btn btn-primary" style="padding:5px 12px;font-size:11.5px;" onclick="stDeliverOpen(['${o.id}'])">تسليم</button>`);
   if (o.status === 'delivered') acts.push(`<button type="button" class="msg-btn" onclick="stOrdShow('${o.id}')">البيانات</button>`);
-  if (sub && o.status === 'delivered') acts.push(`<button type="button" class="msg-btn" onclick="stDeliverOpen(['${o.id}'])">تعديل</button>`);
+  if (o.status === 'delivered') acts.push(`<button type="button" class="msg-btn" onclick="stDeliverOpen(['${o.id}'])">تعديل</button>`);
   if (o.status === 'delivered') acts.push(`<button type="button" class="msg-btn" onclick="stOrdExtend(['${o.id}'])">تمديد</button>`);
   if (sub && o.status === 'delivered') acts.push(`<button type="button" class="msg-btn" style="color:var(--danger);" onclick="stOrdClear('${o.id}')">سحب التسليم</button>`);
   const uid = stIdOk(o.user_id) ? o.user_id : '';
@@ -9223,7 +9223,8 @@ function stOrdCsv(){
 
 // Delivery form for one or several subscription orders (several = the same account, e.g. a shared one).
 async function stDeliverOpen(ids){
-  ids = ids.filter(id => { const o = stOrdById(id); return o && o.delivery_type === 'subscription' && ['paid', 'delivered'].includes(o.status); });
+  const one = ids.length === 1;   // a delivered instant order can be edited on its own
+  ids = ids.filter(id => { const o = stOrdById(id); return o && ((o.delivery_type === 'subscription' && ['paid', 'delivered'].includes(o.status)) || (one && o.status === 'delivered')); });
   if (!ids.length) return adminAlert('مفيش في التحديد طلبات اشتراك ينفع تتسلم. الطلبات الفورية بتتسلم من المخزون تلقائياً.', {icon:'⚠️'});
   const first = stOrdById(ids[0]);
   let cur = {};
@@ -9250,7 +9251,7 @@ async function stDeliverOpen(ids){
     ${anyWaiting ? `<div class="st-grid2">${stField('stDlvWhen', 'وقت التسليم', { options: [['now', 'دلوقتي'], ['later', 'في وقت محدد']], attrs: ' onchange="document.getElementById(\'stDlvAtWrap\').hidden = this.value !== \'later\'"' })}
       <div id="stDlvAtWrapOuter">${stField('stDlvAt', 'التاريخ والوقت', { type: 'datetime-local' })}</div></div>` : ''}
     ${stField('stDlvExt', 'تمديد المدة بعد التسليم (أيام)', { type: 'number', min: 1, max: 3650, step: 1, optional: true })}
-    <div class="st-foot"><button type="button" class="btn btn-outline" onclick="stModalClose()">إلغاء</button><button type="button" class="btn btn-primary" id="stDlvGo" onclick="stDeliverSave()">تسليم وإشعار العميل</button></div>`);
+    <div class="st-foot"><button type="button" class="btn btn-outline" onclick="stModalClose()">إلغاء</button><button type="button" class="btn btn-primary" id="stDlvGo" onclick="stDeliverSave()">${ids.length === 1 && first.status === 'delivered' ? 'حفظ التعديل وإشعار العميل' : 'تسليم وإشعار العميل'}</button></div>`);
   document.getElementById('stDlvPwd').value = cur.password || '';
   if (anyWaiting) document.getElementById('stDlvAtWrap').hidden = true;
   stDlvType(type);
@@ -9289,17 +9290,20 @@ async function stDeliverSave(){
   }
   const btn = document.getElementById('stDlvGo'); stBusy(btn, true, 'جاري التسليم...');
   let ok = 0; const fails = [];
+  const edit = m.ids.length === 1 && stOrdById(m.ids[0])?.status === 'delivered';
   for (const id of m.ids) {
-    const { error } = await supabaseClient.rpc('store_admin_deliver_subscription', { p_order_id: id, p_details: details, p_deliver_at: at });
+    const { error } = edit
+      ? await supabaseClient.rpc('store_admin_update_delivery', { p_order_id: id, p_details: details })
+      : await supabaseClient.rpc('store_admin_deliver_subscription', { p_order_id: id, p_details: details, p_deliver_at: at });
     if (error) { fails.push(error.message); continue; }
     if (ext) { const r = await supabaseClient.rpc('store_admin_extend_order', { p_order_id: id, p_days: ext }); if (r.error) fails.push(r.error.message); }
     ok++;
   }
-  await logAdminActivity('setting_change', null, '', `تسليم اشتراك متجر: ${ok} طلب${ext ? ` + تمديد ${ext} يوم` : ''}`);
+  await logAdminActivity('setting_change', null, '', edit ? `تعديل بيانات طلب متجر متسلم${ext ? ` + تمديد ${ext} يوم` : ''}` : `تسليم اشتراك متجر: ${ok} طلب${ext ? ` + تمديد ${ext} يوم` : ''}`);
   stModalClose(); stS.ordSel.clear();
   await loadStoreOrders();
   if (fails.length) adminAlert(`اتسلم ${ok} وفشل ${fails.length}: ${fails[0]}`, {icon:'⚠️', danger:true});
-  else toast(ok === 1 ? 'اتسلم الطلب ووصل للعميل إشعار' : `اتسلم ${ok} طلبات ووصل للعملاء إشعار`);
+  else toast(edit ? 'اتحفظ التعديل ووصل للعميل إشعار' : ok === 1 ? 'اتسلم الطلب ووصل للعميل إشعار' : `اتسلم ${ok} طلبات ووصل للعملاء إشعار`);
 }
 async function stOrdShow(id){
   const o = stOrdById(id);
