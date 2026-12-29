@@ -9,9 +9,28 @@
    - Off: set PK_SNOW = false below (or window.PK_SNOW_OFF = true before this file loads). */
 (function () {
   var PK_SNOW = true;
+  // 'crystal' = six-armed snowflakes that turn as they drift (the page's last demo); 'dots' = round flakes.
+  var PK_SNOW_STYLE = 'crystal';
   if (!PK_SNOW || window.PK_SNOW_OFF || window.__pkSnow) return;
   window.__pkSnow = true;
   var N = 30;
+  // Crystals: three bars (0, 60 and 120 degrees) and a centre dot, cut to a circle; each flake's size comes
+  // from its layer's font-size; it drifts side to side (translate) and turns (rotate) while it falls.
+  var bar = function (deg) { return 'linear-gradient(' + deg + 'deg,transparent calc(50% - .055em),#fff calc(50% - .055em) calc(50% + .055em),transparent calc(50% + .055em))'; };
+  var crystal = ''
+    + '.pk-snow .pk-flake{width:1em;}'
+    + '.pk-snow .pk-flake:nth-child(3n+1){font-size:9px;--fall:16s;--sway:4.6s;--spin:11s;}'
+    + '.pk-snow .pk-flake:nth-child(3n+2){font-size:13px;--fall:11.5s;--sway:3.8s;--spin:8s;}'
+    + '.pk-snow .pk-flake:nth-child(3n){font-size:21px;--fall:8.5s;--sway:3s;--spin:6s;}'
+    + '.pk-snow .pk-flake::before{width:1em;height:1em;border-radius:50%;box-shadow:none;'
+    + 'background:radial-gradient(circle,#fff 0 .11em,transparent .12em),' + bar(90) + ',' + bar(30) + ',' + bar(150) + ';'
+    + 'filter:drop-shadow(0 0 1.5px rgba(70,110,170,.9)) drop-shadow(0 1px 1px rgba(40,70,120,.35));'
+    + 'animation:pk-fs-drift ease-in-out infinite alternate,pk-fs-spin linear infinite;'
+    + 'animation-duration:var(--sway),var(--spin);'
+    + 'animation-delay:calc(var(--sway) * var(--start) * -2),calc(var(--spin) * var(--start) * -1);}'
+    + '.pk-snow .pk-flake:nth-child(2n)::before{animation-direction:alternate,reverse;}'
+    + '@keyframes pk-fs-drift{from{translate:-100% 0;}to{translate:100% 0;}}'
+    + '@keyframes pk-fs-spin{from{rotate:0deg;}to{rotate:360deg;}}';
   var css = ''
     + '.pk-snow{position:fixed;inset:0;z-index:60;pointer-events:none;overflow:hidden;}'
     + 'html.rv-lock .pk-snow,html.hzx-lock .pk-snow,html.pk-touring .pk-snow{display:none;}'
@@ -48,6 +67,7 @@
     + 'to{transform:translateY(calc(100% + 12px));opacity:0;}}'
     + '@keyframes pk-fs-sway{from{transform:translateX(-160%);}to{transform:translateX(160%);}}'
     // phones: fewer flakes on a narrow screen
+    + (PK_SNOW_STYLE === 'crystal' ? crystal : '')
     + '@media (max-width:640px){.pk-snow .pk-flake:nth-child(n+19){display:none;}}'
     + '@media (prefers-reduced-motion:reduce){.pk-snow .pk-flake,.pk-snow .pk-flake::before{animation-play-state:paused;}}'
     + '@media print{.pk-snow{display:none;}}';
