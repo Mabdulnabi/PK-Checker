@@ -5808,7 +5808,9 @@ try { if (localStorage.getItem('pk-hz-nav') === '0') document.documentElement.cl
       .lib-d-b{ margin-top:12px; }
       .lib-add{ display:inline-flex; align-items:center; gap:4px; border:1px solid #ddd6fe; background:#f5f3ff; color:#6d28d9; border-radius:8px; padding:3px 9px; font-family:'Cairo',sans-serif; font-size:12px; font-weight:700; cursor:pointer; }
       .lib-add svg{ width:13px; height:13px; }
-      .lib-add.on{ background:#8b5cf6; border-color:#8b5cf6; color:#fff; cursor:default; }
+      .lib-add.on{ background:#8b5cf6; border-color:#8b5cf6; color:#fff; cursor:pointer; }
+      .lib-flash .fx-card{ animation:libFlash 1.6s ease; }
+      @keyframes libFlash{ 0%,60%{ box-shadow:0 0 0 3px rgba(139,92,246,.55); } 100%{ box-shadow:0 1px 4px rgba(17,24,39,.04); } }
       .lib-add.on svg path{ fill:currentColor; }
       .lib-add.sm{ padding:1px 7px; font-size:11px; margin-inline-start:6px; vertical-align:middle; }
       [data-theme="dark"] .lib-add:not(.on){ background:rgba(139,92,246,.12); border-color:rgba(139,92,246,.35); color:#c4b5fd; }
@@ -14480,7 +14482,16 @@ async function libAdd(btn, kind, i, k){
   toast(libT('added'), 'success');
   if (error) libLoad(true);
 }
-function fxLibOpenTab(){ /* already in the library: nothing more to do from here */ }
+// "In library": straight to My library in Focus mode (closing the studio if it is open).
+function fxLibOpenTab(){
+  if (document.documentElement.classList.contains('hzx-lock') && typeof hzxClose === 'function') hzxClose();
+  goTab('focus');
+  let n = 0;
+  const go = () => { const el = document.getElementById('fxP_library');
+    if (el && el.innerHTML) { el.scrollIntoView({ behavior: 'smooth', block: 'start' }); el.classList.remove('lib-flash'); void el.offsetWidth; el.classList.add('lib-flash'); }
+    else if (++n < 30) setTimeout(go, 150); };
+  setTimeout(go, 200);
+}
 function libFind(id){ return (LIB.items || []).find(r => r.id === id); }
 function libMeta(p){
   const au = (p.authors || []).slice(0, 3).join(', ') + ((p.authors || []).length > 3 ? ' et al.' : '');
