@@ -22136,7 +22136,7 @@ let rsState = null, rsPacks = null, rsTool = 'search', rsFileObj = null, rsBoote
 let rsShown = null;          // the run shown in the result box
 const rsPolls = new Map();   // run id -> timer
 const rsTool$ = (id) => RS_TOOLS.find(x => x.id === id) || RS_TOOLS[0];
-const rsPts = (id) => Number(rsState?.tools?.[id]?.points ?? ({ search: 2, summary: 4, compare: 8, review: 70, litreview: 100, journal: 8, chat: 4, flash: 8, verify: 70, claim: 8 })[id] ?? 0);
+const rsPts = (id) => Number(rsState?.tools?.[id]?.points ?? ({ search: 2, summary: 4, compare: 8, review: 40, litreview: 60, journal: 8, chat: 4, flash: 8, verify: 40, claim: 8 })[id] ?? 0);
 let rsGroup = 'find'; const rsGroupTool = {};
 const rsOn = (x) => rsState?.tools ? rsState.tools[x.id]?.on === true : true;
 const rsSvg = (p) => `<svg viewBox="0 0 24 24" aria-hidden="true">${p}</svg>`;
