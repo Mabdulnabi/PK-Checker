@@ -14248,7 +14248,8 @@ Object.assign(I18N.ar, { nav_research: 'مساعد SciSpace' });
 Object.assign(I18N.en, { nav_research: 'Co-SciSpace' });
 const ra = (a, e) => currentLang === 'en' ? e : a;
 const RSA_TOOL = { search: ['البحث عن مراجع', 'Find sources'], summary: ['تلخيص ملف', 'Summarise a file'], compare: ['مقارنة الأوراق', 'Compare papers'],
-  review: ['مراجعة قبل التسليم', 'Pre-submission review'], litreview: ['مراجعة أدبيات', 'Literature review'], cite: ['اقتراح مراجع (الاستوديو)', 'Suggest references (studio)'] };
+  review: ['مراجعة قبل التسليم', 'Pre-submission review'], litreview: ['مراجعة أدبيات', 'Literature review'], cite: ['اقتراح مراجع (الاستوديو)', 'Suggest references (studio)'],
+  journal: ['اختيار المجلة', 'Journal finder'], chat: ['اسأل ملفك', 'Ask your file'], flash: ['بطاقات المراجعة', 'Flashcards'], verify: ['التحقق من المراجع', 'Reference checker'], claim: ['فحص الادعاءات', 'Claim checker'] };
 const rsaTool = (id) => (RSA_TOOL[id] || [id, id])[currentLang === 'en' ? 1 : 0];
 const rsaUsd = (v, d = 2) => v == null ? '—' : '$' + Number(v).toFixed(d);
 const rsaN = (v) => Number(v || 0).toLocaleString('en-US');

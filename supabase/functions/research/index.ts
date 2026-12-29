@@ -23,8 +23,10 @@ const CORS = {
 const json = (body: unknown, status = 200) =>
   new Response(JSON.stringify(body), { status, headers: { ...CORS, "Content-Type": "application/json" } });
 
-const TOOLS = new Set(["search", "summary", "compare", "review", "litreview", "cite"]);
-const FILE_TOOLS = new Set(["summary", "review"]);
+const TOOLS = new Set(["search", "summary", "compare", "review", "litreview", "cite", "journal", "chat", "flash", "verify", "claim"]);
+const FILE_TOOLS = new Set(["summary", "review", "chat", "flash", "verify"]);
+// Tools that need the customer's text as well as (or instead of) a file.
+const NEEDS_QUERY = new Set(["chat", "journal", "claim"]);
 
 // deno-lint-ignore no-explicit-any
 type J = any;
@@ -60,7 +62,8 @@ const LANG_LINE: Record<string, string> = {
   en: "Write the whole answer in clear academic English.",
 };
 
-function taskBody(tool: string, q: string, lang: string, style: string, filePath: string | null, runId: string): J {
+function taskBody(tool: string, q: string, lang: string, style: string, filePath: string | null, runId: string, prev = ""): J {
+  const filePaths = [filePath];
   const L = LANG_LINE[lang] || LANG_LINE.en;
   const params: J = { citation_style: style === "apa" ? "apa" : "ieee" };
   let query = ""; let sources: J[] | undefined;
@@ -82,6 +85,21 @@ function taskBody(tool: string, q: string, lang: string, style: string, filePath
   } else if (tool === "litreview") {
     query = `Write a structured literature review on: ${q}\nUse these sections: Introduction; thematic sections that group the literature; Research gaps; Conclusion. Cite the papers in the text and end with the reference list.\n${L}`;
     sources = [{ type: "papers", paper_count: 120 }];
+  } else if (tool === "journal") {
+    query = `Recommend the most suitable peer-reviewed journals to submit the manuscript described by this abstract. Look at where closely related work has been published recently.\nAbstract:\n${q}\nGive a ranked markdown table of 8 to 10 journals with the columns: Journal; Publisher; Why it fits (one sentence); Example related paper published there [cite it]; Open access (yes/no/hybrid). Then give 3 short tips for choosing between the top choices. Do not invent impact factors or acceptance rates.\n${L}`;
+    sources = [{ type: "papers", paper_count: 40 }];
+  } else if (tool === "claim") {
+    query = `Evaluate this claim against the published research: "${q}"\nStart with a one-line verdict: Supported, Partly supported, Contested, or Not supported. Then give a markdown table of the most relevant studies with the columns: Study [cite it]; Design and sample; Finding; Supports / Contradicts / Mixed. End with a short paragraph on the strength of the evidence and its limits.\n${L}`;
+    sources = [{ type: "papers", paper_count: 30 }];
+  } else if (tool === "chat") {
+    query = `Answer the question below using only the uploaded document(s). Cite the document and page for every point. If the answer is not in the document, say so plainly.${prev ? `\nEarlier in this conversation:\n${prev}` : ""}\nQuestion: ${q}\n${L}`;
+    sources = [{ type: "files", paths: filePaths }];
+  } else if (tool === "flash") {
+    query = `Turn the uploaded paper into 12 to 16 study flashcards covering: the research question, background, methods, sample and data, key findings with their numbers, limitations and implications. Write every card on two lines exactly like this, keeping the markers "Q:" and "A:" in English even when the text is in another language:\nQ: the question\nA: a short answer (one to three sentences) with a brief supporting quote from the paper\nLeave one empty line between cards. Do not add anything before or after the cards.\n${L}`;
+    sources = [{ type: "files", paths: filePaths }];
+  } else if (tool === "verify") {
+    query = `Check every reference in the uploaded manuscript. For each reference find out: (1) does the cited work really exist; (2) are its details correct (authors, year, title, journal, DOI); (3) does it support the sentence where the manuscript cites it. Give a markdown table with the columns: #; Reference (short); Exists (Yes/No/Unclear); Details correct (Yes / what is wrong); Supports the claim (Yes/Partly/No/Not checked); Note. After the table, list the references that need fixing, with the corrected details where you found them.${q ? `\nThe author's note: ${q}` : ""}\n${L}`;
+    sources = [{ type: "files", paths: filePaths }];
   } else if (tool === "cite") {
     query = `Find peer-reviewed papers that support the claims in the passage below. For each claim, quote it briefly and list the 1 to 3 best supporting papers, citing them.\nPassage:\n${q}\n${L}`;
     sources = [{ type: "papers", paper_count: 20 }];
@@ -180,14 +198,23 @@ Deno.serve(async (req) => {
   const q = typeof body.query === "string" ? body.query.replace(/\r\n/g, "\n").trim().slice(0, 6000) : "";
   const lang = body.lang === "ar" ? "ar" : "en";
   const style = body.style === "apa" ? "apa" : "ieee";
-  if (FILE_TOOLS.has(tool)) {
+  // Chat follow-up: ask again about the file of an earlier chat run (no new upload).
+  let reusePath: string | null = null, prevTurns = "", fromName: string | null = null;
+  if (tool === "chat" && body.from_run && !file) {
+    const { data: pr } = await admin.from("rs_runs").select("user_id,tool,input,output_text,title").eq("id", body.from_run).maybeSingle();
+    if (!pr || pr.user_id !== user.id || pr.tool !== "chat" || !pr.input?.file_path) return json({ error: "NO_FILE" }, 400);
+    reusePath = pr.input.file_path; fromName = pr.input.file_name || null;
+    prevTurns = `Q: ${String(pr.input.query || "").slice(0, 500)}\nA: ${String(pr.output_text || "").slice(0, 1500)}`;
+  }
+  if (NEEDS_QUERY.has(tool) && q.length < (tool === "journal" ? 80 : 3)) return json({ error: "EMPTY_QUERY" }, 400);
+  if (FILE_TOOLS.has(tool) && !reusePath) {
     if (!file) return json({ error: "NO_FILE" }, 400);
     if (file.size > MAX_FILE) return json({ error: "FILE_TOO_LARGE", max_mb: MAX_FILE / 1048576 }, 400);
     if (!/\.(pdf|docx?|txt|md|rtf|odt)$/i.test(file.name)) return json({ error: "BAD_FILE_TYPE" }, 400);
   } else if (q.length < 3) return json({ error: "EMPTY_QUERY" }, 400);
 
-  const title = (FILE_TOOLS.has(tool) ? file!.name : q).replace(/\s+/g, " ").slice(0, 200);
-  const input = { query: q || null, lang, style, file_name: file?.name || null, year_from: Number(body.year_from) || null, oa: body.oa === "true" || body.oa === true };
+  const title = (tool === "chat" ? q : FILE_TOOLS.has(tool) ? (file?.name || fromName || q) : q).replace(/\s+/g, " ").slice(0, 200);
+  const input = { query: q || null, lang, style, file_name: file?.name || fromName || null, from_run: reusePath ? body.from_run : null, ...(reusePath ? { file_path: reusePath } : {}), year_from: Number(body.year_from) || null, oa: body.oa === "true" || body.oa === true };
   const { data: start, error } = await admin.rpc("rs_start", { p_user: user.id, p_tool: tool, p_title: title, p_input: input });
   if (error) { console.error("rs_start", error.message); return json({ error: "SERVER_ERROR" }, 500); }
   if (start?.error) return json(start, start.error === "RUN_IN_PROGRESS" ? 429 : 400);
@@ -211,7 +238,7 @@ Deno.serve(async (req) => {
   }
 
   // Agent task: upload the file first when the tool needs one.
-  let filePath: string | null = null;
+  let filePath: string | null = reusePath;
   if (file) {
     const safe = file.name.replace(/[\\/:*?"<>|]+/g, "_").slice(-120);
     filePath = `/pk/${runId}/${safe}`;
@@ -222,8 +249,8 @@ Deno.serve(async (req) => {
     if (!up.ok) return await fail(up.code || "UPLOAD_FAILED");
   }
   const t = await sci("/tasks", { method: "POST", headers: { "Content-Type": "application/json" },
-    body: JSON.stringify(taskBody(tool, q, lang, style, filePath, runId)) });
+    body: JSON.stringify(taskBody(tool, q, lang, style, filePath, runId, prevTurns)) });
   if (!t.ok || !t.body?.id) return await fail(t.code || "TASK_FAILED");
-  await admin.rpc("rs_set_task", { p_run: runId, p_task: t.body.id, p_input: filePath ? { file_path: filePath } : {} });
+  await admin.rpc("rs_set_task", { p_run: runId, p_task: t.body.id, p_input: filePath && !reusePath ? { file_path: filePath } : {} });
   return json({ run_id: runId, status: "running" });
 });
