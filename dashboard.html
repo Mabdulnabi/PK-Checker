@@ -4131,6 +4131,25 @@ try { if (localStorage.getItem('pk-hz-nav') === '0') document.documentElement.cl
   .rs-refs ol{margin:0;padding-inline-start:20px;display:flex;flex-direction:column;gap:4px;}
   .rs-refs a{color:#4d7c0f;word-break:break-all;}
   .rs-arts{display:flex;flex-wrap:wrap;gap:8px;padding:0 18px 14px;}
+  .rs-extra{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px;margin-top:10px;}
+  .rs-extra label{display:flex;flex-direction:column;gap:5px;font-size:12.5px;font-weight:700;color:var(--ink-2,#475569);}
+  .rs-extra textarea{min-height:78px;font-size:13px;}
+  .rs-extra label[hidden],.rs-live[hidden]{display:none;}
+  .rs-arts .hz-copy{margin:0;}
+  .rs-live{margin:0 18px 16px;padding:10px 12px;border:1px dashed var(--paper-line);border-radius:12px;background:var(--paper-soft);}
+  .rs-live>b{display:block;font-size:12px;color:var(--muted);margin-bottom:6px;}
+  .rs-live ul{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:6px;}
+  .rs-live li{display:inline-flex;align-items:center;gap:6px;padding:4px 9px;border-radius:999px;background:var(--paper);border:1px solid var(--paper-line);font-size:12px;}
+  .rs-live li svg{width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;}
+  .rs-live li i{font-style:normal;color:var(--muted);font-size:11px;}
+  .rs-live li.now{border-color:var(--g,#65a30d);color:var(--g,#65a30d);}
+  .rs-imgs{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:12px;padding:0 18px 16px;}
+  .rs-imgs figure{margin:0;border:1px solid var(--paper-line);border-radius:12px;overflow:hidden;background:var(--paper-soft);min-height:120px;display:flex;flex-direction:column;align-items:center;justify-content:center;}
+  .rs-imgs img{width:100%;display:block;cursor:zoom-in;}
+  .rs-imgs figcaption{font-size:11.5px;color:var(--muted);padding:6px 8px;align-self:stretch;border-top:1px solid var(--paper-line);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+  #rsBody td.rs-ok{color:#15803d;font-weight:700;}
+  #rsBody td.rs-mid{color:#b45309;font-weight:700;}
+  #rsBody td.rs-bad{color:#b91c1c;font-weight:700;}
   .rs-paper{padding:12px 18px;border-bottom:1px solid var(--paper-line);}
   .rs-paper:last-child{border-bottom:none;}
   .rs-paper-t{font-size:14.5px;font-weight:800;color:var(--navy);line-height:1.6;direction:ltr;text-align:left;}
@@ -4881,10 +4900,15 @@ try { if (localStorage.getItem('pk-hz-nav') === '0') document.documentElement.cl
         <div class="rs-ph"><span class="rs-ph-ic" id="rsPhIc"></span><div class="rs-ph-t"><b id="rsPhName"></b><p class="rs-desc" id="rsDesc"></p></div><em class="rs-ph-pts" id="rsPhPts"></em></div>
         <label class="rs-file" id="rsFileBox" hidden ondragover="event.preventDefault();this.classList.add('drag')" ondragleave="this.classList.remove('drag')" ondrop="rsDrop(event)">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5"/><path d="M12 17v-6M9.5 13.5L12 11l2.5 2.5"/></svg>
-          <span><b id="rsFileName" data-i18n="rs_file_pick">اسحب الملف هنا أو اضغط للاختيار</b><small data-i18n="rs_file_hint">PDF أو Word، حتى 20 ميجابايت</small></span>
+          <span><b id="rsFileName" data-i18n="rs_file_pick">اسحب الملف هنا أو اضغط للاختيار</b><small id="rsFileHint" data-i18n="rs_file_hint">PDF أو Word، حتى 20 ميجابايت</small></span>
           <input type="file" id="rsFile" accept=".pdf,.doc,.docx,.txt,.rtf,.odt" onchange="rsPickFile(this.files[0])">
         </label>
         <textarea id="rsQuery" class="hz-input" dir="auto" maxlength="6000" oninput="rsSync()"></textarea>
+        <div class="rs-extra" id="rsExtra" hidden>
+          <label id="rsXfields" hidden><span data-i18n="rs_x_fields">البيانات المطلوبة</span><textarea id="rsFields" class="hz-input" dir="auto" maxlength="2000" rows="3"></textarea></label>
+          <label id="rsXinc" hidden><span data-i18n="rs_x_inc">معايير الإدراج</span><textarea id="rsInc" class="hz-input" dir="auto" maxlength="3000" rows="3"></textarea></label>
+          <label id="rsXexc" hidden><span data-i18n="rs_x_exc">معايير الاستبعاد</span><textarea id="rsExc" class="hz-input" dir="auto" maxlength="3000" rows="3"></textarea></label>
+        </div>
         <div class="rs-opts">
           <label id="rsOptStyle"><span data-i18n="rs_opt_style">أسلوب التوثيق</span>
             <select id="rsStyle" onchange="rsRepaintRefs()"><option value="apa">APA</option><option value="ieee">IEEE</option><option value="harvard">Harvard</option><option value="mla">MLA</option></select></label>
@@ -22053,6 +22077,26 @@ Object.assign(I18N.ar, {
   rs_err_blocked: 'تعذّر تنفيذ هذا الطلب لمخالفته سياسة المحتوى، وأُعيدت النقاط.',
   rs_powered: 'تعمل بواجهة SciSpace البرمجية (SciSpace API)',
   rs_note_integrity: 'راجع المراجع قبل الاعتماد عليها، والتزم بقواعد جامعتك في استخدام أدوات الذكاء الاصطناعي.',
+  rs_t_peer: 'تقييم المحكّم', rs_t_extract: 'استخراج البيانات', rs_t_screen: 'فرز المراجعة المنهجية', rs_t_gap: 'الفجوات البحثية', rs_t_poster: 'ملصق علمي',
+  rs_t_slides: 'عرض تقديمي', rs_t_citemap: 'خريطة الاستشهادات', rs_t_analyze: 'تحليل البيانات', rs_t_patent: 'البحث عن براءات سابقة', rs_t_digest: 'أحدث الأبحاث',
+  rs_d_peer: 'ارفع مخطوطتك، وستحصل على تقييم محكّم بندًا بندًا (✓ يفي بالمعيار، △ يحتاج إلى تحسين، ✗ لا يفي به) مع أهم التعديلات وتوصية نهائية.',
+  rs_d_extract: 'اكتب موضوعك والبيانات التي تريدها، وسنستخرجها من الأوراق المنشورة في جدول، ورقة في كل صف.',
+  rs_d_screen: 'اكتب موضوع مراجعتك المنهجية ومعايير الإدراج والاستبعاد، وسنفرز الأوراق ونوضح سبب قبول كل ورقة أو استبعادها.',
+  rs_d_gap: 'اكتب موضوعك، وسنحدد ما ثبت في الأبحاث وما لم يُدرس بعد، مع أسئلة بحثية مقترحة لكل فجوة.',
+  rs_d_poster: 'ارفع ورقتك، وسنحوّلها إلى ملصق علمي جاهز للمؤتمرات بصيغتي PDF وPNG.',
+  rs_d_slides: 'ارفع بحثك أو رسالتك، وسنحوّله إلى عرض تقديمي من 12 إلى 15 شريحة مع ملاحظات المتحدث، بصيغتي PowerPoint وPDF.',
+  rs_d_citemap: 'اكتب عنوان ورقة أو موضوعًا، وسنرسم خريطة زمنية للأعمال التي بُنيت عليها والأعمال التي استشهدت بها وطوّرتها.',
+  rs_d_analyze: 'ارفع ملف بياناتك (CSV أو Excel) واكتب سؤالك، وسنحلله إحصائيًا مع رسوم بيانية والكود المستخدم.',
+  rs_d_patent: 'صف فكرة اختراعك، وسنبحث عن براءات الاختراع والأبحاث الأقرب إليها ونوضح ما يبدو جديدًا فيها. لا يُعد ذلك استشارة قانونية.',
+  rs_d_digest: 'اكتب موضوعك، وسنلخص لك أهم الأبحاث المنشورة فيه خلال العامين الأخيرين وأبرز اتجاهاته.',
+  rs_ph_citemap: 'اكتب عنوان الورقة أو الموضوع…', rs_ph_data: 'ما الذي تريد معرفته من البيانات؟ مثال: هل يختلف متوسط الدرجات بين المجموعتين؟', rs_ph_idea: 'صف فكرة الاختراع ومكوناته الأساسية…',
+  rs_file_hint_data: 'CSV أو Excel، حتى 20 ميجابايت',
+  rs_x_fields: 'البيانات المطلوبة (بند في كل سطر، حتى 6)', rs_x_fields_ph: 'حجم العينة\nالمنهج\nالنتيجة الرئيسية',
+  rs_x_inc: 'معايير الإدراج (معيار في كل سطر)', rs_x_inc_ph: 'دراسات تجريبية\nمنشورة بعد 2015',
+  rs_x_exc: 'معايير الاستبعاد (معيار في كل سطر)', rs_x_exc_ph: 'دراسات على الحيوانات\nمقالات رأي',
+  rs_lv_title: 'ما يجري الآن', rs_lv_agent: 'بدأ مساعد فرعي العمل', rs_lv_search: 'بحث في قواعد البيانات', rs_lv_read: 'قراءة ورقة أو ملف', rs_lv_web: 'تصفح مصدر على الويب',
+  rs_lv_code: 'تشغيل كود التحليل', rs_lv_write: 'إعداد ملف', rs_lv_patent: 'بحث في قواعد البراءات', rs_lv_work: 'معالجة',
+  rs_preview: 'معاينة',
   rs_g_find: 'ابحث عن مراجع', rs_g_read: 'افهم الأوراق', rs_g_improve: 'حسّن بحثك', rs_g_evidence: 'حلّل الأدلة', rs_g_present: 'اعرض بحثك',
   rs_t_journal: 'اختيار المجلة المناسبة', rs_t_chat: 'اسأل ملفك', rs_t_flash: 'بطاقات المراجعة', rs_t_verify: 'التحقق من المراجع', rs_t_claim: 'فحص الادعاءات العلمية',
   rs_d_journal: 'الصق ملخص بحثك، وستحصل على قائمة بأنسب المجلات لنشره، مع سبب ملاءمة كل مجلة ومثال لورقة منشورة فيها.',
@@ -22098,6 +22142,26 @@ Object.assign(I18N.en, {
   rs_err_blocked: 'This request could not be processed under the content policy; your points were refunded.',
   rs_powered: 'Powered by the SciSpace API',
   rs_note_integrity: "Check the sources before relying on them, and follow your university's rules on using AI tools.",
+  rs_t_peer: 'Peer reviewer', rs_t_extract: 'Data extraction', rs_t_screen: 'Systematic review screener', rs_t_gap: 'Research gaps', rs_t_poster: 'Research poster',
+  rs_t_slides: 'Presentation slides', rs_t_citemap: 'Citation map', rs_t_analyze: 'Data analyser', rs_t_patent: 'Prior-art search', rs_t_digest: 'Research digest',
+  rs_d_peer: 'Upload your manuscript for a reviewer-style assessment, criterion by criterion (✓ meets the standard, △ needs work, ✗ does not), with the key revisions and a final recommendation.',
+  rs_d_extract: 'Type your topic and the data you need, and we will extract it from published papers into a table, one paper per row.',
+  rs_d_screen: 'Type your systematic review topic with inclusion and exclusion criteria, and we will screen the papers and give the reason for each decision.',
+  rs_d_gap: 'Type your topic to see what research has established and what is still unstudied, with suggested research questions for each gap.',
+  rs_d_poster: 'Upload your paper and we will turn it into a conference-ready poster, as PDF and PNG.',
+  rs_d_slides: 'Upload your paper or thesis and we will turn it into a 12 to 15 slide presentation with speaker notes, as PowerPoint and PDF.',
+  rs_d_citemap: 'Type a paper title or a topic to see a timeline of the works it builds on and the works that cite and extend it.',
+  rs_d_analyze: 'Upload your data file (CSV or Excel) and type your question, and we will analyse it statistically with charts and the code used.',
+  rs_d_patent: 'Describe your invention idea and we will find the closest patents and papers and show what looks new. This is not legal advice.',
+  rs_d_digest: 'Type your topic for a digest of the most important research published on it in the last two years, and its main trends.',
+  rs_ph_citemap: 'Type the paper title or the topic…', rs_ph_data: 'What do you want to learn from the data? Example: do mean scores differ between the two groups?', rs_ph_idea: 'Describe the invention idea and its main parts…',
+  rs_file_hint_data: 'CSV or Excel, up to 20 MB',
+  rs_x_fields: 'Data to extract (one per line, up to 6)', rs_x_fields_ph: 'Sample size\nMethod\nMain finding',
+  rs_x_inc: 'Inclusion criteria (one per line)', rs_x_inc_ph: 'Experimental studies\nPublished after 2015',
+  rs_x_exc: 'Exclusion criteria (one per line)', rs_x_exc_ph: 'Animal studies\nOpinion pieces',
+  rs_lv_title: 'What is happening now', rs_lv_agent: 'A sub-agent started work', rs_lv_search: 'Searching databases', rs_lv_read: 'Reading a paper or file', rs_lv_web: 'Checking a web source',
+  rs_lv_code: 'Running the analysis code', rs_lv_write: 'Preparing a file', rs_lv_patent: 'Searching patent databases', rs_lv_work: 'Working',
+  rs_preview: 'Preview',
   rs_g_find: 'Find sources', rs_g_read: 'Understand papers', rs_g_improve: 'Improve your work', rs_g_evidence: 'Analyse evidence', rs_g_present: 'Present your work',
   rs_t_journal: 'Journal finder', rs_t_chat: 'Ask your file', rs_t_flash: 'Study flashcards', rs_t_verify: 'Reference checker', rs_t_claim: 'Claim checker',
   rs_d_journal: 'Paste your abstract to get the journals that best fit your work, with the reason each one fits and an example paper it published.',
@@ -22130,15 +22194,26 @@ const RS_TOOLS = [
   { id: 'verify', g: 'improve', file: true, ph: 'rs_ph_note', nw: 1, ic: '<path d="M12 3l7 3v6c0 4.5-3 7.5-7 9-4-1.5-7-4.5-7-9V6z"/><path d="M9 12l2 2 4-4"/>' },
   { id: 'claim', g: 'improve', file: false, ph: 'rs_ph_claim', nw: 1, ic: '<path d="M12 3v18M5 7h14M5 7l-3 7h6zM19 7l-3 7h6z"/>' },
   { id: 'compare', g: 'evidence', file: false, ph: 'rs_ph_topic', ic: '<rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 10h18M9 4v16"/>' },
+  // Phases 2 and 3 (x: extra inputs shown under the text box; data: takes a data file instead of a document).
+  { id: 'citemap', g: 'find', file: false, ph: 'rs_ph_citemap', nw: 1, ic: '<circle cx="6" cy="6" r="2.5"/><circle cx="18" cy="6" r="2.5"/><circle cx="12" cy="18" r="2.5"/><path d="M8 7.5l2.8 8.2M16 7.5l-2.8 8.2M8.5 6h7"/>' },
+  { id: 'digest', g: 'find', file: false, ph: 'rs_ph_topic', nw: 1, ic: '<path d="M4 5h13v14H6a2 2 0 0 1-2-2z"/><path d="M17 8h3v9a2 2 0 0 1-2 2"/><path d="M7 9h7M7 12h7M7 15h4"/>' },
+  { id: 'patent', g: 'find', file: false, ph: 'rs_ph_idea', nw: 1, ic: '<path d="M9 18h6M10 21h4"/><path d="M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2.1h5c0-.9.4-1.6 1-2.1A6 6 0 0 0 12 3z"/>' },
+  { id: 'peer', g: 'improve', file: true, ph: 'rs_ph_note', nw: 1, ic: '<path d="M9 5H7a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-2"/><rect x="9" y="3" width="6" height="4" rx="1"/><path d="M9 12l1.5 1.5L13 11M9 17h6"/>' },
+  { id: 'extract', g: 'evidence', file: false, ph: 'rs_ph_topic', x: ['fields'], nw: 1, ic: '<rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 9h18M3 14h18M9 4v16M15 4v16"/>' },
+  { id: 'screen', g: 'evidence', file: false, ph: 'rs_ph_topic', x: ['inc', 'exc'], nw: 1, ic: '<path d="M3 5h18l-7 8v6l-4 2v-8z"/>' },
+  { id: 'gap', g: 'evidence', file: false, ph: 'rs_ph_topic', nw: 1, ic: '<circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4M11 8v3M11 14h.01"/>' },
+  { id: 'analyze', g: 'evidence', file: true, data: true, q: true, ph: 'rs_ph_data', nw: 1, ic: '<path d="M3 3v18h18"/><path d="M7 15l4-4 3 3 5-6"/>' },
+  { id: 'poster', g: 'present', file: true, ph: 'rs_ph_note', nw: 1, ic: '<rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 7h8M8 11h3M13 11h3v5h-3zM8 14h3M8 17h3"/>' },
+  { id: 'slides', g: 'present', file: true, ph: 'rs_ph_note', nw: 1, ic: '<rect x="3" y="4" width="18" height="12" rx="2"/><path d="M12 16v4M8 20h8M7 8h6M7 11h4"/>' },
 ];
 const RS_FILE_MAX = 20 * 1024 * 1024;
 let rsState = null, rsPacks = null, rsTool = 'search', rsFileObj = null, rsBooted = false, rsWallet = 0;
 let rsShown = null;          // the run shown in the result box
 const rsPolls = new Map();   // run id -> timer
 const rsTool$ = (id) => RS_TOOLS.find(x => x.id === id) || RS_TOOLS[0];
-const rsPts = (id) => Number(rsState?.tools?.[id]?.points ?? ({ search: 2, summary: 4, compare: 8, review: 40, litreview: 60, journal: 8, chat: 4, flash: 8, verify: 40, claim: 8 })[id] ?? 0);
+const rsPts = (id) => Number(rsState?.tools?.[id]?.points ?? ({ search: 2, summary: 4, compare: 8, review: 40, litreview: 60, journal: 8, chat: 4, flash: 8, verify: 40, claim: 8, peer: 40, extract: 12, screen: 25, gap: 25, poster: 25, slides: 70, citemap: 12, analyze: 15, patent: 25, digest: 8 })[id] ?? 0);
 let rsGroup = 'find'; const rsGroupTool = {};
-const rsOn = (x) => rsState?.tools ? rsState.tools[x.id]?.on === true : true;
+const rsOn = (x) => rsState?.tools ? (rsState.tools[x.id]?.on === true || (!!rsState.tools[x.id] && typeof PK_TESTER !== 'undefined' && !!PK_TESTER)) : true;
 const rsSvg = (p) => `<svg viewBox="0 0 24 24" aria-hidden="true">${p}</svg>`;
 
 function rsShowNav(){
@@ -22202,11 +22277,18 @@ function rsPickTool(id, keep){
   document.getElementById('rsPhIc').innerHTML = rsSvg(tl.ic);
   document.getElementById('rsPhPts').innerHTML = `<span class="latin">${rsPts(id)}</span> ${escapeHtml(t('rs_points'))}`;
   document.getElementById('rsFileBox').hidden = !tl.file;
+  // Data files for the data analyser, documents for the rest; a file picked for another kind is dropped.
+  const fin = document.getElementById('rsFile'), acc = tl.data ? '.csv,.tsv,.xls,.xlsx,.json,.txt' : '.pdf,.doc,.docx,.txt,.rtf,.odt';
+  if (fin.accept !== acc) { fin.accept = acc; fin.value = ''; if (rsFileObj) { rsFileObj = null; const fn = document.getElementById('rsFileName'); fn.dataset.i18n = 'rs_file_pick'; fn.textContent = t('rs_file_pick'); } }
+  const fh = document.getElementById('rsFileHint'); fh.dataset.i18n = tl.data ? 'rs_file_hint_data' : 'rs_file_hint'; fh.textContent = t(fh.dataset.i18n);
+  const xs = tl.x || []; document.getElementById('rsExtra').hidden = !xs.length;
+  [['fields', 'rsXfields', 'rsFields'], ['inc', 'rsXinc', 'rsInc'], ['exc', 'rsXexc', 'rsExc']].forEach(([k, lb, ta]) => {
+    document.getElementById(lb).hidden = !xs.includes(k); document.getElementById(ta).placeholder = t('rs_x_' + k + '_ph'); });
   const q = document.getElementById('rsQuery'); q.placeholder = t(tl.ph); q.style.minHeight = tl.file && !tl.q ? '70px' : '';
   document.getElementById('rsOptLang').hidden = id === 'search';
   document.getElementById('rsOptYear').hidden = id !== 'search';
   document.getElementById('rsOptOa').hidden = id !== 'search';
-  document.getElementById('rsOptStyle').hidden = ['chat', 'flash'].includes(id);
+  document.getElementById('rsOptStyle').hidden = ['chat', 'flash', 'analyze', 'poster', 'slides', 'patent'].includes(id);
   const st = document.getElementById('rsStyle');
   // The agent writes APA or IEEE; the search results can also be copied in Harvard and MLA.
   [...st.options].forEach(o => { o.hidden = id !== 'search' && (o.value === 'harvard' || o.value === 'mla'); });
@@ -22216,7 +22298,8 @@ function rsPickTool(id, keep){
 }
 function rsPickFile(f){
   if (!f) return;
-  if (f.size > RS_FILE_MAX || !/\.(pdf|docx?|txt|rtf|odt)$/i.test(f.name)) { toast(t('rs_err_file'), 'error'); return; }
+  const re = rsTool$(rsTool).data ? /\.(csv|tsv|xlsx?|json|txt)$/i : /\.(pdf|docx?|txt|rtf|odt)$/i;
+  if (f.size > RS_FILE_MAX || !re.test(f.name)) { toast(t('rs_err_file'), 'error'); return; }
   rsFileObj = f; const n = document.getElementById('rsFileName'); n.textContent = f.name; n.removeAttribute('data-i18n');
   rsSync();
 }
@@ -22312,7 +22395,9 @@ function rsTopup(){
 async function rsStart(){
   const tl = rsTool$(rsTool), q = (document.getElementById('rsQuery').value || '').trim();
   if (tl.file && !rsFileObj) { toast(t('rs_err_file'), 'error'); return; }
-  if ((!tl.file || tl.q) && q.length < (tl.min || 3)) { toast(t(rsTool === 'journal' ? 'rs_err_abstract' : rsTool === 'chat' ? 'rs_err_question' : 'rs_err_query'), 'error'); return; }
+  if ((!tl.file || tl.q) && q.length < (tl.min || 3)) { toast(t(rsTool === 'journal' ? 'rs_err_abstract' : rsTool === 'chat' || rsTool === 'analyze' ? 'rs_err_question' : 'rs_err_query'), 'error'); return; }
+  const xv = (id) => (tl.x || []).length ? (document.getElementById(id)?.value || '').trim() : '';
+  const extra = { fields: (tl.x || []).includes('fields') ? xv('rsFields') : '', include: (tl.x || []).includes('inc') ? xv('rsInc') : '', exclude: (tl.x || []).includes('exc') ? xv('rsExc') : '' };
   if (rsState && Number(rsState.points || 0) < rsPts(rsTool)) { toast(t('rs_err_no_balance').replace('{n}', rsPts(rsTool)), 'error'); return; }
   const btn = document.getElementById('rsGo'); btn.disabled = true;
   const style = document.getElementById('rsStyle').value, lang = document.getElementById('rsLang').value;
@@ -22323,11 +22408,12 @@ async function rsStart(){
       const fd = new FormData();
       fd.append('action', 'start'); fd.append('tool', rsTool); fd.append('query', q); fd.append('style', style); fd.append('lang', lang);
       fd.append('file', rsFileObj, rsFileObj.name);
+      Object.entries(extra).forEach(([k, v]) => { if (v) fd.append(k, v); });
       res = await fetch(`${FN_BASE}/research`, { method: 'POST', headers: auth, body: fd });
     } else {
       res = await fetch(`${FN_BASE}/research`, { method: 'POST', headers: { ...auth, 'Content-Type': 'application/json' },
         body: JSON.stringify({ action: 'start', tool: rsTool, query: q, style: style === 'ieee' ? 'ieee' : 'apa', lang,
-          year_from: Number(document.getElementById('rsYear').value) || null, oa: document.getElementById('rsOa').checked }) });
+          year_from: Number(document.getElementById('rsYear').value) || null, oa: document.getElementById('rsOa').checked, ...extra }) });
     }
     const j = await res.json().catch(() => ({}));
     if (!res.ok || !j.run_id || j.error) {
@@ -22346,12 +22432,13 @@ async function rsStart(){
 }
 function rsWatch(id){
   if (rsPolls.has(id)) return;
-  let n = 0;
+  let n = 0, ev = '', steps = [];
   const tick = async () => {
     n++;
     try {
-      const res = await fetch(`${FN_BASE}/research`, { method: 'POST', headers: { Authorization: `Bearer ${await hzToken()}`, 'Content-Type': 'application/json' }, body: JSON.stringify({ action: 'poll', run_id: id }) });
+      const res = await fetch(`${FN_BASE}/research`, { method: 'POST', headers: { Authorization: `Bearer ${await hzToken()}`, 'Content-Type': 'application/json' }, body: JSON.stringify({ action: 'poll', run_id: id, ev }) });
       const r = await res.json().catch(() => null);
+      if (r?.live) { ev = r.live.ev || ev; steps = steps.concat(r.live.steps || []).slice(-30); }
       if (r && r.status && r.status !== 'running') {
         rsPolls.delete(id);
         if (rsShown && rsShown.id === id) rsShowRun(r);
@@ -22359,7 +22446,7 @@ function rsWatch(id){
         rsSync(true); rsRenderRuns();
         return;
       }
-      if (rsShown && rsShown.id === id) rsPaintWait(n);
+      if (rsShown && rsShown.id === id) { rsPaintWait(n); rsPaintLive(steps); }
     } catch (e) {}
     rsPolls.set(id, setTimeout(tick, n < 10 ? 6000 : 12000));
   };
@@ -22374,6 +22461,18 @@ async function rsOpenRun(id){
 }
 
 // ---- result ----
+// Live steps from the task's event stream: one row per kind of step, with how many times it ran.
+const RS_LV_IC = { search: 'M11 4a7 7 0 1 0 0 14 7 7 0 0 0 0-14zM20 20l-4-4', read: 'M4 19.5V5a2 2 0 0 1 2-2h12v15H6a2 2 0 0 0-2 2zM8 7h6M8 11h6', web: 'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM3 12h18M12 3c3 3.5 3 14.5 0 18M12 3c-3 3.5-3 14.5 0 18',
+  code: 'M8 8l-4 4 4 4M16 8l4 4-4 4M14 5l-4 14', write: 'M4 20h4L19 9l-4-4L4 16z', patent: 'M9 18h6M10 21h4M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2.1h5c0-.9.4-1.6 1-2.1A6 6 0 0 0 12 3z',
+  agent: 'M12 3a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM4 21a8 8 0 0 1 16 0', work: 'M12 3v3M12 18v3M3 12h3M18 12h3M5.6 5.6l2.1 2.1M16.3 16.3l2.1 2.1M5.6 18.4l2.1-2.1M16.3 7.7l2.1-2.1' };
+function rsPaintLive(steps){
+  const box = document.getElementById('rsLive'); if (!box || !steps.length) return;
+  const order = [], cnt = {};
+  steps.forEach(s => { if (!cnt[s.k]) order.push(s.k); cnt[s.k] = (cnt[s.k] || 0) + 1; });
+  const last = steps[steps.length - 1].k;
+  box.hidden = false;
+  box.innerHTML = `<b>${escapeHtml(t('rs_lv_title'))}</b><ul>${order.map(k => `<li class="${k === last ? 'now' : ''}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="${RS_LV_IC[k] || RS_LV_IC.work}"/></svg><span>${escapeHtml(t('rs_lv_' + k))}</span><i class="latin">×${cnt[k]}</i></li>`).join('')}</ul>`;
+}
 function rsPaintWait(n){
   const s = document.getElementById('rsWaitStep'); if (!s) return;
   s.textContent = t(n < 3 ? 'rs_step1' : n < 8 ? 'rs_step2' : 'rs_step3');
@@ -22386,7 +22485,7 @@ function rsShowRun(r, keepScroll){
   const box = document.getElementById('rsResult'); if (!box) return;
   const head = (extra) => `<div class="rs-result-head"><b>${escapeHtml(t('rs_t_' + r.tool))}</b><span class="rs-meta">${r.display_id ? `<span class="hz-run-code">${escapeHtml(r.display_id)}</span> · ` : ''}${escapeHtml((r.title || '').slice(0, 80))}</span>${extra || ''}</div>`;
   if (r.status === 'running') {
-    box.innerHTML = `<div class="rs-result">${head()}<div class="rs-wait"><span class="hz-spin"></span><span><b id="rsWaitStep">${escapeHtml(t('rs_step1'))}</b><small>${escapeHtml(t('rs_running'))}</small></span></div></div>`;
+    box.innerHTML = `<div class="rs-result">${head()}<div class="rs-wait"><span class="hz-spin"></span><span><b id="rsWaitStep">${escapeHtml(t('rs_step1'))}</b><small>${escapeHtml(t('rs_running'))}</small></span></div><div class="rs-live" id="rsLive" hidden></div></div>`;
     return;
   }
   if (r.status === 'failed') {
@@ -22410,12 +22509,27 @@ function rsShowRun(r, keepScroll){
   }).join('');
   const arts = (o.artifacts || []).map(a => `<button type="button" class="hz-copy" onclick="rsFile('${escapeHtml(r.id)}','${escapeHtml(a.id)}','${escapeHtml(a.name || 'file').replace(/'/g, '')}')">${rsI('download')}${escapeHtml(a.name || 'file')}</button>`).join('');
   const rtl = (r.input?.lang || currentLang) === 'ar';
+  // Pictures the task made (poster, charts) are shown under the files, at most 6.
+  const imgs = (o.artifacts || []).filter(a => /^image\/(png|jpe?g|gif|webp)$/i.test(a.mime || '') || /\.(png|jpe?g|webp)$/i.test(a.name || '')).slice(0, 6);
+  if (imgs.length) setTimeout(() => rsLoadImgs(r.id, imgs), 0);
   box.innerHTML = `<div class="rs-result">${head(`<button type="button" class="hz-copy" onclick="rsCopyText()">${rsI('copy')}${escapeHtml(t('rs_copy'))}</button><button type="button" class="hz-copy" onclick="rsDownloadWord()">${rsI('word')}${escapeHtml(t('rs_dl_word'))}</button><button type="button" class="hz-copy" onclick="rsPrint()">${rsI('print')}${escapeHtml(t('rs_dl_pdf'))}</button>`)}
     ${o.partial ? `<div class="rs-body" style="padding-bottom:0"><p class="rs-warn">${rsI('alert')}<span>${escapeHtml(t('rs_partial'))}</span></p></div>` : ''}
     <div class="rs-body" id="rsBody" dir="${rtl ? 'rtl' : 'ltr'}">${r.tool === 'flash' ? rsFlash(r.output_text || '') : rsMd(r.output_text || '')}</div>
     ${cites ? `<div class="rs-refs" dir="${rtl ? 'rtl' : 'ltr'}"><h4>${rsI('book')}${escapeHtml(t('rs_refs'))}</h4><ol style="list-style:none;padding:0">${cites}</ol></div>` : ''}
     ${arts ? `<div class="rs-arts">${arts}</div>` : ''}
+    ${imgs.length ? `<div class="rs-imgs" id="rsImgs">${imgs.map(a => `<figure data-f="${escapeHtml(a.id)}"><span class="hz-spin"></span><figcaption>${escapeHtml(a.name || '')}</figcaption></figure>`).join('')}</div>` : ''}
     ${r.tool === 'chat' ? `<div class="rs-ask"><textarea id="rsAskQ" class="hz-input" dir="auto" maxlength="2000" placeholder="${escapeHtml(t('rs_ask_more'))}"></textarea><button type="button" class="hz-go" onclick="rsAsk('${escapeHtml(r.id)}')">${rsI('send')}<span>${escapeHtml(t('rs_ask_btn'))}</span> · <span class="latin">${rsPts('chat')}</span></button></div>` : ''}</div>`;
+}
+async function rsLoadImgs(runId, imgs){
+  for (const a of imgs) {
+    const fig = document.querySelector(`#rsImgs figure[data-f="${CSS.escape(a.id)}"]`); if (!fig) continue;
+    try {
+      const res = await fetch(`${FN_BASE}/research`, { method: 'POST', headers: { Authorization: `Bearer ${await hzToken()}`, 'Content-Type': 'application/json' }, body: JSON.stringify({ action: 'file', run_id: runId, file_id: a.id }) });
+      if (!res.ok) { fig.remove(); continue; }
+      const url = URL.createObjectURL(await res.blob());
+      fig.querySelector('.hz-spin')?.replaceWith(Object.assign(document.createElement('img'), { src: url, alt: a.name || '', loading: 'lazy', onclick: () => window.open(url, '_blank') }));
+    } catch (e) { fig.remove(); }
+  }
 }
 // Flashcards: "Q: … / A: …" pairs -> cards that flip on click (falls back to normal text).
 function rsFlash(src){
@@ -22465,7 +22579,9 @@ function rsMd(src){
       const cells = (l) => l.trim().replace(/^\||\|$/g, '').split('|').map(c => c.trim());
       html += '<table><thead><tr>' + cells(ln).map(c => `<th>${inline(c)}</th>`).join('') + '</tr></thead><tbody>';
       i += 2;
-      while (i < lines.length && /^\s*\|.*\|\s*$/.test(lines[i])) { html += '<tr>' + cells(lines[i]).map(c => `<td>${inline(c)}</td>`).join('') + '</tr>'; i++; }
+      // A cell that starts with ✓ / △ / ✗ (the peer reviewer's ratings) is coloured.
+      const rate = (c) => /^✓|^✔/.test(c) ? ' class="rs-ok"' : /^△|^⚠/.test(c) ? ' class="rs-mid"' : /^✗|^✘|^❌/.test(c) ? ' class="rs-bad"' : '';
+      while (i < lines.length && /^\s*\|.*\|\s*$/.test(lines[i])) { html += '<tr>' + cells(lines[i]).map(c => `<td${rate(c)}>${inline(c)}</td>`).join('') + '</tr>'; i++; }
       i--; html += '</tbody></table>'; continue;
     }
     let m;

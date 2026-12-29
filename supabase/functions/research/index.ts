@@ -23,10 +23,15 @@ const CORS = {
 const json = (body: unknown, status = 200) =>
   new Response(JSON.stringify(body), { status, headers: { ...CORS, "Content-Type": "application/json" } });
 
-const TOOLS = new Set(["search", "summary", "compare", "review", "litreview", "cite", "journal", "chat", "flash", "verify", "claim"]);
-const FILE_TOOLS = new Set(["summary", "review", "chat", "flash", "verify"]);
+const TOOLS = new Set(["search", "summary", "compare", "review", "litreview", "cite", "journal", "chat", "flash", "verify", "claim",
+  "peer", "extract", "screen", "gap", "poster", "slides", "citemap", "analyze", "patent", "digest"]);
+const FILE_TOOLS = new Set(["summary", "review", "chat", "flash", "verify", "peer", "poster", "slides", "analyze"]);
 // Tools that need the customer's text as well as (or instead of) a file.
-const NEEDS_QUERY = new Set(["chat", "journal", "claim"]);
+const NEEDS_QUERY = new Set(["chat", "journal", "claim", "analyze"]);
+// File types per tool: documents, or data files for the data analyser.
+const DOC_RE = /\.(pdf|docx?|txt|md|rtf|odt)$/i, DATA_RE = /\.(csv|tsv|xlsx?|json|txt)$/i;
+// Short lists the customer types one item per line (columns, criteria).
+const lines = (v: unknown, max: number) => String(v || "").split(/\r?\n/).map((x) => x.replace(/^[-*•\d.)\s]+/, "").trim()).filter(Boolean).slice(0, max).map((x) => x.slice(0, 200));
 
 // deno-lint-ignore no-explicit-any
 type J = any;
@@ -62,7 +67,7 @@ const LANG_LINE: Record<string, string> = {
   en: "Write the whole answer in clear academic English.",
 };
 
-function taskBody(tool: string, q: string, lang: string, style: string, filePath: string | null, runId: string, prev = ""): J {
+function taskBody(tool: string, q: string, lang: string, style: string, filePath: string | null, runId: string, prev = "", extra: J = {}): J {
   const filePaths = [filePath];
   const L = LANG_LINE[lang] || LANG_LINE.en;
   const params: J = { citation_style: style === "apa" ? "apa" : "ieee" };
@@ -100,11 +105,94 @@ function taskBody(tool: string, q: string, lang: string, style: string, filePath
   } else if (tool === "verify") {
     query = `Check every reference in the uploaded manuscript. For each reference find out: (1) does the cited work really exist; (2) are its details correct (authors, year, title, journal, DOI); (3) does it support the sentence where the manuscript cites it. Give a markdown table with the columns: #; Reference (short); Exists (Yes/No/Unclear); Details correct (Yes / what is wrong); Supports the claim (Yes/Partly/No/Not checked); Note. After the table, list the references that need fixing, with the corrected details where you found them.${q ? `\nThe author's note: ${q}` : ""}\n${L}`;
     sources = [{ type: "files", paths: filePaths }];
+  } else if (tool === "peer") {
+    query = `Review the uploaded manuscript as a journal peer reviewer would, criterion by criterion. Give a markdown table with the columns: Criterion; Rating; Comment. Use exactly one of these ratings in the Rating column: ✓ (meets the standard), △ (needs work), ✗ (does not meet it). Cover at least: Originality and contribution; Research question and aims; Literature and theoretical framing; Methodology and design; Data and analysis; Results and their presentation; Discussion and interpretation; Limitations; Ethics and transparency; Structure and clarity; Use of references; Abstract and title. Then give: the three most important revisions, and an overall recommendation (accept / minor revisions / major revisions / reject).${q ? `\nThe author's note: ${q}` : ""}\n${L}`;
+    sources = [{ type: "files", paths: filePaths }];
+  } else if (tool === "extract") {
+    const cols = lines(extra.fields, 6);
+    query = `Find the most relevant peer-reviewed papers on this topic and extract data from each one into a table: ${q}\nGive the table as a markdown table with one row per paper: the first column is the paper [cite it], then one column per field. Write "Not reported" when a paper does not give a field. After the table, write a short paragraph on the patterns you see.\n${L}`;
+    sources = [{ type: "papers", paper_count: 50 }];
+    params.extraction_fields = (cols.length ? cols : ["Study design", "Sample", "Key findings", "Limitations"]).map((c) => ({ name: c.slice(0, 60), description: c }));
+  } else if (tool === "screen") {
+    const inc = lines(extra.include, 10), exc = lines(extra.exclude, 10);
+    query = `Screen the published literature for a systematic review on: ${q}\nApply the inclusion and exclusion criteria to every paper you find. Give a markdown table with the columns: Paper [cite it]; Year; Decision (Include / Exclude / Unclear); Reason (which criterion decided it). List the included papers first. Then give the counts (found, included, excluded, unclear) and a short note on how the screening could be refined.\n${L}`;
+    sources = [{ type: "papers", paper_count: 60 }];
+    params.criteria = {
+      include: inc.map((c, i) => ({ name: `Include ${i + 1}`, description: c })),
+      exclude: exc.map((c, i) => ({ name: `Exclude ${i + 1}`, description: c })),
+    };
+    if (!params.criteria.include.length) delete params.criteria.include;
+    if (!params.criteria.exclude.length) delete params.criteria.exclude;
+    if (!Object.keys(params.criteria).length) delete params.criteria;
+  } else if (tool === "gap") {
+    query = `Map the recent research on this topic and find the research gaps: ${q}\nUse these headings: What is well established (with citations); Research gaps (a numbered list; for each gap say why it is a gap and cite the papers that show it); Suggested research questions (5 to 8, each tied to a gap); Suggested methods for the most promising question.\n${L}`;
+    sources = [{ type: "papers", paper_count: 60 }];
+  } else if (tool === "poster") {
+    query = `Turn the uploaded paper into a one-page academic conference poster (landscape, 48 by 36 inches) with the sections: Title and authors; Background; Aims; Methods; Key results (with a figure or table where the paper has one); Conclusions; References. Deliver the poster as a PDF file and as a PNG image. In the answer, list the poster sections in a few lines.${q ? `\nThe author's note: ${q}` : ""}\n${L}`;
+    sources = [{ type: "files", paths: filePaths }];
+  } else if (tool === "slides") {
+    query = `Turn the uploaded research into a presentation for an academic talk or a thesis defence: 12 to 15 slides with a title slide, background, aims, methods, results (with figures or tables where the document has them), discussion, conclusion and a references slide. Keep each slide to a short title and 3 to 5 bullet points, and add brief speaker notes. Deliver the deck as a PowerPoint (.pptx) file and as a PDF. In the answer, list the slide titles.${q ? `\nThe author's note: ${q}` : ""}\n${L}`;
+    sources = [{ type: "files", paths: filePaths }];
+  } else if (tool === "citemap") {
+    query = `Build a citation map for this paper or topic: ${q}\nIdentify the key paper (or the founding papers of the topic), the earlier works it builds on, and the later papers that cite it or build on it. Give a markdown table ordered by year with the columns: Year; Paper [cite it]; Relation (Builds on / Key paper / Cites it / Extends it / Challenges it); Why it matters (one sentence). Then write a short paragraph on how the line of research developed.\n${L}`;
+    sources = [{ type: "papers", paper_count: 40 }];
+  } else if (tool === "analyze") {
+    query = `Analyse the uploaded data file to answer this question: ${q}\nDescribe the data first (variables, size, missing values). Choose suitable statistical tests and explain why, report the results with the test statistics and p-values, and explain them in plain words. Make clear charts as PNG images and save the code that ran as a .py file.\n${L}`;
+    sources = [{ type: "files", paths: filePaths }];
+  } else if (tool === "patent") {
+    query = `Do a prior-art search for this invention idea, looking for patents and patent applications on the web (for example Google Patents, Espacenet and WIPO Patentscope) as well as related research papers: ${q}\nGive a markdown table of the closest prior art with the columns: Patent or paper (number and title, with a link); Owner or authors; Year; What it covers; Similarity to the idea (High / Medium / Low). Then say which features of the idea look new and which are already covered. This is not legal advice.\n${L}`;
+    sources = [{ type: "papers", paper_count: 20 }];
+  } else if (tool === "digest") {
+    const y = new Date().getUTCFullYear() - 1;
+    query = `Write a digest of the newest research on this topic: ${q}\nPick the 8 to 12 most important papers published recently. For each paper give: the title [cite it], the year, two sentences on what it found, and why it matters. Start with a three-line overview of the main trends, and end with what to watch next.\n${L}`;
+    sources = [{ type: "papers", paper_count: 30, filters: { year: { gte: y } } }];
   } else if (tool === "cite") {
     query = `Find peer-reviewed papers that support the claims in the passage below. For each claim, quote it briefly and list the 1 to 3 best supporting papers, citing them.\nPassage:\n${q}\n${L}`;
     sources = [{ type: "papers", paper_count: 20 }];
   }
   return { input: { query, parameters: params }, sources, metadata: { pk_run: runId } };
+}
+
+// What the agent is doing right now: the task's event stream (Server-Sent Events) is read for a short moment
+// from the last event the page saw, and the tools it started are returned as steps (kind + count).
+async function liveSteps(taskId: string, lastId: string): Promise<J> {
+  const ctl = new AbortController(); const timer = setTimeout(() => ctl.abort(), 2500);
+  const steps: J[] = []; let ev = lastId;
+  try {
+    const headers: Record<string, string> = { "api-key": SCISPACE_API_KEY, "SciSpace-Version": VERSION, Accept: "text/event-stream" };
+    if (lastId) headers["Last-Event-ID"] = lastId;
+    const res = await fetch(`${BASE}/tasks/${encodeURIComponent(taskId)}/events`, { headers, signal: ctl.signal });
+    if (!res.ok || !res.body) return null;
+    const reader = res.body.getReader(); const dec = new TextDecoder(); let buf = "";
+    while (true) {
+      const { value, done } = await reader.read(); if (done) break;
+      buf += dec.decode(value, { stream: true });
+      let i;
+      while ((i = buf.indexOf("\n\n")) >= 0) {
+        const block = buf.slice(0, i); buf = buf.slice(i + 2);
+        let id = "", data = "";
+        for (const ln of block.split("\n")) { if (ln.startsWith("id:")) id = ln.slice(3).trim(); else if (ln.startsWith("data:")) data += ln.slice(5).trim(); }
+        if (id) ev = id;
+        if (!data) continue;
+        try {
+          const e = JSON.parse(data); const name = String(e?.data?.event || "");
+          if (name === "tool-started") steps.push({ k: stepKind(JSON.stringify(e?.data || {}).slice(0, 400)) });
+          else if (name === "started" && e?.method === "lifecycle") steps.push({ k: "agent" });
+        } catch (_e) { /* not JSON */ }
+      }
+    }
+  } catch (_e) { /* the short read timed out: expected */ } finally { clearTimeout(timer); }
+  return { ev, steps: steps.slice(-20) };
+}
+function stepKind(s: string): string {
+  s = s.toLowerCase();
+  if (/patent/.test(s)) return "patent";
+  if (/search|query|scholar|pubmed|arxiv|database/.test(s)) return "search";
+  if (/python|code|exec|bash|shell|notebook|analy/.test(s)) return "code";
+  if (/web|browse|http|url/.test(s)) return "web";
+  if (/read|fetch|open|pdf|paper|extract|download/.test(s)) return "read";
+  if (/write|create|save|file|edit|render|pptx|poster|slide|chart/.test(s)) return "write";
+  return "work";
 }
 
 // Search API result -> the fields the page shows and formats references from.
@@ -141,6 +229,7 @@ Deno.serve(async (req) => {
 
   // ---- poll: follow a run that is still open ----
   if (action === "poll") {
+    let live: J = null;
     const { data: run } = await admin.from("rs_runs").select("id,user_id,status,provider_task_id,created_at").eq("id", body.run_id).maybeSingle();
     if (!run || run.user_id !== user.id) return json({ error: "NOT_FOUND" }, 404);
     if (run.status === "running" && run.provider_task_id) {
@@ -165,13 +254,14 @@ Deno.serve(async (req) => {
       } else if (r.status === 404) {
         await admin.rpc("rs_finish", { p_run: run.id, p_ok: false, p_text: null, p_output: null, p_cost: null, p_error: "TASK_NOT_FOUND" });
       }
+      if (r.ok && ["queued", "running"].includes(String(r.body?.status || ""))) live = await liveSteps(run.provider_task_id, String(body.ev || ""));
     } else if (run.status === "running" && Date.now() - new Date(run.created_at).getTime() > 10 * 60_000) {
       // Never reached SciSpace (no task id) and is old: close it and give the points back.
       await admin.rpc("rs_finish", { p_run: run.id, p_ok: false, p_text: null, p_output: null, p_cost: null, p_error: "STALE" });
     }
     const { data: full } = await admin.from("rs_runs")
       .select("id,display_id,tool,status,title,input,points,refunded,error_code,output_text,output,created_at,finished_at").eq("id", run.id).maybeSingle();
-    return json(full);
+    return json(live ? { ...full, live } : full);
   }
 
   // ---- file: download something the task produced ----
@@ -207,14 +297,16 @@ Deno.serve(async (req) => {
     prevTurns = `Q: ${String(pr.input.query || "").slice(0, 500)}\nA: ${String(pr.output_text || "").slice(0, 1500)}`;
   }
   if (NEEDS_QUERY.has(tool) && q.length < (tool === "journal" ? 80 : 3)) return json({ error: "EMPTY_QUERY" }, 400);
+  const extra = { fields: String(body.fields || "").slice(0, 2000), include: String(body.include || "").slice(0, 3000), exclude: String(body.exclude || "").slice(0, 3000) };
   if (FILE_TOOLS.has(tool) && !reusePath) {
     if (!file) return json({ error: "NO_FILE" }, 400);
     if (file.size > MAX_FILE) return json({ error: "FILE_TOO_LARGE", max_mb: MAX_FILE / 1048576 }, 400);
-    if (!/\.(pdf|docx?|txt|md|rtf|odt)$/i.test(file.name)) return json({ error: "BAD_FILE_TYPE" }, 400);
+    if (!(tool === "analyze" ? DATA_RE : DOC_RE).test(file.name)) return json({ error: "BAD_FILE_TYPE" }, 400);
   } else if (q.length < 3) return json({ error: "EMPTY_QUERY" }, 400);
 
-  const title = (tool === "chat" ? q : FILE_TOOLS.has(tool) ? (file?.name || fromName || q) : q).replace(/\s+/g, " ").slice(0, 200);
-  const input = { query: q || null, lang, style, file_name: file?.name || fromName || null, from_run: reusePath ? body.from_run : null, ...(reusePath ? { file_path: reusePath } : {}), year_from: Number(body.year_from) || null, oa: body.oa === "true" || body.oa === true };
+  const title = (tool === "chat" || tool === "analyze" ? q : FILE_TOOLS.has(tool) ? (file?.name || fromName || q) : q).replace(/\s+/g, " ").slice(0, 200);
+  const input = { query: q || null, lang, style, file_name: file?.name || fromName || null, from_run: reusePath ? body.from_run : null, ...(reusePath ? { file_path: reusePath } : {}), year_from: Number(body.year_from) || null, oa: body.oa === "true" || body.oa === true,
+    ...(extra.fields ? { fields: extra.fields } : {}), ...(extra.include ? { include: extra.include } : {}), ...(extra.exclude ? { exclude: extra.exclude } : {}) };
   const { data: start, error } = await admin.rpc("rs_start", { p_user: user.id, p_tool: tool, p_title: title, p_input: input });
   if (error) { console.error("rs_start", error.message); return json({ error: "SERVER_ERROR" }, 500); }
   if (start?.error) return json(start, start.error === "RUN_IN_PROGRESS" ? 429 : 400);
@@ -249,7 +341,7 @@ Deno.serve(async (req) => {
     if (!up.ok) return await fail(up.code || "UPLOAD_FAILED");
   }
   const t = await sci("/tasks", { method: "POST", headers: { "Content-Type": "application/json" },
-    body: JSON.stringify(taskBody(tool, q, lang, style, filePath, runId, prevTurns)) });
+    body: JSON.stringify(taskBody(tool, q, lang, style, filePath, runId, prevTurns, extra)) });
   if (!t.ok || !t.body?.id) return await fail(t.code || "TASK_FAILED");
   await admin.rpc("rs_set_task", { p_run: runId, p_task: t.body.id, p_input: filePath && !reusePath ? { file_path: filePath } : {} });
   return json({ run_id: runId, status: "running" });
