@@ -1339,7 +1339,7 @@
   @media (max-width:640px){ .pk-faq-top{width:36px;padding:0;justify-content:center;} .pk-faq-top span{display:none;} }
   #pane-research .rs-meta-row{display:flex;align-items:center;justify-content:center;gap:10px;flex-wrap:wrap;margin-top:8px;}
   #pane-research .rs-powered{display:inline-flex;align-items:center;gap:6px;font-size:11.5px;font-weight:700;color:var(--muted);background:var(--paper-soft);border:1px solid var(--paper-line);border-radius:99px;padding:3px 11px;}
-  #pane-research .rs-powered .rs-logo-m{color:#65a30d;}
+  #pane-research .rs-powered .rs-logo-m{color:#ea580c;}
   #pane-research .rs-faq-btn{display:inline-flex;align-items:center;gap:5px;font:inherit;font-size:12px;font-weight:800;color:#65a30d;background:color-mix(in srgb,#65a30d 9%,transparent);border:1px solid color-mix(in srgb,#65a30d 30%,transparent);border-radius:99px;padding:4px 12px;cursor:pointer;}
   #pane-research .rs-faq-btn svg{width:15px;height:15px;}
   #pane-research .rs-faq-btn:hover{background:#65a30d;color:#fff;}
@@ -1347,6 +1347,14 @@
   .faq-tab{border:1px solid var(--paper-line);background:var(--paper);border-radius:869px;padding:7px 15.5px;font-family:inherit;font-size:12px;font-weight:600;color:var(--navy);cursor:pointer;white-space:nowrap;}
   .faq-tab.on{background:#0f172a;border-color:#0f172a;color:#fff;font-weight:700;}
   [data-theme="dark"] .faq-tab.on{background:#f1f5f9;border-color:#f1f5f9;color:#0f172a;}
+  .faq-tab-c{color:var(--fc);border-color:color-mix(in srgb,var(--fc) 35%,var(--paper-line));background:color-mix(in srgb,var(--fc) 6%,var(--paper));}
+  .faq-tab-c:hover{border-color:var(--fc);}
+  .faq-tab-c.on,[data-theme="dark"] .faq-tab-c.on{background:var(--fc);border-color:var(--fc);color:#fff;}
+  #pane-support .faq-item-c{border-inline-start:3px solid var(--fc);}
+  .faq-item-c .faq-badge{color:var(--fc);background:color-mix(in srgb,var(--fc) 9%,transparent);border-color:color-mix(in srgb,var(--fc) 30%,transparent);}
+  .faq-item-c .faq-chev{color:var(--fc);background:color-mix(in srgb,var(--fc) 10%,transparent);}
+  .faq-item-c.open{border-color:color-mix(in srgb,var(--fc) 40%,var(--paper-line));}
+  .faq-item-c .faq-link{color:var(--fc);}
   .faq-grid{display:grid;grid-template-columns:minmax(0,1fr) 470px;gap:22.5px;align-items:start;}
   .faq-list{display:flex;flex-direction:column;gap:11.5px;}
   .faq-item{background:var(--paper);border:1px solid var(--paper-line);border-radius:14px;overflow:hidden;transition:box-shadow .15s;}
@@ -8121,6 +8129,10 @@ async function loadFaqs(force){
   faqRender();
 }
 const faqTx = (f, k) => (currentLang === 'ar' ? (f[k + '_ar'] || f[k + '_en']) : (f[k + '_en'] || f[k + '_ar'])) || '';
+// Each FAQ topic takes the colour of its tab in the sidebar.
+const FAQ_COLORS = { 'about the service': '#ea580c', 'plag & ai check': '#6366f1', 'ai humanizer': '#0d9488', 'slots & codes': '#2563eb',
+  'payments': '#059669', 'tools & api': '#9333ea', 'co-scispace': '#65a30d' };
+const faqColor = (k) => FAQ_COLORS[k] || '#0f172a';
 const faqTopicKey = (f) => String(f.badge_en || f.badge_ar || '').trim().toLowerCase();
 function faqVisible(){
   const q = (document.getElementById('faqSearch')?.value || '').trim().toLowerCase();
@@ -8139,7 +8151,7 @@ function faqRender(){
   if (faqTopic !== 'all' && !topics.some(x => x.k === faqTopic)) faqTopic = 'all';
   document.getElementById('faqTabs').innerHTML =
     '<button type="button" class="faq-tab' + (faqTopic === 'all' ? ' on' : '') + '" onclick="faqSetTopic(\'all\')">' + escapeHtml(t('faq_all_topics')) + ' (' + FAQS.length + ')</button>'
-    + topics.map(x => '<button type="button" class="faq-tab' + (faqTopic === x.k ? ' on' : '') + '" onclick="faqSetTopic(\'' + escapeHtml(x.k).replace(/'/g, '&#39;') + '\')">' + escapeHtml(x.label) + ' (' + x.n + ')</button>').join('');
+    + topics.map(x => '<button type="button" class="faq-tab faq-tab-c' + (faqTopic === x.k ? ' on' : '') + '" style="--fc:' + faqColor(x.k) + '" onclick="faqSetTopic(\'' + escapeHtml(x.k).replace(/'/g, '&#39;') + '\')">' + escapeHtml(x.label) + ' (' + x.n + ')</button>').join('');
   const vis = faqVisible();
   document.getElementById('faqShowing').textContent = t('faq_showing').replace('{n}', vis.length);
   const allOpen = vis.length && vis.every(f => faqOpenSet.has(f.id));
@@ -8150,7 +8162,7 @@ function faqRender(){
   }
   list.innerHTML = vis.map(f => {
     const open = faqOpenSet.has(f.id), link = faqTx(f, 'link');
-    return '<div class="faq-item' + (open ? ' open' : '') + '">'
+    return '<div class="faq-item faq-item-c' + (open ? ' open' : '') + '" style="--fc:' + faqColor(faqTopicKey(f)) + '">'
       + '<button type="button" class="faq-q" aria-expanded="' + open + '" onclick="faqToggle(\'' + f.id + '\')">'
       + (faqTx(f, 'badge') ? '<span class="faq-badge">' + escapeHtml(faqTx(f, 'badge')) + '</span>' : '')
       + '<span class="faq-qt" dir="auto">' + escapeHtml(faqTx(f, 'q')) + '</span>'
@@ -8172,7 +8184,7 @@ const PK_FAQ_TOPIC = { 'new-check': 'plag & ai check', orders: 'plag & ai check'
 // (Focus mode, history), so the chips are added again after every tab change when missing.
 const PK_FAQ_SPOTS = [
   ['#pane-new-check .my-files-title [data-i18n="mf_title"]', 'plag & ai check'],
-  ['#pane-humanizer .hz-head .hz-sub', 'ai humanizer', 'row'],
+  ['#pane-humanizer .hz-head .hz-title', 'ai humanizer', 'in'],
   ['#pane-wallet .wplan-title', 'payments'],
   ['#pane-my-history #histTitle', 'plag & ai check'],
   ['#pane-academic #acCatsTitle', 'payments'],
@@ -8183,8 +8195,9 @@ function pkFaqChips(){
   PK_FAQ_SPOTS.forEach(([sel, topic, mode]) => {
     const el = document.querySelector(sel); if (!el) return;
     const next = el.nextElementSibling;
-    if ((next && next.classList.contains('pk-faq-chip')) || (next && next.querySelector?.('.pk-faq-chip'))) return;
+    if (mode === 'in' ? el.querySelector('.pk-faq-chip') : ((next && next.classList.contains('pk-faq-chip')) || (next && next.querySelector?.('.pk-faq-chip')))) return;
     const b = '<button type="button" class="pk-faq-chip" onclick="pkOpenFaq(\'' + topic + '\')"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="8" cy="8" r="6"/><path d="M6.25 6.4 A1.75 1.75 0 1 1 8.6 8.05 C8.25 8.2 8 8.55 8 8.95 V9.25"/><circle cx="8" cy="11.1" r="1.056" fill="currentColor" stroke="none"/></svg><span data-i18n="faq_btn">' + escapeHtml(t('faq_btn')) + '</span></button>';
+    if (mode === 'in') { el.insertAdjacentHTML('beforeend', b); return; }
     el.insertAdjacentHTML('afterend', mode === 'row' ? '<div class="pk-faq-row">' + b + '</div>' : b);
   });
 }
