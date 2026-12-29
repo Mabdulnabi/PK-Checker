@@ -1532,6 +1532,8 @@
   .hzx-rl-acts{display:flex;gap:8px;margin-top:14px;}
   .hzx-rl-acts button{flex:1;padding:10px 12px;}
   html.hzx-lock .app-modal-overlay{z-index:100010;}
+  .hzx-noask{display:flex;align-items:center;justify-content:center;gap:7px;margin-top:12px;font-size:12.5px;color:#64748b;cursor:pointer;user-select:none;}
+  .hzx-noask input{width:15px;height:15px;accent-color:#0d9488;}
   .hzx-pen.hzx-cmp{opacity:1;color:#b45309;}
   .hzx-pen.hzx-cmp.on{background:#fef3c7;border-color:#fcd34d;color:#92400e;}
   .hzx-p.is-orig{background:#fffbeb;border-inline-start-color:#f59e0b;}
@@ -18486,6 +18488,9 @@ const HZX_T = {
   ref_low_t:    ['رصيد مساعد SciSpace غير كافٍ', 'Not enough Co-SciSpace points'],
   ref_low_b:    ['تحتاج إلى نقطتين لاقتراح المراجع. اختر باقة، وإن لم يكفِ رصيد محفظتك فاشحنها أولًا.', 'You need 2 points to suggest references. Pick a pack; if your wallet balance is not enough, top it up first.'],
   ref_topup:    ['اشحن المحفظة', 'Top up wallet'],
+  ref_conf:     ['سيتم خصم نقطتين من رصيد مساعد SciSpace للبحث عن مراجع لهذه الفقرة (رصيدك الحالي: {b} نقطة). هل تريد المتابعة؟', '2 points will be deducted from your Co-SciSpace balance to find references for this paragraph (current balance: {b} points). Continue?'],
+  ref_conf_go:  ['ابحث عن مراجع', 'Find references'],
+  ref_noask:    ['لا تسألني مرة أخرى', "Don't ask me again"],
 };
 function hzxT(k, v){
   let s = (HZX_T[k] || [k, k])[currentLang === 'ar' ? 0 : 1];
@@ -18709,6 +18714,7 @@ async function hzxRefFind(i){
     const { data } = await supabaseClient.rpc('rs_status');
     if (data) { rsState = data; if (Number(data.points || 0) < rsPts('search')) { hzxRefLow(); return; } }
   } catch (e) {}
+  if (!(await hzxRefConfirm())) return;
   hzxRefs[i] = { busy: true, p }; hzxRefPaint(i);
   try {
     const res = await fetch(`${FN_BASE}/research`, { method: 'POST', headers: { Authorization: `Bearer ${await hzToken()}`, 'Content-Type': 'application/json' },
@@ -18725,6 +18731,19 @@ async function hzxRefFind(i){
     hzxRefs[i] = { papers: (run?.output?.papers || []).slice(0, 5), p }; hzxRefPaint(i);
     if (typeof rsSync === 'function') rsSync(true);
   } catch (e) { delete hzxRefs[i]; hzxRefPaint(i); toast(t('rs_err_failed'), 'error'); }
+}
+// Before the 2 points are taken: the site's confirm box, with "Don't ask me again" (kept in this browser).
+const HZX_REF_NOASK = 'pk-ref-noask';
+async function hzxRefConfirm(){
+  try { if (localStorage.getItem(HZX_REF_NOASK) === '1') return true; } catch (e) {}
+  const pr = appConfirm(hzxT('ref_conf', { b: hzFmt(Number(rsState?.points || 0)) }), { confirmLabel: hzxT('ref_conf_go') });
+  const body = document.getElementById('appModalBody');
+  body.insertAdjacentHTML('beforeend', '<label class="hzx-noask"><input type="checkbox" id="hzxRefNoAsk"><span>' + escapeHtml(hzxT('ref_noask')) + '</span></label>');
+  const ok = await pr;
+  const box = document.getElementById('hzxRefNoAsk');
+  if (ok && box && box.checked) { try { localStorage.setItem(HZX_REF_NOASK, '1'); } catch (e) {} }
+  box?.closest('label')?.remove();
+  return ok;
 }
 // Not enough points: the Co-SciSpace packs, bought from the wallet, or a wallet top-up for the missing amount.
 async function hzxRefLow(){
