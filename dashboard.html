@@ -5786,6 +5786,32 @@ try { if (localStorage.getItem('pk-hz-nav') === '0') document.documentElement.cl
       .fx-btn.ghost{ background:transparent; border:1px solid var(--fx-line); color:var(--fx-ink); font-weight:700; }
       .fx-back{ width:26px; height:26px; border-radius:8px; border:none; background:var(--fx-soft); color:var(--fx-sub); cursor:pointer; }
       .fx-empty{ text-align:center; color:var(--fx-sub); font-size:13px; padding:40px 12px; }
+      .lib-n{ font-size:11.5px; font-weight:700; color:var(--fx-sub); background:var(--fx-soft); border-radius:99px; padding:2px 9px; }
+      .lib-s{ padding:10px 16px 0; }
+      .lib-s input{ width:100%; border:1px solid var(--fx-line); background:var(--fx-soft); color:var(--fx-ink); border-radius:10px; padding:7px 11px; font-family:'Cairo',sans-serif; font-size:13px; outline:none; }
+      .lib-l{ padding:8px 12px 12px; max-height:380px; overflow:auto; display:flex; flex-direction:column; gap:8px; }
+      .lib-it{ border:1px solid var(--fx-line); border-radius:12px; padding:9px 12px; }
+      .lib-t{ display:block; width:100%; text-align:start; background:none; border:none; padding:0; font-family:inherit; font-weight:800; font-size:13.5px; color:var(--fx-ink); cursor:pointer; line-height:1.5; }
+      .lib-t:hover{ color:var(--fx-violet); }
+      .lib-m{ font-size:12px; color:var(--fx-sub); margin-top:2px; }
+      .lib-b{ display:flex; flex-wrap:wrap; gap:6px; margin-top:7px; align-items:center; }
+      .lib-b > button, .lib-b > a{ border:1px solid var(--fx-line); background:transparent; color:var(--fx-ink); border-radius:8px; padding:3px 10px; font-family:'Cairo',sans-serif; font-size:12px; font-weight:700; cursor:pointer; text-decoration:none; }
+      .lib-b > .p{ background:var(--fx-violet); border-color:var(--fx-violet); color:#fff; }
+      .lib-b > .d{ margin-inline-start:auto; color:#dc2626; border-color:#fecaca; }
+      .lib-d h3{ font-size:16px; font-weight:800; margin:0 0 10px; line-height:1.5; color:var(--fx-ink); }
+      .lib-d-r{ display:flex; gap:10px; font-size:13px; padding:5px 0; border-bottom:1px dashed var(--fx-line); }
+      .lib-d-r > span{ flex:none; width:76px; color:var(--fx-sub); font-weight:700; }
+      .lib-d-c{ display:flex; gap:6px; flex-wrap:wrap; margin:8px 0; }
+      .lib-d-c .rs-chip{ display:inline-flex; align-items:center; gap:4px; font-size:11.5px; padding:2px 8px; } .lib-d-c .rs-chip svg, .lib-d-c .rs-chip .rs-i{ width:12px; height:12px; }
+      .lib-d-s b{ font-size:13px; } .lib-d-s p{ font-size:13px; line-height:1.75; margin:4px 0 0; color:var(--fx-ink); white-space:pre-wrap; }
+      .lib-d-from{ margin-top:10px; font-size:12.5px; color:var(--fx-sub); } .lib-d-from small{ display:block; margin-top:2px; }
+      .lib-d-b{ margin-top:12px; }
+      .lib-add{ display:inline-flex; align-items:center; gap:4px; border:1px solid #ddd6fe; background:#f5f3ff; color:#6d28d9; border-radius:8px; padding:3px 9px; font-family:'Cairo',sans-serif; font-size:12px; font-weight:700; cursor:pointer; }
+      .lib-add svg{ width:13px; height:13px; }
+      .lib-add.on{ background:#8b5cf6; border-color:#8b5cf6; color:#fff; cursor:default; }
+      .lib-add.on svg path{ fill:currentColor; }
+      .lib-add.sm{ padding:1px 7px; font-size:11px; margin-inline-start:6px; vertical-align:middle; }
+      [data-theme="dark"] .lib-add:not(.on){ background:rgba(139,92,246,.12); border-color:rgba(139,92,246,.35); color:#c4b5fd; }
 
       /* Pomodoro */
       .fx-pomo{ position:relative; display:flex; gap:22px; align-items:flex-start; padding:22px; border-radius:18px; background:var(--fx-card); border:1px solid var(--pc-b); box-shadow:0 4px 24px var(--pc-s); overflow:hidden; flex:1; }
@@ -13881,13 +13907,13 @@ function acmCopyAll(){
 
 /* ── Focus mode: Pomodoro, bookmarks, notes, tasks, calendar. Saved to the account (private),
    with an optional shared board others join by invitation. ─────────────────────────────── */
-const FX_PANELS = ['pomodoro', 'bookmarks', 'notes', 'tasks', 'calendar'];
+const FX_PANELS = ['pomodoro', 'bookmarks', 'notes', 'tasks', 'calendar', 'library'];
 const FX = {
   ready: false, uid: null, mode: 'private', boardId: null, boards: [], invites: [], people: [],
   bm: [], notes: [], tasks: [], events: [],
   bmFolder: null, noteId: null, noteTimer: null, taskFilter: 'all', taskForm: false,
   calCur: null, calSel: null, drag: null,
-  order: (() => { try { const o = JSON.parse(localStorage.getItem('pk-focus-order') || 'null'); if (Array.isArray(o) && o.length === 5 && FX_PANELS.every(p => o.includes(p))) return o; } catch (e) {} return FX_PANELS.slice(); })(),
+  order: (() => { try { const o = JSON.parse(localStorage.getItem('pk-focus-order') || 'null'); if (Array.isArray(o) && FX_PANELS.filter(p => p !== 'library').every(p => o.includes(p))) { if (!o.includes('library')) o.push('library'); return o.filter(p => FX_PANELS.includes(p)); } } catch (e) {} return FX_PANELS.slice(); })(),
   engine: localStorage.getItem('pk-focus-engine') || 'google',
 };
 const FX_EV_COLORS = ['#06b6d4', '#8b5cf6', '#10b981', '#f59e0b', '#ef4444', '#ec4899', '#6366f1', '#d99401'];
@@ -13991,7 +14017,7 @@ function fxRender(){
         <div id="fxP_${id}"></div></div>`;
     }).join('')}</div>`;
   fxRenderSearch(); fxRenderBar(); fxRenderInvites();
-  fxRenderPomo(); fxRenderBm(); fxRenderNotes(); fxRenderTasks(); fxRenderCal();
+  fxRenderPomo(); fxRenderBm(); fxRenderNotes(); fxRenderTasks(); fxRenderCal(); fxRenderLib(); libLoad(true);
 }
 
 function fxRenderSearch(){
@@ -14381,6 +14407,159 @@ async function fxBmDelete(id){
 }
 
 /* ── Notes ── */
+/* ── My library: papers saved from Co-SciSpace and Humanizer Studio (private, table focus_library) ── */
+const LIB = { items: null, keys: new Set(), q: '', loading: null };
+const LIB_T = {
+  title:    ['مكتبتي', 'My library'],
+  count:    ['{n} مرجع', '{n} references'],
+  search:   ['ابحث في مكتبتك…', 'Search your library…'],
+  empty:    ['لم تُضِف أي مراجع بعد. استخدم زر «أضِف إلى المكتبة» بجانب أي مرجع في مساعد SciSpace أو Humanizer Studio.', 'No references yet. Use "Add to library" next to any reference in Co-SciSpace or Humanizer Studio.'],
+  add:      ['أضِف إلى المكتبة', 'Add to library'],
+  in:       ['في المكتبة', 'In library'],
+  added:    ['تمت إضافة المرجع إلى مكتبتك.', 'Added to your library.'],
+  details:  ['التفاصيل', 'Details'],
+  del:      ['حذف من المكتبة', 'Remove from library'],
+  del_q:    ['هل تريد حذف هذا المرجع من مكتبتك؟', 'Remove this reference from your library?'],
+  authors:  ['المؤلفون', 'Authors'],
+  year:     ['السنة', 'Year'],
+  journal:  ['المجلة', 'Journal'],
+  summary:  ['الملخص', 'Summary'],
+  from:     ['أُضيف من:', 'Added from:'],
+  f_search: ['البحث في مساعد SciSpace', 'Co-SciSpace search'],
+  f_studio: ['Humanizer Studio', 'Humanizer Studio'],
+  open_run: ['فتح البحث الأصلي', 'Open the original search'],
+};
+function libT(k, v){ let s = (LIB_T[k] || [k, k])[currentLang === 'ar' ? 0 : 1]; if (v) for (const x in v) s = s.replace('{' + x + '}', v[x]); return s; }
+function libKey(p){
+  const doi = String(p?.doi || '').trim().toLowerCase();
+  return doi ? 'doi:' + doi : 't:' + String(p?.title || '').toLowerCase().replace(/\s+/g, ' ').trim().slice(0, 300);
+}
+function libLoad(force){
+  if (!PROKEYS_USER_ID) return Promise.resolve();
+  if (LIB.items && !force) return Promise.resolve();
+  if (LIB.loading && !force) return LIB.loading;
+  LIB.loading = supabaseClient.from('focus_library').select('*').order('created_at', { ascending: false }).then(({ data, error }) => {
+    LIB.loading = null; if (error) return;
+    LIB.items = data || []; LIB.keys = new Set(LIB.items.map(r => r.paper_key));
+    libSyncBtns(); fxRenderLib();
+  });
+  return LIB.loading;
+}
+// The button next to a reference. kind: rs (search result), rc (citation of another tool), hz (Studio).
+function libBtnHtml(p, kind, i, k){
+  if (!LIB.items) setTimeout(() => libLoad(), 0);
+  const on = LIB.keys.has(libKey(p));
+  return `<button type="button" class="lib-add${on ? ' on' : ''}" data-k="${escapeHtml(libKey(p))}" onclick="libAdd(this,'${kind}',${i}${k != null ? ',' + k : ''})">${LIB_IC.save}<span>${escapeHtml(libT(on ? 'in' : 'add'))}</span></button>`;
+}
+function libSyncBtns(){
+  document.querySelectorAll('.lib-add[data-k]').forEach(b => {
+    const on = LIB.keys.has(b.dataset.k); b.classList.toggle('on', on);
+    const s = b.querySelector('span'); if (s) s.textContent = libT(on ? 'in' : 'add');
+  });
+}
+function libFrom(kind, i, k){
+  if (kind === 'rs') { const p = rsShown?.output?.papers?.[i]; return p && { paper: p, source: 'search', run_id: rsShown.id, query: rsShown.input?.query || rsShown.title || null }; }
+  if (kind === 'rc') {
+    const c = (rsShown?.output?.citations || [])[i]; if (!c || c.type !== 'paper') return null;
+    return { paper: { title: c.title || '', doi: c.doi || null, url: c.doi ? 'https://doi.org/' + c.doi : null, authors: [], tool: rsShown.tool }, source: 'tool', run_id: rsShown.id, query: rsShown.input?.query || rsShown.title || null };
+  }
+  if (kind === 'hz') { const r = hzxRefs[i], p = r?.papers?.[k]; return p && { paper: p, source: 'studio', run_id: r.run || null, query: String(hzxCur(r.p) || '').slice(0, 160) }; }
+  return null;
+}
+async function libAdd(btn, kind, i, k){
+  const f = libFrom(kind, i, k); if (!f || !f.paper.title) return;
+  const key = libKey(f.paper);
+  if (LIB.keys.has(key)) { fxLibOpenTab(); return; }
+  btn.disabled = true;
+  const { data, error } = await supabaseClient.from('focus_library').insert({ paper_key: key, paper: f.paper, source: f.source, run_id: f.run_id, query: f.query }).select().single();
+  btn.disabled = false;
+  if (error && error.code !== '23505') { toast(t('rs_err_failed'), 'error'); return; }
+  if (!LIB.items) LIB.items = [];
+  if (data) LIB.items.unshift(data);
+  LIB.keys.add(key); libSyncBtns(); fxRenderLib();
+  toast(libT('added'), 'success');
+  if (error) libLoad(true);
+}
+function fxLibOpenTab(){ /* already in the library: nothing more to do from here */ }
+function libFind(id){ return (LIB.items || []).find(r => r.id === id); }
+function libMeta(p){
+  const au = (p.authors || []).slice(0, 3).join(', ') + ((p.authors || []).length > 3 ? ' et al.' : '');
+  return [au, p.year, p.journal].filter(Boolean).map(x => fxE(x)).join(' · ');
+}
+function fxRenderLib(){
+  const box = document.getElementById('fxP_library'); if (!box) return;
+  const all = LIB.items || [];
+  const q = LIB.q.trim().toLowerCase();
+  const list = q ? all.filter(r => [r.paper?.title, (r.paper?.authors || []).join(' '), r.paper?.journal, r.paper?.doi, r.paper?.year].join(' ').toLowerCase().includes(q)) : all;
+  const row = r => {
+    const p = r.paper || {}, href = p.url && /^https?:/i.test(p.url) ? fxE(p.url) : '';
+    return `<div class="lib-it">
+      <button type="button" class="lib-t" dir="auto" onclick="libDetails('${r.id}')">${fxE(p.title)}</button>
+      ${libMeta(p) ? `<div class="lib-m" dir="auto">${libMeta(p)}</div>` : ''}
+      <div class="lib-b">
+        <button type="button" onclick="libDetails('${r.id}')">${escapeHtml(libT('details'))}</button>
+        <button type="button" onclick="libCopy('${r.id}')">${escapeHtml(t('rs_copy_ref'))}</button>
+        ${href ? `<a href="${href}" target="_blank" rel="noopener">${escapeHtml(t('rs_open'))}</a>` : ''}
+        <button type="button" class="d" title="${escapeHtml(libT('del'))}" onclick="libDelete('${r.id}')">🗑</button>
+      </div></div>`;
+  };
+  box.innerHTML = `<div class="fx-card">
+    <div class="fx-chead"><div class="l"><span class="fx-cic" style="background:#8b5cf614;color:#8b5cf6">${FX_IC.book}</span><b>${escapeHtml(libT('title'))}</b>
+      ${all.length ? `<span class="lib-n">${escapeHtml(libT('count', { n: hzFmt(all.length) }))}</span>` : ''}</div>
+      ${all.length ? `<div class="l"><button class="fx-btn ghost" onclick="libCopyAll()">${escapeHtml(t('rs_copy_all'))}</button></div>` : ''}</div>
+    ${all.length ? `<div class="lib-s"><input type="search" id="libQ" value="${fxE(LIB.q)}" placeholder="${escapeHtml(libT('search'))}" oninput="LIB.q=this.value;fxRenderLibList()"></div>` : ''}
+    <div id="libList">${all.length ? (list.length ? `<div class="lib-l">${list.map(row).join('')}</div>` : `<div class="fx-empty">—</div>`) : `<div class="fx-empty">📚<br>${escapeHtml(libT('empty'))}</div>`}</div>
+  </div>`;
+  fxRenderLib._row = row;
+}
+// Typing in the search box repaints only the list, so the box keeps its focus.
+function fxRenderLibList(){
+  const el = document.getElementById('libList'), row = fxRenderLib._row; if (!el || !row) return fxRenderLib();
+  const q = LIB.q.trim().toLowerCase(), all = LIB.items || [];
+  const list = q ? all.filter(r => [r.paper?.title, (r.paper?.authors || []).join(' '), r.paper?.journal, r.paper?.doi, r.paper?.year].join(' ').toLowerCase().includes(q)) : all;
+  el.innerHTML = list.length ? `<div class="lib-l">${list.map(row).join('')}</div>` : `<div class="fx-empty">—</div>`;
+}
+async function libCopy(id){ const r = libFind(id); if (r) rsCopy(rsRef(r.paper, 'apa')); }
+function libCopyAll(){ rsCopy((LIB.items || []).map(r => rsRef(r.paper, 'apa')).join('\n\n')); }
+async function libDelete(id){
+  if (!(await appConfirm(libT('del_q'), { danger: true, confirmLabel: libT('del') }))) return;
+  const { error } = await supabaseClient.from('focus_library').delete().eq('id', id);
+  if (error) { toast(t('rs_err_failed'), 'error'); return; }
+  const r = libFind(id); LIB.items = (LIB.items || []).filter(x => x.id !== id);
+  if (r) LIB.keys.delete(r.paper_key);
+  fxCloseModal(); fxRenderLib(); libSyncBtns();
+}
+function libDetails(id){
+  const r = libFind(id); if (!r) return;
+  const p = r.paper || {}, href = p.url && /^https?:/i.test(p.url) ? fxE(p.url) : '';
+  const line = (k, v) => v ? `<div class="lib-d-r"><span>${escapeHtml(libT(k))}</span><div dir="auto">${v}</div></div>` : '';
+  const from = r.source === 'studio' ? libT('f_studio') : r.source === 'tool' && p.tool ? t('rs_t_' + p.tool) : libT('f_search');
+  const sum = p.tldr || p.abstract;
+  const body = `<div class="lib-d">
+    <h3 dir="auto">${fxE(p.title)}</h3>
+    ${line('authors', (p.authors || []).map(fxE).join(', '))}
+    ${line('year', p.year ? fxE(p.year) : '')}
+    ${line('journal', p.journal ? fxE(p.journal) : '')}
+    ${p.doi ? `<div class="lib-d-r"><span>DOI</span><div><a href="https://doi.org/${encodeURI(p.doi)}" target="_blank" rel="noopener" class="latin" dir="ltr">${fxE(p.doi)}</a></div></div>` : ''}
+    <div class="lib-d-c">${p.citations != null ? `<span class="rs-chip">${rsI('quote')}<span class="latin">${hzFmt(p.citations)}</span> ${escapeHtml(t('rs_cited'))}</span>` : ''}${p.oa ? `<span class="rs-chip oa">${rsI('unlock')}${escapeHtml(t('rs_oa'))}</span>` : ''}</div>
+    ${sum ? `<div class="lib-d-s"><b>${escapeHtml(libT('summary'))}</b><p dir="auto">${fxE(sum)}</p></div>` : ''}
+    <div class="lib-d-from">${escapeHtml(libT('from'))} <b>${escapeHtml(from)}</b>${r.query ? `<small dir="auto">“${fxE(String(r.query).slice(0, 140))}”</small>` : ''}</div>
+    <div class="lib-b lib-d-b">
+      ${r.run_id ? `<button type="button" class="p" onclick="libOpenRun('${r.run_id}')">${escapeHtml(libT('open_run'))}</button>` : ''}
+      <button type="button" onclick="libCopy('${r.id}')">${escapeHtml(t('rs_copy_ref'))}</button>
+      ${href ? `<a href="${href}" target="_blank" rel="noopener">${escapeHtml(t('rs_open'))}</a>` : ''}
+      <button type="button" class="d" onclick="libDelete('${r.id}')">${escapeHtml(libT('del'))}</button>
+    </div></div>`;
+  fxModal(escapeHtml(libT('details')), body);
+}
+async function libOpenRun(runId){
+  fxCloseModal();
+  if (document.fullscreenElement) { try { await document.exitFullscreen(); } catch (e) {} }
+  goTab('research');
+  setTimeout(() => rsOpenRun(runId), 300);
+}
+const LIB_IC = { save: '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 2.25h8a.75.75 0 0 1 .75.75v10.75L8 11 3.25 13.75V3A.75.75 0 0 1 4 2.25z"/></svg>' };
+
 function fxRenderNotes(){
   const box = document.getElementById('fxP_notes');
   if (!box) return;
@@ -18713,7 +18892,7 @@ function hzxRefBox(i){
     return '<div class="hzx-ref"><div class="hzx-ref-t" dir="auto">' + (k + 1) + '. ' + escapeHtml(p.title || '') + '</div>'
       + (meta ? '<div class="hzx-ref-m" dir="auto">' + meta + '</div>' : '')
       + '<div class="hzx-ref-b"><button type="button" class="hzx-btn-o" onclick="hzxRefCopy(' + i + ',' + k + ')">' + escapeHtml(hzxT('ref_copy')) + '</button>'
-      + (href ? '<a class="hzx-btn-o" href="' + href + '" target="_blank" rel="noopener">' + escapeHtml(hzxT('ref_open')) + '</a>' : '') + '</div></div>';
+      + (href ? '<a class="hzx-btn-o" href="' + href + '" target="_blank" rel="noopener">' + escapeHtml(hzxT('ref_open')) + '</a>' : '') + libBtnHtml(p, 'hz', i, k) + '</div></div>';
   }).join('') + '<p class="hzx-ref-note">' + escapeHtml(hzxT('ref_note')) + '</p>';
   return '<div class="hzx-refs" id="hzxRefs' + i + '"><div class="hzx-refs-h">' + HZX_IC.book + '<b>' + escapeHtml(hzxT('ref_title')) + '</b>'
     + '<button type="button" class="hzx-refs-x" aria-label="close" onclick="hzxRefClose(' + i + ')">✕</button></div>' + body + '</div>';
@@ -18753,7 +18932,7 @@ async function hzxRefFind(i){
     }
     const { data: run } = await supabaseClient.rpc('rs_get_run', { p_run: j.run_id });
     if (!hzxRefs[i]) return;   // closed meanwhile
-    hzxRefs[i] = { papers: (run?.output?.papers || []).slice(0, 5), p }; hzxRefPaint(i);
+    hzxRefs[i] = { papers: (run?.output?.papers || []).slice(0, 5), p, run: j.run_id }; hzxRefPaint(i);
     if (typeof rsSync === 'function') rsSync(true);
   } catch (e) { delete hzxRefs[i]; hzxRefPaint(i); toast(t('rs_err_failed'), 'error'); }
 }
@@ -22807,9 +22986,9 @@ function rsShowRun(r, keepScroll){
     return;
   }
   const o = r.output || {};
-  const cites = (o.citations || []).map(c => {
+  const cites = (o.citations || []).map((c, ci) => {
     const label = escapeHtml(c.label || ('[' + c.index + ']'));
-    if (c.type === 'paper') return `<li>${label} ${escapeHtml(c.title || '')}${c.doi ? ` — <a href="https://doi.org/${encodeURI(c.doi)}" target="_blank" rel="noopener">doi:${escapeHtml(c.doi)}</a>` : ''}</li>`;
+    if (c.type === 'paper') return `<li>${label} ${escapeHtml(c.title || '')}${c.doi ? ` — <a href="https://doi.org/${encodeURI(c.doi)}" target="_blank" rel="noopener">doi:${escapeHtml(c.doi)}</a>` : ''}${c.title ? libBtnHtml({ title: c.title, doi: c.doi }, 'rc', ci).replace('class="lib-add', 'class="lib-add sm') : ''}</li>`;
     if (c.type === 'web') return `<li>${label} <a href="${/^https?:/i.test(c.url || '') ? escapeHtml(c.url) : '#'}" target="_blank" rel="noopener">${escapeHtml(c.title || c.url || '')}</a></li>`;
     if (c.type === 'file') return `<li>${label} ${escapeHtml((c.path || '').split('/').pop())}${c.page ? ` (${escapeHtml(t('rs_page'))} ${c.page})` : ''}</li>`;
     return '';
@@ -22932,7 +23111,7 @@ function rsPaperHtml(p, i){
     ${p.tldr ? `<div class="rs-paper-x">${escapeHtml(p.tldr)}</div>` : ''}
     <div class="rs-paper-b">${p.citations != null ? `<span class="rs-chip">${rsI('quote')}<span class="latin">${hzFmt(p.citations)}</span> ${escapeHtml(t('rs_cited'))}</span>` : ''}${p.oa ? `<span class="rs-chip oa">${rsI('unlock')}${escapeHtml(t('rs_oa'))}</span>` : ''}
       <button type="button" class="hz-copy" style="margin-inline-start:auto" onclick="rsCopyRef(${i})" title="${escapeHtml(rsRef(p, style))}">${rsI('copy')}${escapeHtml(t('rs_copy_ref'))}</button>
-      ${href ? `<a class="hz-copy" style="margin:0;text-decoration:none" href="${href}" target="_blank" rel="noopener">${rsI('ext')}${escapeHtml(t('rs_open'))}</a>` : ''}</div></div>`;
+      ${href ? `<a class="hz-copy" style="margin:0;text-decoration:none" href="${href}" target="_blank" rel="noopener">${rsI('ext')}${escapeHtml(t('rs_open'))}</a>` : ''}${libBtnHtml(p, 'rs', i)}</div></div>`;
 }
 function rsRepaintRefs(){ if (rsShown && rsShown.tool === 'search' && rsShown.status === 'done') rsShowRun(rsShown); }
 async function rsCopy(text){ try { await navigator.clipboard.writeText(text); toast(t('rs_copied'), 'success'); } catch (e) {} }
