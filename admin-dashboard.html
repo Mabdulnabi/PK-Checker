@@ -5697,13 +5697,15 @@ function _renderOnlineUsers(){
       ? `<span style="font-family:'IBM Plex Mono',monospace;font-weight:700;color:var(--ok);">${credits}</span>`
       : '—';
     const sendBtn = `<button class="icon-btn" title="${t('btn_send_msg')}" onclick="_openChatForOnlineUser('${escapeHtml(u.user_id)}')"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg></button>`;
-    const pageName = u.page ? hmAreaName(u.page) : (u.page_label || '');
+    // A studio open on the customer's page (sent with the presence) is shown as the page name itself,
+    // in place of the tab under it (the old separate "studio open" badge is no longer shown).
+    const STU = { turnitin: 'Turnitin Studio', humanizer: 'Humanizer Studio' }[u.studio];
+    const pageName = STU || (u.page ? hmAreaName(u.page) : (u.page_label || ''));
+    const pageAt = STU ? u.studio_at : u.page_at;
     const pageCell = pageName
-      ? `<span class="live-page"><span class="live-dot"></span>${escapeHtml(pageName)}</span><div class="live-page-at">${u.page_at ? timeAgo(u.page_at) : ''}</div>`
+      ? `<span class="live-page"${STU && u.studio_file ? ` title="${escapeHtml(u.studio_file)}"` : ''}><span class="live-dot"></span>${escapeHtml(pageName)}</span><div class="live-page-at">${pageAt ? timeAgo(pageAt) : ''}</div>`
       : '<span style="color:var(--muted);">—</span>';
-    // A studio open right now on the customer's page (sent with the presence): which one, and its file.
-    const STU = { turnitin: ['📄', 'فاتح Turnitin Studio', 'Turnitin Studio open', 'tu'], humanizer: ['✍️', 'فاتح Humanizer Studio', 'Humanizer Studio open', 'hz'] }[u.studio];
-    const studioCell = STU ? `<div class="live-studio ls-${STU[3]}" title="${escapeHtml(u.studio_file || '')}">${STU[0]} ${currentLang === 'ar' ? STU[1] : STU[2]}${u.studio_file ? `<small dir="auto">${escapeHtml(u.studio_file)}</small>` : ''}${u.studio_at ? `<em>${timeAgo(u.studio_at)}</em>` : ''}</div>` : '';
+    const studioCell = '';
     return `<tr class="row-ok"><td style="white-space:nowrap;"><b>${pk}</b>${pk !== '—' ? cpBtn(pk) : ''}</td><td>${name}</td><td style="direction:ltr;">${email}</td><td>${creditsHtml}</td><td>${pageCell}${studioCell}</td><td>${since}</td><td>${sendBtn}</td></tr>`;
   }).join('');
 

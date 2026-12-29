@@ -1220,12 +1220,12 @@
   .sidebar-nav > .sid-section{ flex:none; }
   /* Compact sidebar: every tab fits without a scrollbar */
   .sidebar-nav{ gap:2px; }
-  .sidebar-nav > .sidebar-item{ flex:none; padding:7px 12px; gap:18px; }
-  .sidebar-nav .sid-chip{ width:32px; height:32px; border-radius:9px; }
-  .sidebar-nav .sid-chip svg{ width:20px; height:20px; }
-  .sidebar-nav > .sidebar-item > span{ font-size:14px; }
-  .sidebar-nav > .sid-section{ padding:10px 14px 3px; }
-  @media (max-height:700px){
+  .sidebar-nav > .sidebar-item{ flex:none; padding:6px 12px; gap:16px; }
+  .sidebar-nav .sid-chip{ width:30px; height:30px; border-radius:9px; }
+  .sidebar-nav .sid-chip svg{ width:19px; height:19px; }
+  .sidebar-nav > .sidebar-item > span{ font-size:13.5px; }
+  .sidebar-nav > .sid-section{ padding:8px 14px 2px; }
+  @media (max-height:800px){
     .sidebar-nav > .sidebar-item{ padding:5px 12px; }
     .sidebar-nav .sid-chip{ width:28px; height:28px; }
     .sidebar-nav .sid-chip svg{ width:18px; height:18px; }
@@ -8576,8 +8576,10 @@ function renderReviewsPane(){
   const fmt = v => Number(v).toLocaleString('en-US');
   const chips = [['all', hx('الكل', 'All'), n], ['text', hx('بتعليق', 'With a comment'), rvFeed.with_comment || 0]]
     .concat([5, 4, 3, 2, 1].map(k => [String(k), `${k} <span class="st">★</span>`, dist[k] || 0]));
-  const mine = rvFeed.mine || null;
-  const list = all.filter(r => (!mine || r.id !== mine.id) && (rvFilter === 'all' || (rvFilter === 'text' && (r.comment || '').trim()) || String(r.rating) === rvFilter));
+  // The customer's own reviews (one per service); older feeds send only the latest as mine.
+  const mineAll = Array.isArray(rvFeed.mine_all) && rvFeed.mine_all.length ? rvFeed.mine_all : (rvFeed.mine ? [rvFeed.mine] : []);
+  const mineIds = new Set(mineAll.map(m => m.id));
+  const list = all.filter(r => !mineIds.has(r.id) && (rvFilter === 'all' || (rvFilter === 'text' && (r.comment || '').trim()) || String(r.rating) === rvFilter));
   const loc = currentLang === 'ar' ? 'en-GB' : 'en-GB';
   const date = iso => new Date(iso).toLocaleDateString(loc, { day: '2-digit', month: '2-digit', year: 'numeric' });
   root.innerHTML = `
@@ -8591,7 +8593,7 @@ function renderReviewsPane(){
         <div class="rvp-dist">${[5, 4, 3, 2, 1].map(k => `<div class="rvp-dist-row"><span>${k} <em>★</em></span><div class="rvp-dist-track"><i style="width:${n ? Math.round((dist[k] || 0) / n * 100) : 0}%"></i></div><small>${fmt(dist[k] || 0)}</small></div>`).join('')}</div>
       </div>
     </div>
-    ${mine ? rvMineHtml(mine) : ''}
+    ${mineAll.map(rvMineHtml).join('')}
     <div class="rvp-stats">
       <div class="rvp-stat rv-aos" style="--d:0ms"><b>${fmt(n)}</b><span>${hx('تقييم منشور', 'Published reviews')}</span></div>
       <div class="rvp-stat rv-aos" style="--d:90ms"><b>${fmt(rvFeed.verified || 0)}</b><span>${hx('مشترٍ موثّق', 'Verified buyers')}</span></div>
@@ -8626,7 +8628,8 @@ function rvAboutHtml(r){
   const txt = currentLang === 'en' ? (r.about_en || r.about) : (r.about || r.about_en);
   return (txt || '').trim() ? `<div class="rvp-about">${hx('عن:', 'About:')} <b dir="auto">${escapeHtml(txt)}</b></div>` : '';
 }
-// The customer's own review: shown first, editable any time; an edit goes live once an admin approves it.
+// The customer's own reviews (one per service): shown first, each editable any time; an edit goes live once
+// an admin approves it. rvEditing holds the id of the review being edited.
 let rvEditing = false, rvEditStars = 0;
 function rvMineHtml(m){
   const shownRating = m.pending ? m.pending_rating : m.rating, shownText = m.pending ? m.pending_comment : m.comment;
@@ -8639,7 +8642,7 @@ function rvMineHtml(m){
   const pic = /^https:\/\//i.test(m.avatar || '') ? m.avatar : (/^https:\/\//i.test(rvFeed.default_avatar || '') ? rvFeed.default_avatar : '');
   const name = (m.name || '').trim() || hx('أنت', 'You');
   const av = pic ? `<img src="${escapeHtml(pic)}" alt="" referrerpolicy="no-referrer">` : escapeHtml(name.charAt(0).toUpperCase());
-  if (rvEditing) {
+  if (rvEditing && (rvEditing === true || rvEditing === m.id)) {
     return `<div class="rvp-card rvp-mine rvp-edit rv-aos in">
       <div class="rvp-mine-h"><h3>✏️ ${hx('تعديل تقييمك', 'Edit your review')}</h3></div>
       <div class="rvp-edit-stars">${[1, 2, 3, 4, 5].map(k => `<button type="button" class="${k <= rvEditStars ? 'on' : ''}" onclick="rvEditStars=${k};renderReviewsPane()" aria-label="${k}">★</button>`).join('')}</div>
@@ -8647,7 +8650,7 @@ function rvMineHtml(m){
       <textarea id="rvEditText" maxlength="1500" dir="auto" placeholder="${hx('اكتب تعليقك…', 'Write your comment…')}">${escapeHtml(document.getElementById('rvEditText')?.value ?? (shownText || ''))}</textarea>
       <label class="rvp-anon"><input type="checkbox" id="rvEditAnon" ${(document.getElementById('rvEditAnon') ? document.getElementById('rvEditAnon').checked : !!m.anonymous) ? 'checked' : ''}> ${hx('إخفاء هويتي (هيظهر التقييم باسم PK Verified User)', 'Hide my identity (shown as PK Verified User)')}</label>
       ${m.approved ? `<div class="rvp-mine-note">${hx('التعديل هيظهر للعملاء بعد موافقة الإدارة.', 'Your edit will be visible once approved.')}</div>` : ''}
-      <div class="rvp-edit-acts"><button type="button" class="rvp-mine-btn" onclick="rvSaveMine()">${hx('حفظ التعديل', 'Save')}</button><button type="button" class="rvp-mine-btn ghost" onclick="rvEditing=false;renderReviewsPane()">${hx('إلغاء', 'Cancel')}</button></div>
+      <div class="rvp-edit-acts"><button type="button" class="rvp-mine-btn" onclick="rvSaveMine('${escapeHtml(m.id)}')">${hx('حفظ التعديل', 'Save')}</button><button type="button" class="rvp-mine-btn ghost" onclick="rvEditing=false;renderReviewsPane()">${hx('إلغاء', 'Cancel')}</button></div>
     </div>`;
   }
   return `<div class="rvp-card rvp-mine rv-aos">
@@ -8659,17 +8662,17 @@ function rvMineHtml(m){
     ${rvAboutHtml(m)}
     ${note ? `<div class="rvp-mine-note">${note}</div>` : ''}
     ${(m.reply || '').trim() ? `<div class="rvp-reply"><div class="rvp-reply-h">${RV_BADGE}${hx('رد PK Checker', 'PK Checker replied')}</div><p dir="auto">${escapeHtml(m.reply)}</p></div>` : ''}
-    <button type="button" class="rvp-mine-btn" onclick="rvEditing=true;rvEditStars=${Number(shownRating) || 5};renderReviewsPane()">✏️ ${hx('تعديل تقييمي', 'Edit my review')}</button>
+    <button type="button" class="rvp-mine-btn" onclick="rvEditing='${escapeHtml(m.id)}';rvEditStars=${Number(shownRating) || 5};renderReviewsPane()">✏️ ${hx('تعديل تقييمي', 'Edit my review')}</button>
   </div>`;
 }
-async function rvSaveMine(){
+async function rvSaveMine(id){
   const text = (document.getElementById('rvEditText')?.value || '').trim();
   const title = (document.getElementById('rvEditTitle')?.value || '').trim();
   const anon = !!document.getElementById('rvEditAnon')?.checked;
   if (!(rvEditStars >= 1 && rvEditStars <= 5)) return;
-  const { error } = await supabaseClient.rpc('update_my_review', { p_rating: rvEditStars, p_comment: text, p_title: title, p_anonymous: anon });
+  const { error } = await supabaseClient.rpc('update_my_review', { p_rating: rvEditStars, p_comment: text, p_title: title, p_anonymous: anon, p_id: id });
   if (error) { toast(hx('تعذر حفظ التعديل', 'Could not save your edit'), 'error'); return; }
-  const approved = !!rvFeed?.mine?.approved;
+  const approved = !!((rvFeed?.mine_all || []).find(m => m.id === id) || rvFeed?.mine)?.approved;
   rvEditing = false;
   toast(approved ? hx('✓ اتحفظ التعديل، وهيظهر بعد موافقة الإدارة', '✓ Saved. It will show once approved') : hx('✓ اتحفظ التعديل', '✓ Saved'), 'success');
   await loadReviewsFeed(); renderReviewsPane();
