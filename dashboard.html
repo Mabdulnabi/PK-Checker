@@ -20972,7 +20972,11 @@ function maybeShowOnboarding(profileData){
       #prcActions button{padding:8px 18px;border-radius:9px;font-family:'Cairo',sans-serif;font-weight:700;font-size:12.5px;cursor:pointer;border:none;}
       #prcSkip{background:#fff;color:#96792F;border:1.5px solid #E9D6A8 !important;}
       #prcSubmit{background:#E8A020;color:#fff;}
-      #prcSubmit:disabled{opacity:.5;cursor:not-allowed;}
+      #prcSubmit:disabled,#prcSubmit.prc-off{opacity:.5;cursor:not-allowed;}
+      /* Submit pressed before picking stars: the stars shake and glow for a moment to show the missing step */
+      #prcStars.prc-nudge{animation:prcNudge .5s ease;}
+      #prcStars.prc-nudge i{color:#F0B429;filter:drop-shadow(0 0 6px rgba(240,180,41,.8));}
+      @keyframes prcNudge{0%,100%{transform:translateX(0);}20%{transform:translateX(-7px);}40%{transform:translateX(7px);}60%{transform:translateX(-5px);}80%{transform:translateX(5px);}}
       #publicReviewCard h3{font-size:16px;line-height:1.5;}
       #publicReviewCard p{font-size:12.5px;line-height:1.8;}
       #prcTitleIn,#prcComment{font-size:13.5px;}
@@ -21092,7 +21096,7 @@ function maybeShowOnboarding(profileData){
       <label id="prcAnonRow"><input type="checkbox" id="prcAnon"><span id="prcAnonTxt">${T.anon}</span></label>
       <div id="prcActions">
         <button type="button" id="prcSkip">${T.skip}</button>
-        <button type="button" id="prcSubmit" disabled>${T.submit}</button>
+        <button type="button" id="prcSubmit" class="prc-off" aria-disabled="true">${T.submit}</button>
       </div>
       </div>
       </div>
@@ -21112,13 +21116,20 @@ function maybeShowOnboarding(profileData){
         stars = val;
         starEls.forEach((el) => el.classList.toggle('filled', Number(el.dataset.val) <= stars));
         paint(stars);
-        q('#prcSubmit').disabled = false;
+        q('#prcSubmit').classList.remove('prc-off'); q('#prcSubmit').removeAttribute('aria-disabled');
       });
     });
 
     q('#prcCloseBtn').addEventListener('click', () => dismissCard(kind));
     q('#prcSkip').addEventListener('click', () => dismissCard(kind));
-    q('#prcSubmit').addEventListener('click', () => submitReview(kind, stars));
+    q('#prcSubmit').addEventListener('click', () => {
+      if (!stars) {
+        const st = q('#prcStars'); st.classList.remove('prc-nudge'); void st.offsetWidth; st.classList.add('prc-nudge');
+        setTimeout(() => st.classList.remove('prc-nudge'), 900);
+        return;
+      }
+      submitReview(kind, stars);
+    });
     card.querySelectorAll('#prcSvcRow [data-svc]').forEach(b => b.addEventListener('click', () => {
       if (b.disabled) return;
       card.querySelectorAll('#prcSvcRow [data-svc]').forEach(x => x.classList.toggle('on', x === b));
