@@ -18252,6 +18252,31 @@ function hzFindLoose(str, t, from){
   re.lastIndex = from || 0; const m = re.exec(str);
   return m ? [m.index, m.index + m[0].length] : null;
 }
+// Citations typed as plain text (not Word fields): (Smith, 2020), (Smith & Lee, 2019, p. 12), (Smith et al., 2020; Lee, 2019),
+// Smith et al. (2020), (محمد، 2020), [3], [1–4]. Only these shapes, so ordinary words in brackets stay free.
+const HZ_TYPED_CITES = [
+  /\((?=[^()]*\p{L})[^()]{2,200}?(?:[,،]\s*|et al\.?\s+)(?:(?:1[89]|20)\d{2}[a-z]?|n\.d\.|د\.\s?ت)[^()]{0,120}\)/gu,
+  /(?:\p{Lu}[\p{L}'’\-]+|[\u0621-\u064A]{2,})(?:\s+(?:et al\.?|(?:and|&|و)\s*(?:\p{Lu}[\p{L}'’\-]+|[\u0621-\u064A]{2,})))?\s+\((?:1[89]|20)\d{2}[a-z]?(?:[,،]\s*(?:pp?\.|ص\.?)\s*[\d–\-]+)?\)/gu,
+  /\[\s*\d{1,3}(?:\s*[-–,]\s*\d{1,3})*\s*\]/g,
+];
+// The paragraph's protected pieces in reading order: its Word fields and links (prot), plus the typed citations.
+function hzProtAll(text, prot){
+  const hits = [];
+  let pos = 0;
+  for (const x of prot || []) {
+    const t = typeof x === 'string' ? x : x.t, k = (x && x.k) || 'cite';
+    const m = hzFindLoose(text, t, pos); if (!m) continue;
+    hits.push({ a: m[0], b: m[1], t, k }); pos = m[1];
+  }
+  for (const re of HZ_TYPED_CITES) {
+    re.lastIndex = 0; let m;
+    while ((m = re.exec(text))) {
+      const a = m.index, b = a + m[0].length;
+      if (!hits.some(h => a < h.b && b > h.a)) hits.push({ a, b, t: m[0], k: 'cite', typed: true });
+    }
+  }
+  return hits.sort((x, y) => x.a - y.a).map(h => ({ t: h.t, k: h.k }));
+}
 // Citation texts swapped for [[n]] tokens; each token remembered with where it stood (0..1).
 function hzProtect(text, prot, list){
   if (!prot || !prot.length) return text;
@@ -19308,13 +19333,13 @@ function hzxSplit(out, weights){
 }
 function hzxOutName(){ return (hzSt?.name || 'file').replace(/\.(docx|pdf)$/i, '') + ' - Updated.docx'; }
 function hzxApply(r, idxs){
-  const P = hzSt.paras, changes = [];
+  const P = hzSt.paras, changes = []; let kept = 0;
   if (r.status === 'done') {
     const parts = hzxSplit(r.output_text, idxs.map(i => hzWordCount(P[i].src || hzxCur(P[i]))));
     idxs.forEach((i, k) => {
       const p = P[i], before = p.src != null ? p.src : hzxCur(p);
       let part = (parts[k] || '').trim();
-      if (part && p.ptokRun && p.ptokRun === r.id) part = hzUnprotect(part, p.ptok || [], p.ptokAll || p.ptok || []);
+      if (part && p.ptokRun && p.ptokRun === r.id) { part = hzUnprotect(part, p.ptok || [], p.ptokAll || p.ptok || []); kept += (p.ptok || []).filter(x => x.k === 'cite' && hzFindLoose(part, x.t, 0)).length; }
       else if (part) part = part.replace(/\[\[\s*\d+\s*\]\]/g, '');
       const prev = { cur: before, state: p.prev || 'ready' };
       let now = part ? part : before;
@@ -19328,6 +19353,7 @@ function hzxApply(r, idxs){
   }
   idxs.forEach(i => { const p = P[i]; delete p.run; delete p.src; delete p.prev; delete p.part; delete p.ptok; delete p.ptokAll; delete p.ptokRun; });
   hzStSave();
+  return kept;
 }
 async function hzxRun(){
   if (hzx.busy || !hzSt) return;
@@ -19363,7 +19389,7 @@ async function hzxRunChunks(chunks, left, part){
   hzx.busy = true; hzx.success = false; hzx.cont = false; hzx.textSel = null;
   chunks.forEach(c => c.idx.forEach(i => { const p = P[i]; p.prev = p.state; p.src = hzxCur(p); p.state = 'queued'; }));
   hzStSave(); hzxRender();
-  let stop = false, done = 0;
+  let stop = false, done = 0, keptCites = 0;
   for (let k = 0; k < chunks.length; k++) {
     const c = chunks[k];
     if (stop) { c.idx.forEach(i => { const p = P[i]; p.state = p.prev || 'ready'; delete p.src; delete p.prev; }); continue; }
@@ -19371,7 +19397,7 @@ async function hzxRunChunks(chunks, left, part){
     c.idx.forEach(i => { P[i].state = 'running'; if (part) P[i].part = part; });
     hzxRender();
     const tok = [];
-    const prot1 = i => { const before = tok.length; const out = hzProtect(i === -1 ? part : P[i].src, P[i === -1 ? c.idx[0] : i].prot, tok); P[i === -1 ? c.idx[0] : i].ptok = tok.slice(before); return out; };
+    const prot1 = i => { const before = tok.length; const src = i === -1 ? part : P[i].src; const out = hzProtect(src, hzProtAll(src, P[i === -1 ? c.idx[0] : i].prot), tok); P[i === -1 ? c.idx[0] : i].ptok = tok.slice(before); return out; };
     const text = part ? prot1(-1) : c.idx.map(i => prot1(i)).join('\n\n');
     c.idx.forEach(i => { P[i].ptokAll = tok; });
     const title = hzSt.name.replace(/\.(docx|pdf)$/i, '') + ' — ¶' + c.idx.map(i => i + 1).join(',').slice(0, 60);
@@ -19385,7 +19411,7 @@ async function hzxRunChunks(chunks, left, part){
     c.idx.forEach(i => { P[i].run = st.id; P[i].ptokRun = st.id; }); hzStSave();
     const r = await hzxWait(st.id);
     if (!r) { stop = true; toast(t('hz_err_failed'), 'error'); continue; }   // still running: picked up again on next open
-    hzxApply(r, c.idx);
+    keptCites += hzxApply(r, c.idx) || 0;
     if (r.status === 'done') { done++; c.idx.forEach(i => hzx.sel.delete(i)); }
     else toast(t('hz_err_failed'), 'error');
     hzSyncBalance(); hzxRender();
@@ -19395,6 +19421,7 @@ async function hzxRunChunks(chunks, left, part){
   if (left.length) { hzx.locked = true; hzx.mode = 'pick'; left.forEach(i => hzx.sel.add(i)); }
   hzx.success = done > 0;
   hzRenderRuns(); hzStSave(); hzxRender(); hzxCards();
+  hzxKeptNotice(keptCites);
 }
 async function hzxRunText(){
   const ts = hzx.textSel; if (!ts || hzx.busy) return;
@@ -19436,8 +19463,18 @@ async function hzxResume(){
   });
   const ids = Object.keys(runs); if (!ids.length) { hzStSave(); return; }
   hzx.busy = true; hzxRender();
-  for (const id of ids) { const r = await hzxWait(id); if (r) hzxApply(r, runs[id]); else runs[id].forEach(i => { P[i].state = P[i].prev || 'ready'; }); }
+  let keptCites = 0;
+  for (const id of ids) { const r = await hzxWait(id); if (r) keptCites += hzxApply(r, runs[id]) || 0; else runs[id].forEach(i => { P[i].state = P[i].prev || 'ready'; }); }
   hzx.busy = false; hzSyncBalance(); hzStSave(); hzxRender(); hzxCards();
+  hzxKeptNotice(keptCites);
+}
+// After a run: how many citations went back exactly as they were (Word fields and typed ones).
+function hzxKeptNotice(n){
+  if (!n) return;
+  const ar = n === 1 ? 'تم الحفاظ على استشهاد واحد كما هو.' : n === 2 ? 'تم الحفاظ على استشهادين كما هما.'
+    : n <= 10 ? `تم الحفاظ على ${n} استشهادات كما هي.` : `تم الحفاظ على ${n} استشهادًا كما هي.`;
+  const en = n === 1 ? 'Kept 1 citation as it was.' : `Kept ${n} citations as they were.`;
+  setTimeout(() => toast(currentLang === 'ar' ? ar : en, 'success'), 900);
 }
 
 /* ---- word packs inside the studio (the same packs and wallet as the side bar) ---- */
