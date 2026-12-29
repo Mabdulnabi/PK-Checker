@@ -14053,7 +14053,8 @@ function hmAreaName(a){
   if (tab === 'index') return ar ? 'الصفحة الرئيسية (اللاندنج)' : 'Landing page';
   let name = CUST_TAB_KEY[tab] ? (custText(CUST_TAB_KEY[tab]) || CUST_TAB_FALLBACK[tab][ar ? 0 : 1])
     : CUST_TAB_FALLBACK[tab] ? CUST_TAB_FALLBACK[tab][ar ? 0 : 1] : tab;
-  if (sub) name += ' › ' + (AC_SUB_NAME[sub] ? AC_SUB_NAME[sub][ar ? 0 : 1] : sub);
+  if (sub) name += ' › ' + (AC_SUB_NAME[sub] ? AC_SUB_NAME[sub][ar ? 0 : 1]
+    : tab === 'research' && typeof RSA_TOOL !== 'undefined' && RSA_TOOL[sub] ? RSA_TOOL[sub][ar ? 0 : 1] : sub);
   if (extra) name += ' › ' + extra;
   return name;
 }
