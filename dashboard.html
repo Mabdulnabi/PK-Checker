@@ -2302,7 +2302,13 @@
   .rvp-edit textarea{ width:100%; box-sizing:border-box; min-height:80px; padding:10px 12px; border-radius:12px; border:1px solid var(--paper-line); background:var(--paper); color:var(--ink); font:inherit; font-size:13px; resize:vertical; }
   .rvp-edit-acts{ display:flex; gap:8px; }
   .rvp-card.rvp-gold{ border:1.5px solid #E8A020; background:linear-gradient(180deg,#fff7e0 0%,#fffdf6 45%,var(--paper) 100%); box-shadow:0 10px 26px -18px rgba(232,160,32,.9); }
-  .rvp-gold .rvp-head .rvp-st{ margin-inline-start:auto; }
+  .rvp-gold .rvp-head .rvp-badge{ margin-inline-start:auto; align-self:flex-start; }
+  .rvp-badge{ display:inline-flex; align-items:center; font-size:11px; font-weight:700; padding:4px 10px; border-radius:8px; white-space:nowrap; }
+  .rvp-badge.live{ background:var(--ok-wash,#e7f7ef); color:var(--ok,#0f9d58); }
+  .rvp-badge.wait{ background:var(--warn-wash,#FDF1DC); color:var(--warn,#E8A20B); }
+  .rvp-gold.rvp-edit .rvp-mine-h h3{ color:#b7791f; }
+  .rvp-gold.rvp-edit .rvp-edit-title, .rvp-gold.rvp-edit textarea{ background:var(--paper); }
+  .rvp-gold.rvp-edit .rvp-mine-btn:not(.ghost){ background:#E8A020; }
   .rvp-gold .rvp-av{ box-shadow:0 0 0 2px #E8A020; }
   .rvp-gold-edit{ align-self:flex-start; margin-top:auto; padding:6px 14px; border-radius:10px; border:none; background:#E8A020; color:#fff; font:inherit; font-weight:800; font-size:12.5px; cursor:pointer; }
   .rvp-gold-edit:hover{ background:#d18d12; }
@@ -8728,12 +8734,14 @@ function rvAddHtml(mineAll){
 // an admin approves it. rvEditing holds the id of the review being edited.
 let rvEditing = false, rvEditStars = 0;
 // An approved review sits in the grid with the others (gold, Published badge, Edit); while it is edited, the form shows above.
-function rvMineInGrid(m){ return !!m.approved && !(rvEditing && (rvEditing === true || rvEditing === m.id)); }
+function rvMineInGrid(m){ return true; }   // every own review: in the grid, first, in gold (edited in place)
 function rvMineGridHtml(m){
   const shownRating = m.pending ? m.pending_rating : m.rating, shownText = m.pending ? m.pending_comment : m.comment;
   const shownTitle = m.pending ? m.pending_title : m.title;
-  const status = m.pending ? `<span class="rvp-st wait">⏳ ${hx('تعديلك بانتظار موافقة الإدارة', 'Your edit is waiting for approval')}</span>`
-    : `<span class="rvp-st live">✓ ${hx('منشور', 'Published')}</span>`;
+  // Being edited: the form opens inside the same gold card.
+  if (rvEditing && (rvEditing === true || rvEditing === m.id)) return rvMineHtml(m).replace('rvp-card rvp-mine rvp-edit', 'rvp-card rvp-gold rvp-edit');
+  const status = !m.approved || m.pending ? `<span class="rvp-badge wait">${hx('تحت المراجعة', 'Under review')}</span>`
+    : `<span class="rvp-badge live">${hx('منشور', 'Published')}</span>`;
   const pic = /^https:\/\//i.test(m.avatar || '') ? m.avatar : (/^https:\/\//i.test(rvFeed.default_avatar || '') ? rvFeed.default_avatar : '');
   const name = (m.name || '').trim() || hx('أنت', 'You');
   const av = pic ? `<img src="${escapeHtml(pic)}" alt="" referrerpolicy="no-referrer">` : escapeHtml(name.charAt(0).toUpperCase());
@@ -8745,7 +8753,6 @@ function rvMineGridHtml(m){
     ${(shownTitle || '').trim() ? `<div class="rvp-title" dir="auto">${escapeHtml(shownTitle)}</div>` : ''}
     ${(shownText || '').trim() ? `<div class="rvp-text" dir="auto">${escapeHtml(shownText)}</div>` : ''}
     ${rvAboutHtml(m)}
-    ${m.pending ? `<div class="rvp-mine-note">${hx('العملاء لسه شايفين النسخة القديمة لحد ما الإدارة توافق على التعديل.', 'Others still see the previous version until your edit is approved.')}</div>` : ''}
     ${(m.reply || '').trim() ? `<div class="rvp-reply"><div class="rvp-reply-h">${RV_BADGE}${hx('رد PK Checker', 'PK Checker replied')}</div><p dir="auto">${escapeHtml(m.reply)}</p></div>` : ''}
     <button type="button" class="rvp-gold-edit" onclick="rvEditing='${escapeHtml(m.id)}';rvEditStars=${Number(shownRating) || 5};renderReviewsPane();document.getElementById('rvRoot')?.querySelector('.rvp-edit')?.scrollIntoView({behavior:'smooth',block:'center'})">✏️ ${hx('تعديل', 'Edit')}</button>
   </div>`;
