@@ -2301,6 +2301,12 @@
   .rvp-edit-stars button.on{ color:#f59e0b; }
   .rvp-edit textarea{ width:100%; box-sizing:border-box; min-height:80px; padding:10px 12px; border-radius:12px; border:1px solid var(--paper-line); background:var(--paper); color:var(--ink); font:inherit; font-size:13px; resize:vertical; }
   .rvp-edit-acts{ display:flex; gap:8px; }
+  .rvp-card.rvp-gold{ border:1.5px solid #E8A020; background:linear-gradient(180deg,#fff7e0 0%,#fffdf6 45%,var(--paper) 100%); box-shadow:0 10px 26px -18px rgba(232,160,32,.9); }
+  .rvp-gold .rvp-head .rvp-st{ margin-inline-start:auto; }
+  .rvp-gold .rvp-av{ box-shadow:0 0 0 2px #E8A020; }
+  .rvp-gold-edit{ align-self:flex-start; margin-top:auto; padding:6px 14px; border-radius:10px; border:none; background:#E8A020; color:#fff; font:inherit; font-weight:800; font-size:12.5px; cursor:pointer; }
+  .rvp-gold-edit:hover{ background:#d18d12; }
+  [data-theme="dark"] .rvp-card.rvp-gold{ background:linear-gradient(180deg,rgba(232,160,32,.18),rgba(232,160,32,.05) 50%,var(--paper)); border-color:rgba(232,160,32,.7); }
   [data-theme="dark"] .rvp-mine{ background:rgba(37,99,235,.10); border-color:rgba(147,197,253,.35); }
   /* Review and stat cards follow the mouse: a slight tilt, a lift and a gold shine under the pointer (mouse only). */
   .rvp-card, .rvp-stat, .acp-card{ position:relative; overflow:hidden; isolation:isolate; }
@@ -8657,6 +8663,7 @@ function renderReviewsPane(){
   // The customer's own reviews (one per service); older feeds send only the latest as mine.
   const mineAll = Array.isArray(rvFeed.mine_all) && rvFeed.mine_all.length ? rvFeed.mine_all : (rvFeed.mine ? [rvFeed.mine] : []);
   const mineIds = new Set(mineAll.map(m => m.id));
+  const mineGrid = mineAll.filter(rvMineInGrid);   // approved: shown in the grid, first, in gold
   const list = all.filter(r => !mineIds.has(r.id) && (rvFilter === 'all' || (rvFilter === 'text' && (r.comment || '').trim()) || String(r.rating) === rvFilter));
   const loc = currentLang === 'ar' ? 'en-GB' : 'en-GB';
   const date = iso => new Date(iso).toLocaleDateString(loc, { day: '2-digit', month: '2-digit', year: 'numeric' });
@@ -8671,7 +8678,7 @@ function renderReviewsPane(){
         <div class="rvp-dist">${[5, 4, 3, 2, 1].map(k => `<div class="rvp-dist-row"><span>${k} <em>★</em></span><div class="rvp-dist-track"><i style="width:${n ? Math.round((dist[k] || 0) / n * 100) : 0}%"></i></div><small>${fmt(dist[k] || 0)}</small></div>`).join('')}</div>
       </div>
     </div>
-    ${mineAll.map(rvMineHtml).join('')}
+    ${mineAll.filter(m => !rvMineInGrid(m)).map(rvMineHtml).join('')}
     ${rvAddHtml(mineAll)}
     <div class="rvp-stats">
       <div class="rvp-stat rv-aos" style="--d:0ms"><b>${fmt(n)}</b><span>${hx('تقييم منشور', 'Published reviews')}</span></div>
@@ -8679,7 +8686,7 @@ function renderReviewsPane(){
       <div class="rvp-stat rv-aos" style="--d:180ms"><b><bdi dir="ltr">${avg} / 5</bdi></b><span>${hx('متوسط التقييم', 'Average rating')}</span></div>
     </div>
     <div class="rvp-chips rv-aos">${chips.map(([k, l, c]) => `<button type="button" class="rvp-chip${rvFilter === k ? ' on' : ''}" onclick="rvFilter='${k}';renderReviewsPane()">${l} <small>${fmt(c)}</small></button>`).join('')}</div>
-    ${list.length ? `<div class="rvp-grid">${list.map((r, i) => {
+    ${list.length || mineGrid.length ? `<div class="rvp-grid">${mineGrid.map(rvMineGridHtml).join('')}${list.map((r, i) => {
       const name = (r.name || '').trim() || hx('عميل', 'Customer');
       // The review's own picture, else the default picture set by the admin, else the first letter.
       const pic = /^https:\/\//i.test(r.avatar || '') ? r.avatar : (/^https:\/\//i.test(rvFeed.default_avatar || '') ? rvFeed.default_avatar : '');
@@ -8720,6 +8727,29 @@ function rvAddHtml(mineAll){
 // The customer's own reviews (one per service): shown first, each editable any time; an edit goes live once
 // an admin approves it. rvEditing holds the id of the review being edited.
 let rvEditing = false, rvEditStars = 0;
+// An approved review sits in the grid with the others (gold, Published badge, Edit); while it is edited, the form shows above.
+function rvMineInGrid(m){ return !!m.approved && !(rvEditing && (rvEditing === true || rvEditing === m.id)); }
+function rvMineGridHtml(m){
+  const shownRating = m.pending ? m.pending_rating : m.rating, shownText = m.pending ? m.pending_comment : m.comment;
+  const shownTitle = m.pending ? m.pending_title : m.title;
+  const status = m.pending ? `<span class="rvp-st wait">⏳ ${hx('تعديلك بانتظار موافقة الإدارة', 'Your edit is waiting for approval')}</span>`
+    : `<span class="rvp-st live">✓ ${hx('منشور', 'Published')}</span>`;
+  const pic = /^https:\/\//i.test(m.avatar || '') ? m.avatar : (/^https:\/\//i.test(rvFeed.default_avatar || '') ? rvFeed.default_avatar : '');
+  const name = (m.name || '').trim() || hx('أنت', 'You');
+  const av = pic ? `<img src="${escapeHtml(pic)}" alt="" referrerpolicy="no-referrer">` : escapeHtml(name.charAt(0).toUpperCase());
+  return `<div class="rvp-card rvp-gold rv-aos">
+    <div class="rvp-head"><div class="rvp-av">${av}</div>
+      <div class="rvp-who"><div class="rvp-name">${escapeHtml(name)}</div><span class="rvp-ver">${RV_BADGE}${hx('مشترٍ موثّق', 'Verified buyer')}</span></div>
+      ${status}</div>
+    <div class="rvp-stars">${rvStarsHtml(shownRating)}</div>
+    ${(shownTitle || '').trim() ? `<div class="rvp-title" dir="auto">${escapeHtml(shownTitle)}</div>` : ''}
+    ${(shownText || '').trim() ? `<div class="rvp-text" dir="auto">${escapeHtml(shownText)}</div>` : ''}
+    ${rvAboutHtml(m)}
+    ${m.pending ? `<div class="rvp-mine-note">${hx('العملاء لسه شايفين النسخة القديمة لحد ما الإدارة توافق على التعديل.', 'Others still see the previous version until your edit is approved.')}</div>` : ''}
+    ${(m.reply || '').trim() ? `<div class="rvp-reply"><div class="rvp-reply-h">${RV_BADGE}${hx('رد PK Checker', 'PK Checker replied')}</div><p dir="auto">${escapeHtml(m.reply)}</p></div>` : ''}
+    <button type="button" class="rvp-gold-edit" onclick="rvEditing='${escapeHtml(m.id)}';rvEditStars=${Number(shownRating) || 5};renderReviewsPane();document.getElementById('rvRoot')?.querySelector('.rvp-edit')?.scrollIntoView({behavior:'smooth',block:'center'})">✏️ ${hx('تعديل', 'Edit')}</button>
+  </div>`;
+}
 function rvMineHtml(m){
   const shownRating = m.pending ? m.pending_rating : m.rating, shownText = m.pending ? m.pending_comment : m.comment;
   const shownTitle = m.pending ? m.pending_title : m.title;
