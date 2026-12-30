@@ -8774,8 +8774,8 @@ function rvMineHtml(m){
       <div class="rvp-edit-stars">${[1, 2, 3, 4, 5].map(k => `<button type="button" class="${k <= rvEditStars ? 'on' : ''}" onclick="rvEditStars=${k};renderReviewsPane()" aria-label="${k}">★</button>`).join('')}</div>
       <input type="text" id="rvEditTitle" class="rvp-edit-title" maxlength="120" dir="auto" placeholder="${hx('عنوان التقييم (اختياري)', 'Review title (optional)')}" value="${escapeHtml(document.getElementById('rvEditTitle')?.value ?? (shownTitle || ''))}">
       <textarea id="rvEditText" maxlength="1500" dir="auto" placeholder="${hx('اكتب تعليقك…', 'Write your comment…')}">${escapeHtml(document.getElementById('rvEditText')?.value ?? (shownText || ''))}</textarea>
-      <label class="rvp-anon"><input type="checkbox" id="rvEditAnon" ${(document.getElementById('rvEditAnon') ? document.getElementById('rvEditAnon').checked : !!m.anonymous) ? 'checked' : ''}> ${hx('إخفاء هويتي (هيظهر التقييم باسم PK Verified User)', 'Hide my identity (shown as PK Verified User)')}</label>
-      ${m.approved ? `<div class="rvp-mine-note">${hx('التعديل هيظهر للعملاء بعد موافقة الإدارة.', 'Your edit will be visible once approved.')}</div>` : ''}
+      <label class="rvp-anon"><input type="checkbox" id="rvEditAnon" ${(document.getElementById('rvEditAnon') ? document.getElementById('rvEditAnon').checked : !!m.anonymous) ? 'checked' : ''}> ${hx('إخفاء هويتي (سيظهر التقييم باسم PK Verified User)', 'Hide my identity (shown as PK Verified User)')}</label>
+      ${m.approved ? `<div class="rvp-mine-note">${hx('سيظهر التعديل للعملاء بعد موافقة الإدارة.', 'Your edit will be visible once approved.')}</div>` : ''}
       <div class="rvp-edit-acts"><button type="button" class="rvp-mine-btn" onclick="rvSaveMine('${escapeHtml(m.id)}')">${hx('حفظ التعديل', 'Save')}</button><button type="button" class="rvp-mine-btn ghost" onclick="rvEditing=false;renderReviewsPane()">${hx('إلغاء', 'Cancel')}</button></div>
     </div>`;
   }
@@ -8800,7 +8800,7 @@ async function rvSaveMine(id){
   if (error) { toast(hx('تعذر حفظ التعديل', 'Could not save your edit'), 'error'); return; }
   const approved = !!((rvFeed?.mine_all || []).find(m => m.id === id) || rvFeed?.mine)?.approved;
   rvEditing = false;
-  toast(approved ? hx('✓ اتحفظ التعديل، وهيظهر بعد موافقة الإدارة', '✓ Saved. It will show once approved') : hx('✓ اتحفظ التعديل', '✓ Saved'), 'success');
+  toast(approved ? hx('✓ تم حفظ التعديل، وسيظهر بعد موافقة الإدارة.', '✓ Saved. It will show once approved') : hx('✓ تم حفظ التعديل.', '✓ Saved'), 'success');
   await loadReviewsFeed(); renderReviewsPane();
 }
 // Mouse tilt on the review cards (desktop pointers only).
@@ -21514,7 +21514,7 @@ function maybeShowOnboarding(profileData){
       title: ar ? 'شاركنا تقييمك 🌟' : 'Share your review 🌟', sub: prcSubHtml(),
       titleIn: ar ? 'عنوان التقييم (اختياري)' : 'Review title (optional)',
       comment: ar ? 'اكتب تعليقك هنا (اختياري)...' : 'Write a comment (optional)...',
-      anon: ar ? 'إخفاء هويتي (هيظهر التقييم باسم PK Verified User)' : 'Hide my identity (shown as PK Verified User)',
+      anon: ar ? 'إخفاء هويتي (سيظهر التقييم باسم PK Verified User)' : 'Hide my identity (shown as PK Verified User)',
       skip: ar ? 'لأ، شكرًا' : 'No thanks', submit: ar ? 'أرسل تقييمي' : 'Submit my review',
       sending: ar ? 'جاري الإرسال...' : 'Submitting...',
       done: ar ? 'شكرًا لمشاركة رأيك ✓ تقييمك هيظهر في تاب «التقييمات» وعلى الصفحة الرئيسية بعد موافقة الإدارة' : 'Thanks for your review ✓ It will appear in the Reviews tab and on our homepage once approved',
