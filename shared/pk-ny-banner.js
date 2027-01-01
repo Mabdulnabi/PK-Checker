@@ -1,5 +1,5 @@
 /* New Year 2027 banner: a slim animated card at the top of every dashboard tab.
-   - Background: the Cairo skyline (assets/ny/egypt-skyline-base.png) used as a mask, so its colour follows the scene.
+   - Background: the Cairo skyline with the Sphinx (assets/ny/egypt-skyline-sphinx.png) used as a mask, so its colour follows the scene.
    - Day scene: sun, drifting clouds and fireworks. Night scene (evening hours, or the dark theme): moon, stars and fireworks.
    - Fireworks: canvas-confetti (already loaded by the dashboard; loaded here from jsdelivr if missing), drawn on the
      banner's own canvas, paused while the banner is off screen or the tab is hidden, off for people who ask for less motion.
@@ -18,7 +18,7 @@
     ar: { pill: 'عام جديد سعيد 2027', hi: 'أهلاً بك مجدداً', thanks: 'شكرًا لكونك جزءًا من رحلتنا خلال العام الماضي.', close: 'إغلاق' },
     en: { pill: 'Happy New Year 2027', hi: 'Welcome back', thanks: 'Thanks for being part of our journey last year.', close: 'Close' }
   };
-  var SKY = '/assets/ny/egypt-skyline-base.png';
+  var SKY = '/assets/ny/egypt-skyline-sphinx.png', SKY_FAR = '/assets/ny/egypt-skyline-base.png';
   var reduce = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
 
   var css = ''
@@ -61,10 +61,17 @@
   /* fireworks + skyline */
   + '.pkny-fx{inset:0;z-index:2;width:100%;height:100%;pointer-events:none;}.pkny[data-mode="night"] .pkny-fx{filter:drop-shadow(0 0 3px rgba(255,236,170,.9));}'
   + '.pkny-rk{position:absolute;z-index:2;width:2px;height:16px;border-radius:2px;pointer-events:none;background:linear-gradient(to top,transparent,var(--c));}'
-  + '.pkny-city{z-index:3;bottom:0;inset-inline-end:146px;width:360px;height:104px;pointer-events:none;'
+  + '.pkny-city{z-index:3;bottom:0;inset-inline-end:138px;width:370px;height:116px;pointer-events:none;'
   +   '-webkit-mask:url(' + SKY + ') no-repeat bottom center/contain;mask:url(' + SKY + ') no-repeat bottom center/contain;}'
   + '.pkny-ground{z-index:3;left:0;right:0;bottom:0;height:4px;}'
-  + '.pkny[data-mode="night"] .pkny-city,.pkny[data-mode="night"] .pkny-ground{background:linear-gradient(180deg,#0b1240,#060a26 75%);}'
+  // Distant city: the skyline repeated across the whole banner, lighter, so the background is a full panorama.
+  + '.pkny-far{z-index:2;left:0;right:0;bottom:0;height:84px;pointer-events:none;'
+  +   '-webkit-mask:url(' + SKY_FAR + ') repeat-x left bottom/auto 100%,linear-gradient(var(--fd),transparent 8%,#000 46%);-webkit-mask-composite:source-in;'
+  +   'mask:url(' + SKY_FAR + ') repeat-x left bottom/auto 100%,linear-gradient(var(--fd),transparent 8%,#000 46%);mask-composite:intersect;}'
+  + '.pkny{--fd:to right;}[dir="rtl"] .pkny{--fd:to left;}'
+  + '.pkny[data-mode="night"] .pkny-far{background:linear-gradient(180deg,#3a4aa6,#26318a);opacity:.75;}'
+  + '.pkny[data-mode="day"] .pkny-far{background:linear-gradient(180deg,#a9c9f0,#8fb3e4);opacity:.8;}'
+  + '.pkny[data-mode="night"] .pkny-city,.pkny[data-mode="night"] .pkny-ground{background:linear-gradient(180deg,#0a0f38,#04071d 75%);}'
   + '.pkny[data-mode="night"] .pkny-city{filter:drop-shadow(0 -1px 0 rgba(255,210,120,.35)) drop-shadow(0 0 10px rgba(120,140,255,.35));}'
   + '.pkny[data-mode="day"] .pkny-city,.pkny[data-mode="day"] .pkny-ground{background:linear-gradient(180deg,#2b4fa8,#182f72 70%);}'
   /* text */
@@ -101,7 +108,7 @@
   + '@media (max-width:980px){.pkny-city{inset-inline-end:120px;width:260px;height:76px;}.pkny-yr span{font-size:44px;}.pkny-yr{inset-inline-end:52px;}.pkny-txt{max-width:calc(100% - 420px);}}'
   + '@media (max-width:700px){.pkny{height:128px;border-radius:16px;}.pkny-txt{inset-inline-start:14px;max-width:calc(100% - 28px);top:auto;bottom:14px;transform:none;}'
   +   '.pkny-hi{font-size:17px;}.pkny-th{font-size:11.5px;max-width:100%;}.pkny-pill{font-size:11px;}'
-  +   '.pkny-city{inset-inline-end:-10px;width:230px;height:66px;opacity:.55;}.pkny-yr{top:10px;transform:none;inset-inline-end:48px;}.pkny-yr span{font-size:26px;-webkit-text-stroke:.6px rgba(140,80,0,.55);filter:drop-shadow(0 2px 0 #a3600a);}'
+  +   '.pkny-city{inset-inline-end:-10px;width:250px;height:80px;opacity:.6;}.pkny-far{height:64px;}.pkny-yr{top:10px;transform:none;inset-inline-end:48px;}.pkny-yr span{font-size:26px;-webkit-text-stroke:.6px rgba(140,80,0,.55);filter:drop-shadow(0 2px 0 #a3600a);}'
   +   '.pkny-yr::before,.pkny-yr::after{display:none;}.pkny-x{top:8px;inset-inline-end:8px;width:28px;height:28px;}.pkny-moon{top:12px;inset-inline-start:40%;}.pkny-sun{inset-inline-start:36%;}}'
   + '@media (prefers-reduced-motion:reduce){.pkny,.pkny *{animation:none !important;}}';
 
@@ -209,7 +216,7 @@
       + '<div class="pkny-sky"></div><div class="pkny-stars" aria-hidden="true"></div><div class="pkny-moon" aria-hidden="true"></div>'
       + '<div class="pkny-sun" aria-hidden="true"><i class="r"></i><i class="c"></i></div><div class="pkny-clouds" aria-hidden="true"></div>'
       + '<canvas class="pkny-fx" aria-hidden="true"></canvas>'
-      + '<div class="pkny-city" aria-hidden="true"></div><div class="pkny-ground" aria-hidden="true"></div>'
+      + '<div class="pkny-far" aria-hidden="true"></div><div class="pkny-city" aria-hidden="true"></div><div class="pkny-ground" aria-hidden="true"></div>'
       + '<div class="pkny-txt"><span class="pkny-pill"><em>✦</em><span></span></span><h3 class="pkny-hi"></h3><p class="pkny-th"></p></div>'
       + '<div class="pkny-yr" aria-hidden="true"><span>2</span><span>0</span><span>2</span><span>7</span></div>'
       + '<button type="button" class="pkny-x">×</button></section>';
