@@ -43,9 +43,8 @@
   var reduce = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
 
   var css = ''
-  /* AMoshref Thulth by Ali Moshref, SIL Open Font License 1.1 (self-hosted subset) */
-  + '@font-face{font-family:"AMoshref Thulth";src:url(/assets/fonts/amoshref-thulth.woff2) format("woff2");font-display:swap;}'
-  + '@import url("https://fonts.googleapis.com/css2?family=Cairo:wght@700&display=swap");'
+  /* Title font: Amiri (OFL). AMoshref Thulth (OFL 1.1, /assets/fonts) kept loaded as a tried alternative */
+  + '@import url("https://fonts.googleapis.com/css2?family=Amiri:wght@700&family=Cairo:wght@700&display=swap");@font-face{font-family:"AMoshref Thulth";src:url(/assets/fonts/amoshref-thulth.woff2) format("woff2");font-display:swap;}'
   + '.pkis-wrap{width:100%;max-width:1180px;box-sizing:border-box;flex-shrink:0;margin:0 auto;padding:16px 24px 0;container:pkis/inline-size;}'
   + '@media (max-width:700px){.pkis-wrap{padding:12px 14px 0;}}'
   + '.pkis{position:relative;height:172px;border-radius:20px;overflow:hidden;isolation:isolate;direction:ltr;'
@@ -69,17 +68,17 @@
   + '.pkis-cal{left:34px;top:50%;transform:translateY(-50%);display:flex;flex-direction:column;align-items:center;text-align:center;gap:0;}'
   + '.pkis-cal img{display:block;height:146px;width:auto;filter:drop-shadow(0 2px 8px rgba(0,0,0,.35));}'
   + '.pkis-pre{display:none;}'
-  + '.pkis .pkis-ttl{font-family:"AMoshref Thulth",serif !important;font-weight:400;font-size:60px;line-height:1.05;color:#fff;white-space:nowrap;'
+  + '.pkis .pkis-ttl{font-family:"Amiri",serif !important;font-weight:700;font-size:50px;line-height:1.35;color:#fff;white-space:nowrap;'
   +   'text-shadow:0 2px 12px rgba(0,20,60,.5),0 0 18px rgba(200,225,255,.35);}'
   + '.pkis[data-l="en"] .pkis-ttl{font-family:Georgia,"Times New Roman",serif !important;font-style:italic;font-size:38px;}'
-  + '.pkis .pkis-wish{font-family:"AMoshref Thulth",serif !important;font-size:24px;line-height:1.3;color:#fff;opacity:.95;}'
+  + '.pkis .pkis-wish{font-family:"Amiri",serif !important;font-weight:700;font-size:20px;line-height:1.3;color:#fff;opacity:.95;}'
   + '.pkis[data-l="en"] .pkis-wish{font-family:"Cairo",sans-serif !important;font-weight:700;font-size:12px;text-transform:uppercase;letter-spacing:3px;color:#e9eefc;}'
   + '.pkis-x{top:10px;right:10px;width:30px;height:30px;border-radius:10px;display:flex;align-items:center;justify-content:center;cursor:pointer;'
   +   'font-size:18px;line-height:1;border:1px solid rgba(255,255,255,.25);background:rgba(255,255,255,.12);color:#fff;backdrop-filter:blur(4px);}'
   + '.pkis-x:hover{background:rgba(255,255,255,.24);}'
-  + '@container pkis (max-width:820px){.pkis{height:140px;background-position:78% 84%;}.pkis-cal{left:16px;}.pkis .pkis-ttl{font-size:40px;}.pkis[data-l="en"] .pkis-ttl{font-size:26px;}'
-  +   '.pkis .pkis-wish{font-size:19px;}.pkis[data-l="en"] .pkis-wish{font-size:10px;}.pkis-cal img{height:118px;}.pkis-x{width:28px;height:28px;top:8px;right:8px;}}'
-  + '@container pkis (max-width:480px){.pkis .pkis-ttl{font-size:32px;}.pkis[data-l="en"] .pkis-ttl{font-size:21px;}.pkis{background-position:86% 84%;}}'
+  + '@container pkis (max-width:820px){.pkis{height:140px;background-position:78% 84%;}.pkis-cal{left:16px;}.pkis .pkis-ttl{font-size:34px;}.pkis[data-l="en"] .pkis-ttl{font-size:26px;}'
+  +   '.pkis .pkis-wish{font-size:16px;}.pkis[data-l="en"] .pkis-wish{font-size:10px;}.pkis-cal img{height:118px;}.pkis-x{width:28px;height:28px;top:8px;right:8px;}}'
+  + '@container pkis (max-width:560px){.pkis{background-position:left 15px center;}.pkis-cal{left:12px;}.pkis .pkis-ttl{font-size:23px;}.pkis[data-l="en"] .pkis-ttl{font-size:19px;}.pkis .pkis-wish{font-size:13px;}.pkis[data-l="en"] .pkis-wish{font-size:8px;letter-spacing:2px;}}'
   + '@media (prefers-reduced-motion:reduce){.pkis,.pkis *{animation:none !important;}}';
 
   function lang() { return document.documentElement.dir === 'rtl' ? 'ar' : 'en'; }
@@ -108,15 +107,17 @@
   }
   function shoot() {
     if (reduce || document.hidden) return;
-    var s = root.querySelector('.pkis-shoot');
-    s.style.left = (18 + Math.random() * 30) + '%'; s.style.top = (8 + Math.random() * 28) + 'px';
+    var all = root.querySelectorAll('.pkis-shoot'), s = all[0];
+    if (s.classList.contains('go') && Date.now() - (s._t || 0) < 1200) s = all[1];
+    s._t = Date.now();
+    s.style.left = (6 + Math.random() * 50) + '%'; s.style.top = (8 + Math.random() * 28) + 'px';
     s.classList.remove('go'); void s.offsetWidth; s.classList.add('go');
   }
   function build() {
     var st = document.createElement('style'); st.textContent = css; document.head.appendChild(st);
     var wrap = document.createElement('div'); wrap.className = 'pkis-wrap';
     wrap.innerHTML = '<section class="pkis" role="region"><div class="pkis-glow" aria-hidden="true"></div><div class="pkis-stars" aria-hidden="true"></div>'
-      + '<i class="pkis-shoot" aria-hidden="true"></i><div class="pkis-cal"></div><button type="button" class="pkis-x">×</button></section>';
+      + '<i class="pkis-shoot" aria-hidden="true"></i><i class="pkis-shoot" aria-hidden="true"></i><div class="pkis-cal"></div><button type="button" class="pkis-x">×</button></section>';
     var mount = document.getElementById('pkNyMount'), anchor = document.getElementById('broadcastBannerWrap');
     if (mount) mount.appendChild(wrap); else if (anchor) anchor.parentNode.insertBefore(wrap, anchor); else return;
     root = wrap.firstChild;
@@ -126,7 +127,7 @@
       try { localStorage.setItem(key, '1'); } catch (e) {}
       root.classList.add('out'); setTimeout(function () { wrap.style.display = 'none'; }, 360);
     };
-    setTimeout(shoot, 1500); setInterval(shoot, 7000);
+    setTimeout(shoot, 1200); setInterval(function () { shoot(); if (Math.random() < .4) setTimeout(shoot, 900); }, 4500);
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', build); else build();
 })();
