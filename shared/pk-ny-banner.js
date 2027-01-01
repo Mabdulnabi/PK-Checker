@@ -68,10 +68,10 @@
   +   '-webkit-mask:url(' + SKY_FAR + ') repeat-x left bottom/auto 100%,linear-gradient(var(--fd),transparent 8%,#000 46%);-webkit-mask-composite:source-in;'
   +   'mask:url(' + SKY_FAR + ') repeat-x left bottom/auto 100%,linear-gradient(var(--fd),transparent 8%,#000 46%);mask-composite:intersect;}'
   + '.pkny{--fd:to right;}[dir="rtl"] .pkny{--fd:to left;}'
-  + '.pkny[data-mode="night"] .pkny-far{background:linear-gradient(180deg,#3a4aa6,#26318a);opacity:.75;}'
+  + '.pkny[data-mode="night"] .pkny-far{background:#ffffff;opacity:.16;}'
   + '.pkny[data-mode="day"] .pkny-far{background:linear-gradient(180deg,#a9c9f0,#8fb3e4);opacity:.8;}'
-  + '.pkny[data-mode="night"] .pkny-city,.pkny[data-mode="night"] .pkny-ground{background:linear-gradient(180deg,#0a0f38,#04071d 75%);}'
-  + '.pkny[data-mode="night"] .pkny-city{filter:drop-shadow(0 -1px 0 rgba(255,210,120,.35)) drop-shadow(0 0 10px rgba(120,140,255,.35));}'
+  + '.pkny[data-mode="night"] .pkny-city,.pkny[data-mode="night"] .pkny-ground{background:linear-gradient(180deg,#ffffff,#e4e9ff);}'
+  + '.pkny[data-mode="night"] .pkny-city{filter:drop-shadow(0 0 6px rgba(190,205,255,.45));}'
   + '.pkny[data-mode="day"] .pkny-city,.pkny[data-mode="day"] .pkny-ground{background:linear-gradient(180deg,#2b4fa8,#182f72 70%);}'
   /* text */
   + '.pkny-txt{z-index:4;inset-inline-start:26px;top:13px;max-width:calc(100% - 740px);display:flex;flex-direction:column;align-items:flex-start;gap:3px;}'
