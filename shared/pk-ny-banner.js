@@ -1,7 +1,7 @@
 /* New Year 2027 banner: a slim animated card at the top of every dashboard tab.
    - Background: the Cairo skyline with the Sphinx (assets/ny/egypt-skyline-sphinx.png) used as a mask, so its colour follows the scene.
    - Day scene: sun, drifting clouds and fireworks. Night scene (evening hours, or the dark theme): moon, stars and fireworks.
-   - Fireworks: canvas-confetti (already loaded by the dashboard; loaded here from jsdelivr if missing), drawn on the
+   - Fireworks: fireworks-js (MIT, loaded from jsdelivr): real rockets, trails and glowing bursts, drawn on the
      banner's own canvas, paused while the banner is off screen or the tab is hidden, off for people who ask for less motion.
    - Arabic / English follow the page direction; the customer's name comes from the dashboard's currentUser.
    - The close button hides it for the rest of the season (localStorage). Shown until PKNY_END; ?ny=1 previews it any time.
@@ -42,10 +42,10 @@
   +   'filter:drop-shadow(0 0 10px rgba(253,233,168,.75));transform:rotate(-18deg);animation:pkny-float 6s ease-in-out infinite;}'
   + '.pkny[data-mode="day"] .pkny-stars,.pkny[data-mode="day"] .pkny-moon{display:none;}'
   /* sun + clouds (day) */
-  + '.pkny-sun{z-index:1;top:-30px;inset-inline-start:46%;width:96px;height:96px;}'
-  + '.pkny-sun .r{position:absolute;inset:-26px;border-radius:50%;background:repeating-conic-gradient(from 0deg,rgba(255,214,102,.55) 0 7deg,transparent 7deg 22deg);'
+  + '.pkny-sun{z-index:1;top:-14px;inset-inline-start:46%;width:58px;height:58px;}'
+  + '.pkny-sun .r{position:absolute;inset:-16px;border-radius:50%;background:repeating-conic-gradient(from 0deg,rgba(255,214,102,.55) 0 7deg,transparent 7deg 22deg);'
   +   '-webkit-mask:radial-gradient(circle,transparent 38%,#000 40%,transparent 72%);mask:radial-gradient(circle,transparent 38%,#000 40%,transparent 72%);animation:pkny-spin 26s linear infinite;}'
-  + '.pkny-sun .c{position:absolute;inset:18px;border-radius:50%;background:radial-gradient(circle at 40% 38%,#fffbe0,#ffd84d 55%,#ffb21e);'
+  + '.pkny-sun .c{position:absolute;inset:11px;border-radius:50%;background:radial-gradient(circle at 40% 38%,#fffbe0,#ffd84d 55%,#ffb21e);'
   +   'box-shadow:0 0 30px 10px rgba(255,205,70,.55);animation:pkny-pulse 4s ease-in-out infinite;}'
   + '@keyframes pkny-spin{to{transform:rotate(360deg);}}'
   + '@keyframes pkny-pulse{0%,100%{box-shadow:0 0 26px 8px rgba(255,205,70,.5);}50%{box-shadow:0 0 38px 14px rgba(255,205,70,.7);}}'
@@ -59,8 +59,7 @@
   + '.pkny[data-mode="night"] .pkny-sun,.pkny[data-mode="night"] .pkny-clouds{display:none;}'
   + '@keyframes pkny-float{0%,100%{translate:0 0;}50%{translate:0 -3px;}}'
   /* fireworks + skyline */
-  + '.pkny-fx{inset:0;z-index:2;width:100%;height:100%;pointer-events:none;}.pkny[data-mode="night"] .pkny-fx{filter:drop-shadow(0 0 3px rgba(255,236,170,.9));}'
-  + '.pkny-rk{position:absolute;z-index:2;width:2px;height:16px;border-radius:2px;pointer-events:none;background:linear-gradient(to top,transparent,var(--c));}'
+  + '.pkny-fx{inset:0;z-index:2;pointer-events:none;}.pkny-fx canvas{display:block;width:100%;height:100%;}.pkny[data-mode="night"] .pkny-fx{filter:drop-shadow(0 0 4px rgba(255,255,255,.35));}'
   + '.pkny-city{z-index:3;bottom:0;inset-inline-end:138px;width:370px;height:116px;pointer-events:none;'
   +   '-webkit-mask:url(' + SKY + ') no-repeat bottom center/contain;mask:url(' + SKY + ') no-repeat bottom center/contain;}'
   + '.pkny-ground{z-index:3;left:0;right:0;bottom:0;height:4px;}'
@@ -75,7 +74,7 @@
   + '.pkny[data-mode="night"] .pkny-city{filter:drop-shadow(0 -1px 0 rgba(255,210,120,.35)) drop-shadow(0 0 10px rgba(120,140,255,.35));}'
   + '.pkny[data-mode="day"] .pkny-city,.pkny[data-mode="day"] .pkny-ground{background:linear-gradient(180deg,#2b4fa8,#182f72 70%);}'
   /* text */
-  + '.pkny-txt{z-index:4;inset-inline-start:26px;top:50%;transform:translateY(-50%);max-width:calc(100% - 560px);display:flex;flex-direction:column;align-items:flex-start;gap:3px;}'
+  + '.pkny-txt{z-index:4;inset-inline-start:26px;top:13px;max-width:calc(100% - 560px);display:flex;flex-direction:column;align-items:flex-start;gap:3px;}'
   + '.pkny-pill{display:inline-flex;align-items:center;gap:6px;font-size:12px;font-weight:800;padding:2px 12px;border-radius:999px;white-space:nowrap;}'
   + '.pkny-pill em{font-style:normal;font-size:10px;}'
   + '.pkny-hi{margin:0;font-size:21px;font-weight:900;line-height:1.35;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%;}'
@@ -106,7 +105,7 @@
   + '.pkny[data-mode="day"] .pkny-x{color:#0b1d4d;border-color:rgba(11,29,77,.18);background:rgba(255,255,255,.55);}'
   /* narrower screens */
   + '@media (max-width:980px){.pkny-city{inset-inline-end:120px;width:260px;height:76px;}.pkny-yr span{font-size:44px;}.pkny-yr{inset-inline-end:52px;}.pkny-txt{max-width:calc(100% - 420px);}}'
-  + '@media (max-width:700px){.pkny{height:128px;border-radius:16px;}.pkny-txt{inset-inline-start:14px;max-width:calc(100% - 28px);top:auto;bottom:14px;transform:none;}'
+  + '@media (max-width:700px){.pkny{height:128px;border-radius:16px;}.pkny-txt{inset-inline-start:14px;max-width:calc(100% - 28px);top:10px;}'
   +   '.pkny-hi{font-size:17px;}.pkny-th{font-size:11.5px;max-width:100%;}.pkny-pill{font-size:11px;}'
   +   '.pkny-city{inset-inline-end:-10px;width:250px;height:80px;opacity:.6;}.pkny-far{height:64px;}.pkny-yr{top:10px;transform:none;inset-inline-end:48px;}.pkny-yr span{font-size:26px;-webkit-text-stroke:.6px rgba(140,80,0,.55);filter:drop-shadow(0 2px 0 #a3600a);}'
   +   '.pkny-yr::before,.pkny-yr::after{display:none;}.pkny-x{top:8px;inset-inline-end:8px;width:28px;height:28px;}.pkny-moon{top:12px;inset-inline-start:40%;}.pkny-sun{inset-inline-start:36%;}}'
@@ -122,7 +121,7 @@
     return (localStorage.getItem('prokeys-user-name') || '').trim();
   }
 
-  var root, fx = null, timer = null, visible = true, built = false;
+  var root, fx = null, visible = true, built = false;
 
   function texts() {
     var L = T[lang()], n = userName();
@@ -150,62 +149,53 @@
     }
     s.innerHTML = h;
     var c = root.querySelector('.pkny-clouds'), ch = '';
-    [[90, '12%', .95, 46, 0], [60, '40%', .8, 62, -20], [120, '4%', .9, 75, -48], [70, '52%', .7, 54, -34]].forEach(function (k) {
+    [[52, '14%', .95, 46, 0], [36, '36%', .8, 62, -20], [64, '6%', .9, 75, -48], [40, '46%', .7, 54, -34]].forEach(function (k) {
       ch += '<i style="--w:' + k[0] + 'px;--t:' + k[1] + ';--o:' + k[2] + ';--d:' + k[3] + 's;--dl:' + k[4] + 's"></i>';
     });
     c.innerHTML = ch;
   }
 
-  function loadConfetti(cb) {
-    if (window.confetti && window.confetti.create) return cb();
+  // Fireworks: fireworks-js (MIT, https://fireworks.js.org): real rockets with trails, glowing bursts and flicker.
+  function loadFw(cb) {
+    if (window.Fireworks && (window.Fireworks.Fireworks || window.Fireworks.default)) return cb();
     var s = document.createElement('script');
-    s.src = 'https://cdn.jsdelivr.net/npm/canvas-confetti@1/dist/confetti.browser.min.js';
+    s.src = 'https://cdn.jsdelivr.net/npm/fireworks-js@2.10.8/dist/index.umd.js';
     s.onload = cb; document.head.appendChild(s);
   }
-  var COL = {
-    night: [['#FFD54F', '#FFF3B0', '#FFB300'], ['#FF6B8A', '#FFC2D1', '#FF3D6E'], ['#7FDBFF', '#D6F4FF', '#38BDF8'], ['#C4B5FD', '#EDE9FE', '#A78BFA'], ['#FFFFFF', '#FFE7A3', '#FFD54F']],
-    day: [['#E8A020', '#F59E0B', '#B45309'], ['#E11D48', '#F43F5E', '#BE123C'], ['#2563EB', '#1D4ED8', '#60A5FA'], ['#7C3AED', '#A855F7', '#6D28D9'], ['#059669', '#10B981', '#E8A020']]
-  };
-  function burst() {
-    if (!fx || !visible || document.hidden) return;
-    var w = root.clientWidth, h = root.clientHeight;
-    if (!w) return;
-    var night = root.getAttribute('data-mode') === 'night';
-    var rtl = lang() === 'ar';
-    // Keep the bursts over the open sky (the middle and the skyline side), not on the text.
-    var x = rtl ? .08 + Math.random() * .55 : .37 + Math.random() * .55;
-    if (w < 700) x = .1 + Math.random() * .8;
-    var y = .18 + Math.random() * .3;
-    var cols = COL[night ? 'night' : 'day'][Math.floor(Math.random() * 5)];
-    var rk = document.createElement('i'); rk.className = 'pkny-rk'; rk.style.setProperty('--c', cols[0]);
-    rk.style.left = (x * w) + 'px'; rk.style.top = h + 'px';
-    root.appendChild(rk);
-    var rise = rk.animate([{ transform: 'translateY(0)', opacity: 0 }, { opacity: 1, offset: .2 }, { transform: 'translateY(' + (-(h - y * h)) + 'px)', opacity: .9 }],
-      { duration: 650 + Math.random() * 250, easing: 'cubic-bezier(.2,.7,.35,1)' });
-    rise.onfinish = function () {
-      rk.remove();
-      var big = Math.random() < .35;
-      fx({ particleCount: big ? 60 : 38, spread: 360, startVelocity: big ? 17 : 13, gravity: .5, decay: .91, ticks: 80, scalar: big ? .62 : .52,
-        shapes: ['circle'], colors: cols, origin: { x: x, y: y }, disableForReducedMotion: true });
-      if (big) setTimeout(function () { fx({ particleCount: 18, spread: 360, startVelocity: 7, gravity: .45, decay: .9, ticks: 60, scalar: .4, shapes: ['circle'], colors: [cols[1]], origin: { x: x, y: y } }); }, 160);
+  function fwOpts() {
+    var night = root.getAttribute('data-mode') === 'night', rtl = lang() === 'ar', narrow = root.clientWidth < 700;
+    // Launch over the open sky (the middle and the skyline side), not over the text.
+    var pt = narrow ? { min: 15, max: 85 } : (rtl ? { min: 8, max: 60 } : { min: 40, max: 92 });
+    return {
+      autoresize: true, opacity: night ? .35 : .45, acceleration: 1.03, friction: .96, gravity: 1.35,
+      particles: night ? 64 : 52, traceLength: 3, traceSpeed: 6, explosion: night ? 5 : 4, intensity: night ? 16 : 11, flickering: night ? 55 : 35,
+      lineStyle: 'round', hue: { min: 0, max: 360 }, delay: { min: 40, max: 75 }, rocketsPoint: pt,
+      lineWidth: { explosion: { min: 1, max: night ? 2.6 : 3 }, trace: { min: .8, max: 1.6 } },
+      brightness: night ? { min: 55, max: 80 } : { min: 42, max: 55 }, decay: { min: .016, max: .028 },
+      mouse: { click: false, move: false, max: 1 }
     };
+  }
+  function fxSync() {
+    if (!fx) return;
+    var run = visible && !document.hidden && root.isConnected;
+    if (run && !fx.isRunning) fx.start(); else if (!run && fx.isRunning) fx.stop();
   }
   function startFx() {
     if (reduce) return;
-    loadConfetti(function () {
-      if (!window.confetti || !root.isConnected) return;
-      fx = window.confetti.create(root.querySelector('.pkny-fx'), { resize: true, useWorker: false });
-      setTimeout(burst, 500); setTimeout(burst, 1100);
-      timer = setInterval(function () { burst(); if (Math.random() < .35) setTimeout(burst, 300); }, 1500);
+    loadFw(function () {
+      var F = window.Fireworks && (window.Fireworks.Fireworks || window.Fireworks.default);
+      if (!F || !root.isConnected) return;
+      fx = new F(root.querySelector('.pkny-fx'), fwOpts());
+      fxSync();
+      document.addEventListener('visibilitychange', fxSync);
     });
   }
 
   function close() {
     try { localStorage.setItem(KEY, '1'); } catch (e) {}
-    clearInterval(timer); timer = null;
-    var wrap = root.parentNode;
+        var wrap = root.parentNode;
     root.classList.add('out');
-    setTimeout(function () { wrap.style.display = 'none'; try { fx && fx.reset(); } catch (e) {} }, 360);
+    setTimeout(function () { wrap.style.display = 'none'; try { fx && fx.stop(true); } catch (e) {} }, 360);
   }
 
   function build() {
@@ -215,7 +205,7 @@
     wrap.innerHTML = '<section class="pkny" role="region">'
       + '<div class="pkny-sky"></div><div class="pkny-stars" aria-hidden="true"></div><div class="pkny-moon" aria-hidden="true"></div>'
       + '<div class="pkny-sun" aria-hidden="true"><i class="r"></i><i class="c"></i></div><div class="pkny-clouds" aria-hidden="true"></div>'
-      + '<canvas class="pkny-fx" aria-hidden="true"></canvas>'
+      + '<div class="pkny-fx" aria-hidden="true"></div>'
       + '<div class="pkny-far" aria-hidden="true"></div><div class="pkny-city" aria-hidden="true"></div><div class="pkny-ground" aria-hidden="true"></div>'
       + '<div class="pkny-txt"><span class="pkny-pill"><em>✦</em><span></span></span><h3 class="pkny-hi"></h3><p class="pkny-th"></p></div>'
       + '<div class="pkny-yr" aria-hidden="true"><span>2</span><span>0</span><span>2</span><span>7</span></div>'
@@ -229,11 +219,11 @@
     root.querySelector('.pkny-x').onclick = close;
     sky(); mode(); texts();
     // Language and theme switches re-render in place.
-    new MutationObserver(function () { mode(); texts(); }).observe(document.documentElement, { attributes: true, attributeFilter: ['dir', 'data-theme', 'lang'] });
+    new MutationObserver(function () { mode(); texts(); if (fx) fx.updateOptions(fwOpts()); }).observe(document.documentElement, { attributes: true, attributeFilter: ['dir', 'data-theme', 'lang'] });
     setInterval(mode, 60000);
     // The name arrives after the profile loads.
     var tries = 0, t = setInterval(function () { texts(); if (userName() || ++tries > 30) clearInterval(t); }, 1000);
-    if ('IntersectionObserver' in window) new IntersectionObserver(function (e) { visible = e[0].isIntersecting; }).observe(root);
+    if ('IntersectionObserver' in window) new IntersectionObserver(function (e) { visible = e[0].isIntersecting; fxSync(); }).observe(root);
     startFx();
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', build); else build();
