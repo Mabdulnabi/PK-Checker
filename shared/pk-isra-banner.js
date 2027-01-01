@@ -32,8 +32,11 @@
     key = 'pkisra' + occ.hy + '_closed';
     active = Date.now() >= from.getTime() && Date.now() < to.getTime() && localStorage.getItem(key) !== '1';
   }
-  if (!preview && !(LIVE && active)) return;
-  if (!key) key = 'pkisra_preview_closed';
+  var on = preview || (LIVE && active), started = false;
+  /* Test accounts (PK_TESTER) see it any day: the dashboard calls window.pkIsraTester() once the tester flag is known.
+     Their close button hides it for that page load only. */
+  window.pkIsraTester = function () { if (!started) { key = ''; start(); } };
+  if (!on) return;
   window.__pkOcc = 'isra';
 
   var T = {
@@ -124,10 +127,16 @@
     stars(); texts();
     new MutationObserver(texts).observe(document.documentElement, { attributes: true, attributeFilter: ['dir', 'lang'] });
     root.querySelector('.pkis-x').onclick = function () {
-      try { localStorage.setItem(key, '1'); } catch (e) {}
+      if (key) try { localStorage.setItem(key, '1'); } catch (e) {}
       root.classList.add('out'); setTimeout(function () { wrap.style.display = 'none'; }, 360);
     };
     setTimeout(shoot, 1200); setInterval(function () { shoot(); if (Math.random() < .4) setTimeout(shoot, 900); }, 4500);
   }
-  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', build); else build();
+  function start() {
+    if (started) return; started = true; window.__pkOcc = 'isra';
+    document.querySelectorAll('.pkny-wrap').forEach(function (w) { w.style.display = 'none'; });   // the New Year banner steps aside
+    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', build); else build();
+  }
+  if (preview && !active) key = '';
+  start();
 })();

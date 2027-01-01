@@ -17790,6 +17790,7 @@ async function loadTesterFlag(){
     if (PK_TESTER !== was && typeof renderFailAlerts === 'function') renderFailAlerts();
     renderSfxCard();
     if (PK_TESTER && typeof hzRenderRuns === "function") hzRenderRuns();   // AI Humanizer review card (test accounts)
+    if (PK_TESTER && typeof window.pkIsraTester === "function") window.pkIsraTester();   // Isra and Mi'raj banner preview (test accounts)
   } catch (e) { /* not a tester */ }
   if (typeof showDevApiNav === 'function') showDevApiNav();
   loadStoreExpired();
