@@ -36,7 +36,14 @@
   /* Test accounts (PK_TESTER) see it any day: the dashboard calls window.pkIsraTester() once the tester flag is known.
      Their close button hides it for that page load only. */
   window.pkIsraTester = function () { if (!started) { key = ''; start(); } };
-  if (!on) return;
+  if (!on) {
+    // The tester flag can be set before this file loads, so also look for it here for up to 30 s.
+    var tries = 0, poll = setInterval(function () {
+      if (window.PK_TESTER === true) { clearInterval(poll); window.pkIsraTester(); }
+      else if (++tries > 60) clearInterval(poll);
+    }, 500);
+    return;
+  }
   window.__pkOcc = 'isra';
 
   var T = {
