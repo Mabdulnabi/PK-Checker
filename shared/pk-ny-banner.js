@@ -10,7 +10,7 @@
   var PKNY_END = new Date('2027-01-16T00:00:00+02:00');
   var KEY = 'pkny2027_closed';
   var preview = /[?&]ny=1\b/.test(location.search);
-  if (window.PK_NY_OFF || window.__pkNy) return;
+  if (window.PK_NY_OFF || window.__pkNy || window.__pkOcc) return;   // another occasion banner (e.g. Isra and Mi'raj) has the slot
   if (!preview && (Date.now() >= PKNY_END.getTime() || localStorage.getItem(KEY) === '1')) return;
   window.__pkNy = true;
 
