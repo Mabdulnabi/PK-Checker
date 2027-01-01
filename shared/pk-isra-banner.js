@@ -37,13 +37,15 @@
   window.__pkOcc = 'isra';
 
   var T = {
-    ar: { pre: 'ذكرى', title: 'الإسراء والمعراج', wish: 'كل عام وأنتم بخير', close: 'إغلاق' },
+    ar: { pre: '', title: 'ذكرى الإسراء والمعراج', wish: 'كل عام وأنتم بخير', close: 'إغلاق' },
     en: { pre: '', title: "Al-Isra' wal-Mi'raj", wish: 'The Night Journey', close: 'Close' }
   };
   var reduce = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
 
   var css = ''
-  + '@import url("https://fonts.googleapis.com/css2?family=Aref+Ruqaa:wght@700&family=Cairo:wght@700;800&display=swap");'
+  /* AMoshref Thulth by Ali Moshref, SIL Open Font License 1.1 (self-hosted subset) */
+  + '@font-face{font-family:"AMoshref Thulth";src:url(/assets/fonts/amoshref-thulth.woff2) format("woff2");font-display:swap;}'
+  + '@import url("https://fonts.googleapis.com/css2?family=Cairo:wght@700&display=swap");'
   + '.pkis-wrap{width:100%;max-width:1180px;box-sizing:border-box;flex-shrink:0;margin:0 auto;padding:16px 24px 0;container:pkis/inline-size;}'
   + '@media (max-width:700px){.pkis-wrap{padding:12px 14px 0;}}'
   + '.pkis{position:relative;height:172px;border-radius:20px;overflow:hidden;isolation:isolate;direction:ltr;'
@@ -66,19 +68,18 @@
   /* calligraphy on the left, where the artwork's own title was */
   + '.pkis-cal{left:34px;top:50%;transform:translateY(-50%);display:flex;flex-direction:column;align-items:center;text-align:center;gap:0;}'
   + '.pkis-cal img{display:block;height:146px;width:auto;filter:drop-shadow(0 2px 8px rgba(0,0,0,.35));}'
-  + '.pkis-pre{font-family:"Cairo",sans-serif;font-weight:700;font-size:13px;letter-spacing:4px;color:#e6c27a;}'
-  + '.pkis-ttl{font-family:"Aref Ruqaa",serif;font-weight:700;font-size:46px;line-height:1.15;'
-  +   'background:linear-gradient(180deg,#f7e2a6 0%,#e0b566 45%,#b98a3e 100%);-webkit-background-clip:text;background-clip:text;color:transparent;'
-  +   'filter:drop-shadow(0 2px 0 rgba(60,35,5,.55)) drop-shadow(0 0 14px rgba(230,194,122,.35));}'
-  + '.pkis[data-l="en"] .pkis-ttl{font-family:Georgia,"Times New Roman",serif;font-style:italic;font-size:38px;}'
-  + '.pkis-wish{font-family:"Cairo",sans-serif;font-weight:700;font-size:13px;letter-spacing:2px;color:#e6c27a;}'
-  + '.pkis[data-l="en"] .pkis-wish{text-transform:uppercase;letter-spacing:3px;color:#e9eefc;}'
+  + '.pkis-pre{display:none;}'
+  + '.pkis .pkis-ttl{font-family:"AMoshref Thulth",serif !important;font-weight:400;font-size:60px;line-height:1.05;color:#fff;white-space:nowrap;'
+  +   'text-shadow:0 2px 12px rgba(0,20,60,.5),0 0 18px rgba(200,225,255,.35);}'
+  + '.pkis[data-l="en"] .pkis-ttl{font-family:Georgia,"Times New Roman",serif !important;font-style:italic;font-size:38px;}'
+  + '.pkis .pkis-wish{font-family:"AMoshref Thulth",serif !important;font-size:24px;line-height:1.3;color:#fff;opacity:.95;}'
+  + '.pkis[data-l="en"] .pkis-wish{font-family:"Cairo",sans-serif !important;font-weight:700;font-size:12px;text-transform:uppercase;letter-spacing:3px;color:#e9eefc;}'
   + '.pkis-x{top:10px;right:10px;width:30px;height:30px;border-radius:10px;display:flex;align-items:center;justify-content:center;cursor:pointer;'
   +   'font-size:18px;line-height:1;border:1px solid rgba(255,255,255,.25);background:rgba(255,255,255,.12);color:#fff;backdrop-filter:blur(4px);}'
   + '.pkis-x:hover{background:rgba(255,255,255,.24);}'
-  + '@container pkis (max-width:820px){.pkis{height:140px;background-position:78% 84%;}.pkis-cal{left:16px;}.pkis-ttl{font-size:32px;}.pkis[data-l="en"] .pkis-ttl{font-size:26px;}'
-  +   '.pkis-pre,.pkis-wish{font-size:11px;}.pkis-cal img{height:118px;}.pkis-x{width:28px;height:28px;top:8px;right:8px;}}'
-  + '@container pkis (max-width:480px){.pkis-ttl{font-size:26px;}.pkis[data-l="en"] .pkis-ttl{font-size:21px;}.pkis{background-position:86% 84%;}}'
+  + '@container pkis (max-width:820px){.pkis{height:140px;background-position:78% 84%;}.pkis-cal{left:16px;}.pkis .pkis-ttl{font-size:40px;}.pkis[data-l="en"] .pkis-ttl{font-size:26px;}'
+  +   '.pkis .pkis-wish{font-size:19px;}.pkis[data-l="en"] .pkis-wish{font-size:10px;}.pkis-cal img{height:118px;}.pkis-x{width:28px;height:28px;top:8px;right:8px;}}'
+  + '@container pkis (max-width:480px){.pkis .pkis-ttl{font-size:32px;}.pkis[data-l="en"] .pkis-ttl{font-size:21px;}.pkis{background-position:86% 84%;}}'
   + '@media (prefers-reduced-motion:reduce){.pkis,.pkis *{animation:none !important;}}';
 
   function lang() { return document.documentElement.dir === 'rtl' ? 'ar' : 'en'; }
@@ -87,7 +88,7 @@
     var L = T[lang()];
     root.setAttribute('data-l', lang());
     var cal = root.querySelector('.pkis-cal');
-    if (CALLI) cal.innerHTML = '<img src="' + CALLI + '" alt="' + T.ar.pre + ' ' + T.ar.title + '">';
+    if (CALLI) cal.innerHTML = '<img src="' + CALLI + '" alt="' + T.ar.title + '">';
     else cal.innerHTML = (L.pre ? '<span class="pkis-pre"></span>' : '') + '<span class="pkis-ttl"></span><span class="pkis-wish"></span>';
     if (!CALLI) {
       if (L.pre) cal.querySelector('.pkis-pre').textContent = L.pre;
