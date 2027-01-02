@@ -18600,13 +18600,20 @@ async function hzStDownload(){
 async function hzStBuildFile(){
   const outName = hzSt.name.replace(/\.(docx|pdf)$/i, '') + ' - Updated.docx';
   {
-    if (hzSt.kind !== 'docx') return { blob: await hzMakeDocx(hzSt.paras.map(hzxCur)), name: outName };
+    // Halves of a paragraph split in the studio go back into their one paragraph.
+    const merged = [];
+    for (const q of hzSt.paras) {
+      const last = merged[merged.length - 1];
+      if (q.splitOf && last && last.splitOf === q.splitOf) { last.text += ' ' + q.text; last.cur = hzxCur(last) + ' ' + hzxCur(q); }
+      else merged.push(q.splitOf ? { idx: q.idx, splitOf: q.splitOf, text: q.text, cur: hzxCur(q), prot: q.prot } : q);
+    }
+    if (hzSt.kind !== 'docx') return { blob: await hzMakeDocx(merged.map(hzxCur)), name: outName };
     await hzLoadScript(HZ_JSZIP);
     const zip = await JSZip.loadAsync(await hzSt.file.arrayBuffer());
     const dom = new DOMParser().parseFromString(await zip.file('word/document.xml').async('string'), 'application/xml');
     const ps = [...dom.getElementsByTagNameNS(HZ_W_NS, 'p')].filter(p => !p.getElementsByTagNameNS(HZ_W_NS, 'p').length && !hzInFallback(p));
     const KEEP = ['footnoteReference', 'endnoteReference', 'drawing', 'pict', 'object'];
-    for (const p of hzSt.paras) {
+    for (const p of merged) {
       if (!hzxUpd(p)) continue;
       const el = ps[p.idx]; if (!el) continue;
       // Formatting of the run holding most of the paragraph's text (not a bold lead-in word).
@@ -18708,6 +18715,7 @@ const HZX_T = {
   running:      ['جاري الأنسنة…', 'Humanizing…'],
   waiting:      ['في الانتظار', 'Queued'],
   edit:         ['تعديل الفقرة', 'Edit paragraph'],
+  split:        ['تقسيم الفقرة إلى جزأين', 'Split paragraph in two'],
   hl_bar:       ['{n} مرصودة • {c} سليمة (مطابقة لتقرير PDF)', '{n} highlighted • {c} clean (exact PDF match)'],
   hl_next:      ['المرصودة التالية ↓', 'Next Highlight ↓'],
   hl_sel:       ['تحديد المرصودة ({n})', 'Select Highlighted ({n})'],
@@ -18785,6 +18793,7 @@ const HZX_IC = {
   pdf: HZX_SV('<path d="M1.5 8 C3 4.75 5.25 3.25 8 3.25 C10.75 3.25 13 4.75 14.5 8 C13 11.25 10.75 12.75 8 12.75 C5.25 12.75 3 11.25 1.5 8 Z"/><circle cx="8" cy="8" r="2"/>'),
   check: HZX_SV('<path d="M3.5 8.5 L6.5 11.5 L12.5 4.5"/>', 1.8),
   cmp: HZX_SV('<rect x="2" y="2.75" width="12" height="10.5" rx="2"/><line x1="8" y1="2.75" x2="8" y2="6.25"/><line x1="8" y1="9.75" x2="8" y2="13.25"/><circle cx="8" cy="8" r="1.75"/>', 1.25),
+  split: HZX_SV('<circle cx="4" cy="4.5" r="1.75"/><circle cx="4" cy="11.5" r="1.75"/><line x1="5.5" y1="5.5" x2="13.25" y2="11"/><line x1="5.5" y1="10.5" x2="13.25" y2="5"/>'),
   pen: HZX_SV('<path d="M10.5 2.75 L13.25 5.5 L6 12.75 L2.75 13.25 L3.25 10 Z"/><line x1="9" y1="4.25" x2="11.75" y2="7"/>'),
   info: HZX_SV('<circle cx="8" cy="8" r="6.25"/><line x1="8" y1="7.25" x2="8" y2="11"/><circle cx="8" cy="5" r=".5" fill="currentColor"/>'),
   lock: HZX_SV('<rect x="3" y="7" width="10" height="7" rx="1.6"/><path d="M5.25 7 V5 A2.75 2.75 0 0 1 10.75 5 V7"/>'),
@@ -18949,6 +18958,7 @@ function hzxParaHtml(p, i){
     + (run || q ? '' : '<span class="hzx-pbtns">'
       + (upd ? '<button type="button" class="hzx-pen hzx-cmp' + (orig ? ' on' : '') + '" title="' + escapeHtml(hzxT(orig ? 'cmp_new' : 'cmp_orig')) + '" aria-pressed="' + orig + '" onclick="event.stopPropagation();hzxCmp(' + i + ')">' + HZX_IC.cmp + '</button>' : '')
       + (orig ? '' : '<button type="button" class="hzx-pen" title="' + escapeHtml(hzxT('edit')) + '" onclick="event.stopPropagation();hzxEdit(' + i + ')">' + HZX_IC.pen + '</button>')
+      + (hzxCanSplit(p) ? '<button type="button" class="hzx-pen hzx-splitbtn" title="' + escapeHtml(hzxT('split')) + '" aria-label="' + escapeHtml(hzxT('split')) + '" onclick="event.stopPropagation();hzxSplitPara(' + i + ')">' + HZX_IC.split + '</button>' : '')
       + '<button type="button" class="hzx-pen hzx-refbtn' + (hzxRefs[i] ? ' on' : '') + '" title="' + escapeHtml(hzxT('ref_tip')) + '" onclick="event.stopPropagation();hzxRefFind(' + i + ')">' + HZX_IC.book + '</button>'
       + '</span>')
     + '</div>' + hzxRefBox(i);
@@ -19184,6 +19194,55 @@ function hzxBar(){
 }
 
 /* ---- selection ---- */
+// ---- Split a paragraph in two (studio only): two checkboxes, two runs; the .docx keeps one paragraph ----
+// Shown to test accounts until its wording is approved (set HZX_SPLIT_LIVE = true for everyone).
+const HZX_SPLIT_LIVE = false;
+function hzxCanSplit(p){
+  if (!(HZX_SPLIT_LIVE || (typeof PK_TESTER !== 'undefined' && PK_TESTER))) return false;
+  return !!p && !hzx.busy && p.state !== 'running' && p.state !== 'queued' && !hzxUpd(p) && hzWordCount(p.text) >= HZ_MIN * 2;
+}
+function hzxSplitPara(i){
+  const P = hzSt?.paras, p = P?.[i];
+  if (!p || !hzxCanSplit(p)) return;
+  hzxEditFlush && hzxEditFlush();
+  const toks = p.text.split(/(\s+)/);
+  // Word number of each whitespace token; cut at the sentence end nearest the middle, else at the middle word.
+  let words = 0; const cand = [];
+  for (let ti = 0; ti < toks.length; ti++) {
+    if (ti % 2 === 0) { if (toks[ti]) words++; continue; }
+    cand.push({ ti, words, end: /[.!?؟:;]["'”’)\]]*$/.test(toks[ti - 1] || '') });
+  }
+  const total = words, mid = total / 2;
+  const ok = c => c.words >= HZ_MIN && total - c.words >= HZ_MIN;
+  const pick = (list) => list.filter(ok).sort((a, b) => Math.abs(a.words - mid) - Math.abs(b.words - mid))[0];
+  const cut = pick(cand.filter(c => c.end && Math.abs(c.words - mid) <= total * 0.3)) || pick(cand);
+  if (!cut) return;
+  const w = cut.ti, aText = toks.slice(0, w).join(''), bText = toks.slice(w + 1).join('');
+  const am = [], bm = [];
+  for (const [x, y] of (p.marks || [])) {
+    if (y < w) am.push([x, y]);
+    else if (x > w) bm.push([x - w - 1, y - w - 1]);
+    else { if (x < w) am.push([x, w - 1]); if (y > w) bm.push([0, y - w - 1]); }
+  }
+  const part = (text, marks) => {
+    const wt = text.split(/(\s+)/).filter((tk, ti) => !(ti % 2) && tk).length || 1;
+    let on = 0; marks.forEach(([x, y]) => { for (let k = x; k <= y; k += 2) on++; });
+    const flag = marks.length ? p.flag : null;
+    return { idx: p.idx, text, prot: (p.prot || []).slice(), cur: text, words: hzWordCount(text), flag, marks: flag ? marks : null,
+      pct: flag ? Math.min(100, Math.round(on / wt * 100)) : 0, state: 'ready', splitOf: p.splitOf || (p.idx + ':' + Date.now()) };
+  };
+  P.splice(i, 1, part(aText, am), part(bText, bm));
+  // Everything kept by paragraph number moves down by one after the split.
+  const sh = n => n > i ? n + 1 : n;
+  const wasSel = hzx.sel.has(i);
+  hzx.sel = new Set([...hzx.sel].filter(n => n !== i).map(sh)); if (wasSel) { hzx.sel.add(i); hzx.sel.add(i + 1); }
+  hzx.orig = new Set([...hzx.orig].filter(n => n !== i).map(sh));
+  if (hzx.focus > i) hzx.focus++;
+  const mv = st => st.map(step => step.filter(c => c.i !== i).map(c => Object.assign(c, { i: sh(c.i) }))).filter(step => step.length);
+  hzSt.undo = mv(hzSt.undo || []); hzSt.redo = mv(hzSt.redo || []);
+  for (const k of Object.keys(hzxRefs).map(Number).sort((a, b) => b - a)) { if (k === i) delete hzxRefs[k]; else if (k > i) { hzxRefs[k + 1] = hzxRefs[k]; delete hzxRefs[k]; } }
+  hzStSave(); hzxRender();
+}
 function hzxToggle(i){
   if (hzx.busy) return;
   if (hzx.sel.has(i)) hzx.sel.delete(i); else hzx.sel.add(i);
