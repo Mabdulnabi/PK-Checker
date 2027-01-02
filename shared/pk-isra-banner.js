@@ -8,6 +8,8 @@
    - The close button hides it until the next year's occasion. */
 (function () {
   var LIVE = false;
+  // Test accounts see it any day while this is on (off since 2 Jan 2027 at the owner's request).
+  var TESTER_PREVIEW = false;
   var preview = /[?&]occ=isra\b/.test(location.search);
   var BG = '/assets/ny/isra-night.jpg';
   var CALLI = '';   // e.g. '/assets/ny/isra-calligraphy.png' once the clean file is supplied
@@ -35,8 +37,9 @@
   var on = preview || (LIVE && active), started = false;
   /* Test accounts (PK_TESTER) see it any day: the dashboard calls window.pkIsraTester() once the tester flag is known.
      Their close button hides it for that page load only. */
-  window.pkIsraTester = function () { if (!started) { key = ''; start(); } };
+  window.pkIsraTester = function () { if (TESTER_PREVIEW && !started) { key = ''; start(); } };
   if (!on) {
+    if (!TESTER_PREVIEW) return;
     // The tester flag can be set before this file loads, so also look for it here for up to 30 s.
     var tries = 0, poll = setInterval(function () {
       if (window.PK_TESTER === true) { clearInterval(poll); window.pkIsraTester(); }
