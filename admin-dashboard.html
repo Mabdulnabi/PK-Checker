@@ -1736,7 +1736,7 @@ html[dir="rtl"] .profile-popup{border-radius:20px 0 0 20px;}
 
         <div class="section-title" data-i18n="sec_credits">الفحوصات والطلبات الآن</div>
         <div class="kpi-row">
-          <div class="kpi gold"><div class="icon"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="6.25" cy="6.25" r="4.25"/><path d="M6.25 4 Q6.25 6.25 8.5 6.25 Q6.25 6.25 6.25 8.5 Q6.25 6.25 4 6.25 Q6.25 6.25 6.25 4 Z"/><path d="M12.4 6.55 A4.25 4.25 0 1 1 6.55 12.4"/></svg></div><div class="num" id="kpiApiCredits">—</div><div class="lbl" data-i18n="lbl_api_credits">الفحوصات المتبقي في الـ API</div></div>
+          <div class="kpi gold"><div class="icon"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="6.25" cy="6.25" r="4.25"/><path d="M6.25 4 Q6.25 6.25 8.5 6.25 Q6.25 6.25 6.25 8.5 Q6.25 6.25 4 6.25 Q6.25 6.25 6.25 4 Z"/><path d="M12.4 6.55 A4.25 4.25 0 1 1 6.55 12.4"/></svg></div><div class="num" id="kpiApiCredits">—</div><div class="kpi-subcaption" id="kpiApiGap" style="font-weight:700;"></div><div class="lbl" data-i18n="lbl_api_credits">الفحوصات المتبقي في الـ API</div></div>
           <div class="kpi"><div class="icon"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="2.25" y="3.25" width="11.5" height="10.5" rx="2"/><line x1="5.5" y1="1.75" x2="5.5" y2="4.5"/><line x1="10.5" y1="1.75" x2="10.5" y2="4.5"/><line x1="2.25" y1="7" x2="13.75" y2="7"/></svg></div><div class="num" id="kpiValidity" style="font-size:20px;">—</div><div class="kpi-subcaption" id="kpiValidityDays"></div><div class="lbl" data-i18n="lbl_validity">صلاحية الفحوصات (API)</div></div>
           <div class="kpi kpi-period">
             <div class="icon"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5.25 2 L10.75 2 C11.855 2 12.75 2.895 12.75 4 L12.75 14 L11.15 13 L9.6 14 L8 13 L6.4 14 L4.85 13 L3.25 14 L3.25 4 C3.25 2.895 4.145 2 5.25 2 Z"/><line x1="5.75" y1="5.25" x2="10.25" y2="5.25"/><line x1="5.75" y1="8" x2="10.25" y2="8"/><line x1="5.75" y1="10.5" x2="8.25" y2="10.5"/></svg></div>
@@ -5438,7 +5438,40 @@ function renderValidityCard(expiresAt){
   if (sub) sub.textContent = ar ? `فاضل ${left} يوم` : `${left} days left`;
 }
 
+// API credits vs the checks customers already hold (unused, unexpired slots of every customer):
+// "17/20" + a red line with what to top up, or a green line with the extra. Live via realtime.
+const apiGap = { api: null, held: null, ch: null, tApi: null, tHeld: null };
+async function loadHeldSlots(){
+  const { data, error } = await supabaseClient.rpc('admin_slot_balances');
+  if (error || !Array.isArray(data)) return;
+  apiGap.held = data.reduce((n, b) => n + (Number(b.plag_ai) || 0) + (Number(b.plag_only) || 0), 0);
+  renderApiGap();
+}
+function renderApiGap(){
+  const el = document.getElementById('kpiApiCredits'), sub = document.getElementById('kpiApiGap');
+  if (!el || !sub || apiGap.api == null || !isFinite(apiGap.api)) return;
+  if (apiGap.held == null) { el.textContent = `${apiGap.api}`; sub.textContent = ''; return; }
+  el.textContent = `${apiGap.api}/${apiGap.held}`;
+  const d = apiGap.api - apiGap.held, ar = currentLang === 'ar';
+  sub.style.color = d < 0 ? '#ef4444' : '#22c55e';
+  sub.textContent = d < 0 ? (ar ? `محتاج تشحن ${-d}` : `Top up ${-d}`)
+    : d > 0 ? (ar ? `زيادة ${d} عن باقات العملاء` : `${d} more than customers hold`)
+    : (ar ? 'مساوي لباقات العملاء بالظبط' : 'Exactly what customers hold');
+  sub.title = ar ? `الرقم التاني = الفحوصات اللي مع العملاء دلوقتي (مش مستخدمة ومش منتهية)` : 'Second number = unused, unexpired checks customers hold now';
+}
+function startApiGapLive(){
+  if (apiGap.ch) return;
+  const held = () => { clearTimeout(apiGap.tHeld); apiGap.tHeld = setTimeout(loadHeldSlots, 1500); };
+  const api = () => { clearTimeout(apiGap.tApi); apiGap.tApi = setTimeout(loadApiCredits, 4000); };
+  apiGap.ch = supabaseClient.channel('admin-api-gap')
+    .on('postgres_changes', { event: '*', schema: 'public', table: 'customer_slot_grants' }, held)
+    .on('postgres_changes', { event: '*', schema: 'public', table: 'slot_usages' }, () => { held(); api(); })
+    .on('postgres_changes', { event: '*', schema: 'public', table: 'api_credit_log' }, api)
+    .subscribe();
+  setInterval(loadHeldSlots, 60000);   // safety net (expiry has no event)
+}
 async function loadApiCredits(){
+  if (!apiGap.ch) { startApiGapLive(); loadHeldSlots(); }
   const el = document.getElementById('kpiApiCredits');
   try {
     const { data, error } = await supabaseClient.functions.invoke('get-api-credits');
@@ -5457,7 +5490,9 @@ async function loadApiCredits(){
       el.title = data?.error?.message || '';
       return;
     }
-    el.textContent = `${data.creditsRemaining}`;   // current balance only
+    apiGap.api = Number(data.creditsRemaining);
+    el.textContent = `${data.creditsRemaining}`;   // current balance; renderApiGap adds "/ customers' slots"
+    renderApiGap();
     renderValidityCard(data.expiresAt);
     el.title = data.isActive
       ? `متزامن: ${data.currentConcurrent}/${data.concurrencyLimit}`
