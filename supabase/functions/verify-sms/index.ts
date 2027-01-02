@@ -83,7 +83,7 @@ async function getAllRows(): Promise<string[][]> {
   try {
     const token = await getGoogleAccessToken();
     const res = await fetch(
-      `https://sheets.googleapis.com/v4/spreadsheets/${SHEET_ID}/values/${SHEET_NAME}!A:E`,
+      `https://sheets.googleapis.com/v4/spreadsheets/${SHEET_ID}/values/${SHEET_NAME}!A:F`,
       { headers: { Authorization: `Bearer ${token}` } }
     );
     const data = await res.json();
