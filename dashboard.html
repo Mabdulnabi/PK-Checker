@@ -17138,6 +17138,9 @@ async function mfStudioPreview(id){
     toast(t('rv_failed'));
   } finally { rvBusy = false; }
 }
+// Our logo over the viewer's top-left corner. Off since 2 Jan 2027: TurniScan's viewer now shows the original
+// Turnitin logo with an "API" badge (no TurniScan logo left to cover).
+const RV_BRAND_COVER = false;
 function rvOpen(name){
   rvClose();
   const ov = document.createElement('div');
@@ -17147,7 +17150,7 @@ function rvOpen(name){
         <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
     <div class="rv-body"><div class="rv-load"><div class="rv-spin"></div><div>${escapeHtml(t('rv_loading'))}</div></div>
       <div class="rv-stage"><iframe title="Turnitin Studio" allow="clipboard-write" referrerpolicy="no-referrer"></iframe>
-      <div class="rv-brand">${rvBrandHtml()}</div></div></div>`;
+      ${RV_BRAND_COVER ? `<div class="rv-brand">${rvBrandHtml()}</div>` : ''}</div></div>`;
   document.body.appendChild(ov);
   document.documentElement.classList.add('rv-lock');
   pkSetStudio('turnitin', name);
