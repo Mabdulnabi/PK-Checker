@@ -13525,12 +13525,28 @@ async function hzaLoadPurchases(){
   if (error) { tb.innerHTML = `<tr><td class="hza-empty">${t('hza_load_err')}</td></tr>`; return; }
   hzaS.purch = data || []; hzaS.purchPage = 0; hzaRenderPurchases();
 }
+// Cancel a package: it ends now (nothing is deleted); the admin chooses how much goes back to the store wallet.
+async function hzaRevoke(id, kind){
+  const g = (hzaS.purch || []).find(x => x.id === id); if (!g) return;
+  const who = (g.pk_number != null ? 'PK' + g.pk_number : '') ;
+  const paid = (g.source === 'purchase' || g.source === 'unlimited') && g.price_egp != null ? Number(g.price_egp) : 0;
+  const amt = await adminPrompt(L2(`إلغاء «${g.pack || '—'}» للعميل ${who}؟ الباقة هتنتهي دلوقتي.\nاكتب المبلغ اللي يرجع لمحفظة المتجر بتاعته بالجنيه (0 = من غير استرداد):`,
+    `Cancel "${g.pack || '—'}" for ${who}? The pack ends now.\nType the amount to return to their store wallet in EGP (0 = no refund):`), String(paid));
+  if (amt === null) return;
+  const refund = Number(String(amt).trim() || 0);
+  if (!(refund >= 0) || refund > 100000) { toast(L2('المبلغ مش صحيح', 'Invalid amount'), 'error'); return; }
+  const { data, error } = await supabaseClient.rpc('admin_hz_revoke', { p_kind: kind, p_id: id, p_refund_egp: refund });
+  if (error || !data?.ok) { toast(error?.message || data?.error || 'Error', 'error'); return; }
+  await logAdminActivity('setting_change', g.user_id, who, `إلغاء باقة أنسنة «${g.pack || ''}»${refund > 0 ? ` واسترداد ${refund} ج.م للمحفظة` : ' بدون استرداد'}`);
+  toast(refund > 0 ? L2(`اتلغت الباقة ورجع ${refund} ج.م لمحفظة العميل`, `Pack cancelled; ${refund} EGP returned to the wallet`) : L2('اتلغت الباقة', 'Pack cancelled'));
+  hzaLoadPurchases();
+}
 function hzaRenderPurchases(){
   const tb = document.getElementById('hzaPurch'); if (!tb) return;
   const total = hzaS.purch.length, pages = Math.max(1, Math.ceil(total / hzaS.limit));
   hzaS.purchPage = Math.min(hzaS.purchPage, pages - 1);
   const off = hzaS.purchPage * hzaS.limit, rows = hzaS.purch.slice(off, off + hzaS.limit);
-  const h = ['hza_col_date', 'hza_col_customer', 'hza_col_source', 'hza_col_pack', 'hza_col_price', 'hza_col_used', 'hza_col_expiry'].map(k => `<th>${t(k)}</th>`).join('');
+  const h = ['hza_col_date', 'hza_col_customer', 'hza_col_source', 'hza_col_pack', 'hza_col_price', 'hza_col_used', 'hza_col_expiry'].map(k => `<th>${t(k)}</th>`).join('') + `<th></th>`;
   tb.innerHTML = `<thead><tr>${h}</tr></thead><tbody>${rows.length ? rows.map(g => `<tr>
       <td>${hzaDT(g.granted_at)}</td>
       <td class="hza-who" onclick="hzaOpenCustomer('${g.user_id}')">${hzaWho(g)}</td>
@@ -13538,8 +13554,9 @@ function hzaRenderPurchases(){
       <td>${escapeHtml(g.pack || '—')}</td>
       <td>${(g.source === 'purchase' || g.source === 'unlimited') && g.price_egp != null ? hzaN(g.price_egp) + ' ' + t('hza_egp') : '—'}</td>
       <td>${g.source === 'unlimited' ? `<span class="hza-pill vio">${t('hzk_unlimited')}</span>` : `${hzaN(g.words_used)} / ${hzaN(g.words_total)}`}</td>
-      <td>${g.expires_at ? hzaDT(g.expires_at) : '∞'}${g.expired ? ` <span class="hza-pill off">${t('hza_expired')}</span>` : ''}</td></tr>`).join('')
-    : `<tr><td colspan="7" class="hza-empty">${t('hza_empty')}</td></tr>`}</tbody>`;
+      <td>${g.expires_at ? hzaDT(g.expires_at) : '∞'}${g.revoked_at ? ` <span class="hza-pill off">${L2('اتلغت', 'Cancelled')}${Number(g.revoked_refund_egp) > 0 ? ` · ${L2('رجع', 'refunded')} ${hzaN(g.revoked_refund_egp)} ${t('hza_egp')}` : ''}</span>` : g.expired ? ` <span class="hza-pill off">${t('hza_expired')}</span>` : ''}</td>
+      <td>${!g.revoked_at && !g.expired ? `<button class="hza-btn red" onclick="hzaRevoke('${g.id}', '${g.source === 'unlimited' ? 'unlimited' : 'words'}')">${L2('إلغاء الباقة', 'Cancel pack')}</button>` : ''}</td></tr>`).join('')
+    : `<tr><td colspan="8" class="hza-empty">${t('hza_empty')}</td></tr>`}</tbody>`;
   document.getElementById('hzaPurchPager').innerHTML = total ? hzaPagerHtml('purch', off, total) : '';
 }
 </script>
