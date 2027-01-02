@@ -250,6 +250,17 @@ export async function handleVerifySms(req: Request, makeSupabaseClient: typeof c
       );
       const { data: expected } = await adminClient.rpc('get_internal_cron_secret');
       if (!expected || req.headers.get('x-internal-secret') !== expected) return jsonResponse({ success: false, error: 'Forbidden' }, 403);
+      const body = await req.json().catch(() => ({}));
+      // Admin lookup: the sheet rows whose cells contain these digits (to see how a reference was written).
+      if (body && body.action === 'find' && body.q) {
+        const q = String(body.q).replace(/\D/g, '');
+        const rows = await getAllRows();
+        const hits = [];
+        for (let i = 0; i < rows.length && hits.length < 10; i++) {
+          if (q && rows[i].some(c => String(c).replace(/\D/g, '').includes(q))) hits.push({ row: i + 1, cells: rows[i] });
+        }
+        return jsonResponse({ success: true, total_rows: rows.length, last: rows.slice(-3).map((c, k) => ({ row: rows.length - 2 + k, cells: c })), hits });
+      }
       return jsonResponse(await recheckAwaitingRefs(adminClient));
     }
 
