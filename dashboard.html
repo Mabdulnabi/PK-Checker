@@ -19308,10 +19308,13 @@ function hzxEmpty(){
   const p = st.plan || {}; const runs = p.runs_per_day == null ? Infinity : p.runs_per_day - (p.used_today || 0);
   return !(runs > 0 && (p.max_words || 0) >= HZ_MIN) && (st.words_balance || 0) < HZ_MIN && !(st.slots_balance > 0);
 }
+// Studio sends at most 9,000 words per run: TurniScan counts words its own way (and protected citations add
+// tokens), so runs of 9,585 and 9,847 words by our count were refused as over its 10,000-word limit.
+const HZX_MAX = 9000;
 function hzxPlan(idx, useSlots, noPlan){
   const st = hzState || {}, p = st.plan || {}, P = hzSt.paras;
   let runs = noPlan ? 0 : p.runs_per_day == null ? Infinity : Math.max(0, p.runs_per_day - (p.used_today || 0));
-  const maxW = Math.min(p.max_words || 0, HZ_MAX), wps = st.words_per_slot || 3000;
+  const maxW = Math.min(p.max_words || 0, HZX_MAX), wps = st.words_per_slot || 3000;
   let wb = st.words_balance || 0, sl = useSlots ? (st.slots_balance || 0) : 0, slots = 0;
   const chunks = [], left = [], short = [];
   const items = idx.map(i => ({ i, words: hzxWords(P[i]) }));
@@ -19319,10 +19322,10 @@ function hzxPlan(idx, useSlots, noPlan){
   while (k < items.length) {
     const f = items[k];
     let src = null, cap = 0;
-    if (f.words > HZ_MAX) { left.push(f.i); k++; continue; }
+    if (f.words > HZX_MAX) { left.push(f.i); k++; continue; }
     if (runs > 0 && f.words <= maxW) { src = 'plan'; cap = maxW; }
-    else if (wb >= f.words) { src = 'words'; cap = Math.min(wb, HZ_MAX); }
-    else if (sl * wps >= f.words) { src = 'slots'; cap = Math.min(HZ_MAX, sl * wps); }
+    else if (wb >= f.words) { src = 'words'; cap = Math.min(wb, HZX_MAX); }
+    else if (sl * wps >= f.words) { src = 'slots'; cap = Math.min(HZX_MAX, sl * wps); }
     else { left.push(f.i); k++; continue; }
     const ch = { idx: [f.i], words: f.words, src }; k++;
     while (k < items.length && ch.words + items[k].words <= cap) { ch.idx.push(items[k].i); ch.words += items[k].words; k++; }
@@ -19398,7 +19401,7 @@ function hzxApply(r, idxs){
 async function hzxRun(){
   if (hzx.busy || !hzSt) return;
   const tg = hzxTargets(); if (!tg.idx.length) return;
-  for (const i of tg.idx) if (hzxWords(hzSt.paras[i]) > HZ_MAX) { toast(t('hz_err_long'), 'error'); return; }
+  for (const i of tg.idx) if (hzxWords(hzSt.paras[i]) > HZX_MAX) { toast(t('hz_err_long'), 'error'); return; }
   await hzSyncBalance();
   let plan = hzxPlan(tg.idx, false);
   if (plan.left.length && hzState?.slots_balance > 0) {
@@ -19469,6 +19472,7 @@ async function hzxRunText(){
   if (!cur.includes(ts.text)) { toast(hzxT('txt_miss'), 'error'); hzx.textSel = null; hzxBar(); return; }
   await hzSyncBalance();
   const w = hzWordCount(ts.text);
+  if (w > HZX_MAX) { toast(t('hz_err_long'), 'error'); return; }
   const fake = hzxPlanText(w);
   if (!fake) { hzx.locked = true; hzxRender(); return; }
   if (fake === 'slots' && !(await appConfirm(t('hz_confirm_slots').replace('{n}', Math.ceil(w / (hzState.words_per_slot || 3000))).replace('{w}', hzFmt(w)), { confirmLabel: t('hz_go') }))) return;
