@@ -5297,11 +5297,11 @@ async function loadOvManualPayments(){
   const ar = currentLang === 'ar';
   const { data, error } = await supabaseClient.from('payments').select('id, user_id, gateway, amount, currency, created_at, transaction_id, pack_id')
     .eq('status', 'pending').in('gateway', ['paypal_manual', 'bank_transfer']).not('transaction_id', 'is', null).order('created_at', { ascending: false }).limit(50);
-  // Vodafone Cash / InstaPay whose reference isn't in the sheet yet (waiting, or expired in the last 3 days).
-  const since = new Date(Date.now() - 3 * 864e5).toISOString();
+  // Vodafone Cash / InstaPay since 2 Jan 2027: every payment still pending, and those that expired after the customer sent a reference.
+  const since = '2027-01-01T22:00:00Z';   // 2 Jan 2027 00:00 Cairo
   const w = await supabaseClient.from('payments').select('id, user_id, gateway, amount, currency, created_at, pending_ref, pack_id, status')
-    .in('gateway', ['vodafone', 'vodafone_cash', 'instapay']).not('pending_ref', 'is', null).gte('created_at', since)
-    .or('and(status.eq.pending,failure_reason.eq.awaiting_ref),status.eq.expired').order('created_at', { ascending: false }).limit(50);
+    .in('gateway', ['vodafone', 'vodafone_cash', 'instapay']).gte('created_at', since)
+    .or('status.eq.pending,and(status.eq.expired,pending_ref.not.is.null)').order('created_at', { ascending: false }).limit(50);
   const rows = (error ? [] : (data || []).filter(r => r.transaction_id)).concat((w.error ? [] : w.data || []).map(r => Object.assign(r, { wallet: true })));
   box.style.display = rows.length ? '' : 'none';
   document.getElementById('ovManualPayTitle').textContent = ar ? 'دفعات يدوية مستنية تأكيدك' : 'Manual payments waiting for your review';
@@ -5313,9 +5313,9 @@ async function loadOvManualPayments(){
       <div class="ov-mp-main"><b>${escapeHtml(actWho(r.user_id))}</b>
         <small>${escapeHtml(`${r.amount != null ? Number(r.amount) : '—'} ${r.currency || ''} · ${GATEWAY_LABELS[r.gateway] || r.gateway} · ${what} · ${formatDate(r.created_at)}`)}</small></div>
       ${r.wallet
-        ? `<div class="pay-review"><span class="mono" title="${ar ? 'الرقم اللي كتبه العميل' : 'Reference the customer entered'}">${escapeHtml(r.pending_ref)}</span>${cpBtn(r.pending_ref)}
-        <span class="online-count-badge" style="background:${r.status === 'expired' ? '#fee2e2;color:#b91c1c' : '#fef3c7;color:#92400e'}">${r.status === 'expired' ? (ar ? 'انتهى' : 'Expired') : (ar ? 'مش لاقيه في الشيت' : 'Not in the sheet')}</span>
-        <button type="button" class="pay-ok" onclick="confirmRefPayment('${r.id}', '${escapeHtml(String(r.pending_ref).replace(/[^0-9A-Za-z]/g, ''))}')">${ar ? 'تأكيد' : 'Confirm'}</button>
+        ? `<div class="pay-review">${r.pending_ref ? `<span class="mono" title="${ar ? 'الرقم اللي كتبه العميل' : 'Reference the customer entered'}">${escapeHtml(r.pending_ref)}</span>${cpBtn(r.pending_ref)}` : ''}
+        <span class="online-count-badge" style="background:${r.status === 'expired' ? '#fee2e2;color:#b91c1c' : '#fef3c7;color:#92400e'}">${r.status === 'expired' ? (ar ? 'انتهى' : 'Expired') : r.pending_ref ? (ar ? 'مش لاقيه في الشيت' : 'Not in the sheet') : (ar ? 'لسه ماكتبش رقم' : 'No reference yet')}</span>
+        <button type="button" class="pay-ok" onclick="confirmRefPayment('${r.id}', '${escapeHtml(String(r.pending_ref || '').replace(/[^0-9A-Za-z]/g, ''))}')">${ar ? 'تأكيد' : 'Confirm'}</button>
         ${r.status === 'pending' ? `<button type="button" class="pay-no" onclick="reviewManualPayment('${r.id}', false)">${ar ? 'رفض' : 'Reject'}</button>` : ''}</div>`
         : `<div class="pay-review"><span class="mono" title="Transaction ID">${escapeHtml(r.transaction_id)}</span>${cpBtn(r.transaction_id)}
         <button type="button" class="pay-ok" onclick="reviewManualPayment('${r.id}', true)">${ar ? 'تأكيد' : 'Confirm'}</button>
