@@ -3940,7 +3940,7 @@ if (new URLSearchParams(location.search).has('preview')) {
   #failAlerts.fa-stacked{margin-bottom:calc(16px + var(--fa-behind, 0) * 7px);}
   .notice-stack{position:relative;}
   .notice-stack.ns-multi{margin:4px 0 calc(20px + var(--ns-behind, 0) * 9px);}
-  .notice-stack.ns-multi > #queueAlerts,.notice-stack.ns-multi > #aiLimitAlerts,.notice-stack.ns-multi > #failAlerts{margin:0 !important;position:relative;z-index:3;}
+  .notice-stack.ns-multi > #queueAlerts,.notice-stack.ns-multi > #aiLimitAlerts,.notice-stack.ns-multi > #aiHlAlerts,.notice-stack.ns-multi > #failAlerts{margin:0 !important;position:relative;z-index:3;}
   .notice-stack.ns-multi > .ns-hidden{display:none !important;}
   .notice-stack.ns-multi .fa-layer{display:none;}
   /* Cards under the top notice: only their lower edge shows, like a pile */
@@ -3952,6 +3952,22 @@ if (new URLSearchParams(location.search).has('preview')) {
   .ns-layer-2.ns-amber{background:#fdf3d4;}
   .ns-layer-2.ns-rose{background:#fde4e9;}
   [data-theme="dark"] .ns-amber{background:rgba(245,158,11,.10);border-color:rgba(252,211,77,.3);}
+  /* AI Highlights on the way: the queued notice in cyan */
+  #aiHlAlerts{margin:4px 0 20px;}
+  #aiHlAlerts:empty{display:none;}
+  .fail-alert.queue-alert.hl-alert{background:linear-gradient(90deg,#ecfbff,#f6fdff);border-color:#a5e8fb;border-inline-start:5px solid var(--cyan);}
+  .fail-alert.queue-alert.hl-alert .fa-ic{background:var(--cyan);box-shadow:0 8px 18px -8px rgba(0,186,247,.7);}
+  .fail-alert.queue-alert.hl-alert .fa-tag{color:#0369a1;background:#e0f8ff;border-color:#7dd8f7;}
+  .fail-alert.queue-alert.hl-alert .fa-title b{color:#0369a1;}
+  .fail-alert.queue-alert.hl-alert .fa-reason{color:#075985;}
+  .fail-alert.queue-alert.hl-alert .fa-code{color:#075985;border-color:#7dd8f7;}
+  .hl-alert .fa-x{color:var(--cyan);}
+  .hl-alert .fa-x:hover{color:#0369a1;}
+  [data-theme="dark"] .fail-alert.queue-alert.hl-alert{background:linear-gradient(90deg,rgba(0,186,247,.14),rgba(0,186,247,.06));border-color:rgba(0,186,247,.4);}
+  [data-theme="dark"] .fail-alert.queue-alert.hl-alert .fa-reason{color:#7dd8f7;}
+  .ns-cyan{background:linear-gradient(180deg,#eafaff,#d9f5ff);border:1px solid #a5e8fb;}
+  .ns-layer-2.ns-cyan{background:#e3f8ff;}
+  [data-theme="dark"] .ns-cyan{background:rgba(0,186,247,.10);border-color:rgba(0,186,247,.3);}
   [data-theme="dark"] .ns-rose{background:rgba(225,29,72,.10);border-color:rgba(251,113,133,.3);}
   .ns-next{display:inline-flex;align-items:center;gap:2px;margin-inline-start:auto;margin-inline-end:24px;padding:2px 6px 2px 9px;border-radius:999px;border:1px solid var(--paper-line);background:#fff;color:#374151;font-size:11px;font-weight:800;font-family:'Space Grotesk',sans-serif;cursor:pointer;white-space:nowrap;}
   .ns-next:hover{background:var(--paper-soft,#f3f6fc);}
@@ -4544,6 +4560,7 @@ try { if (localStorage.getItem('pk-hz-nav') === '0') document.documentElement.cl
       <div id="noticeStack" class="notice-stack">
       <div id="queueAlerts"></div>
       <div id="aiLimitAlerts"></div>
+      <div id="aiHlAlerts"></div>
       <div id="failAlerts"></div>
       <div id="storeExpAlerts"></div>
       </div>
@@ -10448,7 +10465,8 @@ function pkSfxNotif(n){
 const TOAST_ICONS = { ticket_replied: '🎫', ticket_status_changed: '🔄', chat_message: '💬',
   ai_highlights_pending: '<svg viewBox="0 0 24 24"><path d="m9 11-6 6v3h9l3-3"/><path d="m22 12-4.6 4.6a2 2 0 0 1-2.8 0l-5.2-5.2a2 2 0 0 1 0-2.8L14 4"/></svg>' };
 function showNotificationToast(notif){
-  if (!notif || !TOAST_ICONS[notif.type]) return; // ticket / chat events + AI Highlights on the way
+  if (!notif || !TOAST_ICONS[notif.type]) return; // ticket / chat events
+  if (notif.type === 'ai_highlights_pending') return;   // shown as the cyan notice in the Check tab instead
   const wrap = document.getElementById('pushToastWrap');
   if (!wrap) return;
   const ar = currentLang === 'ar';
@@ -17866,10 +17884,50 @@ function renderAiLimitAlerts(){
   </div>`;
 }
 
+// Cyan notice (queued notice's look and place): the AI report came out "*%" and the AI Highlights report
+// is on its way (about two minutes). Goes away by itself when it arrives; shown up to 30 minutes, or until dismissed.
+const AI_HL_DISMISS_KEY = 'pk-ai-hl-dismissed';
+function aiHlDismissed(){ try { return JSON.parse(localStorage.getItem(AI_HL_DISMISS_KEY) || '[]'); } catch { return []; } }
+function dismissAiHlAlert(id){
+  const list = aiHlDismissed(); if (!list.includes(id)) list.push(id);
+  try { localStorage.setItem(AI_HL_DISMISS_KEY, JSON.stringify(list.slice(-200))); } catch {}
+  const box = document.getElementById('aiHlAlerts');
+  const card = box && box.querySelector('.fail-alert');
+  const done = () => { if (box) box.dataset.key = ''; renderAiHlAlerts(); stackNotices(); };
+  if (card && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) { card.classList.add('fa-out'); setTimeout(done, 260); }
+  else done();
+}
+function renderAiHlAlerts(){
+  const box = document.getElementById('aiHlAlerts');
+  if (!box) return;
+  const ar = currentLang === 'ar', gone = aiHlDismissed(), since = Date.now() - 30 * 60000;
+  const o = (orders || []).filter(x => x.hlPending && (x.completedTs || x.phaseStart) >= since && !gone.includes(x.id))
+    .sort((a, b) => (b.completedTs || 0) - (a.completedTs || 0))[0];
+  const key = o ? `${currentLang}|${o.id}` : currentLang + '|';
+  if (box.dataset.key === key) return;
+  box.dataset.key = key;
+  if (!o) { box.innerHTML = ''; return; }
+  const name = escapeHtml(o.file || '');
+  box.innerHTML = `<div class="fail-alert queue-alert hl-alert" role="status">
+    <button type="button" class="fa-x" onclick="dismissAiHlAlert('${o.id}')" aria-label="${ar ? 'إغلاق' : 'Dismiss'}">×</button>
+    <div class="fa-ic"><svg viewBox="0 0 24 24"><path d="m9 11-6 6v3h9l3-3"/><path d="m22 12-4.6 4.6a2 2 0 0 1-2.8 0l-5.2-5.2a2 2 0 0 1 0-2.8L14 4"/></svg></div>
+    <div class="fa-main">
+      <div class="fa-top">
+        <span class="fa-tag">AI HIGHLIGHTS</span>
+        <span class="fa-title">${ar ? 'جارٍ إعداد تقرير تفصيلي للذكاء الاصطناعي' : 'Your detailed AI report is being prepared'}${name ? `: <b>${name}</b>` : ''}</span>
+      </div>
+      <div class="fa-reason">${ar
+        ? 'ظهرت نسبة الذكاء الاصطناعي في تقريرك بالرمز (‎*%)، وهو ما يعني أنها أقل من 20%. ولأن مستندك لا يتجاوز 22,000 كلمة، سيُنشأ له تلقائيًا تقرير AI Highlights يحدد المقاطع المرصودة بدقة، ويحل محل تقرير الذكاء الاصطناعي الحالي خلال دقيقتين تقريبًا. لا يلزمك أي إجراء.'
+        : 'Your report shows the AI score as (*%), which means it is below 20%. Because your document does not exceed 22,000 words, an AI Highlights report that marks the detected passages will be generated automatically and will replace the current AI report within about two minutes. No action is needed on your part.'}
+        <span class="fa-code mono">${escapeHtml(o.displayId || '')}</span></div>
+    </div>
+  </div>`;
+}
+
 /* All the notices (queued, AI word limit, failed) in one pile: only the top one shows, the edges of the
    others show behind it, and "1/3 ›" brings the next one to the front (none is closed by that). */
 let _failTotal = 0, _nsIdx = 0;
-const NS_GROUPS = [['queueAlerts', 'amber'], ['aiLimitAlerts', 'amber'], ['failAlerts', 'rose']];
+const NS_GROUPS = [['queueAlerts', 'amber'], ['aiLimitAlerts', 'amber'], ['aiHlAlerts', 'cyan'], ['failAlerts', 'rose']];
 function stackNotices(){
   const stack = document.getElementById('noticeStack');
   if (!stack) return;
@@ -20277,6 +20335,7 @@ function renderFailAlerts(){
   renderQueueAlerts();
   renderStoreExpAlerts();
   renderAiLimitAlerts();
+  renderAiHlAlerts();
   const box = document.getElementById('failAlerts');
   if (!box) return;
   const ar = currentLang === 'ar', gone = failDismissed(), since = PK_TESTER ? 0 : Date.now() - 3 * 86400000;   // testing account: older failures too
@@ -20575,6 +20634,10 @@ async function loadOrders(){
     ratingComment: row.rating_comment,
     words: row.word_count,
     lang: row.doc_lang,
+    // "*%" AI result with the AI Highlights report asked for and not in yet (22,000 words or less).
+    hlPending: row.status === 'completed' && row.check_type !== 'sim_only' && !!row.ai_report_url && row.ai_score == null
+      && !row.ai_highlights_url && !!row.ai_highlights && Number(row.word_count) > 0 && Number(row.word_count) <= 22000,
+    completedTs: row.completed_at ? new Date(row.completed_at).getTime() : 0,
   }));
 
   submittedAt = {};
