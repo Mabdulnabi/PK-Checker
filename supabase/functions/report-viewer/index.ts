@@ -26,16 +26,28 @@ Deno.serve(async (req: Request) => {
     const token = (req.headers.get("Authorization") || "").replace("Bearer ", "");
     if (!token) return out(401, { error: "Unauthorized" });
     const db = createClient(SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY);
-    const { data: { user }, error: authErr } = await db.auth.getUser(token);
-    if (authErr || !user) return out(401, { error: "Unauthorized" });
+    // Internal check (internal secret only, from the database): a link for any order, as the admin gets.
+    const sent = req.headers.get("x-internal-secret") ?? "";
+    let internal = false;
+    if (sent) {
+      const { data: expected } = await db.rpc("get_internal_cron_secret");
+      internal = !!expected && sent === expected;
+      if (!internal) return out(403, { error: "Forbidden" });
+    }
+    let user: { id: string } | null = null;
+    if (!internal) {
+      const { data: { user: u }, error: authErr } = await db.auth.getUser(token);
+      if (authErr || !u) return out(401, { error: "Unauthorized" });
+      user = u;
+    }
 
     let orderId = "";
     try { orderId = String((await req.json()).order_id || ""); } catch { /* no body */ }
     if (!orderId) return out(400, { error: "Missing order_id" });
 
-    const { data: profile } = await db.from("profiles").select("role").eq("id", user.id).maybeSingle();
+    const { data: profile } = internal ? { data: { role: "admin" } } : await db.from("profiles").select("role").eq("id", user!.id).maybeSingle();
     const q = db.from("orders").select("id, user_id, status, external_order_id, purged_at, display_id").eq("id", orderId);
-    if (profile?.role !== "admin") q.eq("user_id", user.id);
+    if (profile?.role !== "admin") q.eq("user_id", user!.id);
     const { data: o } = await q.maybeSingle();
     if (!o) return out(404, { error: "Order not found", code: "not_found" });
     if (o.status !== "completed" || !o.external_order_id) return out(409, { error: "Report not ready", code: "not_ready" });
