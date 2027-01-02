@@ -15313,7 +15313,7 @@ async function insertOrderRow(fileName, fileToSubmit, checkTypeDb, willUseApi){
       report_view: (document.getElementById('sfView')?.value === 'match_groups' ? 'match_groups' : null),
       word_count: Number.isFinite(pendingWordCount) ? pendingWordCount : null,
       doc_lang: pendingDocLang || null,
-      ai_highlights: checkTypeDb !== 'sim_only' && sfWantsHighlights(),
+      ai_highlights: checkTypeDb !== 'sim_only',   // always asked for (no option shown): TurniScan makes it when the AI result allows it, and we import it
       ...sfaValues(),
     })
     .select()
@@ -17325,6 +17325,8 @@ async function cancelQueuedOrder(orderId){
 let _reportDownloading = false;
 async function downloadOrderReport(orderId, kind){
   if (_reportDownloading) return;
+  // The AI Highlights report, once imported, is what the AI report button downloads (same button, no new one).
+  if (kind === 'ai' && (myFiles.find(x => x.id === orderId) || {}).has_ai_highlights) kind = 'highlights';
   _reportDownloading = true;
   try {
     const { data: { session } } = await supabaseClient.auth.getSession();
@@ -17344,7 +17346,7 @@ async function downloadOrderReport(orderId, kind){
     const base = (file?.file_name || orderId).replace(/\.[^.]+$/, '');
     const a = document.createElement('a');
     a.href = url;
-    a.download = `${kind === 'highlights' ? 'AI_Highlights' : kind === 'ai' ? 'AI' : 'Similarity'}_${base}.pdf`;
+    a.download = `${kind === 'highlights' || kind === 'ai' ? 'AI' : 'Similarity'}_${base}.pdf`;
     a.click();
     setTimeout(() => URL.revokeObjectURL(url), 5000);
   } catch (e) {
@@ -20486,7 +20488,8 @@ async function loadOrders(){
     externalOrderId: row.external_order_id,
     errorReason: row.error_reason,
     reportUrl: row.report_url,
-    aiReportUrl: row.ai_report_url ? buildAiReportUrl(row.id, row.ai_report_url) : null,
+    // The AI Highlights report, once imported, takes the AI report's place on the same button.
+    aiReportUrl: (row.ai_highlights_url || row.ai_report_url) ? buildAiReportUrl(row.id, row.ai_highlights_url || row.ai_report_url) : null,
     rating: row.rating,
     ratingComment: row.rating_comment,
     words: row.word_count,

@@ -106,7 +106,13 @@ async function fetchAndStoreHighlights(supabase: any, orderId: string, fileId: s
   }
   const url = await storeFixed(supabase, `ai-highlights/${orderId}`, "ai_highlights.pdf", bytes);
   if (url) {
-    const { error } = await supabase.from("orders").update({ ai_highlights_url: url }).eq("id", orderId);
+    // The AI score is read from the highlights report the same way as from the AI report ("NN% detected as AI").
+    // It replaces the AI report's "*%" on the customer's button; "*%" in the highlights report keeps what is stored.
+    const hlUpd: Record<string, unknown> = { ai_highlights_url: url };
+    const hl = await readHighlightsScore(bytes);
+    console.log("highlights: score read", orderId, JSON.stringify(hl));
+    if (hl.kind === "value") hlUpd.ai_score = hl.value;
+    const { error } = await supabase.from("orders").update(hlUpd).eq("id", orderId);
     if (error) { console.error("highlights: DB update failed", orderId, error.message); return null; }
     console.log("highlights: stored", orderId);
   }
@@ -241,6 +247,23 @@ async function readAiPdf(bytes: ArrayBuffer): Promise<AiRead> {
   } catch (e) {
     console.error("webhook: AI pdf read failed", String(e));
     return { hasAi: false, score: { kind: "unknown" } };
+  }
+}
+
+// The highlights report can carry its AI page anywhere: every page is looked at, the first "NN% detected as AI" wins.
+async function readHighlightsScore(bytes: ArrayBuffer): Promise<AiScore> {
+  try {
+    const pdf = await getDocumentProxy(new Uint8Array(bytes.slice(0)));
+    const { text } = await extractText(pdf, { mergePages: false });
+    for (const pg of text as string[]) {
+      const m = String(pg).match(/(\d{1,3}(?:\.\d+)?)\s*%\s*detected as AI/i);
+      if (m) return { kind: "value", value: Number(m[1]) };
+    }
+    if ((text as string[]).some((pg) => /\*\s*%\s*detected as AI/i.test(String(pg)))) return { kind: "hidden" };
+    return { kind: "unknown" };
+  } catch (e) {
+    console.error("highlights: pdf read failed", String(e));
+    return { kind: "unknown" };
   }
 }
 
@@ -385,8 +408,11 @@ async function handleProviderResult(supabase: any, fileId: string, customId: str
         if (aiRead.hasAi) {
           const aiUrl = await storeFixed(supabase, `ai-reports/${customId}`, "ai_report.pdf", aiBytes);
           if (aiUrl) updates.ai_report_url = aiUrl;
-          if (aiRead.score.kind === "value")  updates.ai_score = aiRead.score.value;
-          if (aiRead.score.kind === "hidden") updates.ai_score = null;
+          // Once the highlights report is stored, its score stands (a repeated webhook does not reset it).
+          if (!order.ai_highlights_url) {
+            if (aiRead.score.kind === "value")  updates.ai_score = aiRead.score.value;
+            if (aiRead.score.kind === "hidden") updates.ai_score = null;
+          }
         } else {
           // Not an AI report: keep the existing AI links and score untouched.
           console.log("webhook: AI download has no AI page, links unchanged", customId);
