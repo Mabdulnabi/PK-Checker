@@ -4717,11 +4717,11 @@ try { if (localStorage.getItem('pk-hz-nav') === '0') document.documentElement.cl
             <div class="kl-sub" id="hzkPlanSub"></div>
           </div>
         </div>
-        <div class="kpi kl kl-api kl-ok">
+        <div class="kpi kl kl-api kl-ok" id="hzkSvcCard">
           <div class="kl-ic"><svg class="ic" data-icon-key="hz_kpi_service" viewBox="0 0 24 24"><path d="M13 2L4.5 13.5H11L10 22l8.5-11.5H12z"/></svg></div>
           <div class="kl-body">
             <div class="lbl" data-i18n="hzk_svc_lbl">حالة الخدمة</div>
-            <div class="num"><span class="kl-pill" data-i18n="hzk_active">نشطة</span></div>
+            <div class="num"><span class="kl-pill" id="hzkSvc" data-i18n="hzk_active">نشطة</span></div>
           </div>
         </div>
         <div class="kpi kl kl-done">
@@ -17917,7 +17917,7 @@ function hzCount(){
   const n = hzWordCount(el.value);
   document.getElementById('hzWords').textContent = n.toLocaleString('en-US');
   document.querySelector('.hz-count')?.classList.toggle('over', n > HZ_MAX);
-  document.getElementById('hzGo').disabled = n < HZ_MIN || n > HZ_MAX || (typeof hzActiveRun !== 'undefined' && !!hzActiveRun);
+  document.getElementById('hzGo').disabled = n < HZ_MIN || n > HZ_MAX || (typeof hzActiveRun !== 'undefined' && !!hzActiveRun) || (typeof hzState !== 'undefined' && hzState && hzState.service_enabled === false);
 }
 async function hzPaste(){
   try { const txt = await navigator.clipboard.readText(); const el = document.getElementById('hzInput'); el.value = txt; hzCount(); el.focus(); } catch (e) {}
@@ -18002,7 +18002,7 @@ async function hzStartRun(text, kind, title){
     const j = await res.json().catch(() => ({}));
     if (!res.ok || !j.run_id) {
       if (j.error === 'DAILY_CAP') { toast(t('hz2_err_cap').replace('{c}', hzFmt(hzState?.daily_cap || 50000)), 'error'); hzSyncBalance(); return null; }
-      const m = { NO_BALANCE: 'hz_err_no_balance', RUN_IN_PROGRESS: 'hz_err_busy', TEXT_TOO_SHORT: 'hz_err_short', WORD_LIMIT_EXCEEDED: 'hz_err_long', TEXT_TOO_LONG: 'hz_err_long' }[j.error];
+      const m = { NO_BALANCE: 'hz_err_no_balance', RUN_IN_PROGRESS: 'hz_err_busy', TEXT_TOO_SHORT: 'hz_err_short', WORD_LIMIT_EXCEEDED: 'hz_err_long', TEXT_TOO_LONG: 'hz_err_long', MAINTENANCE: 'err_maintenance' }[j.error];
       toast(t(m || 'hz_err_failed'), 'error'); return null;
     }
     hzSyncBalance(); hzRenderRuns();
@@ -19507,7 +19507,7 @@ async function hzxRunChunks(chunks, left, part){
     if (!st.id) {
       c.idx.forEach(i => { const p = P[i]; p.state = p.prev || 'ready'; delete p.src; delete p.prev; delete p.part; });
       if (st.error === 'NO_BALANCE') { hzx.locked = true; left = left.concat(c.idx); }
-      else toast(t({ RUN_IN_PROGRESS: 'hz_err_busy', TEXT_TOO_SHORT: 'hz_err_short', WORD_LIMIT_EXCEEDED: 'hz_err_long' }[st.error] || 'hz_err_failed'), 'error');
+      else toast(t({ RUN_IN_PROGRESS: 'hz_err_busy', TEXT_TOO_SHORT: 'hz_err_short', WORD_LIMIT_EXCEEDED: 'hz_err_long', MAINTENANCE: 'err_maintenance' }[st.error] || 'hz_err_failed'), 'error');
       stop = true; continue;
     }
     c.idx.forEach(i => { P[i].run = st.id; P[i].ptokRun = st.id; }); hzStSave();
@@ -19665,6 +19665,15 @@ function hzPickPack(){
     : Number(inp.value).toLocaleString('en-US') + ' <span>' + t('hz_words') + '</span>';
   document.getElementById('hzTotalPrice').textContent = hzPrice(inp.dataset.price); hzCurPaint();
 }
+// Service status card: the admin's humanizer switch. Off = maintenance (the same words as the Check tab's API card).
+function hzSvcPaint(on){
+  const pill = document.getElementById('hzkSvc'), card = document.getElementById('hzkSvcCard');
+  if (!pill) return;
+  pill.dataset.i18n = on ? 'hzk_active' : 'api_maintenance';
+  pill.textContent = t(pill.dataset.i18n);
+  if (card) { card.classList.toggle('kl-ok', on); card.classList.toggle('kl-bad', !on); }
+  const go = document.getElementById('hzGo'); if (go && !on) go.disabled = true;
+}
 async function hzSyncBalance(){
   const n = document.getElementById('supBalanceNum'); const el = document.getElementById('hzSlotBal');
   if (n && el) el.textContent = n.textContent;
@@ -19672,6 +19681,7 @@ async function hzSyncBalance(){
     const { data, error } = await supabaseClient.rpc('hz_status');
     if (error || !data) return;
     hzState = data; const p = data.plan || {};
+    hzSvcPaint(data.service_enabled !== false);
     if (data.v2) { hzPaintV2(data); return; }
     const tier = p.kind === 'tier';
     const lbl = document.getElementById('hzPlanLbl'); lbl.dataset.i18n = tier ? 'hz_bal_tier' : 'hz_bal_free'; lbl.textContent = t(lbl.dataset.i18n);

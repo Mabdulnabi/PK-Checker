@@ -13190,12 +13190,15 @@ async function loadHumanizerTab(){
 }
 // New words system: gift per check, unlimited daily cap, free trial words, and the switch that turns it on for everyone.
 async function hza2Fill(s0){
-  const { data: s } = await supabaseClient.from('hz_settings').select('words_per_check,unlimited_daily_cap,free_max_words,v2_live,is_public').eq('id', 1).maybeSingle();
+  const { data: s } = await supabaseClient.from('hz_settings').select('words_per_check,unlimited_daily_cap,free_max_words,v2_live,is_public,service_enabled').eq('id', 1).maybeSingle();
   const x = s || s0 || {};
   const set = (id, v) => { const el = document.getElementById(id); if (el && v != null) el.value = v; };
   set('hza2Wpc', x.words_per_check ?? 500); set('hza2Cap', x.unlimited_daily_cap ?? 50000); set('hza2Free', x.free_max_words ?? 500);
   const live = !!x.v2_live;
-  document.getElementById('hza2Info').innerHTML = `${t('hza2_status')}: <span class="hza-pill ${live ? 'ok' : 'warn'}">${t(live ? 'hza2_live' : 'hza2_testers')}</span>`
+  const svc = x.service_enabled !== false;
+  document.getElementById('hza2Info').innerHTML = `${L2('خدمة الأنسنة', 'Humanizer service')}: <span class="hza-pill ${svc ? 'ok' : 'warn'}">${svc ? L2('شغالة', 'Active') : L2('صيانة (متوقفة)', 'Maintenance (off)')}</span>`
+    + ` <button class="hza-btn ${svc ? 'red' : 'green'}" style="margin-inline-start:4px;" onclick="hzaSetService(${!svc})">${svc ? L2('إيقاف للصيانة', 'Switch off (maintenance)') : L2('تشغيل الخدمة', 'Switch on')}</button><br>`
+    + `${t('hza2_status')}: <span class="hza-pill ${live ? 'ok' : 'warn'}">${t(live ? 'hza2_live' : 'hza2_testers')}</span>`
     + ` <button class="hza-btn ${live ? 'red' : 'green'}" style="margin-inline-start:4px;" onclick="hza2SetLive(${!live})">${t(live ? 'hza2_make_testers' : 'hza2_make_live')}</button>`
     + `<br>${t('hza_visible')}: <span class="hza-pill ${x.is_public ? 'ok' : 'warn'}">${t(x.is_public ? 'hza_vis_all' : 'hza_vis_testers')}</span>`
     + ` <button class="hza-btn" style="margin-inline-start:4px;" onclick="hzaSetPublic(${!x.is_public})">${t(x.is_public ? 'hza_make_testers' : 'hza_make_all')}</button>`;
@@ -13207,6 +13210,16 @@ async function hza2Save(){
   if (!(await adminConfirm(t('hza2_confirm_save').replace('{w}', hzaN(wpc)).replace('{c}', hzaN(cap)).replace('{f}', hzaN(free)), { icon: '⚙️', confirmLabel: t('hza_save') }))) return;
   const { error } = await supabaseClient.rpc('admin_hz_set_v2', { p_words_per_check: wpc, p_daily_cap: cap, p_free_words: free });
   if (error) { toast(error.message || 'Error', 'error'); return; }
+  toast(t('hza_saved')); loadHumanizerTab();
+}
+// Humanizer on/off (like the Check service switch): off = the customer sees "Maintenance" and no run starts.
+async function hzaSetService(on){
+  const msg = on ? L2('تشغيل خدمة الأنسنة للعملاء تاني؟', 'Switch the humanizer back on for customers?')
+    : L2('إيقاف خدمة الأنسنة؟ العملاء هيشوفوا «صيانة» في تاب الأنسنة ومفيش أي عملية هتبدأ ولا هيتخصم حاجة.', 'Switch the humanizer off? Customers see "Maintenance" and no run starts or is charged.');
+  if (!(await adminConfirm(msg, { icon: on ? '✅' : '🛠️', danger: !on, confirmLabel: on ? L2('تشغيل', 'Switch on') : L2('إيقاف', 'Switch off') }))) return;
+  const { error } = await supabaseClient.rpc('admin_hz_set_service', { p_on: on });
+  if (error) { toast(error.message || 'Error', 'error'); return; }
+  await logAdminActivity('setting_change', null, '', on ? 'تشغيل خدمة الأنسنة' : 'إيقاف خدمة الأنسنة (صيانة)');
   toast(t('hza_saved')); loadHumanizerTab();
 }
 async function hza2SetLive(on){
