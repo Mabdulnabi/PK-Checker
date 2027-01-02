@@ -4751,7 +4751,7 @@ try { if (localStorage.getItem('pk-hz-nav') === '0') document.documentElement.cl
           <textarea id="hzInput" class="hz-input" dir="auto" data-i18n-ph="hz_ph" placeholder="الصق النص المراد أنسنته (من 30 إلى 10,000 كلمة)." oninput="hzCount()"></textarea>
           <div class="hz-bar">
             <div class="hz-bar-l">
-              <span class="hz-count"><b id="hzWords">0</b> / 10,000 <span data-i18n="hz_words">كلمة</span></span>
+              <span class="hz-count"><b id="hzWords">0</b> / <span id="hzMaxLbl">3,000</span> <span data-i18n="hz_words">كلمة</span></span>
               <i class="hz-sep" aria-hidden="true"></i>
               <button type="button" class="hz-link" onclick="hzPaste()" data-i18n="hz_paste">لصق</button>
               <button type="button" class="hz-link" onclick="hzSample()" data-i18n="hz_sample">نموذج</button>
@@ -17906,7 +17906,7 @@ function hzShowNav(){
   // Opened straight on the tab (refresh or a /humanizer link): load it once the account is known.
   if (on && open && !hzBooted) { hzBooted = true; hzSyncBalance(); hzRenderRuns(); hzLoadWallet(); hzDocRestore(); hzStRestore(); }
 }
-const HZ_MAX = 10000, HZ_MIN = 30;
+const HZ_MAX = 3000, HZ_MIN = 30;   // TurniScan plan limit: 3,000 words per run
 function hzWordCount(txt){ const m = (txt || '').trim().match(/\S+/g); return m ? m.length : 0; }
 function hzTab(k){
   document.querySelectorAll('.hz-tab').forEach(b => b.classList.toggle('on', b.dataset.hz === k));
@@ -19367,9 +19367,9 @@ function hzxEmpty(){
   const p = st.plan || {}; const runs = p.runs_per_day == null ? Infinity : p.runs_per_day - (p.used_today || 0);
   return !(runs > 0 && (p.max_words || 0) >= HZ_MIN) && (st.words_balance || 0) < HZ_MIN && !(st.slots_balance > 0);
 }
-// Studio sends at most 9,000 words per run: TurniScan counts words its own way (and protected citations add
-// tokens), so runs of 9,585 and 9,847 words by our count were refused as over its 10,000-word limit.
-const HZX_MAX = 9000;
+// TurniScan: "Your 25+ Slots Plan allows up to 3,000 words per run". The studio packs runs up to 2,800 words,
+// leaving room for the citation tokens added before sending.
+const HZX_MAX = 2800;
 function hzxPlan(idx, useSlots, noPlan){
   const st = hzState || {}, p = st.plan || {}, P = hzSt.paras;
   let runs = noPlan ? 0 : p.runs_per_day == null ? Infinity : Math.max(0, p.runs_per_day - (p.used_today || 0));
