@@ -908,6 +908,11 @@
   .push-toast-title{font-family:'Cairo',sans-serif;font-weight:800;font-size:12.5px;color:var(--navy);margin-bottom:2px;}
   .push-toast-text{font-size:11.5px;color:var(--muted);line-height:1.5;overflow:hidden;text-overflow:ellipsis;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;}
   .push-toast-close{flex:none;color:var(--muted);font-size:14px;line-height:1;padding:2px;}
+  /* AI Highlights on the way: cyan banner, full text */
+  .push-toast.pt-hl{background:var(--cyan-wash);border-color:var(--cyan);box-shadow:0 16px 40px -12px rgba(0,186,247,.45);}
+  .push-toast.pt-hl .push-toast-icon{background:var(--cyan);color:#fff;}
+  .push-toast.pt-hl .push-toast-icon svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;}
+  .push-toast.pt-hl .push-toast-text{-webkit-line-clamp:unset;display:block;color:var(--ink,var(--navy));}
 
   .notice-box{border-radius:11px;padding:13px 16px;margin-bottom:14px;font-size:12.5px;line-height:1.8;}
   .notice-box b{display:block;font-family:'Cairo',sans-serif;font-weight:800;font-size:13px;margin-bottom:6px;}
@@ -10358,6 +10363,7 @@ function formatRelativeTime(isoString, lang){
 
 /* ===================== NOTIFICATIONS (real, from Supabase) ===================== */
 const NOTIF_ICONS = {
+  ai_highlights_pending: '<svg class="ic" viewBox="0 0 24 24" style="width:15px;height:15px;color:var(--cyan);"><path d="m9 11-6 6v3h9l3-3"/><path d="m22 12-4.6 4.6a2 2 0 0 1-2.8 0l-5.2-5.2a2 2 0 0 1 0-2.8L14 4"/></svg>',
   order_completed:  '<svg data-icon-key="notif_order_completed_icon" class="ic" viewBox="0 0 24 24" style="width:15px;height:15px;"><path d="M5 13l4 4L19 7"/></svg>',
   order_processing: '<svg data-icon-key="notif_order_processing_icon" class="ic" viewBox="0 0 24 24" style="width:15px;height:15px;"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.5 2"/></svg>',
   order_rejected:   '<svg data-icon-key="notif_order_rejected_icon" class="ic" viewBox="0 0 24 24" style="width:15px;height:15px;"><circle cx="12" cy="12" r="9"/><path d="M15 9l-6 6M9 9l6 6"/></svg>',
@@ -10439,14 +10445,16 @@ function pkSfxNotif(n){
   const key = n.related_order_id && (s === 'accepted' || s === 'reports' || s === 'fail' || s === 'cancel') ? s + '-' + n.related_order_id : null;
   PKSfx.play(s, { key, skipIf: s === 'topup' || s === 'deduct' ? { purchase: 15000 } : null });
 }
-const TOAST_ICONS = { ticket_replied: '🎫', ticket_status_changed: '🔄', chat_message: '💬' };
+const TOAST_ICONS = { ticket_replied: '🎫', ticket_status_changed: '🔄', chat_message: '💬',
+  ai_highlights_pending: '<svg viewBox="0 0 24 24"><path d="m9 11-6 6v3h9l3-3"/><path d="m22 12-4.6 4.6a2 2 0 0 1-2.8 0l-5.2-5.2a2 2 0 0 1 0-2.8L14 4"/></svg>' };
 function showNotificationToast(notif){
-  if (!notif || !TOAST_ICONS[notif.type]) return; // only the 3 requested event types
+  if (!notif || !TOAST_ICONS[notif.type]) return; // ticket / chat events + AI Highlights on the way
   const wrap = document.getElementById('pushToastWrap');
   if (!wrap) return;
   const ar = currentLang === 'ar';
   const el = document.createElement('div');
-  el.className = 'push-toast';
+  const hl = notif.type === 'ai_highlights_pending';
+  el.className = 'push-toast' + (hl ? ' pt-hl' : '');
   el.innerHTML = `
     <div class="push-toast-icon">${TOAST_ICONS[notif.type]}</div>
     <div class="push-toast-body">
@@ -10465,7 +10473,7 @@ function showNotificationToast(notif){
     else if (notif.related_ticket_id) { goTab('support', false); }
   });
   wrap.appendChild(el);
-  setTimeout(dismiss, 6000);
+  setTimeout(dismiss, hl ? 15000 : 6000);   // the long AI Highlights text stays longer
 }
 
 async function loadNotifications(){
